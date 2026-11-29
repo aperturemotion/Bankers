@@ -61,10 +61,13 @@ const W = (p) => [p[0] + O_LEHMAN[0], p[1] + O_LEHMAN[1], p[2] + O_LEHMAN[2]];
 // collapse; on "It was one stock out of dozens" one long pull-back until the whole board is in frame (94 lit, one dark), still easing
 // back at the cut to the will.
 const PG_POS = tilePos(...HOLDINGS.find((h) => h.t === "PG").rc);
+const PG_D = 3.6, [PG_X, PG_Y] = PG_POS;   // the opening distance and P&G's tile centre
 const shots = () => {
   const t = T(), [lx, ly] = LEH_POS, [px, py] = PG_POS;
   return [
-    { a: t.s0, b: t.s0, cut: true, pos: W([px, py + 0.01, 1.5]), target: W([px, py, 0]), fov: 38 },
+    // the match (rev 2026-11-29): the vault's last frame is the rule's lit blue 5-inch line, a thin horizontal at y ≈ 740 of 1920, x ≈ 860;
+    // the board opens with P&G's blue LED underline on the same spot (right half, y ≈ 740) at 3.6 m, then drifts on as before
+    { a: t.s0, b: t.s0, cut: true, pos: W([PG_X - 0.116 * PG_D, PG_Y - 0.1025 - 0.0789 * PG_D, PG_D]), target: W([PG_X - 0.116 * PG_D, PG_Y - 0.1025 - 0.0789 * PG_D, 0]), fov: 38 },
     { a: t.s0 + 2, b: t.L + 6, pos: W([lx - 0.42, ly + 0.08, 3.1]), target: W([lx - 0.2, ly, 0]), fov: 37 },
     // the collapse: a slow creep in while it reddens, prints BANKRUPT 2008, dies and tips back
     { a: t.L - 2, b: t.it - 4, pos: W([lx - 0.36, ly + 0.06, 2.55]), target: W([lx - 0.06, ly - 0.02, 0]), fov: 36 },

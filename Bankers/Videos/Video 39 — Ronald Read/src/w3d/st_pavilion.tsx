@@ -16,6 +16,7 @@ import { WIN, wAt, wEndAt } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
 import { BrattSet, PavilionSign, SIGN, WING, PL } from "./d_bratt";
 import { O_BRATT, BRATT_LIGHT } from "./st_will";
+import { Backdrop } from "./d_backdrop";   // rev 2026-11-29: the campus, the town on its hillside and the ridge behind the wing
 import { BODY, FIGURE } from "./fonts3d";
 
 const T = () => {
@@ -73,6 +74,7 @@ const Scene = ({ f }) => {
   return (
     <group>
       <BrattSet era="pav" />
+      <Backdrop />
       <Plaque />
       <group position={[0, PL, 0]}><PavilionSign lit={lit} /></group>
       {/* the lit sign washes its band and the glass under it */}

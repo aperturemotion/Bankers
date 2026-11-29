@@ -73,6 +73,13 @@ const frondSnowTex = () => canvasTex("d_frond_snow", 512, 512, (c, w, h) => {
   }
 });
 
+// needles on a solid bough: fine dark strokes along it with lighter tips (a grain, not a card — no alpha)
+const needleGrainTex = () => { const t = canvasTex("d_needle_grain", 256, 256, (c, w, h) => {
+  c.fillStyle = "#8FA59C"; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { const x = rnd(i) * w, y = rnd(i + 1) * h, l = 5 + rnd(i + 2) * 9, a = (rnd(i + 3) - 0.5) * 1.4;
+    c.strokeStyle = rnd(i + 4) < 0.7 ? `rgba(20,36,30,${0.35 + rnd(i + 5) * 0.4})` : `rgba(210,228,220,${0.25 + rnd(i + 6) * 0.3})`; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+}); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 let TM = null;
 export const treeMats = () => {
   if (TM) return TM;
@@ -81,7 +88,8 @@ export const treeMats = () => {
     bark: new THREE.MeshStandardMaterial({ map: bark, color: "#FFFFFF", roughness: 0.95, metalness: 0, vertexColors: true }),
     needle: new THREE.MeshStandardMaterial({ map: frondTex(), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.88, vertexColors: true, envMapIntensity: 0.4 }),
     fsnow: new THREE.MeshStandardMaterial({ map: frondSnowTex(), alphaTest: 0.45, side: THREE.DoubleSide, color: "#FFFFFF", roughness: 0.8, vertexColors: true, envMapIntensity: 0.6 }),
-    tsnow: new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.82, vertexColors: true, envMapIntensity: 0.6 })
+    tsnow: new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.82, vertexColors: true, envMapIntensity: 0.6 }),
+    conif: new THREE.MeshStandardMaterial({ map: needleGrainTex(), color: "#FFFFFF", roughness: 0.9, vertexColors: true, envMapIntensity: 0.35, side: THREE.DoubleSide })
   };
   return TM;
 };
@@ -156,37 +164,81 @@ const frond = (m, at, d, len, wid, v, tint, snow) => {
   put("needle", new THREE.Matrix4().makeBasis(X, Z, Y.clone().negate()), wid * 0.45);          // the crossed plane: volume from the side
   if (snow) put("fsnow", B, wid * 0.92, 0.035);
 };
-export const addSpruce = (m, base, h = 8, seed = 1, o = {}) => {
-  const [bx, by, bz] = base, R0 = h * (0.21 + rnd(seed + 1) * 0.05), y0 = 0.5 + rnd(seed + 2) * 0.3;
-  const tints = ["#C9D6D0", "#B9C9C4", "#D4DED8"], tint = tints[Math.floor(rnd(seed + 3) * 3)];
-  limb(m, "bark", [bx, by - 0.05, bz], [bx, by + h * 0.97, bz], h * 0.017, "#6E625A");
-  const tiers = Math.round((h - y0) / 0.36);
-  for (let i = 0; i < tiers; i++) {
-    const u = i / tiers, y = by + y0 + u * (h - y0 - 0.25) + (rnd(seed * 7 + i) - 0.5) * 0.08;
-    const reach = R0 * Math.pow(1 - u, 0.92) + 0.18;
-    const nb = Math.max(4, Math.round(9 - u * 4 + rnd(seed + i * 3) * 2));
-    for (let j = 0; j < nb; j++) {
-      const yaw = (j / nb) * Math.PI * 2 + i * 0.77 + (rnd(seed + i * 31 + j) - 0.5) * 0.5;
-      const L = reach * (0.8 + rnd(seed + i * 17 + j) * 0.3);
-      const droop = -(0.18 + (1 - u) * 0.38) + (rnd(seed + i + j * 5) - 0.5) * 0.12;
-      const hor = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
-      const d1 = hor.clone().multiplyScalar(Math.cos(droop)).add(new THREE.Vector3(0, Math.sin(droop), 0)).normalize();
-      const up = (1 - u) * 0.18 + 0.04, d2 = hor.clone().multiplyScalar(Math.cos(droop + 0.3 + up)).add(new THREE.Vector3(0, Math.sin(droop * 0.4 + up), 0)).normalize();
-      const at = [bx + hor.x * 0.04, y, bz + hor.z * 0.04], L1 = L * 0.56, L2 = L * 0.5;
-      const mid = [at[0] + d1.x * L1, at[1] + d1.y * L1, at[2] + d1.z * L1];
-      const wid = Math.min(0.9, 0.36 + L * 0.32), v = rnd(seed + i * 13 + j) < 0.5;
-      const snow = o.snow !== false && rnd(seed * 3 + i * 7 + j) < 0.82;
-      frond(m, at, d1, L1 + 0.05, wid, v, tint, snow);
-      frond(m, mid, d2, L2, wid * 0.86, !v, tint, snow);
-      for (const sd of [-1, 1]) {   // side fronds from the branch's middle, splayed in its plane
-        const sdv = new THREE.Vector3(-hor.z, 0, hor.x).multiplyScalar(sd * 0.75);
-        const ds = d1.clone().add(sdv).normalize();
-        frond(m, mid, ds, L * 0.42, wid * 0.7, v, tint, snow && rnd(seed + i + j + sd) < 0.7);
-      }
+// ★ V39 rev (Timur 2026-11-29, 1:02: "Right now is just as one layer of like the leaves themselves, and the other is just basically brown
+//   stick"): the spruce read as a thin stick with a flat layer of frond cards (alpha-cut planes vanish edge-on and from below). It is now a
+//   SOLID conifer: a barked trunk with a root flare; 20–34 whorls of real 3-D boughs (each a tapered, flattened tube that leaves the trunk
+//   level, droops through its middle and turns its tip up — a volume from every angle, top, side and underneath); a shorter inner layer
+//   between the whorls so no daylight shows through to the trunk; snow lying on the UPPER side of most boughs (a thinner shell on their
+//   top, shorter than the bough); a leader at the top. Needles: a grain texture on the boughs (no alpha cards). Casts and receives.
+const _bP = new THREE.Vector3(), _bH = new THREE.Vector3(), _bS = new THREE.Vector3(), _bU = new THREE.Vector3(0, 1, 0);
+/** one bough as a closed tapered tube: from `at`, horizontal direction `hor`, length L, droop (m at the middle), tip lift, width w,
+ *  thickness t; top: true builds only the upper half-shell (the snow lying on it), lifted by `lift` */
+const boughGeo = (at, hor, L, droop, tipUp, w, t, { top = false, lift = 0, s0 = 0, s1 = 1, wob = 0, rise = 0 } = {}) => {
+  const NS = 6, NR = top ? 6 : 9;
+  const side = new THREE.Vector3(-hor.z, 0, hor.x);
+  const P = [], U = [], I = [];
+  for (let i = 0; i <= NS; i++) {
+    const s = s0 + (s1 - s0) * (i / NS);
+    const y = rise * L * s - droop * Math.sin(Math.PI * Math.min(1, s * 1.1)) * (1 - 0.3 * s) - droop * 0.35 * s + tipUp * Math.pow(Math.max(0, s - 0.6) / 0.4, 2);
+    const c = [at[0] + hor.x * L * s, at[1] + y + lift, at[2] + hor.z * L * s];
+    const taper = Math.pow(1 - s, 0.55) * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, 0.25 + s)));
+    const ww = w * (0.25 + 0.75 * taper) * (1 + wob * Math.sin(s * 9)), tt = t * (0.3 + 0.7 * (1 - s));
+    for (let j = 0; j <= NR; j++) {
+      const a = top ? Math.PI * (j / NR) : (j / NR) * Math.PI * 2;   // top: the upper half only (0..π, across the top)
+      const ca = Math.cos(a), sa = Math.sin(a);
+      P.push(c[0] + side.x * ca * ww, c[1] + sa * tt * (top ? 1 : (sa > 0 ? 1 : 0.8)), c[2] + side.z * ca * ww);
+      U.push(s * L * 2, j / NR);
     }
   }
-  // the leader at the top, a snow cap
-  frond(m, [bx, by + h * 0.9, bz], new THREE.Vector3(0.02, 1, 0.01), h * 0.12, 0.3, false, tint, false);
+  for (let i = 0; i < NS; i++) for (let j = 0; j < NR; j++) {
+    const a = i * (NR + 1) + j, b = a + NR + 1;
+    I.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
+  g.computeVertexNormals();
+  return g;
+};
+const _I4 = new THREE.Matrix4();
+export const addSpruce = (m, base, h = 8, seed = 1, o = {}) => {
+  const [bx, by, bz] = base, R0 = h * (0.24 + rnd(seed + 1) * 0.05), y0 = Math.min(0.55, h * 0.08) + rnd(seed + 2) * 0.15;
+  const greens = ["#3E5A52", "#36524A", "#46625A"], green = greens[Math.floor(rnd(seed + 3) * 3)], inner = "#22382F", snowC = "#EEF3FA";
+  // the trunk: root flare, a tapering stem to the top
+  const rt = Math.max(0.03, h * 0.022);
+  limb(m, "bark", [bx, by - 0.05, bz], [bx, by + 0.28, bz], rt * 1.7, "#6E625A");
+  limb(m, "bark", [bx, by + 0.2, bz], [bx, by + h * 0.84, bz], rt, "#6E625A");   // the stem stops inside the crown (no bare stick above it)
+  const whorls = Math.max(14, Math.round((h - y0) / (0.14 + h * 0.012)));
+  for (let i = 0; i < whorls; i++) {
+    const u = i / whorls, y = by + y0 + u * (h - y0 - 0.3) + (rnd(seed * 7 + i) - 0.5) * 0.05;
+    const reach = R0 * Math.pow(1 - u, 0.95) * (0.92 + rnd(seed + i * 5) * 0.16) + 0.12;
+    const nb = Math.max(5, Math.round(12 - u * 6 + rnd(seed + i * 3) * 3));
+    const ph = rnd(seed * 13 + i) * 6.28;
+    for (let j = 0; j < nb; j++) {
+      const yaw = ph + (j / nb) * Math.PI * 2 + (rnd(seed + i * 31 + j) - 0.5) * 0.35;
+      const L = reach * (0.82 + rnd(seed + i * 17 + j) * 0.3);
+      _bH.set(Math.cos(yaw), 0, Math.sin(yaw));
+      const rise = u > 0.5 ? (u - 0.5) * 1.5 : 0;   // the upper crown's boughs sweep up round the leader (a spire, not flat rings)
+      const droop = L * (0.16 + (1 - u) * 0.2) * (1 - Math.min(0.8, rise)), tipUp = L * (0.08 + u * 0.08);
+      const w = Math.max(0.07, L * 0.36), t = Math.max(0.04, L * 0.13);
+      const at = [bx + _bH.x * rt * 0.6, y, bz + _bH.z * rt * 0.6];
+      m.add("conif", boughGeo(at, _bH, L, droop, tipUp, w, t, { wob: 0.12, rise }), _I4, green, { });
+      // snow resting on its upper side (most boughs; less on the shaded, steep top)
+      if (o.snow !== false && rnd(seed * 3 + i * 7 + j) < 0.8) {
+        const sA = 0.12 + rnd(seed + i + j * 3) * 0.15, sB = 0.62 + rnd(seed + i * 2 + j) * 0.25;
+        m.add("tsnow", boughGeo(at, _bH, L, droop, tipUp, w * 0.78, t * 0.55, { top: true, lift: t * 0.55, s0: sA, s1: sB, rise }), _I4, snowC);
+      }
+    }
+    // the inner layer between whorls: short dark boughs, so the crown is full (no daylight through to the trunk)
+    if (u < 0.97) for (let j = 0; j < 6; j++) {
+      const yaw = ph + 0.5 + (j / 6) * Math.PI * 2; _bH.set(Math.cos(yaw), 0, Math.sin(yaw));
+      const L = reach * 0.55;
+      m.add("conif", boughGeo([bx, y + 0.09, bz], _bH, L, L * 0.2, 0, L * 0.45, L * 0.2), _I4, inner);
+    }
+  }
+  // the leader: a slim needled shoot rising out of the spire, with a tuft of short upswept boughs (never a bare rod)
+  limb(m, "conif", [bx, by + h * 0.86, bz], [bx + 0.01, by + h * 1.02, bz], Math.max(0.012, h * 0.006), green);
+  for (let k = 0; k < 2; k++) for (let j = 0; j < 5; j++) { const yaw = (j / 5) * Math.PI * 2 + seed + k; _bH.set(Math.cos(yaw), 0, Math.sin(yaw)); const L = Math.max(0.1, h * (0.05 - k * 0.015));
+    m.add("conif", boughGeo([bx, by + h * (0.9 + k * 0.05), bz], _bH, L, 0, 0, L * 0.4, L * 0.18, { rise: 1.2 }), _I4, green); }
   if (o.snow !== false) m.add("tsnow", G.mound ??= new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.Matrix4().compose(_p.set(bx, by - 0.02, bz), _q.identity(), _s.set(R0 * 0.9, 0.16, R0 * 0.9)), "#EEF3FA");
 };
 /** a set of trees, built once: list of { k: "maple" | "spruce", p: [x, y, z], h, seed } */
