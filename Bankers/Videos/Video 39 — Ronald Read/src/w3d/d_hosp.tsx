@@ -50,7 +50,7 @@ export const hRoom = (m, { xl, xr, d, ch, L, kind, seed, openL = false, openR = 
   const R = (k) => rnd(seed * 13.7 + k * 3.3);
   const cool = L === "rmC";
   const wallC = pick(cool ? ["#E2E8EC", "#DCE6E4", "#E6E9EE"] : ["#EDE6D8", "#E9E1CF", "#EFE9DE"], R(1)), sideC = cool ? "#D4DDE2" : "#E2D9C8";
-  m.box(L, [cx, -0.03, zc], [w, 0.06, dz], pick(["#B9B2A4", "#A9B7BC", "#C2B8A6"], R(2)));                // floor (sheet vinyl)
+  m.box(L, [cx, -0.02, zc], [w, 0.06, dz], pick(["#B9B2A4", "#A9B7BC", "#C2B8A6"], R(2)));                // floor (sheet vinyl; 1 cm over the concrete slab on the ground floor, 2026-11-29)
   m.box(L, [cx, ch + 0.03, zc], [w, 0.06, dz], "#F2F0EA");                                               // ceiling
   m.box(L, [cx, ch / 2, -d - 0.05], [w, ch, 0.1], wallC);                                                 // back wall
   if (!openL) m.box(L, [-xl + 0.05, ch / 2, zc], [0.1, ch, dz], sideC);
@@ -130,9 +130,9 @@ export const LD = 8.5, LW = 4.55, LH = 3.9;
 const wayQuad = (m, i, p, w, ry = 0) => m.quad("way", p, w, w / 8, "#FFFFFF", wayRect(i), { ry });
 export const hLobby = (m) => {
   const L = "rmW", z0 = -0.72, zc = (z0 - LD) / 2, dz = LD + z0;
-  m.box(L, [0, -0.02, zc], [2 * LW, 0.04, dz], "#D6D0C2");                                                  // terrazzo floor
-  for (let k = -4; k <= 4; k++) m.box(L, [k, 0.004, zc], [0.015, 0.008, dz], "#C6BFB1");                    // its divider strips (2026-11-29, Timur: the lobby floor glitched at 51 s — 1–2 mm over the floor z-fought; 8 mm now)
-  m.box(L, [0, 0.006, zc + 1.0], [3.0, 0.012, 1.6], "#5E6E82");                                             // an inset medallion (12 mm, clear of the strips)
+  m.box(L, [0, -0.01, zc], [2 * LW, 0.04, dz], "#D6D0C2");                                                  // terrazzo floor (2026-11-29, Timur: the lobby floor glitched at 51 s — its top sat ON the town's concrete slab top (y 0 = PL) and z-fought across the whole lobby; 1 cm above it now)
+  for (let k = -4; k <= 4; k++) m.box(L, [k, 0.014, zc], [0.015, 0.008, dz], "#C6BFB1");                    // its divider strips (2026-11-29, Timur: the lobby floor glitched at 51 s — 1–2 mm over the floor z-fought; 8 mm now)
+  m.box(L, [0, 0.016, zc + 1.0], [3.0, 0.012, 1.6], "#5E6E82");                                             // an inset medallion (12 mm, clear of the strips)
   m.box(L, [0, LH + 0.03, zc], [2 * LW, 0.06, dz], "#F2F0EA");
   for (let i = -1; i <= 1; i++) for (let k = 0; k < 4; k++) { const x = i * 2.6, z = -1.6 - k * 1.8; m.box(L, [x, LH - 0.06, z], [2.2, 0.12, 1.5], "#E6E2DA"); m.cyl("lamp", [x, LH - 0.13, z], 0.09, 0.01, "#FFF2DC", { seg: 10 }); }   // coffers and downlights
   for (const sd of [-1, 1]) {
