@@ -280,12 +280,16 @@ export const yarisBadgeTex = () => canvasTex("b_yaris_badge", 512, 128, (c, w, h
   const g = c.createLinearGradient(0, 20, 0, h - 20); g.addColorStop(0, "#FFFFFF"); g.addColorStop(0.5, "#AEB6C0"); g.addColorStop(1, "#E6EAF0");
   c.fillStyle = g; c.fillText("YARIS", w / 2, h / 2);
 });
-export const plateTex = () => canvasTex("b_vt_plate", 600, 300, (c, w, h) => {
-  c.fillStyle = "#1F5A3A"; c.beginPath(); c.roundRect(0, 0, w, h, 22); c.fill();
-  c.strokeStyle = "#F2F2EE"; c.lineWidth = 10; c.beginPath(); c.roundRect(12, 12, w - 24, h - 24, 16); c.stroke();
+// rev 2026-11-29 (Timur: "the license plate … Green Mountain State … the bottom is cut off"): a real 12 × 6 in Vermont plate in its real
+// layout — VERMONT across the top, the registration large in the middle (a generic placeholder, ABC 123: not a real registration claim),
+// GREEN MOUNTAIN STATE along the foot, all inside the white border with margin to spare; the two mounting holes in the top band
+export const plateTex = () => canvasTex("b_vt_plate_v2", 1200, 600, (c, w, h) => {
+  c.fillStyle = "#1E5A38"; c.beginPath(); c.roundRect(0, 0, w, h, 40); c.fill();
+  c.strokeStyle = "#F2F2EE"; c.lineWidth = 16; c.beginPath(); c.roundRect(22, 22, w - 44, h - 44, 30); c.stroke();
   c.fillStyle = "#F2F2EE"; c.textAlign = "center"; c.textBaseline = "middle";
-  c.font = F(800, 128); c.fillText("VERMONT", w / 2, 160, w - 60);   /* no invented plate number */
-  c.font = F(700, 30); c.fillText("GREEN MOUNTAIN STATE", w / 2, 258);
-  for (const x of [70, w - 70]) { c.fillStyle = "#8A9099"; c.beginPath(); c.arc(x, 50, 9, 0, 7); c.fill(); }
-  for (let i = 0; i < 2000; i++) { c.fillStyle = `rgba(40,40,30,${rnd(i) * 0.08})`; c.fillRect(rnd(i + 1) * w, rnd(i + 2) * h, 2, 2); }
+  c.font = F(800, 92); c.fillText("VERMONT", w / 2, 112, w - 360);
+  c.font = F(800, 250); c.fillText("ABC 123", w / 2, 318, w - 120);
+  c.font = F(700, 56); c.fillText("GREEN MOUNTAIN STATE", w / 2, 500, w - 160);
+  for (const x of [130, w - 130]) { c.fillStyle = "#0E2A1A"; c.beginPath(); c.ellipse(x, 108, 22, 14, 0, 0, 7); c.fill(); c.fillStyle = "#A9B0B8"; c.beginPath(); c.arc(x, 108, 11, 0, 7); c.fill(); }
+  for (let i = 0; i < 6000; i++) { c.fillStyle = `rgba(40,40,30,${rnd(i) * 0.07})`; c.fillRect(rnd(i + 1) * w, rnd(i + 2) * h, 3, 3); }
 });

@@ -21,7 +21,7 @@ import { diplomaTex, wallpaperTex, glareTex } from "./b_diploma";
 import { Mesher } from "./town_parts";
 import { Conifers, Maples } from "./e_trees";
 import { ShadeLayer, keyDir } from "./b_fakeshade";
-import { SIGNF } from "./b_pump";
+import { RuralMailbox, MBOX_H } from "./b_mailbox";
 
 export const FARM_O = [300, 0, 0];
 const A = (p) => [p[0] + FARM_O[0], p[1] + FARM_O[1], p[2] + FARM_O[2]];
@@ -418,44 +418,11 @@ export const Smoke = ({ f, at, n = 14, rise = 0.035, color = "#AFC0D6" }) => {
   );
 };
 
-// ── the rural mailbox (READ / DUMMERSTON, VT.): a galvanised tunnel box on a 4×4 post, hand-lettered in black on its lane side ────
-const mailTex = () => canvasTex("b_mailbox_v1", 1024, 330, (c, w, h) => {
-  // galvanised sheet: a cool grey with spangle, a little rust bloom along the bottom seam; lettering brushed on in black
-  c.fillStyle = "#9AA3AE"; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "230,236,244" : "60,66,76"},${0.04 + rnd(i + 1) * 0.08})`; c.beginPath(); c.ellipse(rnd(i + 2) * w, rnd(i + 3) * h, 6 + rnd(i + 4) * 22, 4 + rnd(i + 5) * 14, rnd(i) * 3, 0, 7); c.fill(); }
-  const g = c.createLinearGradient(0, h - 60, 0, h); g.addColorStop(0, "rgba(120,70,40,0)"); g.addColorStop(1, "rgba(120,70,40,0.35)"); c.fillStyle = g; c.fillRect(0, h - 60, w, 60);
-  c.fillStyle = "#14171B"; c.textAlign = "center"; c.textBaseline = "alphabetic";
-  c.font = `700 168px ${SIGNF}`; c.fillText("READ", w / 2, 190);
-  c.font = `600 64px ${SIGNF}`; c.fillText("DUMMERSTON, VT.", w / 2, 290);
-});
+// rev 2026-11-29 (Timur: "make the mailbox … more detailed and realistic, and also the snow on it"): the real T1 tunnel box is
+// b_mailbox.tsx; its arm's top stands so the box's crown keeps MB.top (the camera's framing and the hook's band match are unchanged)
 const Mailbox = () => {
-  const mats = useMemo(() => ({
-    galv: new THREE.MeshStandardMaterial({ color: "#9AA3AE", roughness: 0.42, metalness: 0.7 }),
-    side: new THREE.MeshStandardMaterial({ map: mailTex(), roughness: 0.45, metalness: 0.55 }),
-    post: new THREE.MeshStandardMaterial({ color: "#6A5E52", roughness: 0.95 }),
-    flag: new THREE.MeshStandardMaterial({ color: "#9E2B25", roughness: 0.6 }),
-    snow: new THREE.MeshStandardMaterial({ color: "#E6EEFA", roughness: 0.8 })
-  }), []);
-  const W2 = 0.09, HB = 0.15, L = 0.5, y0 = MB.top - 0.085 - HB, gy = hgt(MB.x, MB.z);
-  return (
-    <group position={[MB.x, gy, MB.z]} rotation-y={MB.ry}>
-      {/* the 4×4 post (leaning a hair), the arm the box sits on */}
-      <mesh position={[0, (y0 - 0.02) / 2 - 0.1, -0.05]} rotation-z={0.015} material={mats.post}><boxGeometry args={[0.09, y0 + 0.16, 0.09]} /></mesh>
-      <mesh position={[0, y0 - 0.03, 0]} material={mats.post}><boxGeometry args={[0.12, 0.05, 0.46]} /></mesh>
-      {/* the tunnel box: flat sides, a half-round top, the door at the lane end with its latch, the lettered side */}
-      <mesh position={[0, y0 + HB / 2, 0]} material={mats.galv}><boxGeometry args={[2 * W2, HB, L]} /></mesh>
-      <mesh position={[0, y0 + HB, 0]} rotation-x={Math.PI / 2} material={mats.galv}><cylinderGeometry args={[W2, W2, L, 24, 1, false, Math.PI / 2, Math.PI]} /></mesh>
-      <mesh position={[W2 + 0.0015, y0 + HB / 2 + 0.005, 0]} rotation-y={Math.PI / 2} material={mats.side}><planeGeometry args={[L * 0.94, HB * 0.97]} /></mesh>
-      <mesh position={[0, y0 + HB * 0.8, L / 2 + 0.006]} material={mats.galv}><boxGeometry args={[2 * W2 + 0.01, HB * 1.6 + 0.02, 0.012]} /></mesh>
-      <mesh position={[0, y0 + HB + 0.07, L / 2 + 0.016]} material={mats.post}><boxGeometry args={[0.03, 0.02, 0.02]} /></mesh>
-      {/* the red flag on the far side, down */}
-      <mesh position={[-W2 - 0.01, y0 + 0.07, -0.05]} material={mats.flag}><boxGeometry args={[0.008, 0.035, 0.26]} /></mesh>
-      <mesh position={[-W2 - 0.01, y0 + 0.07, -0.21]} material={mats.flag}><boxGeometry args={[0.008, 0.1, 0.07]} /></mesh>
-      {/* snow on the round top: a blanket following its curve, thicker along the crown */}
-      <mesh position={[0, y0 + HB + 0.004, 0]} rotation-x={Math.PI / 2} material={mats.snow}><cylinderGeometry args={[W2 + 0.005, W2 + 0.005, L - 0.03, 24, 1, false, Math.PI / 2 + 0.75, Math.PI - 1.5]} /></mesh>
-      <mesh position={[0, y0 + HB + W2 - 0.004, 0]} scale={[0.075, 0.03, (L - 0.04) / 2]} material={mats.snow}><sphereGeometry args={[1, 20, 12]} /></mesh>
-    </group>
-  );
+  const gy = hgt(MB.x, MB.z), postH = MB.top - MBOX_H - 0.006;
+  return <group position={[MB.x, gy, MB.z]} rotation-y={MB.ry}><RuralMailbox postH={postH} /></group>;
 };
 // the hand-placed contact shadows (b_fakeshade): where things meet the snow, leaning with the key (FARM_KEY)
 const buildFarmShade = (s) => {

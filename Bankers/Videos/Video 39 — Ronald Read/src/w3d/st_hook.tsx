@@ -57,7 +57,8 @@ const shots = () => {
 // the "Brattleboro, Vermont" / "Died 2014" tags, the ESTATE ≈ $8 MILLION counter and the HOW? chip are gone — the strap carries the figures.
 const Overlay = ({ f, P }) => {
   const k = spotAt(f), bin = P(BINW(0.55));
-  return k > 0.002 && !bin.behind ? (
+  // the vignette belongs to the hook only: off from the farm's cut (the station stays mounted a few frames past it)
+  return k > 0.002 && !bin.behind && f < WIN().hook.end ? (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, pointerEvents: "none",
       background: `radial-gradient(circle at ${bin.x}px ${bin.y}px, rgba(0,5,14,0) 0px, rgba(0,5,14,0) 240px, rgba(0,5,14,${(0.42 * k).toFixed(3)}) 560px, rgba(0,5,14,${(0.7 * k).toFixed(3)}) 1100px)` }} />
   ) : null;

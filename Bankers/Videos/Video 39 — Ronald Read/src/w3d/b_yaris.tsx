@@ -344,6 +344,19 @@ export const roofSnowGeo = () => {
 };
 let CAB = null;
 const cabin = () => CAB ??= buildCabin();
+// the hatch's lean below the glass (hatchX rises ≈ 8.4 cm per metre of height): badges and the plate lean with it
+const HATCH_TILT = Math.atan((hatchX(0.82) - hatchX(0.66)) / 0.16);
+// ★ the TOYOTA emblem (rev 2026-11-29): the outer horizontal ellipse, the inner horizontal ellipse along its top and the inner vertical
+//   ellipse forming the 'T' — three elliptical rings (a stroke between two ellipses), extruded with a rounded bevel so the chrome has
+//   depth. Proportions after the mark: outer 1.0 × 0.66 (stroke 0.07), inner horizontal 0.70 × 0.30 touching the outer's top inside,
+//   inner vertical 0.30 × 0.62 from the outer's bottom inside up to the horizontal one. Width 0.11 m (the Yaris rear badge).
+const toyotaEmblem = () => {
+  const ring = (cx, cy, a, b, t) => { const s = new THREE.Shape(); s.absellipse(cx, cy, a, b, 0, Math.PI * 2, false, 0); const hl = new THREE.Path(); hl.absellipse(cx, cy, a - t, b - t, 0, Math.PI * 2, true, 0); s.holes.push(hl); return s; };
+  const W = 0.11, k = W / 2;
+  const shapes = [ring(0, 0, k, k * 0.66, k * 0.075), ring(0, k * (0.66 - 0.075 - 0.3) + k * 0.0, k * 0.7, k * 0.3, k * 0.06), ring(0, -k * 0.03, k * 0.3, k * 0.555, k * 0.06)];
+  const g = new THREE.ExtrudeGeometry(shapes, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0016, bevelSize: 0.0012, bevelSegments: 3, curveSegments: 48 });
+  return g;
+};
 export const Yaris = ({ snow = 1 }) => {
   const body = useMemo(yarisBody, []);
   const roofSnow = useMemo(roofSnowGeo, []);
@@ -363,7 +376,8 @@ export const Yaris = ({ snow = 1 }) => {
     body: new THREE.MeshPhysicalMaterial({ color: "#959BA2", metalness: 0.55, roughness: 0.4, clearcoat: 0.45, clearcoatRoughness: 0.22 }),
     red: new THREE.MeshStandardMaterial({ color: "#5A0A10", roughness: 0.15, emissive: "#3A0005", emissiveIntensity: 0.08 })
   }), []);
-  const yP = 0.74, xP = hatchX(0.74);
+  const yP = 0.75, xP = hatchX(0.75);
+  const toyotaGeo = useMemo(toyotaEmblem, []);
   const xw = shieldX(1.06);   // the windshield's base line
   const rw = useMemo(() => {   // the rear wiper arm lying on the hatch glass, from its pivot up and to the left
     const x0 = hatchX(1.06), x1 = hatchX(1.3), d = new THREE.Vector3(x1 - x0, 0.24, 0).normalize();
@@ -431,9 +445,16 @@ export const Yaris = ({ snow = 1 }) => {
       <mesh position={rw.p2} quaternion={rw.q} material={mats.rubber}><boxGeometry args={[0.01, 0.32, 0.03]} /></mesh>
       {/* the rear: YARIS on the hatch (lower right), the plain chrome ellipse, the plate in its recess with its lamp */}
       <mesh position={[hatchX(0.92) - 0.012, 0.92, 0.3]} rotation-y={-Math.PI / 2} material={mats.badge}><planeGeometry args={[0.2, 0.05]} /></mesh>
-      <mesh position={[hatchX(0.95) - 0.012, 0.95, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[1, 0.68, 1]} material={mats.chrome}><torusGeometry args={[0.055, 0.008, 8, 32]} /></mesh>
-      <mesh position={[xP + 0.002, yP, 0]} rotation-y={-Math.PI / 2} material={mats.black}><boxGeometry args={[0.37, 0.175, 0.012]} /></mesh>
-      <mesh position={[xP - 0.006, yP, 0]} rotation-y={-Math.PI / 2} material={mats.plate}><planeGeometry args={[0.31, 0.155]} /></mesh>
+      {/* rev 2026-11-29 (Timur): the real TOYOTA emblem (three interlocking ellipses, raised chrome) where the plain ellipse was */}
+      <group position={[hatchX(0.95) - 0.004, 0.95, 0]} rotation-z={-HATCH_TILT}><mesh geometry={toyotaGeo} rotation-y={-Math.PI / 2} material={mats.chrome} /></group>
+      {/* rev 2026-11-29 (Timur: the plate's bottom line was cut off): the hatch leans back, so its skin below the plate's centre stood
+          proud of the old vertical plate and hid GREEN MOUNTAIN STATE — the recess and the plate now lean with the hatch and stand
+          clear of its skin over their whole height */}
+      <group position={[hatchX(yP) - 0.007, yP, 0]} rotation-z={-HATCH_TILT}>
+        <mesh position={[0.006, 0, 0]} rotation-y={-Math.PI / 2} material={mats.black}><boxGeometry args={[0.36, 0.185, 0.008]} /></mesh>
+        <mesh position={[-0.001, 0, 0]} rotation-y={-Math.PI / 2} material={mats.plate}><planeGeometry args={[0.305, 0.152]} /></mesh>
+        {[-1, 1].map((sd) => <mesh key={sd} position={[-0.003, 0.054, sd * 0.1]} rotation-z={Math.PI / 2} material={mats.chrome}><cylinderGeometry args={[0.006, 0.006, 0.004, 12]} /></mesh>)}
+      </group>
       <mesh position={[xP - 0.01, yP + 0.095, 0]} material={mats.black}><boxGeometry args={[0.03, 0.012, 0.12]} /></mesh>
       {/* the front: a plain chrome ellipse in the upper grille slot, the front plate on its bracket over the intake */}
       <mesh position={[1.888, 0.70, 0]} rotation={[0, Math.PI / 2, 0]} scale={[1, 0.68, 1]} material={mats.chrome}><torusGeometry args={[0.05, 0.007, 8, 32]} /></mesh>
