@@ -311,27 +311,34 @@ const contactTex = () => canvasTex("e_coat_contact2", 256, 320, (c, w, h) => {
   const g = c.createRadialGradient(0, 0, 2, 0, 0, w / 2); g.addColorStop(0, "rgba(0,0,0,0.42)"); g.addColorStop(0.55, "rgba(0,0,0,0.3)"); g.addColorStop(0.8, "rgba(0,0,0,0.1)"); g.addColorStop(1, "rgba(0,0,0,0)");
   c.fillStyle = g; c.beginPath(); c.arc(0, 0, w / 2, 0, 7); c.fill(); c.restore();
 });
-// ── (E, Timur 2026-11-27: "do the same thing for the hat") THE WATCH CAP on the third peg, hung like the coat: its folded rib-knit
-//   cuff hooked over the peg (the peg and its knob wholly INSIDE the cap, the cloth's top edge above them), the crown hanging down with
-//   gravity and resting against the clapboards 4 mm off them (contact shadow), a gathered crown, real thickness. PegRail frame: the
-//   board's face at z 0.022, the wall at z −0.001, the third peg at x 0.54 (its knob centre ≈ (0.54, 0.011, 0.109), radius 0.017).
-const CAP = { x: 0.54, top: 0.05, crown: -0.25 };
-const capW = (y) => { const t = (CAP.top - y) / (CAP.top - CAP.crown); return (0.03 + 0.068 * ss(0, 0.3, t) - 0.012 * ss(0.4, 0.75, t)) * Math.sqrt(Math.max(0, 1 - Math.pow(ss(0.6, 1.0, t), 2))) + 0.002; };
-const capBack = (y) => 0.038 - 0.034 * ss(-0.05, -0.1, y);   // clear of the board (face 0.022, foot −0.045), then resting 4 mm off the wall
-const capFront = (y) => y > -0.01 ? 0.146 : 0.146 - 0.06 * ss(-0.01, -0.08, y) - 0.03 * ss(-0.08, -0.2, y) - 0.02 * ss(-0.18, CAP.crown, y);
+// ── THE WATCH CAP on the third peg (rev 2026-11-29, Timur: "fix the hat … it's like basically upside down, and there's something coming
+//   out of the bottom of the hat, like a cone … realistic and detailed … actually hanging"). An EMPTY knit beanie hung the way a person
+//   hangs one: its opening hooked over the peg, the turned-up rib cuff on top tented over the peg's knob, the soft body collapsing
+//   flat under it (two layers of knit pressed together, ≈ 2 cm thick) and hanging straight down from the peg in soft folds, the
+//   stockinette crown ending in a flattened ROUND end (no gathering point, no pom, nothing below it), a little closer to the clapboards
+//   than the peg's tip; a soft contact shadow on the wall behind it. PegRail frame: the board's face at z 0.022, the wall at z −0.001,
+//   the third peg at x 0.54 (knob centre ≈ (0.54, 0.011, 0.109), radius 0.017).
+const CAP = { x: 0.54, top: 0.052, cuffFoot: -0.014, yc: -0.17, rc: 0.085 };   // the crown's round end: centre yc, radius rc (bottom −0.255)
+const CAP_BOT = CAP.yc - CAP.rc;
+// the flattened half-width: ≈ 10 cm across most of its length, rounding off at the crown (a semicircle in the wall's plane)
+const capW = (y) => { const base = 0.097 + 0.004 * ss(CAP.top, CAP.cuffFoot, y); if (y >= CAP.yc) return base; const q = (CAP.yc - y) / CAP.rc; return base * Math.sqrt(Math.max(0, 1 - q * q)) + 0.0015; };
+// back and front faces: tented over the peg at the top (back on the board's face, front over the knob), then collapsing to a flat
+// two-layer hang under the peg, nearer the wall at the crown
+const capBack = (y) => 0.027 + 0.008 * ss(-0.02, -0.1, y) - 0.006 * ss(-0.12, CAP_BOT, y);
+const capFront = (y) => 0.134 - 0.07 * ss(0.0, -0.09, y) - 0.012 * ss(-0.09, -0.2, y) - 0.012 * ss(-0.18, CAP_BOT, y);
 const capRing = (y, a, grow = 0) => {
-  const S = capBack(y) + 0.5 * (capFront(y) - capBack(y)), F = capFront(y) - S, B = S - capBack(y), c = Math.cos(a);
-  const t = (CAP.top - y) / (CAP.top - CAP.crown);
-  const sag = 0.006 * Math.sin(a * 5 + 1) * ss(0.25, 0.7, t) * Math.max(0, c);                     // soft folds down the front
-  const gather = 1 - 0.12 * ss(0.8, 1, t) * (0.5 + 0.5 * Math.sin(a * 7));                       // the crown gathered in pleats
-  const w = capW(y) * gather + grow;
-  return [CAP.x + Math.sin(a) * w * (c < 0 ? 1.06 : 1), y, S + c * ((c >= 0 ? F : B) + grow) + sag];
+  const S = 0.5 * (capBack(y) + capFront(y)), D = 0.5 * (capFront(y) - capBack(y)), sn = Math.sin(a), c = Math.cos(a);
+  const flat = 1 - ss(0.0, -0.07, y);                                         // round over the peg, flat pouch below
+  const ex = 0.35 + 0.65 * flat;                                              // superellipse: boxy flat sides once collapsed
+  const fold = (0.0045 * Math.sin(a * 3 + y * 55) + 0.003 * Math.sin(y * 90 + 1.3)) * ss(-0.03, -0.1, y) * Math.max(0, c);   // soft folds down the front
+  const w = capW(y) + grow;
+  return [CAP.x + Math.sign(sn) * Math.pow(Math.abs(sn), ex) * w, y + 0.004 * Math.cos(sn * 2.2) * ss(-0.05, -0.15, y), S + c * (D + grow) + fold];
 };
 const capLoft = (y0, y1, grow, NY = 40, NU = 48, close = false) => {
   const pos = [], uv = [], idx = [];
   for (let j = 0; j <= NY; j++) { const y = y0 + (y1 - y0) * (j / NY); for (let i = 0; i <= NU; i++) { const a = (i / NU) * Math.PI * 2; pos.push(...capRing(y, a, grow)); uv.push((i / NU) * 7, (CAP.top - y) * 22); } }
   for (let j = 0; j < NY; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + NU + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  if (close) { const c0 = pos.length / 3; const yb = y1; pos.push(CAP.x, yb - 0.004, capBack(yb) + 0.5 * (capFront(yb) - capBack(yb))); uv.push(0.5, 0.5); for (let i = 0; i < NU; i++) { const a = NY * (NU + 1) + i; idx.push(a, c0, a + 1); } }
+  if (close) { const c0 = pos.length / 3; const yb = y1; pos.push(CAP.x, yb - 0.0008, 0.5 * (capBack(yb) + capFront(yb))); uv.push(0.5, 0.5); for (let i = 0; i < NU; i++) { const a = NY * (NU + 1) + i; idx.push(a, c0, a + 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 };
@@ -352,15 +359,15 @@ const knitDraw = (rib, bump) => (c, w, h) => {
 const knitTex = (rib, bump) => { const t = canvasTex(`e_knit2_${rib ? "rib" : "st"}${bump ? "B" : ""}`, 256, 256, knitDraw(rib, bump)); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (bump) t.colorSpace = THREE.NoColorSpace; return t; };
 const WatchCap = () => {
   const g = useMemo(() => {
-    const body = capLoft(CAP.top - 0.005, CAP.crown, 0, 50, 48, true);
-    const cuff = capLoft(CAP.top, -0.035, 0.007, 16, 48);
-    const lip = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 48 }, (_, i) => new THREE.Vector3(...capRing(-0.035, (i / 48) * Math.PI * 2, 0.008))), true), 96, 0.0055, 8, true);
-    const top = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 48 }, (_, i) => new THREE.Vector3(...capRing(CAP.top, (i / 48) * Math.PI * 2, 0.004))), true), 96, 0.006, 8, true);
-    return { body, cuff, lip, top };
+    const body = capLoft(CAP.cuffFoot + 0.004, CAP_BOT + 0.0015, 0, 64, 56, true);
+    const cuff = capLoft(CAP.top, CAP.cuffFoot, 0.0065, 18, 56);
+    // the cuff's turned-up fold along its foot, and the rolled top edge round the opening (the peg goes in under it)
+    const ringTube = (y, grow, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 56 }, (_, i) => new THREE.Vector3(...capRing(y, (i / 56) * Math.PI * 2, grow))), true), 112, r, 8, true);
+    return { body, cuff, lip: ringTube(CAP.cuffFoot, 0.0075, 0.0055), top: ringTube(CAP.top, 0.004, 0.0058) };
   }, []);
   const m = useMemo(() => {
     const wool = (rib) => new THREE.MeshPhysicalMaterial({ map: knitTex(rib, false), bumpMap: knitTex(rib, true), bumpScale: 1.4, roughness: 0.96, sheen: 0.8, sheenRoughness: 0.8, sheenColor: new THREE.Color("#9AAAC4"), side: THREE.DoubleSide });
-    return { st: wool(false), rib: wool(true), pom: new THREE.MeshPhysicalMaterial({ map: knitTex(false, false), bumpMap: knitTex(true, true), bumpScale: 3, roughness: 1, sheen: 1, sheenColor: new THREE.Color("#B8C4D8"), color: "#D8DCE4" }), shadow: new THREE.MeshBasicMaterial({ map: contactTex(), transparent: true, depthWrite: false, color: "#000000" }) };
+    return { st: wool(false), rib: wool(true), shadow: new THREE.MeshBasicMaterial({ map: contactTex(), transparent: true, depthWrite: false, color: "#000000", opacity: 0.8 }) };
   }, []);
   return (
     <group>
@@ -368,9 +375,7 @@ const WatchCap = () => {
       <mesh geometry={g.cuff} material={m.rib} castShadow receiveShadow />
       <mesh geometry={g.lip} material={m.rib} castShadow />
       <mesh geometry={g.top} material={m.rib} castShadow />
-      {/* the pom on the crown: a fluffy ball of yarn */}
-      <mesh position={[CAP.x, CAP.crown - 0.02, capBack(CAP.crown) + 0.5 * (capFront(CAP.crown) - capBack(CAP.crown)) + 0.014]} material={m.pom} castShadow><icosahedronGeometry args={[0.032, 3]} /></mesh>
-      <mesh position={[CAP.x, -0.1, 0.0015]} renderOrder={2} material={m.shadow}><planeGeometry args={[0.32, 0.38]} /></mesh>
+      <mesh position={[CAP.x + 0.012, -0.11, 0.0015]} renderOrder={2} material={m.shadow}><planeGeometry args={[0.27, 0.36]} /></mesh>
     </group>
   );
 };

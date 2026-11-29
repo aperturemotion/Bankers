@@ -9,9 +9,9 @@
 //        YARIS badge, the chrome ellipse, the VERMONT plate ("He drove a second-hand Toyota Yaris,").
 //   594→650  one slow pull back, rising and arcing right: the whole car in the plowed driveway, the house behind it.
 //   636→712  one glide right and in along the house onto the jacket on its peg ("held his coat together") → the pin on "pin,".
-//   716→778  one glide out and right onto the woodpile stacked under the kitchen window, the chopping block and the axe ("chopped
-//            his own firewood"), then (774→816, "into his nineties.") one slow push up into the lit kitchen window until its warm light
-//            fills the frame at 814: the match cut to the warm close-up under Friendly's pendant (diner). Every move overlaps the last.
+//   716→786  one glide out and right onto the chopping block with the axe and the wood stacked under the shed's eave ("chopped his
+//            own firewood"), a creep on through "into his nineties.", then one slow push down onto the block's end grain until the rings
+//            fill the frame at 814: the match cut to the diner's maple laminate table (wood grain to wood grain). Every move overlaps.
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Sky, Glow, rnd, canvasTex } from "./kit";
@@ -40,12 +40,13 @@ const DOOR_X = -0.35, PORCH = { x0: -1.55, x1: 1.45, z1: 0.25, y: 0.5 };
 const RAIL = { x: 0.64, y: 2.13 };                 // the peg rail; the jacket hangs from its first peg
 export const PIN_W = [RAIL.x, RAIL.y - 0.01 + PIN_Y, FRONT_Z + 0.026 + frontZ(0, PIN_Y) + 0.006];
 const CAR = { x: -5.7, z: 0.9 };   // rev STYLE: 0.7 m nearer the house (the glide to the jacket is shorter, so slower)
-const SHED = { x: 7.4, z: -4.4, w: 4.6, d: 3.6 };   // rev STYLE: 0.6 m nearer the house (a shorter glide from the jacket)
-// rev STYLE (integrator, yard → diner): the winter's wood is stacked against the HOUSE's front wall right of the porch, under the lit
-// kitchen window (front, x 2.4, now atlas cell 3), so the camera ends the station pushing from the pile up into that warm window
-const PILE = { x0: 1.75, L: 2.5, H: 1.0, z: FRONT_Z + 0.86 };   // the pile's front face (two rows deep against the clapboards)
-const BLOCK = [3.15, 0, 1.15];
-const WIN_R = [2.4, 1.92, FRONT_Z];   // the lit kitchen window over the pile (centre of the glass; y checked on a still)
+// rev 2026-11-29 (Timur: "fix it to like the visuals from the last part when the firewood was under like a wooden roof … the camera was
+// facing the hammer and the wood"): the wood is back against the SHED's front wall under its tin eave, the block and the axe in front
+// rev 2026-11-29b (coordinator: keep a subject in view from the coat to the wood): the shed now stands in the yard just right of
+// and in front of the porch (its back 0.2 m clear of the house's front, its gable hiding the front-right window), so the move from the pin to the wood never pans along the wall
+const SHED = { x: 4.45, z: 0.5, w: 4.6, d: 3.6 };
+const PILE = { x0: SHED.x - 2.25, L: 4.6, H: 1.5, z: SHED.z + SHED.d / 2 + 0.86 };   // the pile's front face; it stands against the shed's front wall, under the eave
+const BLOCK = [SHED.x - 1.1, 0, SHED.z + SHED.d / 2 + 0.86 + 2.29];
 
 const buildYard = (m) => {
   // his house: a small 1½-storey Cape, painted clapboard (pale grey-blue), white trim, black shutters, an asphalt-shingle roof under snow
@@ -55,7 +56,7 @@ const buildYard = (m) => {
     chimney: [2.2, -0.4],
     win: [
       { f: "front", x: -2.6, y: 1.25, ww: 0.85, wh: 1.35, cell: 5, shutters: "#1E2530" },
-      { f: "front", x: 2.4, y: 1.25, ww: 0.85, wh: 1.35, cell: 3, shutters: "#1E2530" },
+      { f: "front", x: 2.4, y: 1.25, ww: 0.85, wh: 1.35, cell: 4, shutters: "#1E2530" },
       { f: "left", x: -1.4, y: 1.25, ww: 0.85, wh: 1.35, cell: 4 },
       { f: "left", x: 1.4, y: 1.25, ww: 0.85, wh: 1.35, cell: 5 },
       { f: "left", x: 0, y: 4.0, ww: 0.75, wh: 1.0, cell: 1 },
@@ -178,14 +179,13 @@ const Yard = ({ f }) => {
       <mesh position={[CAR.x, 0.01, 4.5]} rotation-x={-Math.PI / 2} material={mats.drive} receiveShadow><planeGeometry args={[3.4, 22]} /></mesh>
       {/* trodden paths: porch steps → driveway, porch → woodpile */}
       <mesh position={[(DOOR_X + CAR.x) / 2 + 0.4, 0.02, 1.3]} rotation-x={-Math.PI / 2} rotation-z={Math.PI / 2 - 0.08} material={mats.path}><planeGeometry args={[1.0, 5.2]} /></mesh>
-      <mesh position={[4.0, 0.02, 1.0]} rotation-x={-Math.PI / 2} rotation-z={Math.PI / 2 + 0.12} material={mats.path}><planeGeometry args={[1.1, 5.8]} /></mesh>
       {/* the car, nose in toward the house's corner */}
       <group position={[CAR.x, 0, CAR.z]} rotation-y={Math.PI / 2 + 0.06}><Yaris /></group>
       {/* the jacket on its peg rail */}
       <group position={[RAIL.x, RAIL.y, FRONT_Z + 0.001]}><PegRail /></group>
       <pointLight position={[DOOR_X - 0.75, 2.36, FRONT_Z + 0.35]} color="#FFC890" intensity={1.6} distance={4.5} decay={1.5} />
       {/* the woodpile against the shed, the dark gaps behind it, the block, the axe, chips */}
-      <mesh position={[PILE.x0 + PILE.L / 2, PILE.H / 2, FRONT_Z + 0.012]} material={mats.back}><planeGeometry args={[PILE.L, PILE.H]} /></mesh>
+      <mesh position={[PILE.x0 + PILE.L / 2, PILE.H / 2, SHED.z + SHED.d / 2 + 0.01]} material={mats.back}><planeGeometry args={[PILE.L, PILE.H]} /></mesh>
       <Splits pieces={pile} seedTex={1} />
       <Splits pieces={loose} seedTex={5} />
       <ChoppingBlock position={BLOCK} ry={2.25} />
@@ -223,16 +223,23 @@ const shots = () => {
     // the match cut: square on the hatch, close — YARIS, the chrome ellipse, the VERMONT plate
     { a: t.start, b: t.start, cut: true, pos: A([HATCH[0] + 0.2, HATCH[1] + 0.3, HATCH[2] + 1.95]), target: A(HATCH), fov: 30 },
     // one slow pull back, rising and arcing right: the car in its plowed driveway, the house behind ("…Toyota Yaris,")
-    { a: t.start, b: t.yaris + 10, pos: A([-1.5, 2.0, 7.0]), target: A([CAR.x + 0.1, 0.8, CAR.z + 0.5]), fov: 34 },
-    // one glide right and in along the house onto the jacket on its peg; settles on the pin on "pin,"
-    { a: t.yaris - 10, b: t.pin + 2, pos: A([pin[0] + 0.0, pin[1] + 0.2, FRONT_Z + 3.7]), target: A([pin[0] - 0.01, pin[1] + 0.07, pin[2]]), fov: 29 },
-    // creeping on the pin
-    { a: t.pin - 8, b: t.pin + 20, pos: A([pin[0] + 0.1, pin[1] + 0.18, FRONT_Z + 3.45]), target: A([pin[0] + 0.03, pin[1] + 0.06, pin[2]]), fov: 28 },
-    // one glide out and right onto the woodpile under the kitchen window, the block and the axe ("chopped his own firewood")
-    { a: t.pin + 6, b: t.nineties - 10, pos: A([1.75, 1.8, 4.7]), target: A([3.0, 0.8, -0.5]), fov: 38 },
-    // one slow push up into the lit kitchen window: its warm light fills the frame at 814 (the match cut to the diner's pendant)
-    { a: t.nineties - 22, b: t.end + 2, pos: A([WIN_R[0], WIN_R[1] + 0.06, FRONT_Z + 1.85]), target: A(WIN_R), fov: 32 },
-    { a: t.end - 4, b: t.end + 14, pos: A([WIN_R[0], WIN_R[1] + 0.05, FRONT_Z + 1.55]), target: A(WIN_R), fov: 31 }
+    { a: t.start, b: t.yaris - 4, pos: A([-0.7, 2.05, 6.9]), target: A([CAR.x + 0.1, 0.8, CAR.z + 0.5]), fov: 34 },
+    // rev 2026-11-29b (coordinator: every word on its subject): one glide right and in that LANDS on the coat on its peg by "coat"
+    { a: t.yaris - 16, b: t.held + 10, pos: A([pin[0] + 0.12, pin[1] + 0.3, FRONT_Z + 4.2]), target: A([pin[0] + 0.12, pin[1] + 0.12, pin[2]]), fov: 32 },
+    // a slow creep in on the safety pin holding the coat shut ("pin,"), the knit hat on the next peg in frame beside it
+    { a: t.pin - 26, b: t.pin + 18, pos: A([pin[0] + 0.2, pin[1] + 0.16, FRONT_Z + 3.3]), target: A([pin[0] + 0.2, pin[1] + 0.05, pin[2]]), fov: 30 },
+    // one pull back and up off the porch: the coat and hat stay in the left of the frame while the woodshed's gable and the wood
+    // stacked under its eave come in on the right ("and chopped …")
+    { a: t.pin + 4, b: t.pin + 24, pos: A([0.95, 2.45, 5.2]), target: A([0.95, 1.75, -1.5]), fov: 40 },
+    { a: t.pin + 14, b: t.chopped + 12, pos: A([2.0, 2.8, 10.0]), target: A([2.6, 1.0, 0.5]), fov: 44 },
+    // settling onto the chopping block with the axe in it and the wood stacked under the shed's tin eave — on "firewood"
+    { a: t.chopped + 2, b: t.firewood + 18, pos: A([BLOCK[0] - 1.6, 1.8, BLOCK[2] + 4.35]), target: A([BLOCK[0] + 0.3, 0.72, BLOCK[2] - 1.35]), fov: 38 },
+    // a slow creep in on the block and the pile ("into his nineties")
+    { a: t.firewood + 14, b: t.nineties + 6, pos: A([BLOCK[0] - 1.05, 1.66, BLOCK[2] + 3.55]), target: A([BLOCK[0] + 0.2, 0.66, BLOCK[2] - 1.05]), fov: 37 },
+    // and one slow push down onto the block's pale end grain beside the axe until the rings fill the frame at 814: wood grain to the
+    // diner's maple laminate table under the pendant (C's first shot) — no window, nothing that reverses
+    { a: t.nineties - 12, b: t.end + 2, pos: A([BLOCK[0] + 0.24, 1.16, BLOCK[2] + 0.3]), target: A([BLOCK[0] + 0.13, 0.46, BLOCK[2] - 0.07]), fov: 27 },
+    { a: t.end - 4, b: t.end + 14, pos: A([BLOCK[0] + 0.235, 1.11, BLOCK[2] + 0.27]), target: A([BLOCK[0] + 0.13, 0.46, BLOCK[2] - 0.07]), fov: 26 }
   ];
 };
 // rev STYLE: no 2-D labels; nothing visibly acts here, so no sound (rules 14–18)

@@ -10,7 +10,7 @@ import { canvasTex, rnd } from "./kit";
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 // ── textures ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** end grain: growth rings round the pith at the centre, radial checks, a bark rim at the outer radius (0.5 of the texture) */
-export const endGrainTex = (seed = 1, hue = 32) => canvasTex("b_endgrain" + seed, 512, 512, (c, w, h) => {
+export const endGrainTex = (seed = 1, hue = 32, size = 512) => canvasTex("b_endgrain" + seed + (size === 512 ? "" : "_" + size), size, size, (c, w, h) => {
   const cx = w / 2 + (rnd(seed) - 0.5) * 20, cy = h / 2 + (rnd(seed + 1) - 0.5) * 20;
   c.fillStyle = `hsl(${hue},38%,62%)`; c.fillRect(0, 0, w, h);
   for (let r = 4; r < w * 0.48; r += 3 + rnd(r + seed) * 5) {
@@ -45,10 +45,18 @@ const barkTex = (light = false) => { const t = canvasTex(light ? "e_bark_split" 
   for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(130,140,110,${0.15 + rnd(i) * 0.2})`; c.beginPath(); c.arc(rnd(i * 3) * w, rnd(i * 5) * h, 4 + rnd(i) * 12, 0, 7); c.fill(); }   // lichen
 }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 /** the block's top: end grain worn by years of splitting — axe cuts across it */
-const blockTopTex = () => canvasTex("b_blocktop", 512, 512, (c, w, h) => {
-  const img = endGrainTex(77, 30).image; c.drawImage(img, 0, 0, w, h);
-  c.fillStyle = "rgba(60,50,40,0.25)"; c.beginPath(); c.arc(w / 2, h / 2, w * 0.44, 0, 7); c.fill();
-  for (let k = 0; k < 70; k++) { const a = rnd(k) * Math.PI, x = w / 2 + (rnd(k + 1) - 0.5) * w * 0.6, y = h / 2 + (rnd(k + 2) - 0.5) * h * 0.6, L = 30 + rnd(k + 3) * 90; c.strokeStyle = `rgba(${rnd(k + 4) < 0.5 ? "40,28,16" : "230,210,170"},${0.35 + rnd(k + 5) * 0.4})`; c.lineWidth = 2 + rnd(k + 6) * 2; c.beginPath(); c.moveTo(x - Math.cos(a) * L / 2, y - Math.sin(a) * L / 2); c.lineTo(x + Math.cos(a) * L / 2, y + Math.sin(a) * L / 2); c.stroke(); }
+const blockTopTex = () => canvasTex("b_blocktop2", 1024, 1024, (c, w, h) => {
+  // (Timur 2026-11-29 pass) the camera pushes onto this face until it fills the frame: drawn at 1024, and the axe marks are a FEW real
+  // cuts — short tapered slits in two or three working directions with a pale bruised lip — not dozens of random strokes (rule 9)
+  c.drawImage(endGrainTex(77, 30, 1024).image, 0, 0, w, h);
+  c.fillStyle = "rgba(60,50,40,0.18)"; c.beginPath(); c.arc(w / 2, h / 2, w * 0.44, 0, 7); c.fill();
+  const dirs = [0.35, 0.5, 2.1];
+  for (let k = 0; k < 13; k++) {
+    const a = dirs[k % 3] + (rnd(k + 9) - 0.5) * 0.25, x = w / 2 + (rnd(k + 1) - 0.5) * w * 0.5, y = h / 2 + (rnd(k + 2) - 0.5) * h * 0.5, L = 60 + rnd(k + 3) * 110;
+    const dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx, x0 = x - dx * L / 2, y0 = y - dy * L / 2, x1 = x + dx * L / 2, y1 = y + dy * L / 2, t = 2 + rnd(k + 6) * 2.5;
+    c.fillStyle = "rgba(42,28,16,0.55)"; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x + nx * t, y + ny * t); c.lineTo(x1, y1); c.lineTo(x - nx * t * 0.6, y - ny * t * 0.6); c.closePath(); c.fill();
+    c.strokeStyle = "rgba(235,215,180,0.28)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0 + nx * 1.5, y0 + ny * 1.5); c.lineTo(x + nx * (t + 2), y + ny * (t + 2)); c.lineTo(x1 + nx * 1.5, y1 + ny * 1.5); c.stroke();
+  }
 });
 // ── the splits: cross-sections extruded 0.4 m (along z); caps carry the end grain, the shape is in "log" coordinates (pith at 0) ──
 //   (E) built by hand so each face gets its own material: the END GRAIN on the caps, BARK only on the round outer faces (the log's
