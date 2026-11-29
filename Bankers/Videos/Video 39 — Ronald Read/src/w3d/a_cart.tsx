@@ -13,7 +13,8 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Mesher, Lm } from "./town_parts";
 import { Glow, rnd, clamp01 } from "./kit";
-import { labelTex, labelCell, wetTex, miscTex, miscCell, linerTex, certTopTex, certTex2, rep, bandTex, bandEndTex, BAND_ROWS } from "./a_tex";
+import { labelTex, labelCell, wetTex, miscTex, miscCell, linerTex, certTopTex, certTex2, rep, lin, bandTex, bandEndTex, BAND_ROWS, shellTex, shellRoughTex, binMarkTex } from "./a_tex";
+import * as BINX from "./a_bin";
 
 // ── geometry helpers (cached, unit-sized) ────────────────────────────────────────────────────────────────────────────────
 const GC = {};
@@ -226,37 +227,14 @@ const buildCart = (m) => {
   m.pop();
 };
 
-// ── the bin: a moulded round container (a tapered wall with ribs, the rim lip, handles), the liner, the certificate stack ─────
-const binShellGeo = () => GC.binShell ??= (() => {
-  const { h, rTop, rBot } = BIN, t = 0.008;
-  const g = new THREE.LatheGeometry([[0.0001, 0], [rBot - 0.02, 0], [rBot, 0.015], [rTop, h - 0.035], [rTop + 0.018, h - 0.03], [rTop + 0.022, h - 0.008], [rTop + 0.006, h], [rTop - t, h - 0.008], [rTop - t, h - 0.05], [rBot - t, 0.02], [0.0001, 0.012]].map(([r, y]) => new THREE.Vector2(r, y)), 40);
-  g.computeVertexNormals(); return g;
-})();
-const binRibsGeo = () => GC.binRibs ??= (() => {
-  const parts = [];
-  for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + Math.PI / 4; const b = new THREE.BoxGeometry(0.028, BIN.h - 0.12, 0.016); b.translate(0, BIN.h / 2 - 0.02, (BIN.rTop + BIN.rBot) / 2 + 0.004); b.rotateY(a); parts.push(b); }
-  for (const s of [-1, 1]) { const b = new THREE.BoxGeometry(0.1, 0.03, 0.04); b.translate(0, BIN.h - 0.055, BIN.rTop + 0.02); b.rotateY(s > 0 ? Math.PI / 2 : -Math.PI / 2); parts.push(b); }
-  const out = mergeSimple(parts); return out;
-})();
-const mergeSimple = (geos) => {
-  const P = [], N = [], U = [], I = []; let base = 0;
-  for (const g of geos) { const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); U.push(u.getX(i), u.getY(i)); } for (let i = 0; i < g.index.count; i++) I.push(base + g.index.getX(i)); base += p.count; }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
-};
-// the liner: inside the wall from the bottom to the rim, then folded over the lip and down the outside, crinkled
-const linerGeo = () => GC.liner ??= (() => {
-  const { h, rTop, rBot } = BIN;
-  const g = new THREE.LatheGeometry([[0.0001, 0.02], [rBot - 0.012, 0.022], [rTop - 0.012, h - 0.02], [rTop - 0.006, h + 0.004], [rTop + 0.024, h + 0.008], [rTop + 0.03, h - 0.03], [rTop + 0.028, h - 0.095]].map(([r, y]) => new THREE.Vector2(r, y)), 48, 0, Math.PI * 2);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z), a = Math.atan2(z, x);
-    if (r < rTop - 0.003 || y > h + 0.002) continue;
-    const k = 0.006 + 0.012 * clamp01((h - y) / 0.09);
-    const d = k * (Math.sin(a * 9 + 1.3) * 0.6 + Math.sin(a * 23 + 0.4) * 0.4) + (y < h - 0.07 ? -0.006 * (1 + Math.sin(a * 5)) : 0);
-    p.setXYZ(i, x * (1 + d / r), y - (y < h - 0.06 ? 0.012 * (0.5 + 0.5 * Math.sin(a * 7 + 2)) : 0), z * (1 + d / r));
-  }
-  g.computeVertexNormals(); return g;
-})();
+// ── the bin: a commercial round container (a_bin.ts: the revolved moulding with its venting channels, ribs, foot and rolled rim; the two
+//    moulded handles with their grip recesses; the black bag as one deformed sheet with its gathered, knotted corner) ─────────────
+const binShellGeo = () => GC.binShell2 ??= BINX.binShellGeo(BIN);
+const binRibsGeo = () => GC.binHandles ??= BINX.binHandlesGeo(BIN);   // (the handles: kept under the old name, the x-ray treats them as before)
+const linerGeo = () => GC.liner2 ??= BINX.binLinerGeo(BIN);
+const knotGeo = () => GC.knot ??= BINX.binKnotGeo(BIN);
+const markGeo = () => GC.binMark ??= (() => { const D = BINX.binDims(BIN); return new THREE.CylinderGeometry(D.Rw(0.205) + 0.0016, D.Rw(0.105) + 0.0016, 0.1, 24, 1, true, Math.PI / 2 - 0.3, 0.6).translate(0, 0.155, 0); })();
+const mergeSimple = BINX.mergeGeos;
 const rimShader = () => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   uniforms: { k: { value: 0 }, col: { value: new THREE.Color("#E6F1FF") } },
@@ -314,9 +292,10 @@ export const JanitorCart = ({ xray = 0, flash = 0, glow = 0, leak = 0, fig = 0 }
   const body = useMemo(() => { const m = new Mesher(); buildCart(m); return m.build(cartMats()); }, []);
   const stack = useMemo(() => { const m = new Mesher(); buildStack(m); return m.build(stackMats()); }, []);
   const B = useMemo(() => ({
-    shell: new THREE.MeshStandardMaterial({ color: "#6B727B", roughness: 0.55, metalness: 0.02, envMapIntensity: 0.5 }),
-    ribs: new THREE.MeshStandardMaterial({ color: "#626970", roughness: 0.6, metalness: 0.02 }),
-    liner: new THREE.MeshStandardMaterial({ color: "#FFFFFF", map: rep(linerTex(), 3, 1), roughness: 0.3, metalness: 0.1, envMapIntensity: 1.1, side: THREE.DoubleSide }),
+    shell: new THREE.MeshStandardMaterial({ color: "#6B727B", map: shellTex(), roughnessMap: lin(shellRoughTex()), roughness: 0.62, metalness: 0.0, envMapIntensity: 0.5 }),
+    ribs: new THREE.MeshStandardMaterial({ color: "#6B727B", vertexColors: true, roughness: 0.6, metalness: 0.0, envMapIntensity: 0.5 }),
+    liner: new THREE.MeshStandardMaterial({ color: "#131924", roughnessMap: lin(rep(linerTex(), 2, 1)), roughness: 0.62, metalness: 0.0, envMapIntensity: 1.25, side: THREE.DoubleSide }),
+    mark: new THREE.MeshStandardMaterial({ color: "#FFFFFF", map: binMarkTex(), transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     rim: rimShader(), rim2: rimShader(),
     ring: new THREE.MeshBasicMaterial({ color: "#EAF4FF", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })
   }), []);
@@ -325,7 +304,8 @@ export const JanitorCart = ({ xray = 0, flash = 0, glow = 0, leak = 0, fig = 0 }
   const glass = x > 0.001;
   B.shell.transparent = glass; B.ribs.transparent = glass;
   B.shell.opacity = 1 - 0.9 * x; B.ribs.opacity = 1 - 0.9 * x;
-  B.shell.color.set("#6B727B").lerp(new THREE.Color("#BFD8F6"), x); B.shell.roughness = 0.55 - 0.5 * x; B.shell.envMapIntensity = 0.5 + 1.3 * x;
+  B.shell.color.set("#6B727B").lerp(new THREE.Color("#BFD8F6"), x); B.ribs.color.copy(B.shell.color); B.shell.roughness = 0.62 - 0.57 * x;
+  B.mark.opacity = 1 - x; B.mark.visible = x < 0.995; B.shell.envMapIntensity = 0.5 + 1.3 * x;
   B.shell.emissive.set("#3F7CC4"); B.shell.emissiveIntensity = 0.04 * x + 0.5 * flash;
   B.shell.depthWrite = !glass; B.ribs.depthWrite = !glass; B.shell.side = glass ? THREE.DoubleSide : THREE.FrontSide;
   B.liner.transparent = glass; B.liner.opacity = 1 - x; B.liner.depthWrite = !glass; B.liner.visible = x < 0.995;
@@ -341,8 +321,10 @@ export const JanitorCart = ({ xray = 0, flash = 0, glow = 0, leak = 0, fig = 0 }
         <mesh geometry={binShellGeo()} material={B.shell} castShadow={cast} receiveShadow renderOrder={glass ? 4 : 0} />
         <mesh geometry={binRibsGeo()} material={B.ribs} castShadow={cast} renderOrder={glass ? 4 : 0} />
         <mesh geometry={linerGeo()} material={B.liner} castShadow={cast} receiveShadow renderOrder={glass ? 3 : 0} />
+        <mesh geometry={knotGeo()} material={B.liner} castShadow={cast} receiveShadow renderOrder={glass ? 3 : 0} />
+        <mesh geometry={markGeo()} material={B.mark} renderOrder={glass ? 5 : 1} userData={{ noShadow: true }} />
         {B.rim.uniforms.k.value > 0.003 && <><mesh geometry={binShellGeo()} material={B.rim} renderOrder={6} /><mesh geometry={binRibsGeo()} material={B.rim2} renderOrder={6} /></>}
-        {B.ring.opacity > 0.003 && [[BIN.h + 0.001, BIN.rTop + 0.012], [0.016, BIN.rBot + 0.002]].map(([y, r], i) => (
+        {B.ring.opacity > 0.003 && [[BIN.h + 0.004, BIN.rTop + 0.016], [0.004, BIN.rBot + 0.012]].map(([y, r], i) => (
           <mesh key={i} position={[0, y, 0]} rotation-x={Math.PI / 2} material={B.ring} renderOrder={7}><torusGeometry args={[r, 0.0035, 6, 64]} /></mesh>
         ))}
       </group>

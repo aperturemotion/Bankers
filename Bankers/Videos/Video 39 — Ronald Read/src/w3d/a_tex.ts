@@ -251,11 +251,60 @@ export const miscTex = () => canvasTex("a_misc", 1024, 512, (c) => {
   c.fillStyle = "#F2C230"; c.fillRect(0, 256, 512, 256); c.fillStyle = "#B8901C"; c.font = F(900, 60); c.fillText("CAUTION", 256, 360); c.font = F(700, 26); c.fillText("WET FLOOR · MOP BUCKET", 256, 420);
   c.fillStyle = "#F8F8F6"; c.fillRect(512, 256, 512, 256); c.fillStyle = "#3C4F78"; c.font = F(800, 30); c.fillText("JUMBO ROLL TISSUE", 768, 384);
 });
-// the black liner (a polyethylene sheen, crinkles)
-export const linerTex = () => canvasTex("a_liner", 512, 256, (c, w, h) => {
-  c.fillStyle = "#1A1E24"; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 140; i++) { const x = rnd(i) * w; const g = c.createLinearGradient(x - 14, 0, x + 14, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, `rgba(200,215,235,${0.05 + rnd(i + 3) * 0.12})`); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(x - 14, 0, 28, h); }
+// ★ V39 rev (Timur 2026-11-29, the can and its bag): the bag's ROUGHNESS map — soft irregular blotches (thin polyethylene catches the
+//   light unevenly: smoother where stretched, duller where crumpled), no stripes, no regular pattern; used as a linear roughnessMap
+export const linerTex = () => canvasTex("a_liner2", 512, 512, (c, w, h) => {
+  c.fillStyle = "rgb(150,150,150)"; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) {
+    const x = rnd(i * 3 + 1) * w, y = rnd(i * 3 + 2) * h, r = 8 + rnd(i * 3 + 3) * 46, v = rnd(i + 97) < 0.5 ? 90 : 215;
+    const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${v},${v},${v},${0.12 + rnd(i + 31) * 0.22})`); g.addColorStop(1, `rgba(${v},${v},${v},0)`);
+    c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
 });
+// the container's WEAR map (u = around, v = up; multiplied into the grey HDPE): a faint mottle of the moulding, light scuffs and
+// scratches where the cart and the mop knock it, soft grime settled in the four venting channels and round the foot — worn, never dirty
+export const shellTex = () => canvasTex("a_binShell", 2048, 1024, (c, w, h) => {
+  c.fillStyle = "rgb(236,236,236)"; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) { const v = rnd(i + 5) < 0.5 ? 200 : 255; c.fillStyle = `rgba(${v},${v},${v},${0.04 + rnd(i + 9) * 0.06})`; c.fillRect(rnd(i) * w, rnd(i + 1) * h, 2 + rnd(i + 2) * 5, 2 + rnd(i + 3) * 4); }
+  // grime: in the channels (u = 1/8, 3/8, 5/8, 7/8), along the foot and under the rim roll
+  for (const u of [0.125, 0.375, 0.625, 0.875]) { const x = u * w, g = c.createLinearGradient(x - 26, 0, x + 26, 0); g.addColorStop(0, "rgba(70,74,80,0)"); g.addColorStop(0.5, "rgba(62,66,72,0.3)"); g.addColorStop(1, "rgba(70,74,80,0)"); c.fillStyle = g; c.fillRect(x - 26, h * 0.12, 52, h * 0.72); }
+  { const g = c.createLinearGradient(0, h, 0, h * 0.82); g.addColorStop(0, "rgba(60,64,70,0.3)"); g.addColorStop(1, "rgba(60,64,70,0)"); c.fillStyle = g; c.fillRect(0, h * 0.82, w, h * 0.18); }
+  { const g = c.createLinearGradient(0, 0, 0, h * 0.1); g.addColorStop(0, "rgba(60,64,70,0.18)"); g.addColorStop(1, "rgba(60,64,70,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h * 0.1); }
+  // scuffs (soft pale smears) and fine scratches, mostly low on the wall and at the corners the cart knocks
+  for (let i = 0; i < 70; i++) {
+    const x = rnd(i * 7 + 1) * w, y = h * (0.45 + rnd(i * 7 + 2) * 0.45), len = 20 + rnd(i * 7 + 3) * 90, a = (rnd(i * 7 + 4) - 0.5) * 0.6;
+    c.save(); c.translate(x, y); c.rotate(a);
+    if (i % 3 === 0) { const g = c.createRadialGradient(0, 0, 0, 0, 0, len * 0.5); g.addColorStop(0, "rgba(255,255,255,0.16)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.scale(1, 0.35); c.fillRect(-len, -len, len * 2, len * 2); }
+    else { c.strokeStyle = `rgba(${rnd(i) < 0.6 ? "255,255,255" : "90,94,100"},${0.12 + rnd(i * 7 + 5) * 0.14})`; c.lineWidth = 1 + rnd(i) * 1.2; c.beginPath(); c.moveTo(-len / 2, 0); c.quadraticCurveTo(0, (rnd(i + 3) - 0.5) * 6, len / 2, 1); c.stroke(); }
+    c.restore();
+  }
+});
+// the roughness of the HDPE (linear): mostly satin, a little glossier where hands and the mop rub it
+export const shellRoughTex = () => canvasTex("a_binRough", 512, 256, (c, w, h) => {
+  c.fillStyle = "rgb(190,190,190)"; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 120; i++) { const x = rnd(i + 401) * w, y = rnd(i + 402) * h, r = 10 + rnd(i + 403) * 40, v = rnd(i + 404) < 0.5 ? 140 : 225; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${v},${v},${v},0.35)`); g.addColorStop(1, `rgba(${v},${v},${v},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+});
+// the MOULDED marks on the wall (a decal laid a hair over the wall, low on the camera side): "20 GAL" and the resin code — a chasing-
+// arrows triangle round "2" over "HDPE" — raised in the plastic itself: no ink, only a light upper edge and a shadowed lower edge
+export const binMarkTex = () => canvasTex("a_binMark", 1024, 256, (c, w, h) => {
+  c.clearRect(0, 0, w, h);
+  const emb = (draw) => { c.save(); c.translate(0, -2); c.globalAlpha = 0.5; draw("rgba(255,255,255,1)"); c.restore(); c.save(); c.translate(0, 2.5); c.globalAlpha = 0.6; draw("rgba(0,0,0,1)"); c.restore(); c.save(); c.globalAlpha = 0.18; draw("rgba(120,126,134,1)"); c.restore(); };
+  c.textAlign = "center"; c.textBaseline = "middle";
+  emb((col) => { c.fillStyle = col; c.font = F(800, 112); c.fillText("20 GAL", 330, 140); });
+  // the resin identification code: three chasing arrows in a triangle, 2 inside, HDPE under it
+  emb((col) => {
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 9; c.lineJoin = "round";
+    const cx = 760, cy = 112, R = 70, V = [0, 1, 2].map((k) => [cx + R * Math.sin(k * 2.094), cy - R * Math.cos(k * 2.094)]);
+    for (let k = 0; k < 3; k++) {
+      const [x0, y0] = V[k], [x1, y1] = V[(k + 1) % 3];
+      const sx = x0 + (x1 - x0) * 0.16, sy = y0 + (y1 - y0) * 0.16, ex = x0 + (x1 - x0) * 0.78, ey = y0 + (y1 - y0) * 0.78;
+      c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke();
+      const a = Math.atan2(y1 - y0, x1 - x0); c.beginPath(); c.moveTo(ex + 22 * Math.cos(a), ey + 22 * Math.sin(a)); c.lineTo(ex + 15 * Math.cos(a + 2.1), ey + 15 * Math.sin(a + 2.1)); c.lineTo(ex + 15 * Math.cos(a - 2.1), ey + 15 * Math.sin(a - 2.1)); c.closePath(); c.fill();
+    }
+    c.font = F(800, 56); c.fillText("2", cx, cy + 10); c.font = F(800, 40); c.fillText("HDPE", cx, 222);
+  });
+});
+
 
 // ── the share certificates (cream paper, an engraved border; the top one in full) ──────────────────────────────────────────
 // The certificate lying on top of the stack: THE PROCTER & GAMBLE COMPANY common stock (a blue chip named in the 2015 reporting;
