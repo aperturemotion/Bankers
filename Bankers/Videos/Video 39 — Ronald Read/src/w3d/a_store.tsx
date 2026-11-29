@@ -234,7 +234,7 @@ const shoeWall = (m, x, z0, z1, seed) => {
 const cashWrap = (m, x, z) => {
   foot("rect", x, z, 3.7, 1.15, 0, 0.6);
   m.push([x, 0, z], 0);
-  m.box("lam", [0, 0.5, 0], [3.2, 1.0, 0.7], "#E3E7EC"); m.box("dark", [0, 0.05, 0.02], [3.14, 0.1, 0.66], "#11161F");
+  m.box("lam", [0, 0.55, 0], [3.2, 0.9, 0.7], "#E3E7EC"); m.box("dark", [0, 0.05, 0], [3.14, 0.1, 0.64], "#11161F");   // (2026-11-29, Timur: the counter's bottom glitched at 19 s — the kick's face sat ON the body's face and z-fought; a real 3 cm toe-kick recess now)
   m.box("wood", [0, 1.02, 0], [3.3, 0.04, 0.8], "#FFFFFF", { metric: true });
   m.box("lam", [0, 0.5, 0.352], [3.0, 0.8, 0.006], "#C9D1DB");
   for (const s of [-1, 1]) {

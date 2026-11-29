@@ -173,7 +173,8 @@ const Station = ({ f }) => {
       <mesh position={[(LOT.x0 + LOT.x1) / 2, 0.012, (LOT.z0 + LOT.z1) / 2]} rotation-x={-Math.PI / 2} material={mats.lot} receiveShadow><planeGeometry args={[LOT.x1 - LOT.x0, LOT.z1 - LOT.z0]} /></mesh>
       <mesh position={[0, 0.016, 12.75]} rotation-x={-Math.PI / 2} material={mats.road} receiveShadow><planeGeometry args={[160, 7.5]} /></mesh>
       {/* the lit office behind the plate window, built in 3-D (e_gas OfficeRoom), and the glass */}
-      <OfficeRoom front={FRONT - 0.12} x0={OFF.x0 + 0.12} x1={OFF.x1 - 0.12} wx0={WX0} wx1={WX1} depth={DEPTH - 0.24} ceil={OFF.h - 0.12} f={f} />
+      {/* (2026-11-29, Timur "the green thing behind the cash register is glitching": the room's back and side walls sat ON the clapboard walls' inner faces and z-fought; 3 cm inside now) */}
+      <OfficeRoom front={FRONT - 0.12} x0={OFF.x0 + 0.15} x1={OFF.x1 - 0.15} wx0={WX0} wx1={WX1} depth={DEPTH - 0.27} ceil={OFF.h - 0.15} f={f} />
       <mesh position={[(WX0 + WX1) / 2, (WY0 + WY1) / 2, FRONT - 0.01]} material={mats.glass} renderOrder={3}><planeGeometry args={[WX1 - WX0, WY1 - WY0]} /></mesh>
       <mesh position={[(WX0 + WX1) / 2, 0.03, FRONT + 1.4]} rotation-x={-Math.PI / 2} renderOrder={2}><planeGeometry args={[3.6, 2.8]} /><meshBasicMaterial map={poolTex()} color="#FFB46A" transparent opacity={0.2} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
       {/* the door's lit glass and the OPEN sign hanging in it on a chain */}

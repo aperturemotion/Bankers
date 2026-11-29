@@ -131,8 +131,8 @@ const wayQuad = (m, i, p, w, ry = 0) => m.quad("way", p, w, w / 8, "#FFFFFF", wa
 export const hLobby = (m) => {
   const L = "rmW", z0 = -0.72, zc = (z0 - LD) / 2, dz = LD + z0;
   m.box(L, [0, -0.02, zc], [2 * LW, 0.04, dz], "#D6D0C2");                                                  // terrazzo floor
-  for (let k = -4; k <= 4; k++) m.box(L, [k, 0.001, zc], [0.015, 0.002, dz], "#C6BFB1");                    // its divider strips
-  m.box(L, [0, 0.003, zc + 1.0], [3.0, 0.004, 1.6], "#5E6E82");                                             // an inset medallion
+  for (let k = -4; k <= 4; k++) m.box(L, [k, 0.004, zc], [0.015, 0.008, dz], "#C6BFB1");                    // its divider strips (2026-11-29, Timur: the lobby floor glitched at 51 s — 1–2 mm over the floor z-fought; 8 mm now)
+  m.box(L, [0, 0.006, zc + 1.0], [3.0, 0.012, 1.6], "#5E6E82");                                             // an inset medallion (12 mm, clear of the strips)
   m.box(L, [0, LH + 0.03, zc], [2 * LW, 0.06, dz], "#F2F0EA");
   for (let i = -1; i <= 1; i++) for (let k = 0; k < 4; k++) { const x = i * 2.6, z = -1.6 - k * 1.8; m.box(L, [x, LH - 0.06, z], [2.2, 0.12, 1.5], "#E6E2DA"); m.cyl("lamp", [x, LH - 0.13, z], 0.09, 0.01, "#FFF2DC", { seg: 10 }); }   // coffers and downlights
   for (const sd of [-1, 1]) {

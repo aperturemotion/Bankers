@@ -208,7 +208,7 @@ const buildCart = (m) => {
   const wx = -BW / 2 + 0.12;
   m.box("plastic", [wx, BY + BH + 0.1, 0], [0.22, 0.22, BD - 0.02], "#5A6068");
   m.box("plastic", [wx, BY + BH + 0.1, 0], [0.2, 0.2, BD + 0.012], "#4A5058");
-  m.box("plastic", [wx + 0.09, BY + BH + 0.06, 0], [0.04, 0.16, BD - 0.06], "#6E757E");
+  m.box("plastic", [wx + 0.095, BY + BH + 0.06, 0], [0.04, 0.16, BD - 0.06], "#6E757E");   // (2026-11-29, Timur: the grey above the yellow glitched at 0–2 s — this panel's face sat ON the housing's face at wx + 0.11 and z-fought; 5 mm proud now)
   m.box("yellow", [wx - 0.02, BY + BH + 0.215, 0], [0.24, 0.025, BD + 0.02], "#F2C230");
   m.cyl("metal", [wx - 0.13, BY + BH + 0.2, 0], 0.012, BD + 0.04, "#AEB8C4", { r: [Math.PI / 2, 0, 0], seg: 10 });
   for (const s of [-1, 1]) { m.cyl("plastic", [wx - 0.13, BY + BH + 0.2, s * (BD / 2 + 0.025)], 0.035, 0.03, "#2A2F38", { r: [Math.PI / 2, 0, 0], seg: 14 }); m.box("plastic", [wx - 0.02, BY + BH + 0.14, s * (BD / 2 + 0.02)], [0.2, 0.03, 0.012], "#3A4048", { r: [0, 0, 0.5] }); }   // the gear housings and links
