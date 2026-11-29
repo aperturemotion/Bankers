@@ -22,6 +22,9 @@ import { conifer, maple, house, snowGround } from "./c_scenery";
 export const TOP = 0.76, WALL = -0.62;
 export const TABLE = { x0: -0.38, x1: 0.38, z0: -0.61, z1: 0.51 };
 // the check tray on the table (centre, yaw) and the check on it (local to the tray)
+// rev 2026-11-29 (Timur: "make sure that the burger, fries, and cucumber plate is seen"): the plate moved from (−0.13, −0.10) to just
+//   behind the check tray (one column down the frame in the 9:16 picture); the mug, a water glass and the crumpled napkin moved clear of it
+export const PLATE_AT = [0.1, -0.21];
 export const TRAY = { x: 0.15, z: 0.14, ry: -0.18, w: 0.135, d: 0.215 };
 export const CHECK = { w: 0.088, d: 0.168, x: -0.006, z: 0.004, ry: 0.05 };
 /** a point on the check (u, v in 0..1 from its top-left as printed) → station-local */
@@ -391,12 +394,12 @@ const Plate = ({ M }) => {
   const napkin = useMemo(() => { const q = new THREE.IcosahedronGeometry(0.032, 3); const p = q.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + 0.32 * Math.sin(p.getX(i) * 140 + p.getY(i) * 90) * Math.cos(p.getZ(i) * 120); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.6, p.getZ(i) * k); } q.computeVertexNormals(); return q; }, []);
   const paperM = useMemo(() => new THREE.MeshStandardMaterial({ color: "#F2F2EE", roughness: 0.95 }), []);
   return (
-    <group position={[-0.13, TOP, -0.1]}>
+    <group position={[PLATE_AT[0], TOP, PLATE_AT[1]]}>
       <mesh geometry={g} material={m} scale={1.12} castShadow receiveShadow />
       <PlateFood W={0.0105 * 1.12} />
-      <UsedFlatware chrome={M.chrome} position={[0.148, 0, 0.19]} ry={0.05} />
+      <UsedFlatware chrome={M.chrome} position={[-0.205, 0, 0.07]} ry={0.05} />
       {/* the paper napkin, crumpled on the table beside the plate */}
-      <mesh geometry={napkin} material={paperM} position={[-0.17, 0.02, -0.12]} castShadow />
+      <mesh geometry={napkin} material={paperM} position={[0.12, 0.02, -0.2]} castShadow />
     </group>
   );
 };
@@ -478,8 +481,8 @@ export const DinerSet = ({ ink = {} } = {}) => {
       <Table M={M} />
       <Pendant M={M} />
       <Plate M={M} />
-      <Mug ceramic={M.ceramic} chrome={M.chrome} position={[0.22, TOP, -0.17]} ry={-0.4} />
-      <WaterGlass position={[0.06, TOP, -0.33]} level={0.09} ice={4} />
+      <Mug ceramic={M.ceramic} chrome={M.chrome} position={[0.32, TOP, -0.1]} ry={-0.4} />
+      <WaterGlass position={[-0.07, TOP, -0.39]} level={0.09} ice={4} />
       <WaterGlass position={[-0.29, TOP, -0.33]} level={0.06} ice={3} />
       <Caddy chrome={M.chrome} position={[-0.02, TOP, -0.535]} ry={0.04} />
       <Dispenser M={M} position={[0.17, TOP, -0.535]} />

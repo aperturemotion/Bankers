@@ -25,14 +25,18 @@ export const T = () => {
 // the ink schedule (frames the hand writes): PAID over 14 f from "paid", the note over 22 f from "meal,"
 export const INK_T = () => { const t = T(); return { paid: [t.paid, t.paid + 14], note: [t.meal, t.meal + 22] }; };
 const Scene = ({ f }) => { const k = INK_T(); return <DinerSet ink={{ paid: ease(f, k.paid[0], k.paid[1]), note: ease(f, k.note[0], k.note[1]) }} />; };
+// a camera pose round a target: azimuth from +z toward +x, elevation above the horizontal, distance (degrees, metres)
+const orb = (tg, az, el, D) => { const A = az * Math.PI / 180, E = el * Math.PI / 180; return [tg[0] + D * Math.cos(E) * Math.sin(A), tg[1] + D * Math.sin(E), tg[2] + D * Math.cos(E) * Math.cos(A)]; };
+// ★ rev 2026-11-29 (Timur: "make sure that the burger, fries, and cucumber plate is seen … zoom out a bit … keep up with the given rules"):
+//   the plate now sits just behind the check (c_diner PLATE_AT), the two stacked down the 9:16 frame; the arrival frames them both wide
+//   (~0.8 m) on the maple tabletop (the cut lands wood grain on B's end-grain push), and the ONE slow push to the check is back-loaded so
+//   the whole plate stays in frame through "paid for his meal," while PAID and the note write; it ends on the check for the paper match.
 const shots = () => {
   const t = T();
-  const c = onCheck(0.5, 0.47, 0);
+  const c = onCheck(0.5, 0.47, 0), A0 = [0.125, TOP + 0.02, -0.01];
   return [
-    // the warm close-up under the pendant: the check tray in front, the plate's rim and the mug beyond (~0.63 m)
-    { a: t.start, b: t.start, cut: true, pos: Wp([0.2, 1.215, 0.475]), target: Wp([0.13, 0.78, 0.095]), fov: 40 },
-    // one slow push onto the check (~0.33 m), on the same line of sight; still easing at the cut
-    { a: t.start + 1, b: t.end + 8, pos: Wp([c[0] + 0.024, c[1] + 0.25, c[2] + 0.222]), target: Wp([c[0], c[1], c[2]]), fov: 40 },
+    { a: t.start, b: t.start, cut: true, pos: Wp(orb(A0, 8, 56, 1.0)), target: Wp(A0), fov: 40 },
+    { a: t.start + 1, b: t.end + 8, pos: Wp(orb(c, 6, 56, 0.56)), target: Wp(c), fov: 40 },
   ];
 };
 const sfx = () => {
