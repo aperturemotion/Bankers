@@ -294,7 +294,7 @@ export const JanitorCart = ({ xray = 0, flash = 0, glow = 0, leak = 0, fig = 0 }
   const B = useMemo(() => ({
     shell: new THREE.MeshStandardMaterial({ color: "#6B727B", map: shellTex(), roughnessMap: lin(shellRoughTex()), roughness: 0.62, metalness: 0.0, envMapIntensity: 0.5 }),
     ribs: new THREE.MeshStandardMaterial({ color: "#6B727B", vertexColors: true, roughness: 0.6, metalness: 0.0, envMapIntensity: 0.5 }),
-    liner: new THREE.MeshStandardMaterial({ color: "#131924", roughnessMap: lin(rep(linerTex(), 2, 1)), roughness: 0.62, metalness: 0.0, envMapIntensity: 1.25, side: THREE.DoubleSide }),
+    liner: new THREE.MeshStandardMaterial({ color: "#131924", roughnessMap: lin(rep(linerTex(), 2, 1)), roughness: 0.62, metalness: 0.0, envMapIntensity: 1.25, side: THREE.DoubleSide, alphaHash: true }),
     mark: new THREE.MeshStandardMaterial({ color: "#FFFFFF", map: binMarkTex(), transparent: true, depthWrite: false, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     rim: rimShader(), rim2: rimShader(),
     ring: new THREE.MeshBasicMaterial({ color: "#EAF4FF", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })
@@ -308,7 +308,10 @@ export const JanitorCart = ({ xray = 0, flash = 0, glow = 0, leak = 0, fig = 0 }
   B.mark.opacity = 1 - x; B.mark.visible = x < 0.995; B.shell.envMapIntensity = 0.5 + 1.3 * x;
   B.shell.emissive.set("#3F7CC4"); B.shell.emissiveIntensity = 0.04 * x + 0.5 * flash;
   B.shell.depthWrite = !glass; B.ribs.depthWrite = !glass; B.shell.side = glass ? THREE.DoubleSide : THREE.FrontSide;
-  B.liner.transparent = glass; B.liner.opacity = 1 - x; B.liner.depthWrite = !glass; B.liner.visible = x < 0.995;
+  // (2026-11-29 MP4 check: as a transparent sheet without depth the bag was painted over by the glass shell drawn after it and vanished
+  //  in ONE frame (109 → 110). It now stays in the opaque pass, writes depth, and dissolves by alpha hash, so the glass sorts against it)
+  const lx = clamp01(x / 0.45), lo = 1 - lx * lx * (3 - 2 * lx);   // (the hashed dissolve is kept short: ~4 f, under the rim flash)
+  B.liner.transparent = false; B.liner.opacity = lo; B.liner.depthWrite = true; B.liner.visible = lo > 0.004;
   B.rim.uniforms.k.value = clamp01(0.3 * x + 0.9 * flash); B.rim2.uniforms.k.value = clamp01(0.2 * x + 0.6 * flash);
   B.ring.opacity = clamp01(0.4 * x + 0.6 * flash);
   const SM2 = bandMats(); SM2.face.emissiveIntensity = 1.5 * clamp01(fig); SM2.end.emissiveIntensity = 0.12 * gl;
@@ -320,8 +323,8 @@ export const JanitorCart = ({ xray = 0, flash = 0, glow = 0, leak = 0, fig = 0 }
       <group position={[BIN.x, BIN.y0, BIN.z]}>
         <mesh geometry={binShellGeo()} material={B.shell} castShadow={cast} receiveShadow renderOrder={glass ? 4 : 0} />
         <mesh geometry={binRibsGeo()} material={B.ribs} castShadow={cast} renderOrder={glass ? 4 : 0} />
-        <mesh geometry={linerGeo()} material={B.liner} castShadow={cast} receiveShadow renderOrder={glass ? 3 : 0} />
-        <mesh geometry={knotGeo()} material={B.liner} castShadow={cast} receiveShadow renderOrder={glass ? 3 : 0} />
+        <mesh geometry={linerGeo()} material={B.liner} castShadow={cast} receiveShadow />
+        <mesh geometry={knotGeo()} material={B.liner} castShadow={cast} receiveShadow />
         <mesh geometry={markGeo()} material={B.mark} renderOrder={glass ? 5 : 1} userData={{ noShadow: true }} />
         {B.rim.uniforms.k.value > 0.003 && <><mesh geometry={binShellGeo()} material={B.rim} renderOrder={6} /><mesh geometry={binRibsGeo()} material={B.rim2} renderOrder={6} /></>}
         {B.ring.opacity > 0.003 && [[BIN.h + 0.004, BIN.rTop + 0.016], [0.004, BIN.rBot + 0.012]].map(([y, r], i) => (

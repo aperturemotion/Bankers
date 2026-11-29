@@ -172,7 +172,8 @@ const buildHospital = (m) => {
   m.box(BR, [(XC + XE) / 2, (TOP + H) / 2, (ZR + ZB) / 2], [XE - XC, H - TOP, ZR - ZB], BRC, MT(uo));
   for (const sd of [-1, 1]) m.box(BR, [sd * (3.85 + 0.375), 1.9, -0.485], [0.75, 3.8, 0.47], BRC, MT(uo));
   // the rooms behind the windows (real 3-D interiors, d_hosp): upper floors 3 m bays, the ground floor either side of the lobby
-  const room = (x0, x1, y0, ch, k, o = {}) => { m.push([0, y0, 0], 0); m.push([(x0 + x1) / 2, 0, 0], 0); hRoom(m, { xl: (x1 - x0) / 2, xr: (x1 - x0) / 2, d: -ZR, ch, ...k, ...o }); m.pop(); m.pop(); };
+  // (2026-11-29 MP4 check: the rooms' back wall sat ON the brick core's face at ZR and z-fought through a window at 53 s; 3 cm in front now)
+  const room = (x0, x1, y0, ch, k, o = {}) => { m.push([0, y0, 0], 0); m.push([(x0 + x1) / 2, 0, 0], 0); hRoom(m, { xl: (x1 - x0) / 2, xr: (x1 - x0) / 2, d: -ZR - 0.03, ch, ...k, ...o }); m.pop(); m.pop(); };
   const kinds = {};
   upper.forEach((w, i) => { const k = (kinds["u" + i] = roomKind(i + 3)); room(Math.max(-XE, w.x - 1.5), Math.min(XE, w.x + 1.5), w.cy - 1.85, 3.5, k, { openR: w.x + 1.5 > XE }); });
   const gB = [[-XE, -9.7], [-9.7, -7.15], [-7.15, -4.6], [4.6, 7.15], [7.15, 9.7], [9.7, XE]];
