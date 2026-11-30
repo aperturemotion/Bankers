@@ -1,8 +1,9 @@
 // @ts-nocheck
 // ★ V40 station MARK (builder B): "He drew Apple's first logo and wrote its first manual." (724–820)
 //   The drafting table again (the same floor, built at its own origin so `contract` and `mark` never overlap): on a dark green cutting mat
-//   on the board, a pen-and-ink drawing on white illustration board — an ornate oval frame with a lettering-free ribbon scroll round an
-//   engraved tree with ONE apple (our own drawing: never the real Newton artwork, no person in it). A dip pen (steel nib, knurled ferrule,
+//   on the board, a pen-and-ink drawing on white illustration board — rev 3 (Timur): the 1976 APPLE COMPUTER CO. logo as Wayne drew it
+//   (b_logo.ts): Newton reading under the apple tree, the lettered frame (NEWTON … A MIND FOREVER VOYAGING THROUGH STRANGE SEAS OF
+//   THOUGHT … ALONE.) and the APPLE COMPUTER CO. ribbon, all inside the board's margin. A dip pen (steel nib, knurled ferrule,
 //   wet ink) finishes the apple on "drew Apple's first logo" and lifts; below the drawing, on the mat, lies the stapled APPLE-1 OPERATION
 //   MANUAL (its typeset cover: b_tex manualCoverTex, shared with C's Byte Shop counter).
 //   · ARRIVAL (cut at start, paper → paper): `contract` ends inside its typed page; we land on the drawing's paper at the same size, the
