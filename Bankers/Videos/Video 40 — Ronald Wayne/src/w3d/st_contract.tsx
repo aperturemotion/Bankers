@@ -5,8 +5,9 @@
 //   ★ rev 1 (Timur: "the printing machine a lot more realistic and the typing a lot more detailed"): one character every 1.25 frames — the
 //   element turns and tilts to its glyph, then strikes through the rising ribbon onto the paper; the character appears exactly there; a key
 //   goes down with every strike; the paper rises a line at each return. WOZNIAK 45% lands on "45%", JOBS 45% on "each", WAYNE 10% on "10".
-//   · ARRIVAL (rev 1: C's start now ends pushing into a sheet of paper on the bench): we land on the typewriter's PAGE at paper size, the
-//     element striking at the frame's foot, and pull back to the whole machine on the desk;
+//   · ARRIVAL (rev 2, Timur: "straight away change it to the type machine"): C's start ends on the Apple-1 board; a HARD CUT at the window's
+//     start straight onto the Selectric already typing — a lit, composed three-quarter view of the whole machine on Wayne's desk (the page,
+//     the element, the keyboard, the desk lamp's pool), the camera already gliding slowly in (no paper-size close-up, no blank frame);
 //   · then ONE slow push to the page as the ownership rows are typed, ending in the rows filling the frame (paper → paper into `mark`).
 import React from "react";
 import { WIN } from "./windows";
@@ -27,13 +28,12 @@ const shots = () => {
   const rowsY = (tbl[0].y0 + tbl[2].y1) / 2, rowsX = (tbl[0].segs[0].x0 + tbl[0].segs[tbl[0].segs.length - 1].x1) / 2;
   const lineAt = (f) => S.at(f).line;
   const rows = (f) => TWp(pagePt(rowsX, rowsY, lineAt(f)));
-  // the landing: the page just above the print line, the element at the frame's foot
-  const l0 = lineAt(t.start + 1), land = TWp(pagePt(P.w * 0.5, l0 - 250, l0));
   const r1 = rows(t.p10), r2 = rows(t.end);
   return undriftShots([
-    { a: t.start, b: t.start, cut: true, pos: Wp([land[0] + 0.01, land[1] + 0.02, land[2] + 0.19]), target: Wp(land), fov: 40 },
-    // pull back to the whole machine on the desk while "Wayne typed the contract"
-    { a: t.start + 1, b: t.p45 + 4, pos: Wp([TW_AT[0] + 0.42, TW_AT[1] + 0.5, TW_AT[2] + 0.92]), target: Wp([TW_AT[0] - 0.02, TW_AT[1] + 0.16, TW_AT[2] - 0.05]), fov: 40 },
+    // the hard cut: the whole machine typing, from the front right and above, already gliding slowly in …
+    { a: t.start, b: t.start, cut: true, pos: Wp([TW_AT[0] + 0.45, TW_AT[1] + 0.52, TW_AT[2] + 1.1]), target: Wp([TW_AT[0] - 0.02, TW_AT[1] + 0.15, TW_AT[2] - 0.03]), fov: 40 },
+    // … while "Wayne typed the contract" (≈ 2 mm/f)
+    { a: t.start + 1, b: t.p45 + 4, pos: Wp([TW_AT[0] + 0.39, TW_AT[1] + 0.49, TW_AT[2] + 1.0]), target: Wp([TW_AT[0] - 0.02, TW_AT[1] + 0.16, TW_AT[2] - 0.04]), fov: 40 },
     // one slow push to the page while WOZNIAK 45%, JOBS 45% and WAYNE 10% type …
     { a: t.p45 - 4, b: t.p10 + 14, pos: Wp([r1[0] + 0.1, r1[1] + 0.1, r1[2] + 0.4]), target: Wp(r1), fov: 40 },
     // … ending in the rows filling the frame (paper → paper into `mark`)

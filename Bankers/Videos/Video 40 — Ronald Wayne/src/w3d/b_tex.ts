@@ -528,12 +528,26 @@ export const marqueeTex = (k = 0) => canvasTex("b40_marq_" + k, 512, 160, (c, w,
 });
 /** the typewriter's key legends: one cell per key (8 columns × 6 rows of 128 px) */
 export const KEY_ROWS = ["1234567890-=", "QWERTYUIOP½", "ASDFGHJKL;'", "ZXCVBNM,./"];
-export const keyAtlas = () => canvasTex("b40_keys2", 1024, 1024, (c, w, h) => {
+/** Selectric II keytop legends: cells 0–43 the 44 character keys (KEY_ROWS order), 44+ the function keys (FN_KEYS order, small caps) */
+export const FN_KEYS = ["MAR REL", "\u2190", "TAB", "INDEX", "LOCK", "RETURN", "SHIFT", "CODE"];
+export const keyAtlas = () => canvasTex("b40_keys3", 1024, 1024, (c, w, h) => {
   c.fillStyle = "#23262D"; c.fillRect(0, 0, w, h);
   const all = KEY_ROWS.join("").split("");
   c.fillStyle = "#E9ECEF"; c.textAlign = "center"; c.textBaseline = "middle";
   all.forEach((ch, i) => { const x = (i % 8) * 128 + 64, y = Math.floor(i / 8) * 128 + 64; c.font = `700 64px ${SANS}`; c.fillText(ch, x, y + 4); });
-  // cell 47: a blank key (space bar / function keys)
+  FN_KEYS.forEach((s, k) => {
+    const i = all.length + k, x = (i % 8) * 128 + 64, y = Math.floor(i / 8) * 128 + 64, ws = s.split(" ");
+    c.fillStyle = "#EEF3FA";
+    if (s.length === 1) { c.font = `700 70px ${SANS}`; c.fillText(s, x, y + 4); return; }
+    c.font = `700 ${ws.length > 1 ? 30 : s.length > 5 ? 25 : 30}px ${SANS}`;
+    ws.forEach((t, j) => c.fillText(t, x, y + 4 + (j - (ws.length - 1) / 2) * 32));
+  });
+});
+/** the small ON / OFF plate beside the power rocker */
+export const onOffTex = () => canvasTex("b40_onoff", 256, 128, (c, w, h) => {
+  c.fillStyle = "#1A1D23"; c.fillRect(0, 0, w, h);
+  c.fillStyle = "#E6ECF4"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 40px ${SANS}`;
+  c.fillText("ON", w * 0.25, h / 2 + 2); c.fillText("OFF", w * 0.72, h / 2 + 2);
 });
 /** pinned sheets on the walls: an engineering change notice and a parts list (generic engineering text) */
 export const noticeTex = (k = 0) => canvasTex("b40_notice_" + k, 1024, 1320, (c, w, h) => {
