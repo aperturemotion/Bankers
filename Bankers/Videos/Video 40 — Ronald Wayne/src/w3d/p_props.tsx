@@ -76,7 +76,7 @@ const PAGE_PX = { w: 1700, h: 2196 };
 /** the contract's page i (0, 1, 2) as a texture — ≥ 2048 px on the long side (CLAUDE.md "real text … at ≥ 2048 px") */
 export const contractTex = (i, signed = true) => canvasTex(`v40_contract_${i}_${signed ? "s" : "u"}`, PAGE_PX.w, PAGE_PX.h, (c, w, h) => drawPage(c, w, h, [P1, P2, P3][i], i + 1, signed));
 /** where the ownership rows sit on page 1, in page UV (0..1 from the top-left) — for a highlight/glow keyed to "45%" / "10 for him" */
-export const OWN_ROWS_UV = { wozniak: 0.475, jobs: 0.5, wayne: 0.525, x0: 0.25, x1: 0.83 };
+export const OWN_ROWS_UV = { wozniak: 0.655, jobs: 0.689, wayne: 0.722, x0: 0.25, x1: 0.83 };   // measured on the drawn page (builder B)
 const edgeMat = () => std("#E6DFCB", 0.9, 0);
 /**
  * <ContractPages fan={0..1} lift={0..1} /> — the three pages lying flat (+y up), page 1 on top, origin at the stack's centre on the surface.
