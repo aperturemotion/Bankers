@@ -26,7 +26,7 @@ const barkTex = () => canvasTex("t_bark", 512, 1024, (c, w, h) => {
     for (let y = 0; y <= h; y += 24) { x += (rnd(i * 31 + y) - 0.5) * 14; c.lineTo(x, y); } c.stroke();
   }
   for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "120,112,100" : "20,18,16"},${0.1 + rnd(i + 3) * 0.2})`; c.fillRect(rnd(i + 5) * w, rnd(i + 7) * h, 2 + rnd(i + 8) * 8, 1 + rnd(i + 9) * 3); }
-  for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(120,140,110,${0.15 + rnd(i + 4) * 0.2})`; c.beginPath(); c.arc(rnd(i + 40) * w, rnd(i + 41) * h, 3 + rnd(i + 42) * 12, 0, Math.PI * 2); c.fill(); }   // lichen
+  for (let i = 0; i < 160; i++) { c.fillStyle = rnd(i + 5) < 0.5 ? `rgba(80,120,60,${0.18 + rnd(i + 4) * 0.25})` : `rgba(140,155,120,${0.15 + rnd(i + 4) * 0.2})`; c.beginPath(); c.arc(rnd(i + 40) * w, rnd(i + 41) * h, 3 + rnd(i + 42) * 12, 0, Math.PI * 2); c.fill(); }   // lichen
 });
 const leafTex = () => canvasTex("t_leaf", 128, 192, (c, w, h) => {
   c.clearRect(0, 0, w, h);
@@ -108,17 +108,22 @@ const treeGeo = () => {
   if (TG) return TG;
   const parts = [], tips = [], B = new THREE.Vector3(...TREE.base);
   // the trunk: a leaning, slightly twisted column with a flared foot
-  const T = [[0, 0, 0, 0.2], [0.04, 0.5, 0.02, 0.15], [0.12, 1.1, -0.03, 0.14], [0.16, 1.65, 0.02, 0.13], [0.2, 2.0, 0.0, 0.12]].map(([x, y, z, r]) => [new THREE.Vector3(x, y, z).add(B), r]);
+  // a gnarled, leaning trunk (many short segments that wander and swell at the knots)
+  const T = [[0, -0.05, 0, 0.26], [0.02, 0.25, 0.01, 0.2], [0.05, 0.55, 0.03, 0.165], [0.1, 0.85, -0.01, 0.17], [0.12, 1.15, -0.04, 0.15], [0.15, 1.45, 0.0, 0.155], [0.18, 1.75, 0.03, 0.14], [0.2, 2.0, 0.0, 0.13]].map(([x, y, z, r]) => [new THREE.Vector3(x, y, z).add(B), r]);
   for (let i = 0; i < T.length - 1; i++) seg(parts, T[i][0], T[i + 1][0], T[i][1], T[i + 1][1]);
+  // the root flare: six roots spreading into the grass
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + rnd(k + 90) * 0.6, L = 0.45 + rnd(k + 91) * 0.3;
+    const p0 = B.clone().add(new THREE.Vector3(Math.cos(a) * 0.08, 0.28, Math.sin(a) * 0.08)), p1 = B.clone().add(new THREE.Vector3(Math.cos(a) * 0.35, 0.05, Math.sin(a) * 0.35)), p2 = B.clone().add(new THREE.Vector3(Math.cos(a) * L, -0.03, Math.sin(a) * L));
+    seg(parts, p0, p1, 0.12, 0.07); seg(parts, p1, p2, 0.07, 0.025); }
   const top = T[T.length - 1][0];
   // the crown: five main limbs and the HERO limb (reaching right toward HANG)
-  [[-0.9, 0.7, -0.2], [-0.3, 0.9, 0.6], [0.2, 1.0, -0.7], [-0.6, 0.8, -0.8], [0.1, 1.0, 0.2]].forEach((v, i) => limb(parts, tips, top, new THREE.Vector3(...v), 1.0, 0.09, 3, 11 + i * 37));
+  [[-0.9, 0.7, -0.2], [-0.3, 0.9, 0.6], [0.2, 1.0, -0.7], [-0.6, 0.8, -0.8], [0.1, 1.0, 0.2], [-1.0, 0.5, 0.5]].forEach((v, i) => limb(parts, tips, top, new THREE.Vector3(...v), 1.05, 0.095, 4, 11 + i * 37));
   const hang = new THREE.Vector3(...HANG);
   const mid1 = top.clone().lerp(hang, 0.35).add(new THREE.Vector3(0, 0.45, 0.05)), mid2 = top.clone().lerp(hang, 0.72).add(new THREE.Vector3(0, 0.38, 0.02));
   const knot = hang.clone().add(new THREE.Vector3(-0.04, 0.09, 0));
   seg(parts, top, mid1, 0.085, 0.06); seg(parts, mid1, mid2, 0.06, 0.035); seg(parts, mid2, knot, 0.035, 0.014); seg(parts, knot, hang, 0.012, 0.005);
   tips.push(mid2.clone(), mid2.clone().lerp(knot, 0.5));
-  limb(parts, tips, mid1, new THREE.Vector3(0.3, 0.8, -0.4), 0.6, 0.035, 2, 777);
+  limb(parts, tips, mid1, new THREE.Vector3(0.3, 0.8, -0.4), 0.6, 0.035, 3, 777); limb(parts, tips, mid2, new THREE.Vector3(-0.1, 0.9, 0.5), 0.45, 0.025, 2, 779);
   const g = mergeGeometries(parts.map((p) => p.toNonIndexed()));
   TG = { g, tips: tips.filter((t) => t.y > 1.9) };
   return TG;
@@ -128,7 +133,7 @@ const LEAF = new THREE.PlaneGeometry(0.055, 0.085); LEAF.translate(0, 0.0425, 0)
 let LM = null;
 const leaves = () => {
   if (LM) return LM;
-  const { tips } = treeGeo(), N = 3600, m = new THREE.InstancedMesh(LEAF, new THREE.MeshStandardMaterial({ map: leafTex(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6, color: "#B5CDB0" }), N);
+  const { tips } = treeGeo(), N = 7200, m = new THREE.InstancedMesh(LEAF, new THREE.MeshStandardMaterial({ map: leafTex(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.55, color: "#B5CDB0", emissive: new THREE.Color("#24461E"), emissiveMap: leafTex(), emissiveIntensity: 0.35 }), N);   // (a faint emissive = light through the leaves)
   const _M = new THREE.Matrix4(), _Q = new THREE.Quaternion(), _E = new THREE.Euler(), _V = new THREE.Vector3(), _S = new THREE.Vector3(), _C = new THREE.Color(), hang = new THREE.Vector3(...HANG);
   for (let i = 0; i < N; i++) {
     const t = tips[i % tips.length], rad = 0.08 + rnd(i * 3) * 0.32;
@@ -136,21 +141,21 @@ const leaves = () => {
     _V.set(t.x + Math.cos(a) * Math.cos(e) * rad, t.y + Math.sin(e) * rad * 0.8, t.z + Math.sin(a) * Math.cos(e) * rad);
     if (_V.distanceTo(hang) < 0.11 && _V.y < hang.y + 0.02) _V.y += 0.12;   // keep the hero apple clear
     _Q.setFromEuler(_E.set(rnd(i * 11) * Math.PI * 2, rnd(i * 13) * Math.PI * 2, rnd(i * 17) * Math.PI * 2));
-    const s = 0.8 + rnd(i * 19) * 0.45; _S.set(s, s, s);
+    const s = 0.6 + rnd(i * 19) * 0.8; _S.set(s, s * (0.9 + rnd(i * 37) * 0.25), s);
     _M.compose(_V, _Q, _S); m.setMatrixAt(i, _M);
-    _C.setHSL(0.27 + rnd(i * 23) * 0.06, 0.45, 0.32 + rnd(i * 29) * 0.16); m.setColorAt(i, _C);
+    { const two = rnd(i * 41) < 0.35; _C.setHSL(two ? 0.2 + rnd(i * 23) * 0.04 : 0.28 + rnd(i * 23) * 0.06, two ? 0.4 : 0.48, two ? 0.42 + rnd(i * 29) * 0.12 : 0.26 + rnd(i * 29) * 0.14); } m.setColorAt(i, _C);
   }
   m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.userData.noShadow = true;   // (alpha-tested leaves would cast square shadows)
   LM = m;
   return LM;
 };
 // a few apples hanging in the crown (not the hero)
-const APPLES_IN = [[-1.6, 2.7, -0.2], [-0.5, 3.4, -0.9], [-1.2, 3.6, 0.3], [-0.3, 2.85, 0.35], [-1.9, 3.2, -0.8], [-0.8, 2.6, 0.55]];
+const APPLES_IN = [[-1.6, 2.7, -0.2], [-0.5, 3.4, -0.9], [-1.2, 3.6, 0.3], [-0.3, 2.85, 0.35], [-1.9, 3.2, -0.8], [-0.8, 2.6, 0.55], [-2.2, 2.9, 0.1], [-1.4, 3.0, -1.0], [-0.1, 3.3, -0.4], [-1.0, 3.9, -0.4], [-2.0, 2.6, 0.6], [-0.6, 3.05, 0.75]];
 /** <Tree f /> — the tree (sways with swayAt(f)) */
 export const Tree = ({ f = 0 }) => {
   const { g } = treeGeo();
   const lv = leaves();
-  const bark = useMemo(() => { const t = barkTex(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 0.6); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.92, color: "#C8C2BA" }); }, []);
+  const bark = useMemo(() => { const t = barkTex(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 0.6); return new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 4.0, roughness: 0.93, color: "#C8C2BA" }); }, []);   // the bark's furrows as relief (bump)
   const am = useMemo(() => appleMat("t_apple_b"), []);
   const s = swayAt(f), B = TREE.base;
   return (

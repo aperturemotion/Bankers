@@ -17,106 +17,118 @@ import { WIN, wAt } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
 import { ease, clamp01, Glow, Sky, rnd } from "./kit";
 import { HOOK_SHIFT } from "./shift";
-import { Tree, Ground, Apple, APPLE, appleGeo, appleMat, HANG, swayPt } from "./a_tree";
+import { Tree, Ground, HANG, swayPt } from "./a_tree";
+import { LogoApple, logoAppleGeo, logoAppleMat, LOGO, LEAF_AT } from "./a_logoapple";
+import { Orchard } from "./a_orchard";
 import { BundleBlock, Band, blockSize } from "./a_bundles";
 import { Crate, CRATE, TAG_AT, TAG8 } from "./a_crate";
 
-appleGeo();   // measures APPLE.top / APPLE.bottom from the real geometry
+logoAppleGeo();   // measures LOGO.top / LOGO.bottom from the real geometry
 const G = 9.81 / 900;                                     // gravity, m per frame²
 const T = () => ({ ten: wAt("10%"), b500: wAt("$500 billion."), d800: wAt("$800.") });
-// ── the staircase: 7 steps (2 × 9 bundles a layer) rising 0.16 m a step, then the TOP block (3 × 9) with its band ───────────────────
-export const STEP = { nx: 2, nz: 9, x0: 0.27, dx: 0.32 };
-const LAYERS = [28, 43, 57, 72, 87, 102, 116];             // × 10.9 mm: 0.305 … 1.264 m
+// ── the staircase: 5 steps (2 × 9 bundles a layer) rising 0.22 m a step, then the TOP block (3 × 9) with its band ──────────────────
+export const STEP = { nx: 2, nz: 9 };
+const LAYERS = [28, 48, 68, 88, 108];                      // × 10.9 mm: 0.305 … 1.177 m
 const TOPB = { nx: 3, nz: 9, layers: 142 };                // 1.548 m
 const stepH = (i) => LAYERS[i] * 0.0109;
-const stepX = (i) => STEP.x0 + i * STEP.dx;
-const TOP_X = stepX(6) + 0.156 + 0.008 + 0.234;
-export const CRATE_AT = [2.29, 0, 0.5];
-// ── the apple's flight, written as contacts and ballistic arcs (each arc solved for gravity from its apex height above take-off) ────
-const R0 = -APPLE.bottom;                                  // the centre's height above a surface the apple rests on
-const HANG_C = [HANG[0], HANG[1] - 0.027 - APPLE.top, HANG[2]];
-const HOPS = [0.62, 0.55, 0.5, 0.45, 0.4, 0.36];
+const X0 = 0.3, DX = 0.33;                                  // the steps' centres: the apple's x at each contact (so the steps sit under it)
+const stepX = (i) => X0 + i * DX;
+const TOP_X = stepX(4) + 0.156 + 0.01 + 0.234;
+const EDGE_Z = blockSize(STEP.nx, STEP.nz, 1).d / 2;        // the steps' front face (z)
+export const CRATE_AT = [stepX(4) + 0.12, 0, 0.53];   // (its back wall clears the falling apple by ~1 cm; the apple lands ~4 cm inside it)
+// ── the apple's flight (Timur: "smoothen the animation of the bouncing") ───────────────────────────────────────────────────────────
+//   · VERTICAL: real ballistics — the fall from the limb, four calm bounces up the rising steps (apex heights falling 0.7 → 0.45 m), three
+//     settling hops on the last step (0.15, 0.06, 0.02 m), then rolling; the rise off the edge and the fall into the crate.
+//   · HORIZONTAL: ONE smooth curve (a monotone cubic through the contact points: continuous velocity, no stalls, no jumps) from the tear
+//     to the edge of the last step, then on with the same velocity into the crate.
+//   · SPIN: a continuous rotation whose rate changes only at contacts (friction pulls it toward rolling), and = speed / radius while it rolls.
+const R0 = () => -LOGO.bottom;
+const HOPS = [0.7, 0.6, 0.52, 0.45], SETTLE = [0.15, 0.06, 0.02];
 const arcT = (h, dy) => { const v0 = Math.sqrt(2 * G * h); return (v0 + Math.sqrt(Math.max(0, v0 * v0 - 2 * G * dy))) / G; };
+// a monotone cubic (Fritsch–Carlson) through knots [[t, x]], with given end slopes; beyond the last knot it continues straight
+const pchip = (K, s0, s1) => {
+  const n = K.length, d = [], m = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) d.push((K[i + 1][1] - K[i][1]) / (K[i + 1][0] - K[i][0]));
+  m[0] = s0; m[n - 1] = s1;
+  for (let i = 1; i < n - 1; i++) { if (d[i - 1] * d[i] <= 0) m[i] = 0; else { const w1 = 2 * (K[i + 1][0] - K[i][0]) + (K[i][0] - K[i - 1][0]), w2 = (K[i + 1][0] - K[i][0]) + 2 * (K[i][0] - K[i - 1][0]); m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]); } }
+  return (t) => {
+    if (t <= K[0][0]) return K[0][1] + s0 * (t - K[0][0]);
+    if (t >= K[n - 1][0]) return K[n - 1][1] + s1 * (t - K[n - 1][0]);
+    let i = 0; while (t > K[i + 1][0]) i++;
+    const h = K[i + 1][0] - K[i][0], u = (t - K[i][0]) / h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * K[i][1] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * K[i + 1][1] + (u3 - u2) * h * m[i + 1];
+  };
+};
 let PLAN = null;
 const plan = () => {
   if (PLAN) return PLAN;
-  const t = T(), segs = [];
-  // the fall from the limb onto step 0
-  const p0 = [HANG_C[0], HANG_C[1], HANG_C[2]], s0 = [stepX(0), stepH(0) + R0, 0.0];
-  const Tf = Math.sqrt((2 * (p0[1] - s0[1])) / G);
-  segs.push({ a: t.ten, T: Tf, p: p0, q: s0, v0: 0, kind: "fall" });
-  let tt = t.ten + Tf, prev = s0;
-  // up the steps
-  HOPS.forEach((h, k) => {
-    const q = [stepX(k + 1) + (rnd(k + 3) - 0.5) * 0.03, stepH(k + 1) + R0, 0.03 * (k + 1)];
-    const Tk = arcT(h, q[1] - prev[1]);
-    segs.push({ a: tt, T: Tk, p: prev, q, v0: Math.sqrt(2 * G * h), kind: "arc" });
-    tt += Tk; prev = q;
-  });
-  // settling hops on the last step
-  [0.12, 0.05, 0.02].forEach((h, k) => {
-    const q = [prev[0] + 0.04, prev[1], prev[2] + 0.025]; const Tk = 2 * Math.sqrt((2 * h) / G);
-    segs.push({ a: tt, T: Tk, p: prev, q, v0: Math.sqrt(2 * G * h), kind: "arc" }); tt += Tk; prev = q;
-  });
-  // the slow roll toward the top block, veering to the step's front edge (it reaches the edge as "$800." is said)
-  const edgeZ = blockSize(STEP.nx, STEP.nz, 1).d / 2;
-  const rollEnd = [Math.min(stepX(6) + 0.13, prev[0] + 0.12), prev[1], edgeZ + 0.004];
-  const rollA = tt, rollB = t.d800 - 18;   // it leaves the edge at 248 and lands in the crate at ~263, just before "$800."
-  segs.push({ a: rollA, T: rollB - rollA, p: prev, q: rollEnd, kind: "roll" });
-  // off the edge: a fall with the roll's forward speed into the crate
-  const vz = 0.0075, floorC = CRATE.floorTop + R0;
-  const Tc = Math.sqrt((2 * (rollEnd[1] - floorC)) / G);
-  const land = [rollEnd[0] + 0.01, floorC, rollEnd[2] + vz * Tc];
-  segs.push({ a: rollB, T: Tc, p: rollEnd, q: land, v0: 0, kind: "fall" });
-  // a small bounce on the crate floor, then a roll to rest in its middle
-  const rest = [CRATE_AT[0] - 0.02, floorC, CRATE_AT[2] + 0.02];
-  segs.push({ a: rollB + Tc, T: 2 * Math.sqrt((2 * 0.02) / G), p: land, q: [land[0] + 0.01, floorC, land[2] + 0.02], v0: Math.sqrt(2 * G * 0.02), kind: "arc" });
-  const bEnd = segs[segs.length - 1];
-  segs.push({ a: bEnd.a + bEnd.T, T: 14, p: bEnd.q, q: rest, kind: "rollstop" });
-  PLAN = { segs, contacts: segs.filter((s) => s.kind !== "roll" && s.kind !== "rollstop").map((s) => s.a + s.T) };
+  const t = T(), r0 = R0(), y0 = HANG[1] - 0.004 - LOGO.top;
+  // the vertical schedule: contacts and their arcs
+  const ys = [], contacts = [];
+  const y1 = stepH(0) + r0, Tf = Math.sqrt((2 * (y0 - y1)) / G);
+  ys.push({ a: t.ten, T: Tf, y0, v0: 0 }); let tt = t.ten + Tf, yc = y1; contacts.push(tt);
+  HOPS.forEach((h, k) => { const yn = stepH(k + 1) + r0, Tk = arcT(h, yn - yc); ys.push({ a: tt, T: Tk, y0: yc, v0: Math.sqrt(2 * G * h) }); tt += Tk; yc = yn; contacts.push(tt); });
+  SETTLE.forEach((h) => { const Tk = 2 * Math.sqrt((2 * h) / G); ys.push({ a: tt, T: Tk, y0: yc, v0: Math.sqrt(2 * G * h) }); tt += Tk; contacts.push(tt); });
+  const rollA = tt, rollB = t.d800 - 18;                   // it rolls to the edge and leaves it at 248 (in the crate at ~263, before "$800.")
+  const stepTop = yc, floorC = CRATE.floorTop + r0, Tc = Math.sqrt((2 * (stepTop - floorC)) / G);
+  // the horizontal curves (x along the staircase, z toward the steps' front edge)
+  const xs = [[t.ten, HANG[0]], ...contacts.slice(0, 5).map((c, k) => [c, stepX(k)]), [contacts[7], stepX(4) + 0.05], [rollB, stepX(4) + 0.12]];
+  const zs = [[t.ten, HANG[2]], [contacts[4], 0.06], [rollA, 0.1], [rollB - 26, 0.16], [rollB, EDGE_Z + 0.004]];
+  const fx = pchip(xs, 0, 0.0012), fz = pchip(zs, 0, 0.0085);
+  PLAN = { ys, contacts, rollA, rollB, stepTop, floorC, Tc, fx, fz, landT: rollB + Tc };
+  // the spin, integrated once frame by frame (quaternions), its rate changing only at contacts
+  const Q = {}, q = new THREE.Quaternion(), dq = new THREE.Quaternion(), ax = new THREE.Vector3();
+  let w = 0.06, wAxis = new THREE.Vector3(0.3, 0.2, -1).normalize();
+  { const sw0 = hangSwing(t.ten); q.setFromEuler(new THREE.Euler(0, 0, sw0)); }
+  for (let f = t.ten; f <= 320; f++) {
+    const vx = fx(f + 0.5) - fx(f - 0.5), vz = (f > rollB + Tc ? 0 : fz(f + 0.5) - fz(f - 0.5)), sp = Math.hypot(vx, vz);
+    const rolling = (f >= rollA && f < rollB) || f >= PLAN.landT;
+    if (contacts.some((c) => c > f - 1 && c <= f) || rolling) {
+      const roll = sp / Math.max(0.03, LOGO.sx), rollAxis = sp > 1e-5 ? new THREE.Vector3(vz, 0, -vx).normalize() : wAxis;
+      const k = rolling ? 0.25 : 0.5; w = w * (1 - k) + roll * k; wAxis.lerp(rollAxis, k).normalize();
+    }
+    if (f > PLAN.landT + 3) w *= 0.86;                      // it comes to rest in the crate
+    Q[f] = q.clone(); dq.setFromAxisAngle(wAxis, w); q.premultiply(dq);
+  }
+  PLAN.Q = Q;
   return PLAN;
 };
-/** the apple's centre and spin at frame f */
+// the lowest point of the hero apple (body + leaf) turned by a quaternion, relative to its centre — so it rests exactly ON a surface
+const _w = new THREE.Vector3(), UPRIGHT = new THREE.Quaternion();
+export const hangSwing = (f) => { const k = 0.3 + 0.7 * ease(f, 0, T().ten); return 0.05 * k * Math.sin(f / 4.3) + 0.03 * k * Math.sin(f / 2.1 + 1); };
+let VERTS = null;
+export const lowestQ = (q) => {
+  if (!VERTS) { const pa = logoAppleGeo().attributes.position; VERTS = []; for (let i = 0; i < pa.count; i += 4) VERTS.push(new THREE.Vector3(pa.getX(i), pa.getY(i), pa.getZ(i))); }
+  let m = 1; for (const v of VERTS) { _w.copy(v).applyQuaternion(q); if (_w.y < m) m = _w.y; } return m;
+};
+/** the apple's centre and orientation at frame f */
 export const appleAt = (f) => {
   const t = T();
   if (f < t.ten) {
-    // hanging: it sways with the crown and trembles more and more before it tears
-    const hp = swayPt(HANG, f), k = 0.3 + 0.7 * ease(f, 0, t.ten);
-    const sw = 0.05 * k * Math.sin(f / 4.3) + 0.03 * k * Math.sin(f / 2.1 + 1);
-    return { p: [hp[0] + Math.sin(sw) * 0.06, hp[1] - 0.027 - APPLE.top, hp[2] + 0.01 * Math.sin(f / 5)], rot: [0, f * 0.004, sw] };
+    // hanging from its twig: it sways with the crown and trembles more and more before it tears
+    const hp = swayPt(HANG, f), sw = hangSwing(f);
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.0, sw));
+    return { p: [hp[0], hp[1] - 0.004 - LOGO.top, hp[2]], q };
   }
-  const { segs } = plan();
-  let s = segs[segs.length - 1];
-  for (const q of segs) if (f >= q.a && f < q.a + q.T) { s = q; break; }
-  const u = clamp01((f - s.a) / s.T), tt = Math.min(f - s.a, s.T);
-  let p;
-  if (s.kind === "fall") p = [s.p[0] + (s.q[0] - s.p[0]) * u, s.p[1] - 0.5 * G * tt * tt, s.p[2] + (s.q[2] - s.p[2]) * u];
-  else if (s.kind === "arc") p = [s.p[0] + (s.q[0] - s.p[0]) * u, s.p[1] + s.v0 * tt - 0.5 * G * tt * tt, s.p[2] + (s.q[2] - s.p[2]) * u];
-  else if (s.kind === "roll") { const e = u * u * (3 - 2 * u); p = [s.p[0] + (s.q[0] - s.p[0]) * (0.25 * u + 0.75 * e), s.p[1], s.p[2] + (s.q[2] - s.p[2]) * (u ** 1.6)]; }
-  else { const e = 1 - (1 - u) ** 3; p = [s.p[0] + (s.q[0] - s.p[0]) * e, s.p[1], s.p[2] + (s.q[2] - s.p[2]) * e]; }
-  if (s.kind === "arc" && u >= 1) p = [...s.q];
-  if (s.kind === "fall" && u >= 1) p = [...s.q];
-  // spin: a tumble that slows bounce by bounce; rolling = distance / radius
-  const sp = f - t.ten, tumble = 0.11 * sp * Math.exp(-sp / 150);
-  const rot = [tumble * 0.9 + p[2] / APPLE.r, 0.3, -tumble * 0.4 - (p[0] / APPLE.r) * 0.6];
-  // on a surface (rolling, resting, touching down) the apple's LOWEST point — measured on the rotated geometry — sits exactly on it
-  const onSurf = s.kind === "roll" || s.kind === "rollstop" || u >= 1;
-  if (onSurf) p[1] = p[1] - R0 - lowestY(rot);
-  return { p, rot };
+  const P = plan(), x = P.fx(f), z = P.fz(f);
+  const fi = Math.max(t.ten, Math.min(320, Math.floor(f))), q = (P.Q[fi] ?? new THREE.Quaternion()).clone();
+  let y;
+  // the centre's height for an upright apple, then corrected by how low the TURNED apple reaches (continuous: at every contact, while
+  // rolling and at rest its lowest point sits exactly on the surface)
+  if (f < P.rollA) { let s = P.ys[P.ys.length - 1]; for (const a of P.ys) if (f >= a.a && f < a.a + a.T) { s = a; break; } const tt = Math.min(f - s.a, s.T); y = s.y0 + s.v0 * tt - 0.5 * G * tt * tt; }
+  else if (f < P.rollB) y = P.stepTop;
+  else if (f < P.landT) { const tt = f - P.rollB; y = P.stepTop - 0.5 * G * tt * tt; }
+  else y = P.floorC;
+  y += -R0() - lowestQ(q);   // centre = surface + |lowest point of the turned apple| (upright that is R0)
+  // after landing it rolls a little and stops in the crate's middle
+  let px = x, pz = z;
+  if (f >= P.landT) { const u = 1 - Math.exp(-(f - P.landT) / 6); const lx = P.fx(P.landT), lz = P.fz(P.landT); px = lx + (CRATE_AT[0] - 0.03 - lx) * u; pz = lz + (CRATE_AT[2] - lz) * u; }
+  return { p: [px, y, pz], q };
 };
-// the lowest point of the apple geometry turned by rot (Euler XYZ), relative to its centre
-const _eu = new THREE.Euler(), _q = new THREE.Quaternion(), _w = new THREE.Vector3();
-let VERTS = null;
-export const lowestY = (rot) => {
-  if (!VERTS) { const pa = appleGeo().attributes.position; VERTS = []; for (let i = 0; i < pa.count; i += 3) VERTS.push(new THREE.Vector3(pa.getX(i), pa.getY(i), pa.getZ(i))); }
-  _q.setFromEuler(_eu.set(rot[0], rot[1], rot[2])); let m = 1;
-  for (const v of VERTS) { _w.copy(v).applyQuaternion(_q); if (_w.y < m) m = _w.y; }
-  return m;
-};
-// the steps rise out of the ground just before the apple comes down to them; the top block rises over "10% of Apple is worth"
-const riseOf = (i, f) => { const { contacts } = plan(); return ease(f, contacts[i] - 26, contacts[i] - 3); };
-const topRise = (f) => { const t = T(); return ease(f, t.b500 - 52, t.b500 - 2); };
-// leaves that tear off with the apple and flutter down (a slow drift with a side-to-side flutter)
+// the steps rise out of the ground (a long, soft ease) just before the apple comes down to them; the top block rises over "… is worth"
+const riseOf = (i, f) => { const c = plan().contacts[i]; return ease(f, c - 40, c - 4); };
+const topRise = (f) => { const t = T(); return ease(f, t.b500 - 56, t.b500 - 2); };
+// leaves that tear off with the apple and flutter down
 const FLUT = [0, 1, 2, 3, 4, 5];
 const leafAt = (i, f) => {
   const t = T(), dt = f - t.ten - i * 1.5; if (dt < 0) return null;
@@ -125,13 +137,13 @@ const leafAt = (i, f) => {
 };
 const Scene = ({ f }) => {
   const a = appleAt(f);
-  const am = useMemo(() => appleMat("t_apple_hero", true), []);
+  const am = useMemo(logoAppleMat, []);
   const leafM = useMemo(() => new THREE.MeshStandardMaterial({ color: "#4F7D42", side: THREE.DoubleSide, roughness: 0.6 }), []);
-  am.emissiveIntensity = 0.28;
   const bs = blockSize(STEP.nx, STEP.nz, 1), tr = topRise(f);
   return (
     <group>
-      <Sky />
+      <Sky zenith="#020C1E" mid="#06224A" horizon="#2F5E9C" />
+      <Orchard />
       <Ground holes={[[stepX(0) - 0.2, TOP_X + 0.3, -0.36, 0.36], [CRATE_AT[0] - 0.27, CRATE_AT[0] + 0.27, CRATE_AT[2] - 0.2, CRATE_AT[2] + 0.2]]} />
       <Tree f={f} />
       {LAYERS.map((L, i) => { const k = riseOf(i, f); return k > 0.001 && <BundleBlock key={i} nx={STEP.nx} nz={STEP.nz} layers={L} seed={i + 1} position={[stepX(i), -(stepH(i) + 0.004) * (1 - k), 0]} />; })}
@@ -140,9 +152,9 @@ const Scene = ({ f }) => {
         <Band text="$521,000,000,000" w={blockSize(3, 9, 1).w} d={bs.d} y={1.33} h={0.13} px={132} key2="top521" />
       </group>}
       <Crate position={CRATE_AT} />
-      <Apple mat={am} position={a.p} rotation={a.rot} />
-      <Glow position={[a.p[0], a.p[1], a.p[2] + 0.02]} size={0.42} color="#FFB27A" opacity={0.45} />
-      <pointLight position={[a.p[0], a.p[1] + 0.08, a.p[2] + 0.1]} color="#FFB27A" intensity={0.55} distance={1.6} decay={2} />
+      <LogoApple mat={am} position={a.p} quaternion={a.q} />
+      <Glow position={[a.p[0], a.p[1], a.p[2] - 0.03]} size={0.36} color="#FF9A6A" opacity={0.22} />
+      <pointLight position={[a.p[0], a.p[1] + 0.06, a.p[2] + 0.18]} color="#FFB27A" intensity={0.3} distance={1.4} decay={2} />
       {FLUT.map((i) => { const q = leafAt(i, f); return q && <mesh key={i} position={q} rotation={[f / 6 + i, f / 9 + i * 2, f / 7]} material={leafM}><planeGeometry args={[0.05, 0.075]} /></mesh>; })}
     </group>
   );
@@ -154,33 +166,33 @@ export const poseAt = (p, d, elev, yaw = 0) => { const e = (elev * Math.PI) / 18
 export const undrift = (p, f) => [p[0] - 0.06 * Math.sin(f / 97), p[1] - 0.04 * Math.sin(f / 131 + 1), p[2] - 0.05 * Math.sin(f / 113 + 2)];
 export const TAG_W = () => [CRATE_AT[0] + TAG_AT[0], CRATE_AT[1] + TAG_AT[1], CRATE_AT[2] + TAG_AT[2]];
 const shots = () => {
-  const end = WIN().hook.end, tag = TAG_W();
+  const end = WIN().hook.end, tag = TAG_W(), c4 = stepX(4);
   return [
-    // "In 1976," — the tree at night, the one glowing apple at the end of its limb; already gliding toward it
+    // "In 1976," — the tree at night in the orchard, the one glowing apple at the end of its limb; already gliding toward it
     { a: -40, b: -40, pos: [-0.35, 2.75, 3.9], target: [-0.25, 2.95, -0.3], fov: 38 },
     // "… he owned 10% of Apple." — one glide in toward the apple, framed with the fall path below it (the tear and the drop stay in frame)
     { a: -40, b: 58, pos: [0.82, 2.75, 3.05], target: [HANG[0] + 0.06, HANG[1] - 0.72, 0], fov: 38 },
-    // the fall, followed down (no whip: the camera starts down just before the tear and takes 46 f while the apple drops in ~22)
-    { a: 58, b: 100, pos: [0.88, 1.5, 3.15], target: [0.42, 0.75, 0], fov: 38 },
+    // the fall, followed down (the camera takes 42 f while the apple drops in ~22)
+    { a: 58, b: 100, pos: [0.78, 1.5, 3.15], target: [0.42, 0.75, 0], fov: 38 },
     // "10% of Apple is worth over $500 billion." — one long truck along the rising staircase to the top block (its band lands on the word)
-    { a: 86, b: 186, pos: [2.2, 1.7, 4.2], target: [2.15, 0.95, 0], fov: 38 },
-    // a slow crane down to the crate and its tag while the apple settles and rolls along the last step (it leaves the top of frame ~238
-    // and drops back INTO this framing, into the crate, at ~258)
-    { a: 210, b: 256, pos: [2.43, 0.62, 1.62], target: [2.36, 0.33, 0.58], fov: 44 },
+    { a: 88, b: 188, pos: [c4 + 0.05, 1.68, 4.0], target: [c4, 0.95, 0], fov: 38 },
+    // a slow crane down to the crate and its tag while the apple settles and rolls along the last step (it leaves the top of frame and
+    // drops back INTO this framing, into the crate, at ~258)
+    { a: 210, b: 256, pos: [CRATE_AT[0] + 0.14, 0.62, CRATE_AT[2] + 1.02], target: [CRATE_AT[0] + 0.07, 0.33, CRATE_AT[2] - 0.02], fov: 44 },
     // "… with $800." — one eased push (39 f) into the crate's $800 tag as the apple drops in (exact at the cut; the tag ≈ 60 % of the width)
     { a: 252, b: end, pos: undrift([tag[0], tag[1] + 0.02, tag[2] + 0.22], end + HOOK_SHIFT), target: [tag[0], tag[1], tag[2]], fov: 40 },
   ];
 };
 const sfx = () => {
-  const t = T(), { contacts } = plan(), n = contacts.length;
+  const t = T(), P = plan(), c = P.contacts;
   const out = [cueAt("flick", t.ten, 12, 0.3), { ...cueAt("ov_paper_flutter", t.ten + 2, 26, 0.12), fade: 8 }];
-  // a soft thud on each bounce on the steps, quieter each time; a wooden knock as it lands in the crate; a tiny tap on its last bounce
-  for (let i = 0; i < n - 2; i++) out.push(cueAt("thud", Math.round(contacts[i]), 16, Math.max(0.08, 0.3 - 0.024 * i)));
-  out.push(cueAt("gavel", Math.round(contacts[n - 2]), 20, 0.26), cueAt("thud", Math.round(contacts[n - 1]), 12, 0.08));
+  // a soft thud on each bounce, quieter each time (the settling hops quietest); a wooden knock as it lands in the crate
+  c.forEach((f, i) => out.push(cueAt("thud", Math.round(f), 14, Math.max(0.06, 0.3 - 0.03 * i))));
+  out.push(cueAt("gavel", Math.round(P.landT), 20, 0.26));
   return out;
 };
 const W0 = () => WIN().hook;
 export const ST = { id: "hook", origin: [0, 0, 0], get from() { return 0; }, get to() { return W0().end + 8; },
-  light: { target: [1.0, 1.2, 0.0], shadowBox: 4.5, keyI: 1.9, fillI: 0.42, rimI: 1.7, key: [-6, 11, 8] }, shots, Scene, sfx };
-// for the checks: the frames the apple touches down, and its rest pose
-export const HOOK_DEBUG = () => ({ contacts: plan().contacts, rest: appleAt(299).p, restLow: appleAt(299).p[1] + lowestY(appleAt(299).rot), stepLow: appleAt(240).p[1] + lowestY(appleAt(240).rot), R0, floorTop: CRATE.floorTop, segs: plan().segs.map((s) => [s.kind, +s.a.toFixed(1), +s.T.toFixed(1)]) });
+  light: { target: [0.9, 1.2, 0.0], shadowBox: 4.5, keyI: 1.9, fillI: 0.42, rimI: 1.7, key: [-6, 11, 8] }, shots, Scene, sfx };
+// for the checks: the contacts, the rest pose's lowest point (must equal the crate floor), the step contact
+export const HOOK_DEBUG = () => { const P = plan(), r = appleAt(299); return { contacts: P.contacts.map((c) => +c.toFixed(1)), landT: +P.landT.toFixed(1), rest: r.p, restLow: r.p[1] + lowestQ(r.q), floorTop: CRATE.floorTop, rollLow: appleAt(230).p[1] + lowestQ(appleAt(230).q), stepTop: stepH(4) }; };

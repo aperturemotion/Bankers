@@ -1,0 +1,75 @@
+// @ts-nocheck
+// ★ V40 builder A — THE HERO APPLE (hook): Timur, 2026-11-30: "make it look like a 3D version of the Apple logo, more closer to that"
+//   (his explicit ask overrides the earlier "no logo artwork" brief for this one object). A real-volume apple shaped like the logo's
+//   silhouette: taller than wide, two lobes at the top with the stem dip between them (a groove front-to-back), the body tapering to a
+//   narrower foot with two small lower lobes, a clean concave BITE scooped out of its right side, and ONE separate leaf tilted up-right
+//   above it (not touching). Glossy deep-red skin (clearcoat: a sharp specular from the key) with a subtle speckle, flushing green-red at the
+//   shoulders; it still reads as a real apple.  Origin = the body's centre; LOGO.bottom = the geometry's lowest point (measured).
+import React, { useMemo } from "react";
+import * as THREE from "three";
+import { canvasTex, rnd } from "./kit";
+
+export const LOGO = { sx: 0.042, sy: 0.047, sz: 0.039, bite: { c: [0.0505, 0.006, 0.0], r: 0.0275 }, top: 0.04, bottom: -0.045 };
+const skinTex = () => canvasTex("l_skin", 1024, 512, (c, w, h) => {
+  // canvas x = round the apple (φ), y = top (θ = 0) … foot (θ = π)
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, "#6E7A26"); g.addColorStop(0.1, "#8E3A1C"); g.addColorStop(0.25, "#A8201A"); g.addColorStop(0.6, "#B01C18"); g.addColorStop(0.88, "#8E1A14"); g.addColorStop(1, "#6E5A22");
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 220; i++) { const x = rnd(i) * w, y = rnd(i + 1) * h * 0.8, l = 40 + rnd(i + 2) * 160; c.strokeStyle = `rgba(${rnd(i + 3) < 0.5 ? "205,48,32" : "120,12,14"},${0.06 + rnd(i + 4) * 0.1})`; c.lineWidth = 3 + rnd(i + 5) * 8; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd(i + 6) - 0.5) * 10, y + l); c.stroke(); }
+  for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(245,215,150,${0.12 + rnd(i + 9) * 0.25})`; c.fillRect(rnd(i + 10) * w, rnd(i + 11) * h, 1.6, 1.6); }   // speckle (lenticels)
+});
+let LG = null;
+/** the apple's body: a deformed sphere (logo silhouette) with the bite pressed in */
+export const logoAppleGeo = () => LG ??= (() => {
+  const NU = 112, NV = 80, pos = [], uv = [], idx = [];
+  const C = new THREE.Vector3(...LOGO.bite.c), R = LOGO.bite.r, v = new THREE.Vector3();
+  for (let j = 0; j <= NV; j++) {
+    const th = (j / NV) * Math.PI;
+    for (let i = 0; i <= NU; i++) {
+      const ph = (i / NU) * Math.PI * 2;
+      const sx = Math.sin(th) * Math.cos(ph), sy = Math.cos(th), sz = Math.sin(th) * Math.sin(ph);
+      // the silhouette: broad shoulders, a tapering lower body
+      const k = 1 + 0.07 * sy - 0.16 * Math.max(0, -sy - 0.15) - 0.05 * Math.max(0, -sy - 0.6);
+      let x = LOGO.sx * sx * k, z = LOGO.sz * sz * k, y = LOGO.sy * sy;
+      // the stem dip: a groove front-to-back between the two top lobes; the foot's dip between its two small lobes
+      if (sy > 0) y -= 0.017 * Math.exp(-((sx / 0.34) ** 2) - ((sz / 1.1) ** 2)) * sy ** 0.6;
+      else y += 0.009 * Math.exp(-((sx / 0.26) ** 2) - ((sz / 1.0) ** 2)) * (-sy) ** 0.6;
+      v.set(x, y, z);
+      // the bite: anything inside the bite sphere is pressed onto its surface (a clean concave scoop)
+      const d = v.distanceTo(C);
+      if (d < R) v.sub(C).multiplyScalar(R / Math.max(1e-6, d)).add(C);
+      pos.push(v.x, v.y, v.z); uv.push(i / NU, 1 - j / NV);
+    }
+  }
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + NU + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  g.computeVertexNormals(); g.computeBoundingBox();
+  LOGO.bottom = g.boundingBox.min.y; LOGO.top = g.boundingBox.max.y;
+  return g;
+})();
+// the leaf: an almond with a bevelled thickness and a midrib crease, tilted up and to the right, floating just above the stem dip
+let LF = null;
+const leafGeo = () => LF ??= (() => {
+  const s = new THREE.Shape(), L = 0.036, W = 0.0125;
+  s.moveTo(0, 0); s.bezierCurveTo(W, L * 0.25, W, L * 0.75, 0, L); s.bezierCurveTo(-W, L * 0.75, -W, L * 0.25, 0, 0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.0012, bevelEnabled: true, bevelThickness: 0.0012, bevelSize: 0.0012, bevelSegments: 3, curveSegments: 24 });
+  g.translate(0, 0, -0.0006);
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) + 0.006 * (x / W) ** 2 - 0.003 * Math.sin((y / L) * Math.PI)); }   // cupped, curved
+  g.computeVertexNormals(); return g;
+})();
+export const LEAF_AT = { p: [0.004, 0.0, 0.0], rz: -0.72, rx: 0.25 };   // the leaf's foot, set just above the body's top (LOGO.top + gap)
+export const logoAppleMat = () => new THREE.MeshPhysicalMaterial({ map: skinTex(), color: "#C2AEAE", roughness: 0.24, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.07, envMapIntensity: 1.0,
+  sheen: 0.25, sheenColor: new THREE.Color("#FF9A80"), emissive: new THREE.Color("#FF5A2A"), emissiveMap: skinTex(), emissiveIntensity: 0.07 });
+const leafMat = () => new THREE.MeshPhysicalMaterial({ color: "#3E8A3A", roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2, emissive: new THREE.Color("#1E5A20"), emissiveIntensity: 0.18, side: THREE.DoubleSide });
+/** <LogoApple mat /> — the body and its floating leaf, origin at the body's centre */
+export const LogoApple = ({ mat, position = [0, 0, 0], quaternion, rotation }) => {
+  const lm = useMemo(leafMat, []);
+  logoAppleGeo();
+  return (
+    <group position={position} {...(quaternion ? { quaternion } : { rotation: rotation ?? [0, 0, 0] })}>
+      <mesh geometry={logoAppleGeo()} material={mat} castShadow />
+      <mesh geometry={leafGeo()} material={lm} position={[LEAF_AT.p[0], LOGO.top + 0.0085, 0]} rotation={[LEAF_AT.rx, 0, LEAF_AT.rz]} castShadow />
+    </group>
+  );
+};
