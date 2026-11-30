@@ -61,7 +61,9 @@ export const analysePage = () => {
 };
 
 // ── the typing schedule: which band is at the print line, where the element is, what is revealed, frame by frame ─────────────────
-const RATE = 2.4, CR = 4, TAB = 3;   // chars per frame (fast electric typing), frames for a carriage return, frames for a tab
+// rev 1 (Timur: "the typing a lot more detailed"): one character every 1.25 frames, so each strike reads — the element turns and tilts to its
+// character, then strikes the ribbon against the paper, and the character appears exactly there (the reveal follows the strikes)
+const RATE = 0.8, CR = 4, TAB = 3, STRIKE = 0.55;   // chars per frame, frames for a carriage return / a tab, the phase of a char's strike
 /** anchors: { pct: [f45a, f45b, f10] } — the % of each ownership row lands on these frames. Returns { events, at(f) } */
 export const makeSchedule = (anchors, firstFrame) => {
   const P = analysePage();
@@ -71,7 +73,7 @@ export const makeSchedule = (anchors, firstFrame) => {
   // the three table rows (name, tab, %)
   tbl.slice(0, 3).forEach((bi, k) => {
     const b = P.bands[bi], A = anchors.pct[k], pct = b.segs[b.segs.length - 1];
-    const t1p = A + Math.max(2, Math.round(pct.n / 1.6)), t0p = A;
+    const t0p = A - 1, t1p = A + 2;
     ev.push({ band: bi, seg: b.segs.length - 1, t0: t0p, t1: t1p });
     let t = t0p - TAB;
     for (let s = b.segs.length - 2; s >= 0; s--) { const n = b.segs[s].n; ev.push({ band: bi, seg: s, t0: t - n / RATE, t1: t }); t -= n / RATE + TAB; }
@@ -97,7 +99,10 @@ export const makeSchedule = (anchors, firstFrame) => {
     let i = -1; for (let k = 0; k < ev.length; k++) if (ev[k].t0 <= f) i = k; else break;
     if (i < 0) { const e = ev[0], b = P.bands[e.band]; return { band: e.band, car: b.segs[0].x0, line: b.y1 + 12, typing: false, ch: -1 }; }
     const e = ev[i], b = P.bands[e.band], s = b.segs[e.seg];
-    if (f < e.t1) { const k = Math.floor((f - e.t0) / (e.t1 - e.t0) * s.n + 1e-6); return { band: e.band, car: s.x0 + k * P.adv, line: b.y1 + 12, typing: true, ch: k, e }; }
+    if (f < e.t1) {
+      const pos = (f - e.t0) / (e.t1 - e.t0) * s.n, kk = Math.min(s.n - 1, Math.floor(pos + 1e-6)), ph = pos - kk, struck = kk + (ph >= STRIKE ? 1 : 0);
+      return { band: e.band, car: s.x0 + struck * P.adv, elem: s.x0 + (kk + 0.5) * P.adv, line: b.y1 + 12, typing: true, ch: kk, ph, seg: e.seg, e };
+    }
     // done with this segment: waiting, tabbing or returning to the next line
     const nx = ev[i + 1];
     if (!nx) return { band: e.band, car: s.x1 + P.adv, line: b.y1 + 12, typing: false, ch: -1 };
@@ -134,14 +139,29 @@ const KEYS = (() => {
 const keyIndexOf = (ch) => { const c = (ch || "").toUpperCase(); if (c === "%") return KEYS.findIndex((k) => k.ch === "5"); return KEYS.findIndex((k) => k.ch === c); };
 
 const CARRIER = new RoundedBoxGeometry(0.046, 0.026, 0.044, 3, 0.008), CART = new RoundedBoxGeometry(0.072, 0.016, 0.03, 3, 0.006);
+// the typing element's surface: rows of embossed characters (a golf ball's 88 glyphs as four latitude bands)
+const ballTex = () => canvasTex("b40_tw_ball", 1024, 512, (c, w, h) => {
+  c.fillStyle = "#C9D1DB"; c.fillRect(0, 0, w, h);
+  const g = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,;:'%$&()-/?!";
+  c.font = `700 40px "DejaVu Sans Mono", monospace`; c.textAlign = "center"; c.textBaseline = "middle";
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 22; i++) { const x = (i + 0.5) * w / 22, y = 120 + r * 92; c.fillStyle = "rgba(60,70,84,0.85)"; c.fillText(g.charAt((r * 22 + i) % g.length), x + 1.5, y + 1.5); c.fillStyle = "#F2F5F9"; c.fillText(g.charAt((r * 22 + i) % g.length), x, y); }
+});
+const holderTex = () => canvasTex("b40_tw_holder", 256, 64, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = "rgba(220,232,245,0.35)"; c.fillRect(0, 0, w, h); c.fillStyle = "#101216"; c.fillRect(w / 2 - 1.5, 0, 3, h); c.fillRect(0, 2, w, 2); });
+const scaleTex = () => canvasTex("b40_tw_scale", 2048, 64, (c, w, h) => {
+  c.fillStyle = "#C9D2DE"; c.fillRect(0, 0, w, h); c.fillStyle = "#1A2230";
+  for (let i = 0; i <= 90; i++) { const x = 24 + i * (w - 48) / 90; c.fillRect(x - 1, 0, 2, i % 10 ? (i % 5 ? 14 : 22) : 30); if (i % 10 === 0) { c.font = `700 24px "Liberation Sans", sans-serif`; c.textAlign = "center"; c.fillText(String(i), x, 58); } }
+});
 const badgeTex = () => canvasTex("b40_tw_badge", 512, 96, (c, w, h) => {
   c.fillStyle = "#C9D2DE"; c.fillRect(0, 0, w, h); c.fillStyle = "#1A2A44"; c.font = `700 62px "Liberation Sans", sans-serif`; c.textAlign = "center"; if ("letterSpacing" in c) c.letterSpacing = "16px"; c.fillText("ELECTRIC", w / 2 + 8, 70);
 });
 const useTwMats = () => useMemo(() => ({
   shell: new THREE.MeshPhysicalMaterial({ color: "#2D5C9E", roughness: 0.32, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
   base: std("#263142", 0.5, 0.2), black: std("#101318", 0.6, 0.1), rubber: std("#15171B", 0.85, 0), chrome: std("#D6DDE6", 0.15, 0.95),
-  key: std("#DDE2E8", 0.38, 0.02), keyDark: std("#23426E", 0.35, 0.05), legend: new THREE.MeshStandardMaterial({ map: keyAtlas(), roughness: 0.38 }),
-  ball: std("#D9DEE5", 0.22, 0.9), carrier: std("#7F8A99", 0.4, 0.6), ribbon: std("#1B1D22", 0.5, 0.2), badge: new THREE.MeshStandardMaterial({ map: badgeTex(), roughness: 0.3, metalness: 0.6 }),
+  key: std("#24272E", 0.32, 0.05), keyDark: std("#1B3F72", 0.32, 0.05), legend: new THREE.MeshStandardMaterial({ map: keyAtlas(), roughness: 0.38 }),
+  ball: new THREE.MeshStandardMaterial({ map: ballTex(), color: "#E6EBF2", roughness: 0.22, metalness: 0.85 }), carrier: std("#7F8A99", 0.4, 0.6),
+  spool: std("#15171C", 0.6, 0.1), window: new THREE.MeshPhysicalMaterial({ color: "#C9D6E6", transparent: true, opacity: 0.25, roughness: 0.05, depthWrite: false }),
+  ribbonBand: std("#0D0E12", 0.5, 0.1), cardHolder: new THREE.MeshStandardMaterial({ map: holderTex(), transparent: true, opacity: 0.85, roughness: 0.1, depthWrite: false }),
+  scale: new THREE.MeshStandardMaterial({ map: scaleTex(), roughness: 0.25, metalness: 0.7 }), ribbon: std("#1B1D22", 0.5, 0.2), badge: new THREE.MeshStandardMaterial({ map: badgeTex(), roughness: 0.3, metalness: 0.6 }),
   paperBack: std("#EDE7D6", 0.85, 0),
 }), []);
 const Keys = ({ M, pressed }) => {
@@ -224,11 +244,17 @@ export const Typewriter = ({ st, position, ry = 0 }) => {
     const g = new THREE.ExtrudeGeometry(s, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 6 });
     g.rotateY(Math.PI / 2); g.translate(-0.21, 0, 0); g.computeVertexNormals(); return g;
   }, []);
-  // the element: over the column being typed; on a carriage return it slides home
-  const carPx = st.cr ? (st.car + (st.toCar - st.car) * st.ret) : st.car;
-  const ex = pageColX(carPx + P.adv * 0.5);
-  const strike = st.typing ? 0.0015 * Math.abs(Math.sin(st.ch * 2.3)) : 0;
-  const pressed = st.typing ? keyIndexOf("ABCDEFGHIJKLMNOPRSTUVWY".charAt((st.ch * 7 + st.band * 3) % 23)) : -1;
+  // the element: over the character being typed (st.elem); on a carriage return it slides home. Each character: the ball TURNS and TILTS
+  // to its glyph (phase 0 → STRIKE), then STRIKES forward through the ribbon onto the paper (STRIKE → 1) as its key goes down.
+  const carPx = st.cr ? (st.car + (st.toCar - st.car) * st.ret) : (st.typing ? st.elem : st.car + P.adv * 0.5);
+  const ex = pageColX(carPx);
+  const h = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const id = st.typing ? st.band * 97 + (st.seg ?? 0) * 31 + st.ch : 0;
+  const turn = st.typing ? smoother(st.ph / STRIKE) : 1;
+  const rotY = (h(id - 1) * (1 - turn) + h(id) * turn) * Math.PI * 2, rotX = ((h(id * 3 - 3) * (1 - turn) + h(id * 3) * turn) - 0.5) * 0.9;
+  const strike = st.typing && st.ph >= STRIKE ? 0.0026 * Math.sin(Math.PI * (st.ph - STRIKE) / (1 - STRIKE)) : 0;
+  const lift = st.typing ? 0.003 * Math.sin(Math.PI * Math.min(1, st.ph / 0.9)) : 0;   // the ribbon guide rises to the print line for the strike
+  const pressed = st.typing && st.ph > 0.05 && st.ph < 0.8 ? keyIndexOf("ETAOINSHRDLUCMWFGYPBVKJXQZ".charAt(Math.floor(h(id * 7) * 26))) : -1;
   return (
     <group position={position} rotation-y={ry}>
       <mesh material={M.base} position={[0, 0.012, -0.01]}><boxGeometry args={[0.47, 0.024, 0.41]} /></mesh>
@@ -254,7 +280,8 @@ export const Typewriter = ({ st, position, ry = 0 }) => {
       <mesh material={M.rubber} position={[0, TW.platenY, TW.platenZ]} rotation-z={Math.PI / 2}><cylinderGeometry args={[TW.platenR, TW.platenR, 0.4, 32]} /></mesh>
       {[-1, 1].map((sd) => (
         <group key={sd} position={[sd * 0.222, TW.platenY, TW.platenZ]}>
-          <mesh material={M.black} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.027, 0.027, 0.026, 24]} /></mesh>
+          <mesh material={M.black} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.027, 0.027, 0.026, 36]} /></mesh>
+          {Array.from({ length: 30 }, (_, k) => { const a = (k / 30) * Math.PI * 2; return <mesh key={k} material={M.black} position={[0, Math.cos(a) * 0.0272, Math.sin(a) * 0.0272]} rotation-x={a}><boxGeometry args={[0.022, 0.0016, 0.0022]} /></mesh>; })}
           <mesh material={M.chrome} position={[sd * 0.0135, 0, 0]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.012, 0.012, 0.002, 20]} /></mesh>
         </group>
       ))}
@@ -267,11 +294,23 @@ export const Typewriter = ({ st, position, ry = 0 }) => {
       {/* the typing element on its carrier, the ribbon cartridge, the ribbon at the print point */}
       <group position={[ex, 0, 0]}>
         <mesh material={M.carrier} position={[0, 0.146, -0.03]} geometry={CARRIER} />
-        <mesh material={M.ribbon} position={[0, 0.161, -0.016]} geometry={CART} />
+        {/* the ribbon cartridge: its shell, a clear window over the two ribbon spools, the ribbon running out to the print point */}
+        <mesh material={M.ribbon} position={[0, 0.161, -0.012]} geometry={CART} />
+        {[-0.018, 0.018].map((x, i) => <mesh key={i} material={M.spool} position={[x, 0.1695, -0.012]}><cylinderGeometry args={[0.011 - i * 0.003, 0.011 - i * 0.003, 0.002, 20]} /></mesh>)}
+        <mesh material={M.window} position={[0, 0.1702, -0.012]} rotation-x={-Math.PI / 2} userData={{ noShadow: true }}><planeGeometry args={[0.06, 0.024]} /></mesh>
+        <mesh material={M.ribbonBand} position={[0, TW.lineY - 0.003 + lift, TW.paperZ + 0.0017]}><boxGeometry args={[0.04, 0.007, 0.0006]} /></mesh>
+        {[-1, 1].map((sd) => <mesh key={sd} material={M.ribbonBand} position={[sd * 0.026, 0.168 + lift * 0.5, -0.04]} rotation-y={sd * 0.9}><boxGeometry args={[0.03, 0.007, 0.0006]} /></mesh>)}
+        {/* the tilt/rotate arm and the element (the golf ball with its embossed characters) */}
         <mesh material={M.chrome} position={[0, 0.157, -0.043]} rotation-x={Math.PI / 2}><cylinderGeometry args={[0.004, 0.004, 0.012, 12]} /></mesh>
-        <mesh material={M.ball} position={[0, 0.172, -0.043 - strike]} rotation={[st.ch * 0.4, st.ch * 1.3, 0]}><icosahedronGeometry args={[0.0155, 2]} /></mesh>
-        <mesh material={M.ribbon} position={[0, TW.lineY - 0.002, TW.paperZ + 0.0016]}><boxGeometry args={[0.028, 0.007, 0.0012]} /></mesh>
+        <group position={[0, 0.172, -0.043 - strike]} rotation={[rotX, rotY, 0]}>
+          <mesh material={M.ball}><sphereGeometry args={[0.0155, 40, 28]} /></mesh>
+          <mesh material={M.chrome} position={[0, 0.0158, 0]}><cylinderGeometry args={[0.007, 0.009, 0.004, 20]} /></mesh>
+        </group>
+        {/* the card holder either side of the print point (clear plastic with a black index line) */}
+        <mesh material={M.cardHolder} position={[0, TW.lineY - 0.007, TW.paperZ + 0.0032]} userData={{ noShadow: true }}><boxGeometry args={[0.05, 0.012, 0.0008]} /></mesh>
       </group>
+      {/* the margin scale: a chrome strip below the print line with its ruled pica scale */}
+      <mesh material={M.scale} position={[0, TW.lineY - 0.012, TW.paperZ + 0.0045]}><boxGeometry args={[0.34, 0.006, 0.0012]} /></mesh>
       <Page st={st} x0={PAGE_X0} />
     </group>
   );

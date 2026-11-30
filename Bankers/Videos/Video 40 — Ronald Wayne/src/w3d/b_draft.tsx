@@ -9,7 +9,8 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Glow, std, clamp01 } from "./kit";
-import { boardCoverTex, vellumTex, titleBlockTex, VELLUM, VPX, TB, artTex, appleTex, ART, APPLE_UV, manualTex } from "./b_tex";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { boardCoverTex, vellumTex, titleBlockTex, VELLUM, VPX, TB, artTex, appleTex, ART, APPLE_UV, manualCoverTex, matTex } from "./b_tex";
 import { LETTER } from "./p_props";
 import { ShadeLayer } from "./b_fakeshade";
 
@@ -24,7 +25,10 @@ export const vellumPt = (fu, fv, lift = 0.0008) => onBoard(VEL_AT.u + (fu - 0.5)
 export const TB_CENTRE = () => vellumPt((TB.x + TB.w / 2) / VPX.w, (TB.y + TB.h / 2) / VPX.h);
 // the illustration board (mark) on the drafting board
 export const ART_AT = { u: -0.05, v: 0.15 };
-export const artPt = (fu, fv, lift = 0.002) => onBoard(ART_AT.u + (fu - 0.5) * ART.w, ART_AT.v + (0.5 - fv) * ART.h, lift);
+// rev 1 (Timur: "change the background … it overlaps with the white paper"): in `mark` a dark green cutting mat lies under the drawing and the
+// manual; everything on it sits MAT_T higher
+export const MAT_T = 0.003, MAT = { u: -0.03, v: -0.015, w: 0.62, d: 0.76 };
+export const artPt = (fu, fv, lift = 0.002) => onBoard(ART_AT.u + (fu - 0.5) * ART.w, ART_AT.v + (0.5 - fv) * ART.h, lift + MAT_T);
 // the taboret beside the table; in `mark` the APPLE-1 manual lies on the board below the drawing, its foot near the pencil ledge
 export const TAB = { x: 0.97, z: 0.32, w: 0.46, d: 0.46, h: 0.74 };
 export const MAN_AT = { u: 0.09, v: -0.215, ry: 0.05 };
@@ -32,7 +36,7 @@ const MAN_T = 0.006;
 /** a point on the manual's cover (fu, fv from its top-left) → table-local */
 export const manualPt = (fu, fv, lift = 0.0) => {
   const lx = (fu - 0.5) * LETTER.w, lz = (fv - 0.5) * LETTER.h, a = MAN_AT.ry;
-  return boardToTable([MAN_AT.u + lx * Math.cos(a) + lz * Math.sin(a), TOPY + MAN_T + 0.0002 + lift, -MAN_AT.v - lx * Math.sin(a) + lz * Math.cos(a)]);
+  return boardToTable([MAN_AT.u + lx * Math.cos(a) + lz * Math.sin(a), TOPY + MAT_T + MAN_T + 0.0002 + lift, -MAN_AT.v - lx * Math.sin(a) + lz * Math.cos(a)]);
 };
 // the lamp: its head (table-local) and the point it aims at
 export const LAMP_HEAD = [0.12, 1.66, -0.02];
@@ -46,7 +50,7 @@ const useMats = () => useMemo(() => ({
   lampShade: std("#2B5FA8", 0.35, 0.35, { side: THREE.DoubleSide }), lampIn: new THREE.MeshStandardMaterial({ color: "#FFF4E2", emissive: "#FFD8A6", emissiveIntensity: 0.6, side: THREE.DoubleSide, roughness: 0.6 }),
   bulb: new THREE.MeshBasicMaterial({ color: "#FFF3DA" }), spring: std("#AEB8C4", 0.3, 0.9),
   seat: std("#1D2C44", 0.55, 0.05), steel: std("#5E6E84", 0.4, 0.5), mug: std("#F1F2EE", 0.25, 0), coffee: std("#2A1A10", 0.2, 0),
-  vellum: new THREE.MeshStandardMaterial({ map: vellumTex(), roughness: 0.75, envMapIntensity: 0.35 }),
+  vellum: new THREE.MeshStandardMaterial({ map: vellumTex(), roughness: 0.75, envMapIntensity: 0.35, side: THREE.DoubleSide }),
   roll: std("#E6EAE4", 0.7, 0), staple: std("#C8CED6", 0.25, 0.9),
 }), []);
 /** a rod (cylinder) between two points */
@@ -105,19 +109,27 @@ const Scale = ({ M, position, ry }) => {
   return <mesh geometry={g} material={M.rule} position={position} rotation-y={ry} />;
 };
 // masking tape squares
-const Tape = ({ M, at }) => at.map(([x, z, r], i) => <mesh key={i} material={M.tape} position={[x, TOPY + 0.0012, z]} rotation-y={r}><boxGeometry args={[0.03, 0.0004, 0.03]} /></mesh>);
+const Tape = ({ M, at, y = TOPY + 0.0012 }) => at.map(([x, z, r], i) => <mesh key={i} material={M.tape} position={[x, y, z]} rotation-y={r}><boxGeometry args={[0.03, 0.0004, 0.03]} /></mesh>);
 
 // ── the sheet on the board ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const VellumSheet = ({ M }) => {
   const tb = useMemo(() => new THREE.MeshStandardMaterial({ map: titleBlockTex(), transparent: true, depthWrite: false, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), []);
+  // rev 1 ("more realistic paper"): the sheet is a real sheet — its untaped lower-left corner curls up off the board (12 mm), its
+  // underside showing through the vellum; the other three corners are taped down
+  const curl = useMemo(() => {
+    const g = new THREE.PlaneGeometry(VELLUM.w, VELLUM.h, 48, 32); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i) + VELLUM.w / 2, z = VELLUM.h / 2 - p.getZ(i), d = Math.hypot(x, z * 1.3), k = Math.max(0, 1 - d / 0.24); p.setY(i, 0.014 * k * k * k + 0.0006 * Math.sin(p.getX(i) * 9) * Math.max(0, -p.getZ(i) / VELLUM.h)); }
+    g.computeVertexNormals(); return g;
+  }, []);
   const cx = VEL_AT.u, cz = -VEL_AT.v;
   const tbw = (TB.w / VPX.w) * VELLUM.w, tbh = (TB.h / VPX.h) * VELLUM.h;
   const tx = cx + ((TB.x + TB.w / 2) / VPX.w - 0.5) * VELLUM.w, tz = cz + ((TB.y + TB.h / 2) / VPX.h - 0.5) * VELLUM.h;
   return (
     <group>
-      <mesh material={[M.roll, M.roll, M.vellum, M.roll, M.roll, M.roll]} position={[cx, TOPY + 0.0006, cz]}><boxGeometry args={[VELLUM.w, 0.0003, VELLUM.h]} /></mesh>
+      <mesh geometry={curl} material={M.vellum} position={[cx, TOPY + 0.0006, cz]} />
       <mesh material={tb} position={[tx, TOPY + 0.0011, tz]} rotation-x={-Math.PI / 2} renderOrder={3} userData={{ noShadow: true }}><planeGeometry args={[tbw, tbh]} /></mesh>
-      <Tape M={M} at={[[cx - VELLUM.w / 2 + 0.008, cz - VELLUM.h / 2 + 0.008, 0.78], [cx + VELLUM.w / 2 - 0.008, cz - VELLUM.h / 2 + 0.008, -0.78], [cx - VELLUM.w / 2 + 0.008, cz + VELLUM.h / 2 - 0.008, -0.78], [cx + VELLUM.w / 2 - 0.008, cz + VELLUM.h / 2 - 0.008, 0.78]]} />
+      <Tape M={M} at={[[cx - VELLUM.w / 2 + 0.008, cz - VELLUM.h / 2 + 0.008, 0.78], [cx + VELLUM.w / 2 - 0.008, cz - VELLUM.h / 2 + 0.008, -0.78], [cx + VELLUM.w / 2 - 0.008, cz + VELLUM.h / 2 - 0.008, 0.78]]} />
     </group>
   );
 };
@@ -139,9 +151,9 @@ const ArtBoard = ({ M, apple }) => {
   const ax = cx + (APPLE_UV.u - 0.5) * ART.w, az = cz + (APPLE_UV.v - 0.5) * ART.h;
   return (
     <group>
-      <mesh material={[M.roll, M.roll, m, M.roll, M.roll, M.roll]} position={[cx, TOPY + 0.0012, cz]}><boxGeometry args={[ART.w, 0.0016, ART.h]} /></mesh>
-      {apple > 0.001 && <mesh material={am} position={[ax, TOPY + 0.0023, az]} rotation-x={-Math.PI / 2} renderOrder={3} userData={{ noShadow: true }}><planeGeometry args={[APPLE_UV.s * ART.w, APPLE_UV.sv * ART.h]} /></mesh>}
-      <Tape M={M} at={[[cx - ART.w / 2 + 0.006, cz - ART.h / 2 + 0.006, 0.78], [cx + ART.w / 2 - 0.006, cz - ART.h / 2 + 0.006, -0.78], [cx - ART.w / 2 + 0.006, cz + ART.h / 2 - 0.006, -0.78], [cx + ART.w / 2 - 0.006, cz + ART.h / 2 - 0.006, 0.78]]} />
+      <mesh material={[M.roll, M.roll, m, M.roll, M.roll, M.roll]} position={[cx, TOPY + MAT_T + 0.0012, cz]}><boxGeometry args={[ART.w, 0.0016, ART.h]} /></mesh>
+      {apple > 0.001 && <mesh material={am} position={[ax, TOPY + MAT_T + 0.0025, az]} rotation-x={-Math.PI / 2} renderOrder={3} userData={{ noShadow: true }}><planeGeometry args={[APPLE_UV.s * ART.w, APPLE_UV.sv * ART.h]} /></mesh>}
+      <Tape M={M} y={TOPY + MAT_T + 0.0022} at={[[cx - ART.w / 2 + 0.006, cz - ART.h / 2 + 0.006, 0.78], [cx + ART.w / 2 - 0.006, cz - ART.h / 2 + 0.006, -0.78], [cx - ART.w / 2 + 0.006, cz + ART.h / 2 - 0.006, -0.78], [cx + ART.w / 2 - 0.006, cz + ART.h / 2 - 0.006, 0.78]]} />
     </group>
   );
 };
@@ -151,37 +163,46 @@ export const appleTip = (t) => {
   const ow = APPLE_UV.s * ART.w, oh = APPLE_UV.sv * ART.h;
   const cx = ART_AT.u + (APPLE_UV.u - 0.5) * ART.w, cz = -ART_AT.v + (APPLE_UV.v - 0.5) * ART.h;
   const dip = 1 - 0.14 * Math.exp(-Math.pow((((a + Math.PI) % (2 * Math.PI)) - Math.PI) / 0.35, 2));
-  return [cx + Math.sin(a) * r * 1.04 * dip * ow, TOPY + 0.0024, cz - Math.cos(a) * r * dip * oh];
+  return [cx + Math.sin(a) * r * 1.04 * dip * ow, TOPY + MAT_T + 0.0026, cz - Math.cos(a) * r * dip * oh];
 };
-// ── the technical pen (black barrel, a silver band, the tapered holder and the fine tube nib) ───────────────────────────────────────
+// ── rev 1 (Timur: "the pen more realistic"): a DIP PEN — a lacquered holder, a knurled steel ferrule, a pointed steel nib with its slit
+//    and vent, wet ink on the tip; it casts the lamp's shadow on the paper. Tip at `tip` (board-group frame), lifting by `lift`.
+const knurl = () => { const parts = []; for (let i = 0; i < 9; i++) { const t = new THREE.TorusGeometry(0.0052, 0.0006, 6, 20); t.rotateX(Math.PI / 2); t.translate(0, 0.004 + i * 0.0021, 0); parts.push(t); } return mergeGeometries(parts); };
 export const TechPen = ({ tip, lift = 0 }) => {
-  const M = useMemo(() => ({ barrel: std("#0E1116", 0.35, 0.2), band: std("#C9D1DC", 0.2, 0.95), holder: std("#20242C", 0.3, 0.4), nib: std("#D8DEE6", 0.2, 1) }), []);
-  // the pen leans back toward the user and to the right (held in a right hand), ~55° from the board
+  const M = useMemo(() => ({ holder: std("#1C1A22", 0.28, 0.15), ferrule: std("#C9D1DC", 0.22, 0.95), nib: std("#AEB6C2", 0.18, 1, { side: THREE.DoubleSide }), ink: std("#05060A", 0.08, 0.2), slit: std("#0A0B0E", 0.5, 0) }), []);
+  const G = useMemo(() => {
+    const nib = new THREE.CylinderGeometry(0.0046, 0.0003, 0.024, 20, 4, true, -Math.PI * 0.62, Math.PI * 1.24); nib.scale(1, 1, 0.55); nib.translate(0, 0.012, 0);
+    const ink = new THREE.ConeGeometry(0.0011, 0.0052, 12); ink.translate(0, 0.0026, 0);
+    const holder = new THREE.LatheGeometry([[0.0001, 0], [0.0048, 0], [0.0052, 0.01], [0.0049, 0.06], [0.0042, 0.13], [0.0034, 0.165], [0.0001, 0.168]].map(([r, y]) => new THREE.Vector2(r, y)), 24);
+    return { nib, ink, holder, knurl: knurl() };
+  }, []);
   return (
     <group position={[tip[0], tip[1] + lift * 0.6, tip[2] + lift * 0.4]} rotation={[0.62, 0, -0.42]}>
-      <mesh material={M.nib} position={[0, 0.006, 0]}><cylinderGeometry args={[0.0006, 0.0006, 0.012, 8]} /></mesh>
-      <mesh material={M.holder} position={[0, 0.019, 0]}><cylinderGeometry args={[0.0042, 0.0012, 0.016, 16]} /></mesh>
-      <mesh material={M.band} position={[0, 0.03, 0]}><cylinderGeometry args={[0.0052, 0.0046, 0.008, 18]} /></mesh>
-      <mesh material={M.barrel} position={[0, 0.088, 0]}><cylinderGeometry args={[0.0056, 0.0054, 0.11, 18]} /></mesh>
-      <mesh material={M.band} position={[0, 0.146, 0]}><cylinderGeometry args={[0.0056, 0.0056, 0.005, 18]} /></mesh>
-      <mesh material={M.barrel} position={[0, 0.156, 0]}><sphereGeometry args={[0.0056, 14, 10]} /></mesh>
+      <mesh geometry={G.nib} material={M.nib} />
+      <mesh geometry={G.ink} material={M.ink} />
+      <mesh material={M.slit} position={[0, 0.006, 0.0016]} rotation-x={-0.17}><boxGeometry args={[0.00035, 0.012, 0.0004]} /></mesh>
+      <mesh material={M.slit} position={[0, 0.0125, 0.0022]} rotation-x={Math.PI / 2 - 0.17}><cylinderGeometry args={[0.0008, 0.0008, 0.0006, 10]} /></mesh>
+      <mesh material={M.ferrule} position={[0, 0.024, 0]}><cylinderGeometry args={[0.0049, 0.0046, 0.006, 20]} /></mesh>
+      <mesh material={M.ferrule} position={[0, 0.033, 0]}><cylinderGeometry args={[0.005, 0.005, 0.016, 20]} /></mesh>
+      <mesh geometry={G.knurl} material={M.ferrule} position={[0, 0.025, 0]} />
+      <mesh geometry={G.holder} material={M.holder} position={[0, 0.041, 0]} />
     </group>
   );
 };
 
-/** the APPLE-1 manual on the board: a stapled booklet (a few sheets), the typed cover on top */
+/** the APPLE-1 manual on the board (on the mat): a stapled booklet, the typeset cover on top */
 const Manual = ({ M }) => {
-  const man = useMemo(() => new THREE.MeshStandardMaterial({ map: manualTex(), roughness: 0.85, envMapIntensity: 0.35 }), []);
-  const edge = useMemo(() => std("#E8E4D8", 0.9, 0), []);
+  const man = useMemo(() => new THREE.MeshStandardMaterial({ map: manualCoverTex(), roughness: 0.85, envMapIntensity: 0.35 }), []);
+  const edge = useMemo(() => std("#E8E1CC", 0.9, 0), []);
   return (
-    <group position={[MAN_AT.u, TOPY, -MAN_AT.v]} rotation-y={MAN_AT.ry}>
+    <group position={[MAN_AT.u, TOPY + MAT_T, -MAN_AT.v]} rotation-y={MAN_AT.ry}>
       <mesh material={[edge, edge, man, edge, edge, edge]} position={[0, MAN_T / 2 + 0.0003, 0]}><boxGeometry args={[LETTER.w, MAN_T, LETTER.h]} /></mesh>
-      {[-0.09, 0.09].map((z, i) => <mesh key={i} material={M.staple} position={[-LETTER.w / 2 + 0.018, MAN_T + 0.0006, z]}><boxGeometry args={[0.0016, 0.0006, 0.014]} /></mesh>)}
+      {[-0.09, 0.09].map((z, i) => <mesh key={i} material={M.staple} position={[-LETTER.w / 2 + 0.018, MAN_T + 0.0008, z]}><boxGeometry args={[0.0016, 0.0008, 0.014]} /></mesh>)}
     </group>
   );
 };
 // ── the spring-arm lamp (the warm practical): its clamp on the board's top-left corner, two arms with springs, the shade, the spot ──────
-const Lamp = ({ M, on = 1 }) => {
+const Lamp = ({ M, on = 1, kind = "spot" }) => {
   const C = onBoard(-0.58, 0.38, 0.0), S = [C[0], C[1] + 0.1, C[2]];
   const H = LAMP_HEAD, aim = LAMP_AIM();
   const E = [(S[0] + H[0]) / 2 - 0.08, Math.max(S[1], H[1]) + 0.07, (S[2] + H[2]) / 2 - 0.16];
@@ -208,8 +229,9 @@ const Lamp = ({ M, on = 1 }) => {
         <mesh material={M.bulb} position={[0, -0.045, 0]} userData={{ noShadow: true }}><sphereGeometry args={[0.026, 16, 12]} /></mesh>
       </group>
       <primitive object={tgt} />
-      <spotLight position={[H[0] + dir.x * 0.03, H[1] + dir.y * 0.03, H[2] + dir.z * 0.03]} target={tgt} angle={0.62} penumbra={0.75} intensity={3.2 * on} distance={4} decay={2} color="#FFD3A0"
+      {kind === "spot" ? <spotLight position={[H[0] + dir.x * 0.03, H[1] + dir.y * 0.03, H[2] + dir.z * 0.03]} target={tgt} angle={0.62} penumbra={0.75} intensity={3.2 * on} distance={4} decay={2} color="#FFD3A0"
         castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-bias={-0.0006} shadow-normalBias={0.004} shadow-camera-near={0.04} shadow-camera-far={3} />
+        : <pointLight position={[H[0] + dir.x * 0.12, H[1] + dir.y * 0.12, H[2] + dir.z * 0.12]} intensity={0.9 * on} distance={2.2} decay={2} color="#FFD3A0" />}
       <Glow position={mouth} size={0.22} color="#FFD9A8" opacity={0.55} />
       <Glow position={mouth} size={0.6} color="#FFC07A" opacity={0.18} />
     </group>
@@ -254,26 +276,28 @@ const Taboret = ({ M }) => {
 };
 
 /** the whole drafting corner. sheet: "vellum" | "art"; apple 0..1; pen: { tip, lift } | null; lamp on 0..1; manual: bool */
-export const DraftTable = ({ sheet = "vellum", apple = 1, pen = null, manual = false, position = [0, 0, 0] }) => {
+export const DraftTable = ({ sheet = "vellum", apple = 1, pen = null, manual = false, position = [0, 0, 0], ry = 0, lamp = "spot", extras = true }) => {
   const M = useMats();
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: matTex(), roughness: 0.85, envMapIntensity: 0.2 }), []);
   return (
-    <group position={position}>
+    <group position={position} rotation-y={ry}>
       <Frame M={M} />
       <Board M={M} ruleV={sheet === "vellum" ? 0.25 : 0.37}>
         {sheet === "vellum" ? <VellumSheet M={M} /> : <ArtBoard M={M} apple={apple} />}
         {sheet === "vellum" ? <SetSquare M={M} position={[-0.36, TOPY + 0.0016, 0.08]} ry={0.0} /> : <SetSquare M={M} position={[-0.5, TOPY + 0.0016, 0.3]} ry={0.0} />}
         {sheet === "vellum" ? <Scale M={M} position={[-0.25, TOPY + 0.0002, -0.33]} ry={0.03} /> : <Scale M={M} position={[0.42, TOPY + 0.0002, 0.05]} ry={1.45} />}
+        {sheet === "art" && <mesh material={[M.black, M.black, mat, M.black, M.black, M.black]} position={[MAT.u, TOPY + MAT_T / 2 + 0.0002, -MAT.v]}><boxGeometry args={[MAT.w, MAT_T, MAT.d]} /></mesh>}
         {manual && <Manual M={M} />}
         {pen && <TechPen tip={pen.tip} lift={pen.lift} />}
       </Board>
-      <Lamp M={M} />
+      <Lamp M={M} kind={lamp} />
       <Stool M={M} position={[0.3, 0, 0.78]} />
-      <Taboret M={M} />
+      {extras && <Taboret M={M} />}
       <ShadeLayer build={(s) => {
         s.floor("rect", [0, 0.003, 0], 1.2, 0.85, 0, 0.42);
         s.floor("blob", [0.3, 0.003, 0.78], 0.7, 0.7, 0, 0.4);
-        s.floor("rect", [TAB.x, 0.003, TAB.z], TAB.w + 0.1, TAB.d + 0.1, 0, 0.55);
-      }} />
+        if (extras) s.floor("rect", [TAB.x, 0.003, TAB.z], TAB.w + 0.1, TAB.d + 0.1, 0, 0.55);
+      }} deps={[extras]} />
     </group>
   );
 };

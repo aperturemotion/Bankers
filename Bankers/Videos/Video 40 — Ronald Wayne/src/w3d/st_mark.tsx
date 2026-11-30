@@ -1,22 +1,22 @@
 // @ts-nocheck
 // ★ V40 station MARK (builder B): "He drew Apple's first logo and wrote its first manual." (724–820)
-//   The drafting table again (the same room, built at its own origin so `contract` and `mark` never overlap): on the board, taped down, a
-//   pen-and-ink drawing on white illustration board — an ornate oval frame round a tree with ONE apple (our own drawing: never the real
-//   Newton artwork, no person in it). A technical pen finishes the apple on "drew Apple's first logo"; below the
-//   drawing, on the board, lies the stapled manual, its typed cover APPLE-1 OPERATION MANUAL.
+//   The drafting table again (the same floor, built at its own origin so `contract` and `mark` never overlap): on a dark green cutting mat
+//   on the board, a pen-and-ink drawing on white illustration board — an ornate oval frame with a lettering-free ribbon scroll round an
+//   engraved tree with ONE apple (our own drawing: never the real Newton artwork, no person in it). A dip pen (steel nib, knurled ferrule,
+//   wet ink) finishes the apple on "drew Apple's first logo" and lifts; below the drawing, on the mat, lies the stapled APPLE-1 OPERATION
+//   MANUAL (its typeset cover: b_tex manualCoverTex, shared with C's Byte Shop counter).
 //   · ARRIVAL (cut at start, paper → paper): `contract` ends inside its typed page; we land on the drawing's paper at the same size, the
-//     pen at the top of the apple, and pull back to the whole framed drawing (one pull-back).
+//     pen on the apple, and pull back to the whole framed drawing.
 //   · EXIT: one glide down the board to the manual on "wrote its first manual", pushing into its cover until the paper fills the frame
-//     (C's `order` lands on the purchase order's paper on the Byte Shop counter).
+//     (C's `order` lands on the same manual cover on the Byte Shop counter).
 import React from "react";
 import { WIN, wAt } from "./windows";
 import { undriftShots } from "./b_cam";
 import { cueAt } from "../bnx/SfxLayer";
 import { ease } from "./kit";
-import { Room } from "./b_room";
-import { DraftTable, artPt, appleTip, boardToTable, BOARD_N, manualPt } from "./b_draft";
+import { artPt, appleTip, BOARD_N, manualPt } from "./b_draft";
 import { APPLE_UV } from "./b_tex";
-import { TABLE_AT } from "./st_atari";
+import { Floor, TABLE_AT, sched, TC } from "./b_floor";
 
 export const MARK_ORIGIN = [500, 0, 0];
 const O = MARK_ORIGIN;
@@ -33,31 +33,24 @@ const Scene = ({ f }) => {
   const k = PEN_T();
   const apple = ease(f, k.a, k.b), lift = ease(f, k.lift[0], k.lift[1]);
   const tip = appleTip(Math.min(apple, 0.999));
-  return (
-    <group>
-      <Room />
-      <DraftTable position={TABLE_AT} sheet="art" apple={apple} pen={{ tip, lift: 0.025 * lift }} manual />
-    </group>
-  );
+  return <Floor sheet="art" apple={apple} pen={{ tip, lift: 0.025 * lift }} manual st={sched().at(TC().end + 8)} />;
 };
 const shots = () => {
   const t = TM();
   const appleC = T(artPt(APPLE_UV.u, APPLE_UV.v)), artC = T(artPt(0.5, 0.47));
-  const tip0 = T(boardToTable(appleTip(0)));
-  const land = appleC;
   const man = T(manualPt(0.5, 0.36));
   return undriftShots([
-    { a: t.start, b: t.start, cut: true, pos: Wp(add(land, BOARD_N, 0.24)), target: Wp(land), fov: 40 },
+    { a: t.start, b: t.start, cut: true, pos: Wp(add(appleC, BOARD_N, 0.24)), target: Wp(appleC), fov: 40 },
     // one pull-back to the whole framed drawing while the pen finishes the apple
-    { a: t.start + 1, b: t.logo + 8, pos: Wp(add(add(artC, BOARD_N, 0.66), [0.08, 0.03, 0.08])), target: Wp(add(artC, [0, -0.03, 0.01])), fov: 40 },
-    // the glide down the board to the manual and the push into its cover (paper → C's purchase order)
+    { a: t.start + 1, b: t.logo + 8, pos: Wp(add(add(artC, BOARD_N, 0.7), [0.08, 0.03, 0.08])), target: Wp(add(artC, [0, -0.03, 0.01])), fov: 40 },
+    // the glide down the board to the manual and the push into its cover (paper → C's manual on the Byte Shop counter)
     { a: t.logo + 2, b: t.manual + 2, pos: Wp(add(add(man, BOARD_N, 0.58), [0.03, 0.04, 0.05])), target: Wp(man), fov: 40 },
-    { at: t.end, a: t.manual - 4, b: t.end + 8, pos: Wp(add(man, BOARD_N, 0.33)), target: Wp(man), fov: 40 },
+    { at: t.end, a: t.manual - 4, b: t.end + 8, pos: Wp(add(man, BOARD_N, 0.37)), target: Wp(man), fov: 40 },
   ]);
 };
 const sfx = () => { const k = PEN_T(); return [{ ...cueAt("ov_chalk", k.a + 2, k.b - k.a - 4, 0.14), fade: 4 }]; };
 export const ST = {
   id: "mark", origin: O, from: WIN().mark.start - 8, to: WIN().mark.end + 8,
-  light: { target: [0.3, 1.0, -1.35], shadowBox: 3.2, keyI: 0.32, fillI: 0.14, rimI: 0.45, key: [-5, 9, 6] },
+  light: { target: [0.3, 1.0, 0.6], shadowBox: 3.2, keyI: 0.36, fillI: 0.16, rimI: 0.45, key: [-5, 9, 6] },
   shots, Scene, sfx,
 };
