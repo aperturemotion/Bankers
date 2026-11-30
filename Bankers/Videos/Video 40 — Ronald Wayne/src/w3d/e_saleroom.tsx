@@ -17,6 +17,7 @@ import { ContractPages } from "./p_props";
 import { LightPool, LightWash } from "./e_fx";
 import { ShadeLayer, MovingBlob } from "./e_shade";
 import { BODY } from "./fonts3d";
+import { detailedChairGeos, Paintings, WallDetail, RostrumExtras, VitrineExtras } from "./e_salerm2";
 
 export const BACK = -6.0;                         // the back wall (rostrum side)
 export const ROSTRUM = { x: -0.32, z: -4.4, h: 1.16, w: 1.3, d: 0.72 };
@@ -144,6 +145,7 @@ export const Rostrum = ({ swing = GAVEL_A0 }) => {
       {/* the top: a cornice, the sloped desk behind it */}
       <mesh material={m.wood} position={[0, h + 0.02, 0.03]}><boxGeometry args={[w + 0.06, 0.04, d + 0.1]} /></mesh>
       <mesh material={m.felt} position={[0, h + 0.07, -0.12]} rotation={[0.22, 0, 0]}><boxGeometry args={[w - 0.2, 0.02, 0.4]} /></mesh>
+      <RostrumExtras w={w} d={d} h={h} />
       {/* the reading lamp */}
       <group position={[0.48, h + 0.04, -0.2]}>
         <mesh material={m.brass} position={[0, 0.01, 0]}><cylinderGeometry args={[0.05, 0.055, 0.02, 24]} /></mesh>
@@ -192,6 +194,7 @@ export const Vitrine = () => {
         {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => <mesh key={i} material={m.edge} position={[sx * (w / 2 - e / 2 + 0.001), top + h / 2, sz * (d / 2 - e / 2 + 0.001)]}><boxGeometry args={[e, h, e]} /></mesh>)}
         {[-1, 1].map((sz, i) => <mesh key={"t" + i} material={m.edge} position={[0, top + h - e / 2 + 0.001, sz * (d / 2 - e / 2 + 0.001)]}><boxGeometry args={[w - 2 * e, e, e]} /></mesh>)}
         {[-1, 1].map((sx, i) => <mesh key={"s" + i} material={m.edge} position={[sx * (w / 2 - e / 2 + 0.001), top + h - e / 2 + 0.001, 0]}><boxGeometry args={[e, e, d - 2 * e]} /></mesh>)}
+        <VitrineExtras w={w} d={d} h={h} top={top} />
         {/* the lot card, lying in front of the pages */}
         <mesh material={m.card} position={[-0.02, top + 0.0225, 0.168]} rotation={[0, -0.03, 0]}><boxGeometry args={[0.15, 0.001, 0.092]} /></mesh>
       </group>
@@ -217,15 +220,15 @@ const chairGeos = () => {
 export const CHAIR_ROWS = { zs: [-1.0, -0.15, 0.7, 1.55, 2.4, 3.25], xs: [-2.6, -2.05, -1.5, -0.95, 0.95, 1.5, 2.05, 2.6] };
 const Chairs = () => {
   const o = useMemo(() => {
-    const g = chairGeos();
-    const mats = { wood: new THREE.MeshStandardMaterial({ color: "#C9A55A", roughness: 0.35, metalness: 0.75 }), cloth: new THREE.MeshPhysicalMaterial({ color: "#2A4A86", roughness: 0.85, sheen: 0.6, sheenColor: new THREE.Color("#7FA7E0") }) };
+    const g = detailedChairGeos();
+    const mats = { wood: new THREE.MeshStandardMaterial({ color: "#C9A55A", roughness: 0.32, metalness: 0.8 }), cloth: new THREE.MeshPhysicalMaterial({ color: "#2A4A86", roughness: 0.85, sheen: 0.6, sheenColor: new THREE.Color("#7FA7E0") }), trim: new THREE.MeshPhysicalMaterial({ color: "#1C3566", roughness: 0.7, sheen: 0.5, sheenColor: new THREE.Color("#7FA7E0") }) };
     const list = [];
     CHAIR_ROWS.zs.forEach((z, j) => CHAIR_ROWS.xs.forEach((x, i) => list.push([x + (rnd(i * 7 + j) - 0.5) * 0.03, z + (rnd(i + j * 11) - 0.5) * 0.04, (rnd(i * 3 + j * 5) - 0.5) * 0.06])));
     const mk = (geo, mat) => { const im = new THREE.InstancedMesh(geo, mat, list.length); const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(1, 1, 1);
       list.forEach(([x, z, ry], k) => { Q.setFromEuler(new THREE.Euler(0, ry, 0)); M.compose(new THREE.Vector3(x, 0, z), Q, S); im.setMatrixAt(k, M); }); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); return im; };
-    return { wood: mk(g.wood, mats.wood), cloth: mk(g.cloth, mats.cloth), list };
+    return { wood: mk(g.wood, mats.wood), cloth: mk(g.cloth, mats.cloth), trim: mk(g.trim, mats.trim), list };
   }, []);
-  return <><primitive object={o.wood} /><primitive object={o.cloth} /></>;
+  return <><primitive object={o.wood} /><primitive object={o.cloth} /><primitive object={o.trim} /></>;
 };
 
 // ── the room ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -252,7 +255,9 @@ const Room = () => {
       <mesh material={m.dais} position={[0, 0.09, BACK + 1.4]}><boxGeometry args={[6, 0.18, 2.8]} /></mesh>
       <mesh material={m.trim} position={[0, 0.07, BACK + 0.02]}><boxGeometry args={[12, 0.14, 0.04]} /></mesh>
       <mesh material={m.trim} position={[0, H - 0.12, BACK + 0.04]}><boxGeometry args={[12, 0.24, 0.08]} /></mesh>
-      {[-3.6, -1.6, 1.6, 3.6].map((x, i) => <mesh key={i} material={m.trim} position={[x, H / 2, BACK + 0.06]}><boxGeometry args={[0.36, H, 0.12]} /></mesh>)}
+      {[-3.1, -1.45, 1.45, 3.1].map((x, i) => <mesh key={i} material={m.trim} position={[x, H / 2, BACK + 0.06]}><boxGeometry args={[0.36, H, 0.12]} /></mesh>)}
+      <WallDetail BACK={BACK} H={H} />
+      <Paintings BACK={BACK} />
       {/* downlights in the ceiling */}
       {[-3, -1, 1, 3].flatMap((x) => [-4.5, -2.2, 0.2, 2.6].map((z) => [x, z])).map(([x, z], i) => (
         <mesh key={"l" + i} material={m.light} position={[x, H - 0.005, z]} rotation={[Math.PI / 2, 0, 0]}><circleGeometry args={[0.09, 20]} /></mesh>

@@ -17,6 +17,7 @@ import { ContractPages, PriceTag, LETTER, TAG } from "./p_props";
 import { LightPool, LightWash } from "./e_fx";
 import { ShadeLayer, MovingBlob } from "./e_shade";
 import { BODY } from "./fonts3d";
+import { bookAtlas, shelfBooks } from "./e_books";
 
 export const TOP = 0.952;                    // the glass top's upper face
 export const WALL = -1.75;
@@ -189,10 +190,38 @@ const Counter = () => {
       <mesh geometry={box(L - 0.08, FRAME - DECK - 0.06, 0.006)} material={m.glass} position={[0, (FRAME + DECK + 0.03) / 2, CT.z1 - 0.02]} />
       <mesh geometry={box(0.006, FRAME - DECK - 0.06, D - 0.08)} material={m.glass} position={[CT.x0 + 0.02, (FRAME + DECK + 0.03) / 2, 0]} />
       <mesh geometry={box(0.006, FRAME - DECK - 0.06, D - 0.08)} material={m.glass} position={[CT.x1 - 0.02, (FRAME + DECK + 0.03) / 2, 0]} />
+      {/* rev 1 (Timur: "the glass table a lot more eye-catching and detailed and realistic"): the glass's green-tinted polished edges
+          (inside the top's outline and up the front panel's ends), brass corner caps and feet, reflections of the room on the top,
+          and three case-light pucks under the front rail */}
+      {[[0, CT.z1 - 0.004, L - 0.012, 0.004], [0, CT.z0 + 0.004, L - 0.012, 0.004]].map(([x, z, w, d], i) => <mesh key={"ge" + i} geometry={box(w, 0.0118, d)} material={m.glassEdge} position={[x, TOP - 0.006, z]} />)}
+      {[CT.x0 + 0.004, CT.x1 - 0.004].map((x, i) => <mesh key={"gs" + i} geometry={box(0.004, 0.0118, D - 0.02)} material={m.glassEdge} position={[x, TOP - 0.006, 0]} />)}
+      {[CT.x0 + 0.06, CT.x1 - 0.06].map((x, i) => <mesh key={"gf" + i} geometry={box(0.006, FRAME - DECK - 0.06, 0.007)} material={m.glassEdge} position={[x, (FRAME + DECK + 0.03) / 2, CT.z1 - 0.02]} />)}
+      {[[CT.x0, CT.z1], [CT.x1, CT.z1], [CT.x0, CT.z0], [CT.x1, CT.z0]].map(([x, z], i) => (
+        <group key={"bc" + i}>
+          <mesh geometry={box(0.034, 0.03, 0.034)} material={m.brass} position={[x + (x < 0 ? -0.004 : 0.004), TOP - 0.004, z + (z < 0 ? -0.004 : 0.004)]} />
+          <mesh geometry={box(0.05, 0.03, 0.05)} material={m.brass} position={[x * 0.985, 0.015, z * 0.9]} />
+        </group>
+      ))}
+      <mesh geometry={box(L - 0.08, 0.012, 0.01)} material={m.brass} position={[0, DECK + 0.036, CT.z1 - 0.022]} />
+      {[-0.8, 0, 0.8].map((x, i) => <group key={"pk" + i}><mesh geometry={box(0.05, 0.006, 0.05)} material={m.strip} position={[x, FRAME - 0.036, CT.z1 - 0.06]} /><Glow position={[x, FRAME - 0.05, CT.z1 - 0.06]} size={0.16} color="#DCEBFF" opacity={0.35} /></group>)}
+      <ReflectStreak />
       {/* the case light: a cool strip under the front rail */}
       <mesh geometry={box(L - 0.12, 0.006, 0.012)} material={m.strip} position={[0, FRAME - 0.034, CT.z1 - 0.05]} />
       {/* the dealer's side: sliding walnut doors on the back of the lower cabinet */}
       {[-0.55, 0.55].map((x, i) => <mesh key={"d" + i} geometry={box(1.08, DECK - 0.16, 0.012)} material={m.wood} position={[x + (i ? -0.02 : 0.02), 0.1 + (DECK - 0.1) / 2, CT.z0 - 0.008 - i * 0.014]} />)}
+    </group>
+  );
+};
+// faint reflections of the room's light on the glass top (long soft streaks, additive; things lying on the glass occlude them)
+const ReflectStreak = () => {
+  const tex = useMemo(() => canvasTex("e_dl_streak", 256, 64, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, "rgba(255,255,255,1)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const g2 = c.createLinearGradient(0, 0, w, 0); g2.addColorStop(0, "rgba(0,0,0,1)"); g2.addColorStop(0.2, "rgba(0,0,0,0)"); g2.addColorStop(0.8, "rgba(0,0,0,0)"); g2.addColorStop(1, "rgba(0,0,0,1)"); c.globalCompositeOperation = "destination-out"; c.fillStyle = g2; c.fillRect(0, 0, w, h); }), []);
+  return (
+    <group position={[0, TOP + 0.0004, 0]}>
+      {[[-0.35, 0.05, 1.6, 0.16, 0.55, 0.15], [0.5, -0.12, 1.2, 0.08, 0.6, 0.12], [0.1, 0.22, 2.0, 0.05, 0.5, 0.12]].map(([x, z, w, d, ry, o], i) => (
+        <mesh key={i} position={[x, 0, z]} rotation={[-Math.PI / 2, 0, ry]} renderOrder={3}><planeGeometry args={[w, d]} />
+          <meshBasicMaterial map={tex} color="#CFE2FF" transparent opacity={o} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>
+      ))}
     </group>
   );
 };
@@ -287,10 +316,10 @@ const Room = () => {
       wain: new THREE.MeshStandardMaterial({ map: walnutTex(), roughness: 0.5 }), shelf: new THREE.MeshStandardMaterial({ map: walnutTex(), roughness: 0.45 }),
       spines: new THREE.MeshStandardMaterial({ map: spinesTex(), roughness: 0.6 }), sign: new THREE.MeshStandardMaterial({ map: boardSignTex(), roughness: 0.5, metalness: 0.15 }),
       night: new THREE.MeshBasicMaterial({ map: nightTex(), fog: false }), frame: new THREE.MeshStandardMaterial({ color: "#E6EAF0", roughness: 0.6 }),
-      // each shelf row shows its own run of spines (one canvas, offset per row)
-      rows: [0, 1, 2, 3, 4, 5].map((i) => { const t = spinesTex().clone(); t.wrapS = THREE.RepeatWrapping; t.offset.set((i * 0.23) % 1, 0); t.repeat.set(0.48, 1); t.needsUpdate = true;
-        const side = new THREE.MeshStandardMaterial({ color: "#E8E0CC", roughness: 0.85 }), top = new THREE.MeshStandardMaterial({ color: "#20273A", roughness: 0.8 });
-        return [side, side, top, top, new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }), top]; }),
+      // rev 1: every book its own volume (e_books.ts), one merged mesh per shelf, one atlas
+      books: new THREE.MeshStandardMaterial({ map: bookAtlas(), roughness: 0.62, metalness: 0.02 }),
+      rowGeo: [0, 1].flatMap((b) => [0.9525, 1.3725, 1.7925].map((y, k) => shelfBooks(b * 3 + k + 1, -0.742, 0.742, y, 0.004, 0.355, 0.245))),
+      bookend: new THREE.MeshStandardMaterial({ color: "#B8924A", roughness: 0.3, metalness: 0.85 }),
     };
   }, []);
   return (
@@ -304,11 +333,7 @@ const Room = () => {
           <mesh material={m.shelf} position={[0, 1.55, -0.01]}><boxGeometry args={[1.5, 1.3, 0.02]} /></mesh>
           {[0.94, 1.36, 1.78, 2.2].map((y, k) => <mesh key={k} material={m.shelf} position={[0, y, 0.12]}><boxGeometry args={[1.5, 0.025, 0.28]} /></mesh>)}
           {[-0.76, 0.76].map((sx, k) => <mesh key={"s" + k} material={m.shelf} position={[sx, 1.57, 0.12]}><boxGeometry args={[0.03, 1.3, 0.28]} /></mesh>)}
-          {[0.9525, 1.3725, 1.7925].map((y, k) => (
-            <mesh key={"r" + k} position={[0, y + 0.17, 0.2]} material={m.rows[b * 3 + k]}>
-              <boxGeometry args={[1.46, 0.34, 0.2]} />
-            </mesh>
-          ))}
+          {[0, 1, 2].map((k) => <mesh key={"r" + k} geometry={m.rowGeo[b * 3 + k]} material={m.books} />)}
         </group>
       ))}
       <mesh material={m.sign} position={[0, 2.62, WALL + 0.05]}><boxGeometry args={[2.6, 0.62, 0.04]} /></mesh>

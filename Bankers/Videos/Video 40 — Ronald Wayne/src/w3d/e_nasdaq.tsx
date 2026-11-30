@@ -18,6 +18,7 @@ import { ledPanel } from "./e_led";
 import { BODY } from "./fonts3d";
 import { LightPool, LightWash } from "./e_fx";
 import { ShadeLayer } from "./e_shade";
+import { Taxi, TAXIS, SteamStack, Storefronts, HostRelief, PictureAds } from "./e_times";
 
 export const AX = [-1.5, -1.5];            // the cylinder's axis (x, z)
 export const R_LED = 7.5;                  // the screen's radius
@@ -76,7 +77,10 @@ const bandTex = (id, hM) => {
   const h = two ? rh * 2 : rh;
   const t = srgbTex(`e_ndq_${id}`, w, h, (c) => {
     if (id === "crawl") {
-      ledPanel(c, 0, 0, w, rh, (o, ww, hh) => { plate(o, ww, hh, "#031A3E", "#062B63"); o.font = `700 ${hh * 0.6}px ${BODY}`; o.fillStyle = "#B3CEEF"; o.textAlign = "left"; o.textBaseline = "alphabetic"; let x = 10; while (x < ww) { o.fillText(CRAWL, x, hh * 0.76); x += o.measureText(CRAWL).width; } }, { p: 3, dot: 3, seams: 4 });
+      ledPanel(c, 0, 0, w, rh, (o, ww, hh) => { plate(o, ww, hh, "#031A3E", "#062B63"); o.font = `700 ${hh * 0.6}px ${BODY}`; o.fillStyle = "#B3CEEF"; o.textAlign = "left"; o.textBaseline = "alphabetic";
+        // rev 1: a whole number of copies per tile (the tile repeats round the wrap — a partial copy left a seam: "TIM|NASDAQ")
+        const n = Math.max(1, Math.round(ww / o.measureText(CRAWL).width)), px = hh * 0.6 * ww / (n * o.measureText(CRAWL).width); o.font = `700 ${px}px ${BODY}`;
+        for (let k = 0; k < n; k++) o.fillText(CRAWL, (k * ww) / n, hh * 0.5 + px * 0.36); }, { p: 3, dot: 3, seams: 4 });
       return;
     }
     if (!two) { ledPanel(c, 0, 0, w, rh, (o, ww, hh) => ART[id](o, ww, hh), { p: 3, dot: 3, seams: 4 }); return; }
@@ -128,9 +132,11 @@ const studioTex = () => srgbTex("e_ndq_studio", 1024, 256, (c, w, h) => {
 });
 const signTex = () => srgbTex("e_ndq_sign", 2048, 128, (c, w, h) => {
   c.fillStyle = "#0B1526"; c.fillRect(0, 0, w, h);
-  c.font = `700 ${h * 0.56}px ${BODY}`; c.fillStyle = "#EAF2FF"; c.textAlign = "center"; c.textBaseline = "alphabetic";
-  if ("letterSpacing" in c) c.letterSpacing = "18px";
-  for (let k = 0; k < 2; k++) c.fillText("NASDAQ MARKETSITE", w * (0.25 + 0.5 * k), h * 0.72);
+  c.fillStyle = "#EAF2FF"; c.textAlign = "center"; c.textBaseline = "alphabetic";
+  if ("letterSpacing" in c) c.letterSpacing = "10px";
+  // rev 1: each copy fits its half of the band with air either side (they ran into each other: "MARKETSITENASDAQ")
+  let px = h * 0.56; c.font = `700 ${px}px ${BODY}`; while (c.measureText("NASDAQ MARKETSITE").width > w * 0.36 && px > 20) { px -= 2; c.font = `700 ${px}px ${BODY}`; }
+  for (let k = 0; k < 2; k++) c.fillText("NASDAQ MARKETSITE", w * (0.25 + 0.5 * k), h * 0.5 + px * 0.36);
   if ("letterSpacing" in c) c.letterSpacing = "0px";
 });
 const asphaltTex = () => srgbTex("e_ndq_asph", 512, 512, (c, w, h) => {
@@ -150,13 +156,13 @@ const paveTex = () => srgbTex("e_ndq_pave", 512, 512, (c, w, h) => {
 export const NDQ_FOG = 0.011;
 // high over the square the haze thickens (the crane comes down OUT of it, and the exit rises back INTO it): + HIGH_FOG from 45 m to 95 m up
 export const HIGH_FOG = 0.032;
-export const FogAt = ({ origin, density, reach = 260 }) => {
+export const FogAt = ({ origin, density, extra = 0, reach = 260 }) => {
   const { scene, camera } = useThree();
   useFrame(() => {
     if (!scene.fog) return;
     const p = camera.position, d = Math.hypot(p.x - origin[0], p.z - origin[2]);
     const u = Math.max(0, Math.min(1, (p.y - 45) / 50)), k = u * u * (3 - 2 * u);
-    if (d < reach) scene.fog.density = density + HIGH_FOG * k;
+    if (d < reach) scene.fog.density = density + HIGH_FOG * k + extra;
   }, -2);
   return null;
 };
@@ -342,9 +348,14 @@ const Furniture = () => {
 };
 
 // ── the whole set ────────────────────────────────────────────────────────────────────────────────────────────────────────
-export const NasdaqSet = ({ roll, crawl }) => (
+export const NasdaqSet = ({ roll, crawl, f = 0 }) => (
   <group>
     <District />
+    <HostRelief />
+    <Storefronts />
+    <PictureAds />
+    {TAXIS.map(([x, y, z, ry], i) => <Taxi key={i} position={[x, y, z]} ry={ry} />)}
+    <SteamStack f={f} />
     <Billboards />
     <Furniture />
     <StreetStorey />
