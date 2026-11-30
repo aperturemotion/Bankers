@@ -95,7 +95,11 @@ export const useMailboxParts = () => useMemo(() => {
   const ribs = mergeGeometries([0.6, 0.8].map((k) => tubeAlong(archPts(R * k, HB, 18), 0.0026, 0.0017, false)).map((g) => g.toNonIndexed()));
   const beads = mergeGeometries([1, -1].map((sd) => { const g = new THREE.CylinderGeometry(0.0026, 0.0026, L, 8); g.rotateX(Math.PI / 2); g.translate(sd * (R + 0.0008), HB, 0); return g.toNonIndexed(); }));
   const backRim = tubeAlong(profilePts(-0.0015), -L / 2 - 0.001, 0.003);
-  return { galv, galvD, inside, door, doorIn, letters, post, red, dark, body, back, backIn, lining, plate, plateIn, lip, ribs, beads, backRim };
+  const rivets = (() => { const list = [];
+    profilePts(-0.0005, 16).forEach(([x, y]) => list.push([x * 1.02, y, -L / 2 + 0.012]));
+    for (let k = 0; k < 7; k++) for (const sd of [1, -1]) list.push([sd * (R + 0.0012), 0.012, -L / 2 + 0.04 + k * (L - 0.08) / 6]);
+    return mergeGeometries(list.map(([x, y, z]) => { const g = new THREE.SphereGeometry(0.0028, 6, 4); g.scale(1, 1, 0.6); g.translate(x, y, z); return g.toNonIndexed(); })); })();
+  return { rivets, galv, galvD, inside, door, doorIn, letters, post, red, dark, body, back, backIn, lining, plate, plateIn, lip, ribs, beads, backRim };
 }, []);
 
 /** the mailbox: postH = the box floor's height above the ground; doorOpen 0..1; flagUp 0..1; children = the mail (box-local, floor y 0) */
@@ -107,6 +111,13 @@ export const CurbMailbox = ({ postH = 1.06, doorOpen = 0, flagUp = 0, letters = 
       {/* the 4×4 post, painted cream (chipped), its cap block under the box, a 2×4 brace plate */}
       <mesh position={[0, (postH - 0.06) / 2 - 0.2, -0.04]} material={S.post}><boxGeometry args={[0.089, postH - 0.06 + 0.4, 0.089]} /></mesh>
       <mesh position={[0, postH - 0.03, 0]} material={S.post}><boxGeometry args={[0.14, 0.055, L * 0.8]} /></mesh>
+      {[1, -1].map((sd) => (
+        <group key={sd} position={[0, postH - 0.1, sd * 0.06 - 0.04]}>
+          <mesh position={[0.047, 0, 0]} material={S.galv}><boxGeometry args={[0.004, 0.13, 0.045]} /></mesh>
+          <mesh position={[0.05, 0.03, 0]} rotation-z={Math.PI / 2} material={S.dark}><cylinderGeometry args={[0.007, 0.007, 0.006, 10]} /></mesh>
+          <mesh position={[0.05, -0.035, 0]} rotation-z={Math.PI / 2} material={S.dark}><cylinderGeometry args={[0.007, 0.007, 0.006, 10]} /></mesh>
+        </group>
+      ))}
       <group position={[0, postH, 0]}>
         <mesh geometry={S.body} material={S.galv} />
         <mesh geometry={S.lining} material={S.inside} />
@@ -114,6 +125,9 @@ export const CurbMailbox = ({ postH = 1.06, doorOpen = 0, flagUp = 0, letters = 
         <mesh geometry={S.backIn} material={S.doorIn} />
         <mesh geometry={S.beads} material={S.galv} />
         <mesh geometry={S.backRim} material={S.galv} />
+        {/* REV1 detail: the rivets round the back cap and along both floor seams, the door's latch catch on the crown */}
+        <mesh geometry={S.rivets} material={S.dark} />
+        <mesh position={[0, HB + R + 0.002, L / 2 - 0.012]} material={S.galv}><boxGeometry args={[0.03, 0.006, 0.02]} /></mesh>
         {letters && <mesh position={[R + 0.0008, HB * 0.5, -0.02]} rotation-y={Math.PI / 2} material={S.letters}><planeGeometry args={[L * 0.8, L * 0.8 * 0.25]} /></mesh>}
         {/* the red flag on the far side (down), on its riveted pivot plate */}
         <group position={[-R - 0.0015, HB * 0.62, -0.08]}>

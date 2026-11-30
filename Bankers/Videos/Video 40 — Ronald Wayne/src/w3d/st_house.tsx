@@ -22,12 +22,16 @@ export const SLOT_AIM = [SLOT_AT[0], 1.05, SLOT_AT[2]];
 const shots = () => {
   const t = T();
   return [
-    // the match from C's night sky: navy sky over the roofline, the fan palms' crowns low in the frame
-    { a: t.start, b: t.start, cut: true, pos: [3.4, 7.6, 25], target: [2.6, 16.6, -2], fov: 48 },
-    // one crane down out of the sky onto the house: the house is in frame on "house,"
-    { a: t.start, b: t.house + 10, pos: [3.0, 2.35, 21.5], target: [3.9, 1.8, 2.0], fov: 46 },
+    // REV1: the match with C's slow rise over the Los Altos street — fog sky, pitched ~20° up, the oaks' and pines' crowns as silhouettes
+    // along the bottom of the frame and the valley's hills in the haze; from here the camera DESCENDS as slowly (≤ 0.4 m/f) onto
+    // Wayne's street — the neighbours' lit windows, the street lamps, his house
+    { a: t.start, b: t.start, cut: true, pos: [3.4, 9.6, 27], target: [3.2, 9.6 + Math.tan(12 * Math.PI / 180) * 30, -3], fov: 45 },
+    // C's rise carries on for a moment (up and back, slowing) while the frame tilts level over the roofs …
+    { a: t.start, b: t.start + 18, pos: [3.4, 10.2, 28.0], target: [3.3, 11.4, -3], fov: 45 },
+    // … then one slow crane down onto the house: the house is in frame on "house,"
+    { a: t.start + 8, b: t.house + 30, pos: [3.0, 2.35, 21.5], target: [3.9, 1.8, 2.0], fov: 46 },
     // a slow drift on toward the house while "and had already lost …" begins
-    { a: t.house + 2, b: t.slot - 10, pos: [4.6, 2.1, 18.0], target: [5.6, 1.6, 1.5], fov: 44 },
+    { a: t.house + 22, b: t.slot - 4, pos: [4.6, 2.1, 18.0], target: [5.6, 1.6, 1.5], fov: 44 },
     // one slow push up the drive to the open garage: the slot machine under its work light, on "slot machine"
     { a: t.slot - 20, b: t.end + 12, pos: [7.3, 1.5, 4.7], target: [SLOT_AIM[0] + 0.25, SLOT_AIM[1] - 0.05, SLOT_AIM[2]], fov: 38 },
   ].map((sh) => ({ ...sh, pos: A(sh.pos), target: A(sh.target) }));

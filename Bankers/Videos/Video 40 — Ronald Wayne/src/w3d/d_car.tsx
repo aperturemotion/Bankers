@@ -9,6 +9,20 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTex, rnd } from "./kit";
 import { plateTex } from "./d_tex";
+import { SANS } from "./print_type";
+// the maker's name in plain chrome block letters (REV1, Timur: "add the logo on the back" — the brand's name in letters, no emblem artwork)
+const lettersTex = (word, key, w = 1024, h = 128) => canvasTex(key, w, h, (c) => {
+  c.clearRect(0, 0, w, h); c.font = `700 ${h * 0.86}px ${SANS}`; c.textAlign = "center"; c.textBaseline = "middle";
+  if ("letterSpacing" in c) c.letterSpacing = `${h * 0.18}px`;
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#FFFFFF"); g.addColorStop(0.45, "#B8C2CE"); g.addColorStop(0.55, "#6A7482"); g.addColorStop(1, "#E8EEF6");
+  c.fillStyle = g; c.fillText(word, w / 2, h * 0.54);
+});
+const tailLampTex = () => canvasTex("d_car_tail74", 512, 160, (c, w, h) => {
+  c.fillStyle = "#5A0A10"; c.fillRect(0, 0, w, h);
+  for (let x = 6; x < w; x += 14) { const g = c.createLinearGradient(x, 0, x + 12, 0); g.addColorStop(0, "rgba(255,80,80,0.1)"); g.addColorStop(0.5, "rgba(255,120,120,0.4)"); g.addColorStop(1, "rgba(255,80,80,0.1)"); c.fillStyle = g; c.fillRect(x, 10, 12, h - 20); }
+  c.fillStyle = "rgba(255,255,255,0.18)"; c.fillRect(0, 10, w, 10);
+  c.strokeStyle = "#D8DEE6"; c.lineWidth = 12; c.strokeRect(6, 6, w - 12, h - 12);
+});
 
 export const CAR = { len: 5.4, wid: 1.98, wb: 2.92, wr: 0.36 };
 const AX = CAR.wb / 2, WR = CAR.wr, HW = CAR.wid / 2;
@@ -53,7 +67,12 @@ export const Car70 = () => {
     const paint = new THREE.MeshPhysicalMaterial({ color: "#7E9EC4", metalness: 0.45, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.18, envMapIntensity: 1.0 });
     const chrome = new THREE.MeshStandardMaterial({ color: "#E6ECF4", metalness: 1, roughness: 0.14, envMapIntensity: 1.3 });
     const vinyl = new THREE.MeshStandardMaterial({ color: "#E8E6DE", roughness: 0.7, metalness: 0 });
-    const glass = new THREE.MeshPhysicalMaterial({ color: "#1A2638", metalness: 0.2, roughness: 0.05, envMapIntensity: 1.4, clearcoat: 1 });
+    const glass = new THREE.MeshPhysicalMaterial({ color: "#3A4A60", metalness: 0.1, roughness: 0.04, envMapIntensity: 1.6, transparent: true, opacity: 0.38, depthWrite: false });
+    const seat = new THREE.MeshStandardMaterial({ color: "#2A3A5A", roughness: 0.55 });
+    const dash = new THREE.MeshStandardMaterial({ color: "#1E2838", roughness: 0.6 });
+    const chevy = new THREE.MeshStandardMaterial({ map: lettersTex("CHEVROLET", "d_car_chevy"), transparent: true, alphaTest: 0.4, metalness: 0.9, roughness: 0.2, polygonOffset: true, polygonOffsetFactor: -2 });
+    const nova = new THREE.MeshStandardMaterial({ map: lettersTex("NOVA", "d_car_nova", 512, 128), transparent: true, alphaTest: 0.4, metalness: 0.9, roughness: 0.2, polygonOffset: true, polygonOffsetFactor: -2 });
+    const tail74 = new THREE.MeshStandardMaterial({ map: tailLampTex(), roughness: 0.2, metalness: 0.1, emissive: "#FF2A2A", emissiveIntensity: 0.06 });
     const black = new THREE.MeshStandardMaterial({ color: "#121418", roughness: 0.6 });
     const rubber = new THREE.MeshStandardMaterial({ color: "#1A1B1D", roughness: 0.85 });
     const grille = new THREE.MeshStandardMaterial({ map: grilleTex(), metalness: 0.7, roughness: 0.3 });
@@ -76,14 +95,25 @@ export const Car70 = () => {
     green.translate(0, 0, -0.75);
     const roof = new THREE.ExtrudeGeometry(shapeFrom([[-1.66, 1.12], [-1.07, 1.385], [0.3, 1.395], [0.36, 1.37], [-1.0, 1.36], [-1.5, 1.12]]), { depth: 1.54, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 1 });
     roof.translate(0, 0, -0.77);
-    return { paint, chrome, vinyl, glass, black, rubber, grille, lamp, tail, tyreFace, hub, plate, body, green, roof };
+    return { paint, chrome, vinyl, glass, seat, dash, chevy, nova, tail74, black, rubber, grille, lamp, tail, tyreFace, hub, plate, body, green, roof };
   }, []);
   const wheels = [[-AX, -1], [-AX, 1], [AX, -1], [AX, 1]];
   return (
     <group>
       <mesh geometry={P.body} material={P.paint} />
       <mesh geometry={P.green} material={P.glass} />
-      <mesh geometry={P.roof} material={P.vinyl} />
+      <mesh geometry={P.roof} material={P.paint} />
+      {/* the interior seen through the glass: front and rear bench seats, the dash with its cluster hood, the steering wheel, the rear shelf */}
+      {[[0.05, 0.62], [-1.0, 0.6]].map(([x, hh]) => (
+        <group key={x}>
+          <mesh position={[x, 0.55, 0]} material={P.seat}><boxGeometry args={[0.55, 0.16, 1.5]} /></mesh>
+          <mesh position={[x - 0.28, 0.55 + hh / 2, 0]} rotation-z={0.15} material={P.seat}><boxGeometry args={[0.12, hh, 1.5]} /></mesh>
+        </group>
+      ))}
+      <mesh position={[0.82, 0.86, 0]} material={P.dash}><boxGeometry args={[0.35, 0.22, 1.56]} /></mesh>
+      <mesh position={[0.7, 1.0, -0.38]} material={P.dash}><boxGeometry args={[0.12, 0.08, 0.42]} /></mesh>
+      <mesh position={[0.5, 0.98, -0.38]} rotation-z={1.15} material={P.dash}><torusGeometry args={[0.19, 0.016, 8, 28]} /></mesh>
+      <mesh position={[-1.5, 0.95, 0]} material={P.dash}><boxGeometry args={[0.32, 0.03, 1.4]} /></mesh>
       {/* the pillars over the glass: A, B (a thin chrome-edged post), and the vinyl-covered C; the drip rail */}
       {[-1, 1].map((sd) => (
         <group key={sd}>
@@ -104,8 +134,8 @@ export const Car70 = () => {
         </group>
       ))}
       {/* the front: the egg-crate grille between quad rectangular headlamps, the parking lamps in the bumper */}
-      <mesh position={[2.705, 0.6, 0]} rotation-y={Math.PI / 2} material={P.grille}><planeGeometry args={[0.95, 0.26]} /></mesh>
-      {[-1, 1].map((sd) => [0.56, 0.78].map((zz) => <mesh key={sd + "" + zz} position={[2.706, 0.6, sd * zz]} rotation-y={Math.PI / 2} material={P.lamp}><planeGeometry args={[0.2, 0.15]} /></mesh>))}
+      <mesh position={[2.738, 0.6, 0]} rotation-y={Math.PI / 2} material={P.grille}><planeGeometry args={[0.95, 0.26]} /></mesh>
+      {[-1, 1].map((sd) => [0.56, 0.78].map((zz) => <mesh key={sd + "" + zz} position={[2.739, 0.6, sd * zz]} rotation-y={Math.PI / 2} material={P.lamp}><planeGeometry args={[0.2, 0.15]} /></mesh>))}
       <mesh position={[2.7, 0.75, 0]} material={P.chrome}><boxGeometry args={[0.03, 0.03, 1.86]} /></mesh>
       {/* the bumpers: chrome bars with rubber strips and their guards, the plates */}
       {[1, -1].map((sd) => (
@@ -117,7 +147,18 @@ export const Car70 = () => {
         </group>
       ))}
       {/* the tail lamps wrapping the rear panel */}
-      {[-1, 1].map((sd) => <mesh key={sd} position={[-2.705, 0.7, sd * 0.55]} rotation-y={-Math.PI / 2} material={P.tail}><planeGeometry args={[0.72, 0.16]} /></mesh>)}
+      {/* the tail: two wide lamps in chrome bezels either side, CHEVROLET in chrome letters between them, NOVA on each rear fender, the
+          trunk lid's lock, the exhaust tip under the bumper */}
+      {[-1, 1].map((sd) => (
+        <group key={sd}>
+          <mesh position={[-2.736, 0.705, sd * 0.64]} material={P.chrome}><boxGeometry args={[0.03, 0.17, 0.54]} /></mesh>
+          <mesh position={[-2.753, 0.705, sd * 0.64]} rotation-y={-Math.PI / 2} material={P.tail74}><planeGeometry args={[0.5, 0.135]} /></mesh>
+          <mesh position={[-2.2, 0.74, sd * (HW + 0.004)]} rotation-y={sd > 0 ? 0 : Math.PI} material={P.nova}><planeGeometry args={[0.24, 0.06]} /></mesh>
+        </group>
+      ))}
+      <mesh position={[-2.731, 0.71, 0]} rotation-y={-Math.PI / 2} material={P.chevy}><planeGeometry args={[0.66, 0.075]} /></mesh>
+      <mesh position={[-2.73, 0.8, 0]} rotation-z={Math.PI / 2} material={P.chrome}><cylinderGeometry args={[0.018, 0.018, 0.02, 14]} /></mesh>
+      <mesh position={[-2.62, 0.24, 0.6]} rotation-z={Math.PI / 2} material={P.chrome}><cylinderGeometry args={[0.03, 0.03, 0.22, 12]} /></mesh>
       {/* the wheels: tyre (tread) + whitewall face + hubcap */}
       {wheels.map(([x, sd]) => (
         <group key={x + "" + sd} position={[x, WR, sd * (HW - 0.12)]}>

@@ -35,7 +35,7 @@ const shots = () => {
     { a: t.start + 68, b: t.start + 110, pos: Wp([0.15, 1.6, 6.0]), target: Wp([-0.2, 1.2, -3.2]), fov: 44, raw: true },
     // rev 1: the SLOW, even rise over the roofs and trees of the street (≤ 0.4 m/f), pitching up to ~20°: the street lamps and the ridge stay
     // in view; it is still moving at the cut — D's house arrival continues the same direction and speed
-    { a: t.start + 76, b: t.end + 80, pos: Wp([0.1, 20.0, 30.0]), target: Wp([0.0, 34.0, -20.0]), fov: 46, raw: true, zoom: false },
+    { a: t.start + 76, b: t.end + 8, pos: Wp([0.1, 11.0, 18.5]), target: Wp([0.0, 17.5, -12.0]), fov: 46, raw: true, zoom: false },
   ];
 };
 const sfx = () => [];

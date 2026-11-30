@@ -180,6 +180,10 @@ export const envTex = () => canvasTex("d_env_v1", 1650, 920, (c, w, h) => {
   for (let k = 0; k < 7; k++) { c.fillStyle = k % 2 ? "#F4F0E8" : "#B8323A"; c.fillRect(sx + 26, sy + 60 + k * 14, sw - 52, 14); }
   c.fillStyle = "#24407A"; c.fillRect(sx + 26, sy + 60, 56, 56);
   line(c, "USA", sx + sw / 2, sy + 52, { px: 30, w: 700, color: "#F4F0E8", align: "center", fam: SANS });
+  // REV1 detail: the machine cancel over the stamp (wavy bars only: no town, no date), a faint crease where it was carried folded
+  c.strokeStyle = "rgba(20,24,40,0.55)"; c.lineWidth = 5;
+  for (let i = 0; i < 6; i++) { c.beginPath(); for (let x = sx - 260; x <= sx + 120; x += 8) c.lineTo(x, sy + 50 + i * 22 + Math.sin(x / 14) * 6); c.stroke(); }
+  c.fillStyle = "rgba(0,0,0,0.05)"; c.fillRect(0, h * 0.48, w, 3); c.fillStyle = "rgba(255,255,255,0.4)"; c.fillRect(0, h * 0.48 + 3, w, 2);
   // the typed address block: the name only
   line(c, "Mr. Ronald G. Wayne", w * 0.38, h * 0.6, { px: 58, fam: MONO, color: "#1E2330" });
   // the flap's shadow line along the top (the back is not seen), and a torn opening at the right end (it has been opened)

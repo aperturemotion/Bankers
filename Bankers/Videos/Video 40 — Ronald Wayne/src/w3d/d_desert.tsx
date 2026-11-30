@@ -45,7 +45,7 @@ const wallHoles = (m, mat, x0, x1, y0, y1, zc, t, holes, color) => {
 };
 const DOOR = { x0: 0.2, x1: 1.1, y0: 0.12, y1: 2.15 }, SIDE = { x0: 2.3, x1: 3.3, y0: 1.05, y1: 1.95 };
 // creosote bushes: an open, airy shrub — many thin grey stems fanning up from the ground, small dark olive leaf clumps at their tips
-const creosote = (m, x, z, s, seed) => {
+export const creosote = (m, x, z, s, seed) => {
   const n = 9 + Math.floor(rnd(seed) * 6);
   for (let k = 0; k < n; k++) {
     const a = rnd(seed + k * 3) * Math.PI * 2, lean = 0.25 + rnd(seed + k * 5) * 0.5, h = s * (0.6 + rnd(seed + k * 7) * 0.5);
@@ -55,7 +55,7 @@ const creosote = (m, x, z, s, seed) => {
   }
 };
 // a Mojave yucca: a short shaggy trunk, a ball of stiff narrow leaves
-const yucca = (m, x, z, h, seed) => {
+export const yucca = (m, x, z, h, seed) => {
   m.cyl("wood", [x, h / 2, z], 0.12, h, "#5A5044", { seg: 7 });
   for (let k = 0; k < 26; k++) {
     const a = rnd(seed + k) * Math.PI * 2, el = (rnd(seed + k * 3) - 0.25) * 1.4, L = 0.6;
@@ -138,7 +138,7 @@ const buildDesert = (m) => {
   m.glow([33, 1.5, -22.3], "#FFB868", 2.2);
 };
 // the Spring Mountains' ridge: a silhouette band far beyond the fog (unfogged, a shade off the haze so it reads as distance)
-const Ridge = () => {
+export const Ridge = () => {
   const g = useMemo(() => {
     const pos = [], idx = [], N = 140, R = 230;
     for (let i = 0; i <= N; i++) {

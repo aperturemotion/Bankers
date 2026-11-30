@@ -18,6 +18,7 @@ import { Car70 } from "./d_car";
 import { CurbMailbox, MB2, DOOR_LEN } from "./d_mailbox";
 import { ShadeLayer, keyDir } from "./d_fakeshade";
 import { Check, CHECK } from "./p_props";
+import { bush, buildHood, Hills, LivingRoom } from "./d_hood";
 
 export const HOUSE_O = [1500, 0, 0];
 export const HOUSE_KEY = [-10, 13, 9];
@@ -52,11 +53,13 @@ export const houseMats = () => {
     dry: vstd({ map: drywallMap(), roughness: 0.9 }),
     gfloor: vstd({ map: gfloorMap(), roughness: 0.75, metalness: 0.02 }),
     room0: room(0, 1.0), room1: room(1, 0.85), room2: room(2, 0.5),
+    glass: vstd({ color: "#C8D8EA", roughness: 0.04, metalness: 0.3, transparent: true, opacity: 0.16, depthWrite: false, envMapIntensity: 1.4 }),
     darkwin: vstd({ map: darkWinTex(), roughness: 0.08, metalness: 0.4, envMapIntensity: 1.0 }),
     paint: vstd({ roughness: 0.55, metalness: 0.05 }),
     alu: vstd({ roughness: 0.35, metalness: 0.75 }),
   };
   for (const k of ["room0", "room1", "room2", "darkwin"]) MATS[k].userData.cast = false;
+  MATS.glass.userData = { cast: false, recv: false, order: 6 };
   return MATS;
 };
 
@@ -107,12 +110,12 @@ const buildHouse = (m) => {
   m.box("concrete", [P.x0 - 0.12, 0.09, (FZ + BZ) / 2], [0.2, 0.2, FZ - BZ + 0.05], "#8A929E", { metric: true });
   // windows
   alWindow(m, FW.bed1, "room1"); alWindow(m, FW.bed2, "darkwin");
-  alWindow(m, FW.pic, "room0", [0.27, 0.73]);
+  alWindow(m, FW.pic, "glass", [0.27, 0.73]);
   // the picture window's shutters? (no — 1970s ranch: a planter under it instead) — the brick planter, soil, junipers in it
   m.box("brick1", [0.5, 0.25, FZ + 0.42], [4.4, 0.5, 0.7], "#E0D2C4", { metric: true });
   m.box("brick1", [0.5, 0.52, FZ + 0.42], [4.5, 0.05, 0.78], "#CDBCAC", { metric: true });
   m.box("plant", [0.5, 0.49, FZ + 0.42], [4.2, 0.02, 0.5], "#2A2A26");
-  for (let k = 0; k < 6; k++) m.ico("plant", [-1.4 + k * 0.76, 0.66 + rnd(k) * 0.08, FZ + 0.42], [0.36, 0.26 + rnd(k + 3) * 0.1, 0.3], k % 2 ? "#2C4A44" : "#34524A");
+  for (let k = 0; k < 5; k++) bush(m, -1.25 + k * 0.92, FZ + 0.42, 0.38, 0.28, 0.28, 360 + k * 5, 0.5);
   // the front door: a slab door in dark teal with its three staircase lights, the brass knob, the sidelight (frosted, lit), the frame
   const dr = FW.door, dcx = (dr.x0 + dr.x1) / 2;
   m.box("paint", [dcx, (dr.y0 + dr.y1) / 2, FZ - 0.08], [dr.x1 - dr.x0, dr.y1 - dr.y0, 0.05], "#1E4656");
@@ -177,6 +180,21 @@ const buildHouse = (m) => {
   for (let k = 0; k < 9; k++) { const y = [0.45, 1.1, 1.75][k % 3] + 0.0125, z = 0.75 + Math.floor(k / 3) * 0.5 + rnd(k) * 0.1, hgt = 0.2 + rnd(k + 2) * 0.22; m.box("paint", [g1 - 0.45, y + hgt / 2, z], [0.36, hgt, 0.34 + rnd(k + 5) * 0.08], ["#A88A62", "#B89A70", "#8E7452", "#C2A880"][k % 4]); }
   for (let k = 0; k < 3; k++) m.cyl("metal", [g1 - 0.42, 1.1 + 0.0125 + 0.09, 2.05 + k * 0.0], 0.07, 0.18, "#C0C6CC", { seg: 12 });
   m.add("metal", new THREE.TorusGeometry(0.28, 0.035, 8, 24), new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(g1 - 0.27, 1.45, 3.2), "#2E5A36");
+  // REV1 detail: a 10-speed bicycle against the left wall (two spoked wheels, the frame, bars, saddle), a rake and a shovel by the door,
+  //   a transistor radio and a coffee can of screwdrivers on the bench, a fire extinguisher on its hook
+  { const bx = g0 + 0.32, bz = 2.55, rw = 0.33;
+    for (const dz of [-0.52, 0.52]) { m.add("metal", new THREE.TorusGeometry(rw, 0.018, 6, 28), new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(bx, rw + 0.1, bz + dz), "#1A1C20");
+      for (let k = 0; k < 12; k++) m.box("metal", [bx, rw + 0.1, bz + dz], [0.003, 2 * rw - 0.02, 0.003], "#B8C0CA", { r: [k / 12 * Math.PI, 0, 0] }); }
+    m.box("metal", [bx, 0.62, bz], [0.025, 0.025, 0.62], "#2E5A8A", { r: [0.12, 0, 0] }); m.box("metal", [bx, 0.5, bz + 0.18], [0.025, 0.5, 0.025], "#2E5A8A", { r: [-0.35, 0, 0] });
+    m.box("metal", [bx, 0.45, bz - 0.22], [0.022, 0.45, 0.022], "#2E5A8A", { r: [0.5, 0, 0] }); m.box("metal", [bx, 0.82, bz - 0.12], [0.06, 0.04, 0.2], "#1A1C20");
+    m.box("metal", [bx, 0.86, bz + 0.42], [0.42, 0.022, 0.022], "#C8CED6"); }
+  m.box("wood", [g1 - 0.3, 0.75, 3.4], [0.03, 1.5, 0.03], "#9A7C5C", { r: [0.08, 0, 0.06] }); m.box("metal", [g1 - 0.3, 0.06, 3.36], [0.36, 0.03, 0.06], "#5A626E");
+  m.box("wood", [g1 - 0.3, 0.75, 3.7], [0.03, 1.4, 0.03], "#9A7C5C", { r: [-0.06, 0, 0.05] }); m.box("metal", [g1 - 0.3, 0.12, 3.72], [0.2, 0.26, 0.02], "#6A727E");
+  m.box("paint", [BENCH.x1 - 0.22, BENCH.top + 0.07, BENCH.z0 + 0.14], [0.24, 0.14, 0.08], "#2A2A2E"); m.box("metal", [BENCH.x1 - 0.26, BENCH.top + 0.07, BENCH.z0 + 0.181], [0.12, 0.08, 0.004], "#C8CED6");
+  m.cyl("metal", [BENCH.x1 - 0.12, BENCH.top + 0.155, BENCH.z0 + 0.12], 0.004, 0.12, "#C8CED6", { seg: 5, r: [0.3, 0, 0] });
+  m.cyl("metal", [BENCH.x0 + 0.18, BENCH.top + 0.06, BENCH.z0 + 0.12], 0.05, 0.12, "#B8BEC6", { seg: 14 });
+  for (let k = 0; k < 5; k++) m.cyl("paint", [BENCH.x0 + 0.16 + (k % 3) * 0.02, BENCH.top + 0.15, BENCH.z0 + 0.1 + Math.floor(k / 3) * 0.03], 0.006, 0.12, ["#C83A2A", "#E8C040", "#2A5A9A"][k % 3], { seg: 6 });
+  m.cyl("paint", [g0 + 0.35, 0.3, 3.62], 0.07, 0.45, "#B82A2A", { seg: 14 });
   // the water heater in the back-left corner, its flue, and a step ladder against the left wall
   m.cyl("paint", [g0 + 0.55, 0.85, P.gBack + 0.4], 0.27, 1.5, "#D8D6CE", { seg: 20 }); m.cyl("metal", [g0 + 0.55, 1.95, P.gBack + 0.4], 0.06, 0.8, "#9AA2AC", { seg: 10 });
   m.box("wood", [g0 + 0.3, 0.95, 1.4], [0.06, 1.8, 0.5], "#9A7C5C", { r: [0.12, 0, 0] });
@@ -193,10 +211,10 @@ const buildHouse = (m) => {
   m.box("concrete", [0, -0.02, P.street[1] + 0.08], [120, 0.24, 0.16], "#A8B0BA", { metric: true });
   m.box("lawn", [0, -0.05, P.street[1] + 25], [120, 0.1, 50], "#E8F0EC", { metric: true });
   // the shrubs along the foundation (junipers, a pittosporum by the door), a small ornamental tree on the lawn
-  const shrubs = [[-8.8, 4.5, 0.6], [-7.6, 4.45, 0.5], [-6.2, 4.5, 0.55], [-5.0, 4.45, 0.5], [-4.1, 4.5, 0.6], [2.9, 4.45, 0.45], [g1 + 0.4, 4.3, 0.55], [g1 + 0.45, 2.6, 0.5], [P.x0 - 0.5, 1.5, 0.6]];
-  shrubs.forEach(([x, z, r], i) => { for (let k = 0; k < 3; k++) m.ico("plant", [x + (rnd(i * 9 + k) - 0.5) * r, r * 0.75 + rnd(i + k) * 0.15, z + (rnd(i * 7 + k) - 0.5) * 0.3], [r * (0.7 + rnd(i + k * 3) * 0.4), r * (0.8 + rnd(i * 2 + k) * 0.4), r * 0.7], ["#284842", "#2E5048", "#24403C"][(i + k) % 3]); });
+  // the shrubs along the foundation and by the drive (dense foliage bushes: REV1 "the bush on the left")
+  [[-8.6, 4.55, 0.55, 0.5], [-7.4, 4.5, 0.5, 0.45], [-6.0, 4.55, 0.55, 0.5], [-4.8, 4.5, 0.45, 0.42], [-3.95, 4.6, 0.4, 0.5], [2.85, 4.55, 0.42, 0.55], [g1 + 0.45, 4.35, 0.55, 0.6], [g1 + 0.5, 2.7, 0.5, 0.55], [P.x0 - 0.55, 1.5, 0.6, 0.6]].forEach(([x, z, r, h], i) => bush(m, x, z, r, h, r * 0.85, 300 + i * 7));
   m.cyl("wood", [-7.2, 1.0, 7.2], 0.07, 2.0, "#4A3A2E", { seg: 8 });
-  for (let k = 0; k < 7; k++) m.ico("plant", [-7.2 + (rnd(k * 3) - 0.5) * 1.6, 2.3 + rnd(k * 5) * 0.9, 7.2 + (rnd(k * 7) - 0.5) * 1.4], [0.9, 0.7, 0.9], ["#2A4A46", "#325450", "#264240"][k % 3]);
+  bush(m, -7.2, 7.2, 1.3, 0.9, 1.2, 391, 1.7, ["#2A4A46", "#325450", "#264240", "#2E5046"]);
 };
 // ── the ROOF (one long gable over house, carport and garage): shingle slopes, ridge cap, fascia, soffits, gable-end stucco ─────────
 const buildRoof = (m) => {
@@ -279,7 +297,7 @@ const Palm = ({ x, z, h, seed }) => {
 };
 
 // ── the cobra-head MERCURY STREET LAMP by the mailbox (bluish white: the world's blue) ───────────────────────────────────────────
-const StreetLamp = ({ at = [12.6, 0, 10.35] }) => {
+const StreetLamp = ({ at = [12.6, 0, 10.35], light = true }) => {
   const M = useMemo(() => ({ pole: std("#8A929C", 0.5, 0.6), head: std("#9AA2AC", 0.4, 0.6), lens: new THREE.MeshBasicMaterial({ color: "#E4F0FF", toneMapped: false }) }), []);
   const [x, , z] = at, H = 7.4;
   return (
@@ -289,7 +307,8 @@ const StreetLamp = ({ at = [12.6, 0, 10.35] }) => {
       <mesh position={[x, H + 0.0, z + 1.9]} material={M.head}><boxGeometry args={[0.34, 0.16, 0.7]} /></mesh>
       <mesh position={[x, H - 0.085, z + 1.95]} rotation-x={Math.PI / 2} material={M.lens} userData={{ noShadow: true }}><planeGeometry args={[0.26, 0.5]} /></mesh>
       <Glow position={[x, H - 0.2, z + 1.95]} size={2.2} color="#CFE2FF" opacity={0.55} />
-      <pointLight position={[x, H - 0.4, z + 1.9]} color="#D4E4FF" intensity={38} distance={18} decay={2} />
+      {light && <pointLight position={[x, H - 0.4, z + 1.9]} color="#D4E4FF" intensity={38} distance={18} decay={2} />}
+      {!light && <mesh position={[x, 0.012, z + 1.6]} rotation-x={-Math.PI / 2} renderOrder={3} userData={{ noShadow: true }}><planeGeometry args={[7, 6]} /><meshBasicMaterial map={poolTex()} color="#BFD6FF" transparent opacity={0.08} blending={THREE.AdditiveBlending} depthWrite={false} /></mesh>}
     </group>
   );
 };
@@ -316,12 +335,17 @@ const CageLamp = () => {
 const BenchTop = () => {
   const M = useMemo(() => {
     const top = new THREE.MeshStandardMaterial({ map: amendTex(), roughness: 0.82 }), e = std("#E6DFCB", 0.9, 0);
-    return { page: [e, e, top, e, e, e], pen: std("#1E3A78", 0.35, 0.2), penTip: std("#C8CCD2", 0.3, 0.9), mug: std("#2F5E9A", 0.35, 0.05), coffee: std("#2A1A10", 0.2), pencil: std("#D8A82A", 0.6), tape: std("#C8A43A", 0.4, 0.3) };
+    return { page: [e, e, top, e, e, e], pen: std("#1E3A78", 0.35, 0.2), penTip: std("#C8CCD2", 0.3, 0.9), mug: std("#2F5E9A", 0.35, 0.05), coffee: std("#2A1A10", 0.2), pencil: std("#D8A82A", 0.6), tape: std("#C8A43A", 0.4, 0.3), clip: std("#C8CED6", 0.25, 1) };
   }, []);
   const [px, py, pz] = PAGE_AT;
   return (
     <group>
       <mesh position={[px, py, pz]} rotation-y={0.02} material={M.page}><boxGeometry args={[AMEND.w, 0.0004, AMEND.h]} /></mesh>
+      {/* REV1 detail: a paper clip on the page's top-left corner (a bent wire loop over the edge) */}
+      <group position={[px - AMEND.w / 2 + 0.03, py + 0.0009, pz - AMEND.h / 2 + 0.012]} rotation-y={0.3}>
+        <mesh rotation-x={Math.PI / 2} material={M.clip}><torusGeometry args={[0.006, 0.0007, 6, 20, Math.PI]} /></mesh>
+        {[-1, 1].map((sd) => <mesh key={sd} position={[sd * 0.006, 0, 0.012]} rotation-x={Math.PI / 2} material={M.clip}><cylinderGeometry args={[0.0007, 0.0007, 0.024, 6]} /></mesh>)}
+      </group>
       <group position={[px + 0.17, BENCH.top + 0.006, pz + 0.04]} rotation-y={0.5}>
         <mesh rotation-z={Math.PI / 2} material={M.pen}><cylinderGeometry args={[0.0045, 0.0045, 0.14, 10]} /></mesh>
         <mesh position={[0.077, 0, 0]} rotation-z={-Math.PI / 2} material={M.penTip}><coneGeometry args={[0.0045, 0.014, 10]} /></mesh>
@@ -344,18 +368,18 @@ const BenchTop = () => {
 export const DOOR_FACE = 0.0017;
 export const MAIL = { env: 0.055, c800: [0.055, 0.138], c1500: [-0.11, 0.213] };   // centres along the door (z), start → rest
 export const Mail = ({ c800 = 0, c1500 = 0 }) => {
+  // REV1 (Timur: "when it zooms out, the text kind of slips … it moves on the paper"): nothing slides across paper any more. The $800
+  // check lies on the door beside the opened envelope from the first frame; the $1,500 check is LAID down from above on "$1,500" and
+  // settles flat — every printed face moves only with its own sheet.
   const env = useMemo(() => { const top = new THREE.MeshStandardMaterial({ map: envTex(), roughness: 0.85 }), e = std("#E4E6E4", 0.9, 0); return [e, e, top, e, e, e]; }, []);
-  const ET = 0.0012, envY = DOOR_FACE + ET / 2 + 0.0001;                                  // a fat envelope (a check inside it)
-  const z800 = THREE.MathUtils.lerp(MAIL.c800[0], MAIL.c800[1], c800);
-  const rest = DOOR_FACE + 0.00015 + 0.0001;                                               // a check lying on the bare door
-  const y800 = z800 > 0.134 ? THREE.MathUtils.lerp(envY, rest, Math.min(1, (z800 - 0.134) / 0.004)) : envY;   // it drops off the envelope's lip
-  const z1500 = THREE.MathUtils.lerp(MAIL.c1500[0], MAIL.c1500[1], c1500);
-  const y1500 = z1500 > 0.209 ? THREE.MathUtils.lerp(0.004, rest, Math.min(1, (z1500 - 0.209) / 0.004)) : 0.004;   // over the door's lip, the envelope and the $800
+  const ET = 0.0012, envY = DOOR_FACE + ET / 2 + 0.0001;
+  const rest = DOOR_FACE + 0.00015 + 0.0001;
+  const e = Math.max(0, Math.min(1, c1500)), drop = (1 - e) * (1 - e);
   return (
     <group>
       <mesh position={[0.006, envY, MAIL.env]} rotation-y={0.035} material={env}><boxGeometry args={[ENV.w, ET, ENV.h]} /></mesh>
-      {c800 > 0 && <Check which="800" position={[0.004, y800, z800]} rotation={[0, 0.03 * (1 - c800) + 0.02, 0]} />}
-      {c1500 > 0 && <Check which="1500" position={[-0.004, y1500, z1500]} rotation={[0, -0.025, 0]} />}
+      <Check which="800" position={[0.004, rest, MAIL.c800[1]]} rotation={[0, 0.02, 0]} />
+      {c1500 > 0 && <Check which="1500" position={[-0.004, rest + 0.11 * drop, MAIL.c1500[1] + 0.02 * drop]} rotation={[0.25 * drop * Math.sin(e * 9), -0.025 + 0.2 * drop, 0.12 * drop]} />}
     </group>
   );
 };
@@ -388,14 +412,14 @@ const Pool = ({ p, w, d, o = 0.16, color = "#FFB46A" }) => (
 
 /** the whole set. mail = { door 0..1, c800 0..1, c1500 0..1 } (exit), reelSpin for the machine's reels (static here: it's dead) */
 export const HouseSet = ({ f, mail = { door: 0, c800: 0, c1500: 0 } }) => {
-  const set = useMemo(() => { const m = new Mesher(); buildHouse(m); buildRoof(m); buildNeighbours(m); return m.build(houseMats()); }, []);
+  const set = useMemo(() => { const m = new Mesher(); buildHouse(m); buildRoof(m); buildHood(m); return m.build(houseMats()); }, []);
   return (
     <group>
       <primitive object={set} />
-      <Palm x={-4.5} z={-10.5} h={13.5} seed={3} />
-      <Palm x={15.5} z={-11} h={16} seed={7} />
-      <Palm x={-13} z={-16} h={15} seed={11} />
-      <group position={[4.7, 0.05, 0.9]} rotation-y={-Math.PI / 2}><Car70 /></group>
+      <Hills />
+      <LivingRoom />
+      {/* the sedan backed under the carport nose-first: its tail (badges, lamps, bumper) faces the street */}
+      <group position={[4.7, 0.05, 1.1]} rotation-y={Math.PI / 2}><Car70 /></group>
       <group position={SLOT_AT}><SlotMachine reelSpin={0} /></group>
       <BenchTop />
       <CageLamp />
@@ -403,9 +427,12 @@ export const HouseSet = ({ f, mail = { door: 0, c800: 0, c1500: 0 } }) => {
         <CurbMailbox postH={MBX.floor} doorOpen={mail.door} doorChildren={mail.door > 0.999 ? <Mail c800={mail.c800} c1500={mail.c1500} /> : null} />
       </group>
       <StreetLamp />
+      <StreetLamp at={[-14, 0, 10.35]} light={false} />
+      <StreetLamp at={[-40, 0, 10.35]} light={false} />
+      <StreetLamp at={[38, 0, 10.35]} light={false} />
       <ShadeLayer build={buildShade} />
       {/* the lit windows' glow on the glass and onto the ground */}
-      <Glow position={[0.5, 1.65, P.front + 0.1]} size={3.6} color="#FFB060" opacity={0.2} />
+      <Glow position={[0.5, 1.65, P.front + 0.1]} size={3.6} color="#FFB060" opacity={0.1} />
       <Glow position={[-7.5, 1.6, P.front + 0.1]} size={1.8} color="#FFB060" opacity={0.18} />
       <Pool p={[0.5, 0.56, P.front + 0.55]} w={4.0} d={1.0} o={0.12} />
       <Pool p={[0.5, 0.012, P.front + 2.0]} w={5.0} d={2.6} o={0.1} />

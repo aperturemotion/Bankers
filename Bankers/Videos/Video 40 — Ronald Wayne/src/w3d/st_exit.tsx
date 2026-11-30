@@ -25,7 +25,7 @@ const T = () => {
     start: s, end: w.end, eleven: wAt("eleven", s), quit: wAt("quit.", s), jobs, d800, year: wAt("year", s), d1500, give: wAt("give", s), claim,
     cut: jobs + 2,                                   // the match cut (paper → paper), just after "Jobs" begins
     slide800: [d800 - 12, d800 + 8],                 // the $800 check slides out of the envelope, resting during "$800."
-    slide1500: [d1500 - 20, d1500 + 1],              // the $1,500 check comes out of the box and settles, on "$1,500"
+    slide1500: [d1500 - 16, d1500 + 2],              // the $1,500 check comes out of the box and settles, on "$1,500"
   };
 };
 // the page's lines (page uv from the top-left; the page is 0.216 × 0.279, lying at PAGE_AT, turned PAGE_RY about y). off = a camera offset
@@ -59,12 +59,12 @@ const shots = () => {
     // one slow pull back and up: the envelope, the open door, the mailbox; the $800 check slides out on "$800."
     { a: t.cut, b: t.d800 + 34, pos: undrift([mid[0] + 0.04, mid[1] + 0.33, mid[2] + 0.55], t.d800 + 30), target: [mid[0], mid[1] + 0.005, mid[2] - 0.01], fov: 32 },
     // a gentle drift on across the door as the $1,500 check settles beside it
-    { a: t.d800 + 20, b: t.d1500 + 16, pos: undrift([mid[0] + 0.1, mid[1] + 0.46, mid[2] + 0.74], t.d1500 + 10), target: [mid[0], mid[1] + 0.005, mid[2] + 0.0], fov: 32 },
+    { a: t.d800 + 20, b: t.d1500 + 4, pos: undrift([mid[0] + 0.1, mid[1] + 0.46, mid[2] + 0.74], t.d1500 + 10), target: [mid[0], mid[1] + 0.005, mid[2] + 0.0], fov: 32 },
     // the exit (boundary 9): one continuous move OUT and UP — first a slow pull back and rise off the door (the two checks shrink into
     // the mailbox, the house and the street lamp's light around it), then the crane rises on and tilts up into the navy sky, turned a
     // little left so the palms stay out of the frame (≥ 80 % sky — haze below — for the last frames; E starts high over Times Square)
-    { a: t.d1500 + 6, b: t.give + 9, pos: [MBX.x + 0.35, 2.05, MBX.z + 3.5], target: [MBX.x, 1.15, MBX.z + 0.3], fov: 42 },
-    { a: t.give - 3, b: t.end + 7, pos: [MBX.x + 0.75, 6.5, MBX.z + 5.1], target: [MBX.x + 0.75 - 5.0, 6.5 + 5.85, MBX.z + 5.1 - 18.4], fov: 54 },
+    { a: t.d1500 + 6, b: t.give + 9, pos: [MBX.x + 0.35, 2.05, MBX.z + 3.5], target: [MBX.x - 0.1, 1.45, MBX.z - 1.2], fov: 42, raw: true },   // raw: kept as authored (smoothCam pre-moved the far sky aim and jolted the rise)
+    { a: t.give - 3, b: t.end + 7, pos: [MBX.x + 0.75, 6.5, MBX.z + 5.1], target: [MBX.x + 0.75 - 5.0, 6.5 + 5.85, MBX.z + 5.1 - 18.4], fov: 54, raw: true },
   ].map((sh) => ({ ...sh, pos: A(sh.pos), target: A(sh.target) }));
 };
 const Scene = ({ f }) => {
@@ -81,11 +81,9 @@ const Scene = ({ f }) => {
 };
 const Overlay = () => null;
 // subtle, synced, on the visible actions only: each check sliding out across the door (paper on metal), vol ≈ 0.2–0.3
+// subtle, synced, on the visible action only: the $1,500 check laid down on the door (paper settling on metal), vol ≈ 0.22
 const sfx = () => {
   const t = T();
-  return [
-    cueAt("ov_paper_flutter", t.slide800[0], t.slide800[1] - t.slide800[0], 0.22),
-    cueAt("ov_paper_flutter", t.slide1500[0], t.slide1500[1] - t.slide1500[0], 0.22),
-  ];
+  return [cueAt("ov_paper_flutter", t.slide1500[0], t.slide1500[1] - t.slide1500[0], 0.22)];
 };
 export const ST = { id: "exit", origin: HOUSE_O, from: W0().start - 8, to: W0().end + 8, light: HOUSE_LIGHT, shots, Scene, Overlay, sfx };
