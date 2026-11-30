@@ -32,7 +32,7 @@ if (typeof document !== "undefined") {
 const billTex = () => { if (!BILL.tex) { const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (BILL.img?.complete) { t.image = BILL.img; t.needsUpdate = true; } BILL.tex = t; } return BILL.tex; };
 // ── textures ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const stoneTex = () => canvasTex("s_stone", 1024, 1024, (c, w, h) => {
-  c.fillStyle = "#1A212C"; c.fillRect(0, 0, w, h);
+  c.fillStyle = "#222B39"; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 30000; i++) { const k = rnd(i); c.fillStyle = k < 0.55 ? `rgba(0,0,0,${0.2 + rnd(i + 1) * 0.25})` : k < 0.95 ? `rgba(110,125,150,${0.06 + rnd(i + 1) * 0.1})` : `rgba(210,220,235,${0.08 + rnd(i + 1) * 0.12})`; c.fillRect(rnd(i + 2) * w, rnd(i + 3) * h, 1.5, 1.5); }
   c.strokeStyle = "rgba(150,165,190,0.06)"; for (let v = 0; v < 10; v++) { c.beginPath(); let x = rnd(v + 50) * w, y = rnd(v + 51) * h; c.moveTo(x, y); for (let k = 0; k < 10; k++) { x += (rnd(v * 7 + k) - 0.4) * 80; y += (rnd(v * 9 + k) - 0.5) * 60; c.lineTo(x, y); } c.stroke(); }
 });
@@ -124,10 +124,22 @@ const BillFan = () => {
 export const FAN_AT = [0.0, PAN_FLOOR + 0.0006, 0.02];
 /** the band's printed top (pan-local) */
 export const BAND500_LOCAL = [FAN_AT[0], FAN_AT[1] + 0.0091, FAN_AT[2] - 0.05];
+// inset panel mouldings (12 mm proud) on the plinth's four faces
+const PlinthPanels = ({ P, m }) => {
+  const y0 = 0.17, y1 = P.h - 0.12, bar = 0.022, t = 0.012, ym = (y0 + y1) / 2, hh = y1 - y0;
+  const faces = [[0, P.d / 2, 0, P.w], [0, -P.d / 2, Math.PI, P.w], [P.w / 2, 0, Math.PI / 2, P.d], [-P.w / 2, 0, -Math.PI / 2, P.d]];
+  return (<group>{faces.map(([x, z, ry, fw], i) => { const iw = fw - 0.16; return (
+    <group key={i} position={[x, 0, z]} rotation-y={ry}>
+      <mesh position={[0, y1, t / 2]} material={m}><boxGeometry args={[iw, bar, t]} /></mesh>
+      <mesh position={[0, y0, t / 2]} material={m}><boxGeometry args={[iw, bar, t]} /></mesh>
+      <mesh position={[-iw / 2 + bar / 2, ym, t / 2]} material={m}><boxGeometry args={[bar, hh - bar, t]} /></mesh>
+      <mesh position={[iw / 2 - bar / 2, ym, t / 2]} material={m}><boxGeometry args={[bar, hh - bar, t]} /></mesh>
+    </group>); })}</group>);
+};
 /** <Scale st theta /> — the whole balance on its plinth, the money in its pans */
 export const Scale = ({ st, theta }) => {
   const G = geos(), M = mats(), P = SC.plinth;
-  const shade = useMemo(() => { const s = new Shade(); s.floor("rect", [0, 0.0009, 0], P.w + 0.2, P.d + 0.2, 0, 0.6); return s.meshes(); }, []);
+  const shade = useMemo(() => { const s = new Shade(); s.floor("rect", [0, 0.011, 0], P.w + 0.2, P.d + 0.2, 0, 0.6); return s.meshes(); }, []);
   const blk = blockSize(2, 5, 14);
   return (
     <group>
@@ -136,6 +148,9 @@ export const Scale = ({ st, theta }) => {
       <mesh position={[0, 0.03, 0]} material={M.stoneD}><boxGeometry args={[P.w - 0.06, 0.07, P.d - 0.06]} /></mesh>
       <mesh position={[0, (0.055 + P.h - 0.04) / 2, 0]} material={M.stone}><boxGeometry args={[P.w, P.h - 0.04 - 0.055, P.d]} /></mesh>
       <mesh position={[0, P.h - 0.025, 0]} material={M.stone}><boxGeometry args={[P.w + 0.06, 0.05, P.d + 0.06]} /></mesh>
+      <mesh position={[0, P.h - 0.06, 0]} material={M.stoneD}><boxGeometry args={[P.w + 0.025, 0.022, P.d + 0.025]} /></mesh>
+      <mesh position={[0, 0.085, 0]} material={M.stone}><boxGeometry args={[P.w + 0.03, 0.03, P.d + 0.03]} /></mesh>
+      <PlinthPanels P={P} m={M.brassD} />
       {/* the column, the fork and the pivot pin */}
       <mesh geometry={G.col} material={M.brass} />
       {[-1, 1].map((s) => <mesh key={s} position={[0, SC.pivotY + 0.005, s * 0.03]} material={M.brassD}><boxGeometry args={[0.05, 0.1, 0.012]} /></mesh>)}

@@ -16,7 +16,7 @@ import { Sky, clamp01 } from "./kit";
 import { HOOK_SHIFT } from "./shift";
 import { undrift } from "./st_hook";
 import { Scale, scaleState, BAND500_LOCAL, SC } from "./a_scale";
-import { Ground } from "./a_tree";
+import { Hall } from "./a_hall";
 
 const TH0 = 0.21, TH1 = -0.21;
 const TIP = () => wAt("He", 2150) - 4;                      // the tip starts just as "He regrets" begins
@@ -47,7 +47,7 @@ export const stateAt = (f) => { const s = swings()[Math.round(f)] ?? [0, 0]; ret
 const Scene = ({ f }) => (
   <group>
     <Sky />
-    <Ground holes={[[-0.6, 0.6, -0.45, 0.45]]} />
+    <Hall />
     <Scale st={stateAt(f)} theta={thetaAt(f)} />
   </group>
 );
