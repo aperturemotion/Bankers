@@ -93,7 +93,7 @@ const AudioLayers = () => (
     <SfxLayer cues={SFX} total={TOTAL} />
   </>
 );
-export const RonaldRead = ({ solo }) => {
+export const RonaldWayne = ({ solo }) => {
   const f = useCurrentFrame();
   if (solo === "audio") return <AbsoluteFill style={{ background: "#001C3C" }}><AudioLayers /></AbsoluteFill>;   // the render's audio pass (no WebGL)
   const k = CAM(f);
