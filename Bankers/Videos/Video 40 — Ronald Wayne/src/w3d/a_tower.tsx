@@ -373,7 +373,7 @@ const Strut = ({ a, b, r, mat }) => {
   return <mesh position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]} quaternion={q} material={mat}><cylinderGeometry args={[r, r * 1.08, L, 14]} /></mesh>;
 };
 /** the lot stand with the pages and the tag (LINE). Every part overlaps its neighbour's volume or keeps ≥ 1 mm off (no coplanar faces). */
-const LotStand = () => {
+export const LotStand = () => {
   const M = easelRes(), lean = EASEL.lean;
   const top = easelPt(0, -0.0185, -0.25), legTop = (sx) => easelPt(sx * 0.135, 0.012, 0.02);
   const legFoot = (sx) => [sx * 0.15, 0.0, EASEL.z + 0.075], rearFoot = [0, 0.0, EASEL.z - 0.36];
