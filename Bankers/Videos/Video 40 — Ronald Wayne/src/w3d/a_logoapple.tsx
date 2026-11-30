@@ -79,7 +79,7 @@ const leafGeo = () => LF ??= (() => {
   g.computeVertexNormals(); return g;
 })();
 export const LEAF_AT = { p: [0.011, 0.0, 0.0], rz: -0.72, rx: 0.25 };   // the leaf's foot, set just above the body's top (LOGO.top + gap)
-export const logoAppleMat = () => new THREE.MeshPhysicalMaterial({ map: skinTex(), color: "#FFFFFF", roughness: 0.18, metalness: 0.85, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.35,
+export const logoAppleMat = () => new THREE.MeshPhysicalMaterial({ map: skinTex(), color: "#FFFFFF", roughness: 0.25, metalness: 0.85, clearcoat: 0.6, clearcoatRoughness: 0.14, envMapIntensity: 1.05,   // (rev 3: a touch less glare, so the logo shape reads in the fall)
   emissive: new THREE.Color("#C8D6EA"), emissiveMap: skinTex(), emissiveIntensity: 0.1 });
 const leafMat = () => new THREE.MeshPhysicalMaterial({ map: skinTex(), color: "#FFFFFF", roughness: 0.18, metalness: 0.85, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.35, emissive: new THREE.Color("#C8D6EA"), emissiveIntensity: 0.1, side: THREE.DoubleSide });
 /** <LogoApple mat /> — the body and its floating leaf, origin at the body's centre */

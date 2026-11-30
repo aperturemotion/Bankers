@@ -9,8 +9,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { canvasTex, rnd } from "./kit";
 
-export const TREE = { base: [-1.15, 0, -0.55] };
-export const HANG = [0.27, 3.16, 0.02];      // where the hero limb's twig ends (the glowing apple's stem hangs from here), world-local
+export const TREE = { base: [0.17, 0, -0.325] };   // (rev 3: the trunk stands right behind the reader, whose back leans on it)
+export const HANG = [0.27, 2.3, 0.02];       // (rev 3: lower — it hangs 1.4 m over the reader's head, on a drooping limb)      // where the hero limb's twig ends (the glowing apple's stem hangs from here), world-local
 // the crown's sway (a slow wind, rotation about the trunk's foot): the station applies the same to the hero apple
 export const swayAt = (f) => ({ rz: 0.0045 * Math.sin(f / 37) + 0.0022 * Math.sin(f / 13.3 + 1), rx: 0.003 * Math.sin(f / 51 + 2) });
 const _e = new THREE.Euler(), _v = new THREE.Vector3();
@@ -127,6 +127,7 @@ const treeGeo = () => {
   for (let i = 0; i < T.length - 1; i++) seg(parts, T[i][0], T[i + 1][0], T[i][1], T[i + 1][1]);
   // the root flare: six roots spreading into the grass
   for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + rnd(k + 90) * 0.6, L = 0.45 + rnd(k + 91) * 0.3;
+    if (Math.sin(a) > 0.15) continue;   // no root runs out under the reader (he sits on the +z side)
     const p0 = B.clone().add(new THREE.Vector3(Math.cos(a) * 0.08, 0.28, Math.sin(a) * 0.08)), p1 = B.clone().add(new THREE.Vector3(Math.cos(a) * 0.35, 0.05, Math.sin(a) * 0.35)), p2 = B.clone().add(new THREE.Vector3(Math.cos(a) * L, -0.03, Math.sin(a) * L));
     seg(parts, p0, p1, 0.12, 0.07); seg(parts, p1, p2, 0.07, 0.025); }
   const top = T[T.length - 1][0];
@@ -135,16 +136,19 @@ const treeGeo = () => {
   // the HERO limb: one organically curved, tapering limb (a tube along a smooth curve, its radius easing from 8.5 cm to 6 mm, swelling at
   // two knots), forking near its end — one fork rises with its own twigs and leaves, the other curves down to the twig the apple hangs from
   const hang = new THREE.Vector3(...HANG);
-  const fork = top.clone().lerp(hang, 0.74).add(new THREE.Vector3(0, 0.34, 0.03));
-  heroTube(parts, [top, top.clone().lerp(hang, 0.3).add(new THREE.Vector3(-0.02, 0.36, 0.06)), top.clone().lerp(hang, 0.55).add(new THREE.Vector3(0, 0.42, 0.02)), fork], 0.085, 0.03, [0.35, 0.7]);
+  // (rev 3) the limb leaves the trunk, arches out to the right and up, and curves back in over the reader's head to the twig
+  const fork = hang.clone().add(new THREE.Vector3(0.25, 0.17, -0.02));
+  const LP = [top, top.clone().add(new THREE.Vector3(0.3, 0.32, 0.1)), new THREE.Vector3(hang.x + 0.5, hang.y + 0.12, hang.z - 0.07), fork];
+  const limbCv = new THREE.CatmullRomCurve3(LP.map((p) => p.clone()), false, "centripetal");
+  heroTube(parts, LP, 0.085, 0.03, [0.35, 0.7]);
   heroTube(parts, [fork, fork.clone().lerp(hang, 0.45).add(new THREE.Vector3(0.02, 0.06, 0)), hang.clone().add(new THREE.Vector3(-0.03, 0.06, -0.005)), hang.clone().add(new THREE.Vector3(0, 0.004, 0))], 0.026, 0.0045, [0.5]);
   const up = [fork, fork.clone().add(new THREE.Vector3(0.12, 0.2, -0.06)), fork.clone().add(new THREE.Vector3(0.22, 0.42, -0.1))];
   heroTube(parts, up, 0.022, 0.006, []);
   tips.push(up[2].clone(), up[1].clone().add(new THREE.Vector3(0.06, 0.02, 0.05)), fork.clone().lerp(hang, 0.4).add(new THREE.Vector3(-0.02, 0.12, 0.08)));
   // side twigs off the limb, each with its leaves
-  for (let k = 0; k < 4; k++) { const b0 = top.clone().lerp(fork, 0.3 + k * 0.17).add(new THREE.Vector3(0, 0.2 + k * 0.05, 0)), dir = new THREE.Vector3((rnd(k + 70) - 0.3) * 0.6, 0.5 + rnd(k + 71) * 0.4, (rnd(k + 72) - 0.5) * 0.8);
+  for (let k = 0; k < 4; k++) { const b0 = limbCv.getPointAt(0.3 + k * 0.17), dir = new THREE.Vector3((rnd(k + 70) - 0.3) * 0.6, 0.5 + rnd(k + 71) * 0.4, (rnd(k + 72) - 0.5) * 0.8);
     const e = b0.clone().add(dir.multiplyScalar(0.32)); heroTube(parts, [b0, b0.clone().lerp(e, 0.5).add(new THREE.Vector3(0, 0.03, 0)), e], 0.014, 0.004, []); tips.push(e.clone()); }
-  limb(parts, tips, top.clone().lerp(fork, 0.4).add(new THREE.Vector3(0, 0.38, 0)), new THREE.Vector3(0.3, 0.8, -0.4), 0.6, 0.035, 3, 777);
+  limb(parts, tips, limbCv.getPointAt(0.42), new THREE.Vector3(0.3, 0.8, -0.4), 0.6, 0.035, 3, 777);
   const g = mergeGeometries(parts.map((p) => p.toNonIndexed()));
   TG = { g, tips: tips.filter((t) => t.y > 1.9) };
   return TG;
@@ -184,7 +188,7 @@ export const Tree = ({ f = 0 }) => {
       <group position={[-B[0], -B[1], -B[2]]}>
         <mesh geometry={g} material={bark} castShadow receiveShadow />
         <primitive object={lv} />
-        {APPLES_IN.map((p, i) => <Apple key={i} mat={am} position={p} rotation={[0.3 * rnd(i), rnd(i + 3) * 6, 0.2 * (rnd(i + 5) - 0.5)]} />)}
+        {APPLES_IN.map((p, i) => <Apple key={i} mat={am} position={[p[0] + 1.32, p[1], p[2] + 0.225]} rotation={[0.3 * rnd(i), rnd(i + 3) * 6, 0.2 * (rnd(i + 5) - 0.5)]} />)}
       </group>
     </group>
   );

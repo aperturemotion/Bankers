@@ -175,8 +175,8 @@ const fallen = () => {
   const _M = new THREE.Matrix4(), _Q = new THREE.Quaternion(), _E = new THREE.Euler(), _V = new THREE.Vector3(), _S = new THREE.Vector3(1, 1, 1), _C = new THREE.Color();
   for (let i = 0; i < N; i++) {
     const a = rnd(i * 3) * Math.PI * 2, r = Math.sqrt(rnd(i * 5)) * 2.2;
-    _V.set(-1.15 + Math.cos(a) * r, 0.004 + rnd(i * 7) * 0.004, -0.55 + Math.sin(a) * r);
-    if (_V.x > -0.05 && _V.z > -0.45) _V.y = -1;   // keep the steps' and the crate's ground clear
+    _V.set(0.17 + Math.cos(a) * r, 0.004 + rnd(i * 7) * 0.004, -0.325 + Math.sin(a) * r);   // (rev 3: round the moved trunk)
+    if (_V.x > 0.5 && _V.z > -0.45) _V.y = -1;   // keep the steps' and the crate's ground clear
     _Q.setFromEuler(_E.set((rnd(i * 11) - 0.5) * 0.3, rnd(i * 13) * 6.28, (rnd(i * 17) - 0.5) * 0.3)); _M.compose(_V, _Q, _S); m.setMatrixAt(i, _M);
     _C.setHSL(0.1 + rnd(i * 19) * 0.12, 0.45, 0.25 + rnd(i * 23) * 0.15); m.setColorAt(i, _C);
   }
