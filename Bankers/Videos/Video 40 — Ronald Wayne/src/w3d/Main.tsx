@@ -1,5 +1,5 @@
 // @ts-nocheck
-// ★ V39 "The Janitor Who Died With $8 Million" (Ronald Read) — cloned from V38's engine, the BANKERS 3-D WORLD style.
+// ★ V40 "The Man Who Walked Away From 10% of Apple" (Ronald Wayne) — cloned from V39's engine (itself V38's), the BANKERS 3-D WORLD style.
 //   ONE WebGL world (blue-hour Brattleboro, Vermont), ONE continuous camera assembled from the stations' shots, the HTML
 //   annotation layer pinned to world points, the karaoke caption, the Bankers watermark and the BANKER$ close; voice, song, effects.
 //   Station contract (src/w3d/st_<id>.tsx): export const ST = { id, origin:[x,y,z], from, to,           // frames it is mounted
@@ -72,7 +72,7 @@ const HAZE = [];   // rev 3: the 24 s flight through the haze is a cross-dissolv
 // ── Bankers style rule 18 (Timur, 2026-11-27, V38): "each sound effect should be linked to an actual visual or change … perfectly synced …
 // starts when the movement … starts and ends when the movement … finishes". Camera whooshes ONLY on fast camera moves MEASURED on the film's own
 // camera (scratchpad/fastmoves.py out/cam_s.json 40 18) — REAL frames [start, end]; re-run it after any camera change and paste its list here.
-const FAST_MOVES = [[263,343],[601,683],[708,771],[779,811],[1350,1378],[1470,1517],[1600,1728]];   // fastmoves.py out/cam_s.json 40 18, re-measured 2026-11-29 after Timur's notes
+const FAST_MOVES = [[205,287],[303,428],[441,515],[526,559],[575,603],[766,798],[885,923],[942,990],[1059,1139],[1149,1234],[1239,1295],[1405,1469],[1481,1538],[1625,1676],[1696,1746],[1785,1822],[1839,1888],[1992,2037],[2060,2091],[2105,2149]];   // V40: fastmoves.py out/cam_s.json 40 18 (2026-11-30), same-station neighbours merged
 const CAM_WHOOSH = new Set(["whooshsoft", "whooshlong", "airwoosh"]);   // the old per-travel whooshes: replaced by the synced ones below
 const WH_VOL = { whooshlong: 0.56, airwoosh: 0.4, ee_whoosh_medium_whoosh_01: 0.29, ee_whoosh_large_whoosh_01: 0.37 };   // each ≈ −19 dB under bed + voice (V38 sfxaudit.py)
 const WH_FILES = { whooshlong: 31.5, airwoosh: 53.4, ee_whoosh_medium_whoosh_01: 62.9, ee_whoosh_large_whoosh_01: 74.4 };   // file length, frames
