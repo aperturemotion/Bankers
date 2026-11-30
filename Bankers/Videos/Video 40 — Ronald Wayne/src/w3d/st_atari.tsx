@@ -12,7 +12,7 @@
 import React from "react";
 import { WIN, wAt } from "./windows";
 import { undriftShots } from "./b_cam";
-import { SKY_LIGHTS, CEIL } from "./b_room";
+import { CAB_ROW, BACK } from "./b_room";
 import { vellumPt, BOARD_N } from "./b_draft";
 import { Floor, TABLE_AT } from "./b_floor";
 import { TB, VPX } from "./b_tex";
@@ -25,22 +25,24 @@ const T = (p) => [p[0] + TABLE_AT[0], p[1] + TABLE_AT[1], p[2] + TABLE_AT[2]];  
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 export const TA = () => { const w = WIN().atari; return { start: w.start, end: w.end, drafts: wAt("draftsman", w.start), atari: wAt("Atari,", w.start), met: wAt("met", w.start) }; };
 
+// the 4th cabinet's CRT (b_room Cabinet: screen segment [310,1490]–[235,1075] mm of the profile, the CRT 2 cm behind the bezel card)
+const CRT_C = [CAB_ROW[3], 1.29, BACK + 0.82 - 0.29], CRT_N = [0, 0.178, 0.984];
 const Scene = () => <Floor sheet="vellum" />;
 const shots = () => {
   const t = TA();
   // the title block (ATARI INC. / DRAWN: R. G. WAYNE), whole in the frame at paper size (vellum fractions)
   const fu = (TB.x + 0.5 * TB.w) / VPX.w, fv = (TB.y + 0.6 * TB.h) / VPX.h;
   const cell = T(vellumPt(fu, fv)), board = T(vellumPt(0.55, 0.55));
-  const [sx, sz] = SKY_LIGHTS[0], up = 40 * Math.PI / 180;
-  const sky = [sx, CEIL - 0.16, sz + 0.8];
   return undriftShots([
     { a: t.start, b: t.start, cut: true, pos: Wp(add(cell, BOARD_N, 0.5)), target: Wp(cell), fov: 40 },
     // the pull-back: the whole drawing and the lamp on "a draftsman" …
     { a: t.start + 1, b: t.drafts + 4, pos: Wp(add(add(board, BOARD_N, 1.1), [0.5, 0.0, 0.42])), target: Wp(add(board, [0.08, 0.08, -0.05])), fov: 44 },
     // … on up and back to the whole floor on "at Atari": the tables, the six cabinets on test, the sign, the windows
     { a: t.drafts - 6, b: t.atari + 14, pos: [O[0] + 0.95, 2.7, O[2] + 6.05], target: [O[0] + 0.15, 1.4, O[2] - 2.4], fov: 52 },
-    // EXIT: a slow rise to the skylight over the camera, tilting up through it into the navy night
-    { at: t.end, a: t.atari - 2, b: t.end + 8, pos: Wp(sky), target: Wp([sky[0], sky[1] + Math.sin(up), sky[2] - Math.cos(up)]), fov: 44 },
+    // EXIT (rev 2, Timur: "don't do that … keep the camera on the Atari interior"): no rise into the sky — on "where he met Steve Jobs"
+    // the camera glides across the floor into the glowing CRT of a cabinet on test, until the screen fills the frame (C's start lands
+    // on the garage TV's screen at the same size and pulls back: screen → screen)
+    { at: t.end, a: t.atari + 6, b: t.end + 8, pos: Wp(add(CRT_C, CRT_N, 0.5)), target: Wp(CRT_C), fov: 40 },
   ]);
 };
 export const ST = {

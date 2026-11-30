@@ -203,7 +203,7 @@ const Television = () => {
       <mesh material={[cab, cab, cab, cab, face, cab]}><boxGeometry args={[w, h, d]} /></mesh>
       {/* the recessed screen: bezel ring, the curved glass with the text, a dark surround */}
       <mesh position={[-0.05, 0.0, d / 2 + 0.001]}><planeGeometry args={[0.27, 0.22]} /><meshStandardMaterial color="#101216" roughness={0.6} /></mesh>
-      <mesh geometry={crt} position={[-0.05, 0.0, d / 2 - 0.41]} rotation={[0, 0, 0]}><meshBasicMaterial map={scr} toneMapped={false} /></mesh>
+      <mesh geometry={crt} position={[-0.05, 0.0, d / 2 - 0.394]} rotation={[0, Math.PI / 2, 0]}><meshBasicMaterial map={scr} toneMapped={false} /></mesh>
       <mesh position={[0.15, -0.06, d / 2 + 0.002]}><planeGeometry args={[0.075, 0.13]} /><meshStandardMaterial map={grille} roughness={0.7} /></mesh>
       {[0.07, 0.11].map((y) => <mesh key={y} position={[0.15, y - 0.02, d / 2 + 0.012]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.018, 0.02, 0.022, 20]} /><meshStandardMaterial color="#20242C" roughness={0.35} /></mesh>)}
       <mesh position={[0, -h / 2 - 0.006, 0]}><boxGeometry args={[w - 0.04, 0.012, d - 0.04]} /><meshStandardMaterial color="#15171B" /></mesh>

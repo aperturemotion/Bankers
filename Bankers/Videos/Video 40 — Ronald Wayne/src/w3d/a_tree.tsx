@@ -28,7 +28,7 @@ const barkTex = () => canvasTex("t_bark", 512, 1024, (c, w, h) => {
   for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "120,112,100" : "20,18,16"},${0.1 + rnd(i + 3) * 0.2})`; c.fillRect(rnd(i + 5) * w, rnd(i + 7) * h, 2 + rnd(i + 8) * 8, 1 + rnd(i + 9) * 3); }
   for (let i = 0; i < 160; i++) { c.fillStyle = rnd(i + 5) < 0.5 ? `rgba(80,120,60,${0.18 + rnd(i + 4) * 0.25})` : `rgba(140,155,120,${0.15 + rnd(i + 4) * 0.2})`; c.beginPath(); c.arc(rnd(i + 40) * w, rnd(i + 41) * h, 3 + rnd(i + 42) * 12, 0, Math.PI * 2); c.fill(); }   // lichen
 });
-const leafTex = () => canvasTex("t_leaf", 128, 192, (c, w, h) => {
+export const leafTex = () => canvasTex("t_leaf", 128, 192, (c, w, h) => {
   c.clearRect(0, 0, w, h);
   const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#3E6B34"); g.addColorStop(0.5, "#5A8A48"); g.addColorStop(1, "#365F2E");
   c.fillStyle = g; c.beginPath(); c.moveTo(w / 2, h - 4);
@@ -103,6 +103,20 @@ const limb = (parts, tips, p, dir, len, r, depth, seed) => {
   }
   tips.push(cur.clone());
 };
+// a tapered tube along a smooth curve through pts (r0 → r1, swelling at the knots), its bark UVs scaled to its length
+const heroTube = (parts, pts, r0, r1, knots) => {
+  const cv = new THREE.CatmullRomCurve3(pts.map((p) => p.clone()), false, "centripetal"), segs = 48, rad = 12;
+  const g = new THREE.TubeGeometry(cv, segs, 1, rad, false), p = g.attributes.position, uv = g.attributes.uv, L = cv.getLength();
+  for (let i = 0; i <= segs; i++) {
+    const u = i / segs, c = cv.getPointAt(u); let r = r0 + (r1 - r0) * Math.pow(u, 0.8);
+    for (const k of knots) r *= 1 + 0.22 * Math.exp(-(((u - k) / 0.035) ** 2));
+    for (let j = 0; j <= rad; j++) { const q = i * (rad + 1) + j; const ridge = 1 + 0.06 * Math.sin(j * 2.1 + i * 0.4); p.setXYZ(q, c.x + (p.getX(q) - c.x) * r * ridge, c.y + (p.getY(q) - c.y) * r * ridge, c.z + (p.getZ(q) - c.z) * r * ridge); uv.setY(q, uv.getY(q)); uv.setX(q, u * L * 1.6); }
+  }
+  g.computeVertexNormals();
+  // swap the UV axes so the bark's furrows run along the limb (as on the cylinder segments)
+  for (let q = 0; q < uv.count; q++) { const a = uv.getX(q), b = uv.getY(q); uv.setXY(q, b, a); }
+  parts.push(g);
+};
 let TG = null;
 const treeGeo = () => {
   if (TG) return TG;
@@ -118,12 +132,19 @@ const treeGeo = () => {
   const top = T[T.length - 1][0];
   // the crown: five main limbs and the HERO limb (reaching right toward HANG)
   [[-0.9, 0.7, -0.2], [-0.3, 0.9, 0.6], [0.2, 1.0, -0.7], [-0.6, 0.8, -0.8], [0.1, 1.0, 0.2], [-1.0, 0.5, 0.5]].forEach((v, i) => limb(parts, tips, top, new THREE.Vector3(...v), 1.05, 0.095, 4, 11 + i * 37));
+  // the HERO limb: one organically curved, tapering limb (a tube along a smooth curve, its radius easing from 8.5 cm to 6 mm, swelling at
+  // two knots), forking near its end — one fork rises with its own twigs and leaves, the other curves down to the twig the apple hangs from
   const hang = new THREE.Vector3(...HANG);
-  const mid1 = top.clone().lerp(hang, 0.35).add(new THREE.Vector3(0, 0.45, 0.05)), mid2 = top.clone().lerp(hang, 0.72).add(new THREE.Vector3(0, 0.38, 0.02));
-  const knot = hang.clone().add(new THREE.Vector3(-0.04, 0.09, 0));
-  seg(parts, top, mid1, 0.085, 0.06); seg(parts, mid1, mid2, 0.06, 0.035); seg(parts, mid2, knot, 0.035, 0.014); seg(parts, knot, hang, 0.012, 0.005);
-  tips.push(mid2.clone(), mid2.clone().lerp(knot, 0.5));
-  limb(parts, tips, mid1, new THREE.Vector3(0.3, 0.8, -0.4), 0.6, 0.035, 3, 777); limb(parts, tips, mid2, new THREE.Vector3(-0.1, 0.9, 0.5), 0.45, 0.025, 2, 779);
+  const fork = top.clone().lerp(hang, 0.74).add(new THREE.Vector3(0, 0.34, 0.03));
+  heroTube(parts, [top, top.clone().lerp(hang, 0.3).add(new THREE.Vector3(-0.02, 0.36, 0.06)), top.clone().lerp(hang, 0.55).add(new THREE.Vector3(0, 0.42, 0.02)), fork], 0.085, 0.03, [0.35, 0.7]);
+  heroTube(parts, [fork, fork.clone().lerp(hang, 0.45).add(new THREE.Vector3(0.02, 0.06, 0)), hang.clone().add(new THREE.Vector3(-0.03, 0.06, -0.005)), hang.clone().add(new THREE.Vector3(0, 0.004, 0))], 0.026, 0.0045, [0.5]);
+  const up = [fork, fork.clone().add(new THREE.Vector3(0.12, 0.2, -0.06)), fork.clone().add(new THREE.Vector3(0.22, 0.42, -0.1))];
+  heroTube(parts, up, 0.022, 0.006, []);
+  tips.push(up[2].clone(), up[1].clone().add(new THREE.Vector3(0.06, 0.02, 0.05)), fork.clone().lerp(hang, 0.4).add(new THREE.Vector3(-0.02, 0.12, 0.08)));
+  // side twigs off the limb, each with its leaves
+  for (let k = 0; k < 4; k++) { const b0 = top.clone().lerp(fork, 0.3 + k * 0.17).add(new THREE.Vector3(0, 0.2 + k * 0.05, 0)), dir = new THREE.Vector3((rnd(k + 70) - 0.3) * 0.6, 0.5 + rnd(k + 71) * 0.4, (rnd(k + 72) - 0.5) * 0.8);
+    const e = b0.clone().add(dir.multiplyScalar(0.32)); heroTube(parts, [b0, b0.clone().lerp(e, 0.5).add(new THREE.Vector3(0, 0.03, 0)), e], 0.014, 0.004, []); tips.push(e.clone()); }
+  limb(parts, tips, top.clone().lerp(fork, 0.4).add(new THREE.Vector3(0, 0.38, 0)), new THREE.Vector3(0.3, 0.8, -0.4), 0.6, 0.035, 3, 777);
   const g = mergeGeometries(parts.map((p) => p.toNonIndexed()));
   TG = { g, tips: tips.filter((t) => t.y > 1.9) };
   return TG;

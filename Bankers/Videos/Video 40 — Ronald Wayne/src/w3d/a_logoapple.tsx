@@ -8,8 +8,9 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTex, rnd } from "./kit";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-export const LOGO = { sx: 0.042, sy: 0.047, sz: 0.039, bite: { c: [0.0505, 0.006, 0.0], r: 0.0275 }, top: 0.04, bottom: -0.045 };
+export const LOGO = { sx: 0.042, sy: 0.047, sz: 0.039, bite: { c: [0.0575, 0.004, 0.0], r: 0.0305 }, top: 0.04, bottom: -0.045 };
 const skinTex = () => canvasTex("l_skin", 1024, 512, (c, w, h) => {
   // canvas x = round the apple (φ), y = top (θ = 0) … foot (θ = π)
   const g = c.createLinearGradient(0, 0, 0, h);
@@ -18,10 +19,12 @@ const skinTex = () => canvasTex("l_skin", 1024, 512, (c, w, h) => {
   for (let i = 0; i < 220; i++) { const x = rnd(i) * w, y = rnd(i + 1) * h * 0.8, l = 40 + rnd(i + 2) * 160; c.strokeStyle = `rgba(${rnd(i + 3) < 0.5 ? "205,48,32" : "120,12,14"},${0.06 + rnd(i + 4) * 0.1})`; c.lineWidth = 3 + rnd(i + 5) * 8; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd(i + 6) - 0.5) * 10, y + l); c.stroke(); }
   for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(245,215,150,${0.12 + rnd(i + 9) * 0.25})`; c.fillRect(rnd(i + 10) * w, rnd(i + 11) * h, 1.6, 1.6); }   // speckle (lenticels)
 });
-let LG = null;
-/** the apple's body: a deformed sphere (logo silhouette) with the bite pressed in */
-export const logoAppleGeo = () => LG ??= (() => {
-  const NU = 112, NV = 80, pos = [], uv = [], idx = [];
+let LG = null, LF2 = null;
+/** the apple's body: a deformed sphere (logo silhouette); the BITE is a real chunk taken out of its right side — every point inside the
+ *  bite sphere is moved onto that sphere, and those faces become the separate FLESH surface (logoFleshGeo: cream, its own crisp concave
+ *  normals), so the outline is genuinely concave there and the background shows where the apple used to be */
+const build = () => {
+  const NU = 128, NV = 96, P = [], UV = [], IN = [], DEPTH = [];
   const C = new THREE.Vector3(...LOGO.bite.c), R = LOGO.bite.r, v = new THREE.Vector3();
   for (let j = 0; j <= NV; j++) {
     const th = (j / NV) * Math.PI;
@@ -31,23 +34,42 @@ export const logoAppleGeo = () => LG ??= (() => {
       // the silhouette: broad shoulders, a tapering lower body
       const k = 1 + 0.07 * sy - 0.16 * Math.max(0, -sy - 0.15) - 0.05 * Math.max(0, -sy - 0.6);
       let x = LOGO.sx * sx * k, z = LOGO.sz * sz * k, y = LOGO.sy * sy;
-      // the stem dip: a groove front-to-back between the two top lobes; the foot's dip between its two small lobes
+      // the stem dip (a groove front-to-back between the two top lobes); the foot's dip between its two small lobes
       if (sy > 0) y -= 0.017 * Math.exp(-((sx / 0.34) ** 2) - ((sz / 1.1) ** 2)) * sy ** 0.6;
       else y += 0.009 * Math.exp(-((sx / 0.26) ** 2) - ((sz / 1.0) ** 2)) * (-sy) ** 0.6;
       v.set(x, y, z);
-      // the bite: anything inside the bite sphere is pressed onto its surface (a clean concave scoop)
-      const d = v.distanceTo(C);
-      if (d < R) v.sub(C).multiplyScalar(R / Math.max(1e-6, d)).add(C);
-      pos.push(v.x, v.y, v.z); uv.push(i / NU, 1 - j / NV);
+      const d = v.distanceTo(C), inside = d < R;
+      if (inside) v.sub(C).multiplyScalar(R / Math.max(1e-6, d)).add(C);
+      P.push(v.clone()); UV.push([i / NU, 1 - j / NV]); IN.push(inside); DEPTH.push(inside ? R - d : 0);
     }
   }
-  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + NU + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-  g.computeVertexNormals(); g.computeBoundingBox();
-  LOGO.bottom = g.boundingBox.min.y; LOGO.top = g.boundingBox.max.y;
-  return g;
-})();
+  const skinI = [], fleshI = [];
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) {
+    const a = j * (NU + 1) + i, b = a + NU + 1;
+    for (const t of [[a, b, a + 1], [b, b + 1, a + 1]]) (t.every((q) => IN[q]) ? fleshI : skinI).push(...t);
+  }
+  const mk = (ids, flesh) => {
+    const pos = [], uv = [], nor = [], col = [];
+    for (const q of ids) {
+      const p = P[q]; pos.push(p.x, p.y, p.z); uv.push(...UV[q]);
+      if (flesh) { const n = C.clone().sub(p).normalize(); nor.push(n.x, n.y, n.z); const k = Math.min(1, DEPTH[q] / 0.004); col.push(0.95 - 0.02 * (1 - k), 0.8 + 0.12 * k, 0.7 + 0.18 * k); }   // a faint blush at the rim
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    if (flesh) { g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); }
+    else { const m = mergeVertices(g, 1e-7); m.computeVertexNormals(); return m; }
+    return g;
+  };
+  LG = mk(skinI, false); LF2 = mk(fleshI, true);
+  const all = new THREE.BufferGeometry(); all.setAttribute("position", new THREE.Float32BufferAttribute(P.flatMap((p) => [p.x, p.y, p.z]), 3)); all.computeBoundingBox();
+  LOGO.bottom = all.boundingBox.min.y; LOGO.top = all.boundingBox.max.y;
+};
+export const logoAppleGeo = () => { if (!LG) build(); return LG; };
+export const logoFleshGeo = () => { if (!LF2) build(); return LF2; };
+const fleshMat = () => new THREE.MeshPhysicalMaterial({ color: "#FFF4DE", vertexColors: true, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.22, emissive: new THREE.Color("#F6E8CC"), emissiveIntensity: 0.5, side: THREE.DoubleSide });
+// the stem: a thin woody stalk rising from the stem dip (it stays with the apple when it tears)
+const STEM_DIP = 0.012;
+const stemGeo = () => { const L = LOGO.top + 0.004 - (LOGO.top - STEM_DIP); const cv = new THREE.CatmullRomCurve3([new THREE.Vector3(0, LOGO.top - STEM_DIP - 0.003, 0), new THREE.Vector3(0.001, LOGO.top - STEM_DIP + L * 0.5, 0.0005), new THREE.Vector3(-0.0015, LOGO.top + 0.006, 0)]); return new THREE.TubeGeometry(cv, 12, 0.0017, 6, false); };
 // the leaf: an almond with a bevelled thickness and a midrib crease, tilted up and to the right, floating just above the stem dip
 let LF = null;
 const leafGeo = () => LF ??= (() => {
@@ -58,17 +80,19 @@ const leafGeo = () => LF ??= (() => {
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) + 0.006 * (x / W) ** 2 - 0.003 * Math.sin((y / L) * Math.PI)); }   // cupped, curved
   g.computeVertexNormals(); return g;
 })();
-export const LEAF_AT = { p: [0.004, 0.0, 0.0], rz: -0.72, rx: 0.25 };   // the leaf's foot, set just above the body's top (LOGO.top + gap)
+export const LEAF_AT = { p: [0.011, 0.0, 0.0], rz: -0.72, rx: 0.25 };   // the leaf's foot, set just above the body's top (LOGO.top + gap)
 export const logoAppleMat = () => new THREE.MeshPhysicalMaterial({ map: skinTex(), color: "#C2AEAE", roughness: 0.24, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.07, envMapIntensity: 1.0,
   sheen: 0.25, sheenColor: new THREE.Color("#FF9A80"), emissive: new THREE.Color("#FF5A2A"), emissiveMap: skinTex(), emissiveIntensity: 0.07 });
 const leafMat = () => new THREE.MeshPhysicalMaterial({ color: "#3E8A3A", roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2, emissive: new THREE.Color("#1E5A20"), emissiveIntensity: 0.18, side: THREE.DoubleSide });
 /** <LogoApple mat /> — the body and its floating leaf, origin at the body's centre */
 export const LogoApple = ({ mat, position = [0, 0, 0], quaternion, rotation }) => {
-  const lm = useMemo(leafMat, []);
+  const lm = useMemo(leafMat, []), fm = useMemo(fleshMat, []), sm = useMemo(() => new THREE.MeshStandardMaterial({ color: "#4A3420", roughness: 0.85 }), []), sg = useMemo(stemGeo, []);
   logoAppleGeo();
   return (
     <group position={position} {...(quaternion ? { quaternion } : { rotation: rotation ?? [0, 0, 0] })}>
       <mesh geometry={logoAppleGeo()} material={mat} castShadow />
+      <mesh geometry={logoFleshGeo()} material={fm} castShadow />
+      <mesh geometry={sg} material={sm} />
       <mesh geometry={leafGeo()} material={lm} position={[LEAF_AT.p[0], LOGO.top + 0.0085, 0]} rotation={[LEAF_AT.rx, 0, LEAF_AT.rz]} castShadow />
     </group>
   );

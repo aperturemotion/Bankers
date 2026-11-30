@@ -180,7 +180,7 @@ const tMolding = () => {
 };
 // a gently curved CRT face (a subdivided plane bulging toward the viewer)
 const crtGeo = (w, h, bulge) => { const g = new THREE.PlaneGeometry(w, h, 16, 16), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / (w / 2), v = p.getY(i) / (h / 2); p.setZ(i, bulge * (1 - 0.5 * (u * u + v * v))); } g.computeVertexNormals(); return g; };
-export const Cabinet = ({ position, ry = 0, screen = 0, art = 0 }) => {
+export const Cabinet = ({ position, ry = 0, screen = 0, art = 0, glow = true }) => {
   const G = useMemo(() => {
     const s = new THREE.Shape(); PROFILE.forEach(([d, y], i) => (i ? s.lineTo(d / 1000, y / 1000) : s.moveTo(d / 1000, y / 1000)));
     const g = new THREE.ExtrudeGeometry(s, { depth: CAB_W, bevelEnabled: false });
@@ -213,11 +213,11 @@ export const Cabinet = ({ position, ry = 0, screen = 0, art = 0 }) => {
       <mesh geometry={G.mold} material={M.mold} />
       {/* the monitor: the curved CRT, the printed bezel card in front of it, the glass over both */}
       <group position={scr.pos} rotation-x={scr.rotX}>
-        <mesh geometry={crt} material={M.crt} position={[0, 0.01, -0.02]} />
+        <mesh geometry={crt} material={M.crt} position={[0, 0.01, -0.004]} />
         <mesh material={M.bezel} position={[0, 0, 0.006]}><planeGeometry args={[CAB_W - 0.03, scr.L - 0.01]} /></mesh>
         <mesh material={M.glass} position={[0, 0, 0.014]} userData={{ noShadow: true }}><planeGeometry args={[CAB_W - 0.04, scr.L - 0.02]} /></mesh>
       </group>
-      <Glow position={[scr.pos[0], scr.pos[1], scr.pos[2] + 0.14]} size={0.85} color="#9CC2FF" opacity={0.2} />
+      {glow && <Glow position={[scr.pos[0], scr.pos[1], scr.pos[2] + 0.14]} size={0.85} color="#9CC2FF" opacity={0.2} />}
       {/* the speaker grille panel under the marquee */}
       <mesh material={M.grille} position={sp.pos} rotation-x={sp.rotX}><planeGeometry args={[CAB_W - 0.08, sp.L - 0.01]} /></mesh>
       {/* the marquee and its chrome retainer strips */}
@@ -342,7 +342,7 @@ export const Room = () => {
       <Outside M={M} />
       <WallSign M={M} />
       <Pinboard />
-      {CAB_ROW.map((x, i) => <Cabinet key={i} position={[x, 0, BACK + 0.82]} ry={(i - 2.5) * -0.015} screen={[0, 3, 1, 2, 0, 3][i]} art={i} />)}
+      {CAB_ROW.map((x, i) => <Cabinet key={i} position={[x, 0, BACK + 0.82]} ry={(i - 2.5) * -0.015} screen={[0, 3, 1, 3, 0, 2][i]} art={i} glow={i !== 3} />)}
       <Bench M={M} />
       <Shelving M={M} />
       {/* the night's light: one cool troffer row at the back (emissive + two soft lights), the monitors' spill */}

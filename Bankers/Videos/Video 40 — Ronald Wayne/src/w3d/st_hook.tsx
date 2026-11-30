@@ -17,7 +17,7 @@ import { WIN, wAt } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
 import { ease, clamp01, Glow, Sky, rnd } from "./kit";
 import { HOOK_SHIFT } from "./shift";
-import { Tree, Ground, HANG, swayPt } from "./a_tree";
+import { Tree, Ground, HANG, swayPt, leafTex } from "./a_tree";
 import { LogoApple, logoAppleGeo, logoAppleMat, LOGO, LEAF_AT } from "./a_logoapple";
 import { Orchard } from "./a_orchard";
 import { BundleBlock, Band, blockSize } from "./a_bundles";
@@ -138,7 +138,7 @@ const leafAt = (i, f) => {
 const Scene = ({ f }) => {
   const a = appleAt(f);
   const am = useMemo(logoAppleMat, []);
-  const leafM = useMemo(() => new THREE.MeshStandardMaterial({ color: "#4F7D42", side: THREE.DoubleSide, roughness: 0.6 }), []);
+  const leafM = useMemo(() => new THREE.MeshStandardMaterial({ map: leafTex(), alphaTest: 0.5, color: "#C8DCC0", side: THREE.DoubleSide, roughness: 0.6 }), []);
   const bs = blockSize(STEP.nx, STEP.nz, 1), tr = topRise(f);
   return (
     <group>
@@ -170,7 +170,7 @@ const shots = () => {
   return [
     // "In 1976," — frame 0: close, low, three-quarter on the glowing logo-apple hanging from its limb (≈ 40 % of the frame's width; the
     // bite and the leaf toward the lens), the orchard soft behind it — already moving
-    { a: -20, b: -20, pos: [HANG[0] + 0.33, HANG[1] - 0.17, HANG[2] + 0.5], target: [HANG[0] + 0.005, HANG[1] - 0.052, HANG[2]], fov: 34 },
+    { a: -20, b: -20, pos: [HANG[0] + 0.12, HANG[1] - 0.15, HANG[2] + 0.6], target: [HANG[0] + 0.012, HANG[1] - 0.052, HANG[2]], fov: 34 },
     // "… he owned 10% of Apple." — ONE slow pull-back through the line: by "10%" the limb, the apple (≥ 90 px) and the fall path below it are
     // framed for the tear
     { a: -20, b: 58, pos: [0.76, 2.8, 2.62], target: [HANG[0] + 0.06, HANG[1] - 0.62, 0], fov: 38 },
