@@ -168,10 +168,12 @@ export const TAG_W = () => [CRATE_AT[0] + TAG_AT[0], CRATE_AT[1] + TAG_AT[1], CR
 const shots = () => {
   const end = WIN().hook.end, tag = TAG_W(), c4 = stepX(4);
   return [
-    // "In 1976," — the tree at night in the orchard, the one glowing apple at the end of its limb; already gliding toward it
-    { a: -40, b: -40, pos: [-0.35, 2.75, 3.9], target: [-0.25, 2.95, -0.3], fov: 38 },
-    // "… he owned 10% of Apple." — one glide in toward the apple, framed with the fall path below it (the tear and the drop stay in frame)
-    { a: -40, b: 58, pos: [0.82, 2.75, 3.05], target: [HANG[0] + 0.06, HANG[1] - 0.72, 0], fov: 38 },
+    // "In 1976," — frame 0: close, low, three-quarter on the glowing logo-apple hanging from its limb (≈ 40 % of the frame's width; the
+    // bite and the leaf toward the lens), the orchard soft behind it — already moving
+    { a: -20, b: -20, pos: [HANG[0] + 0.33, HANG[1] - 0.17, HANG[2] + 0.5], target: [HANG[0] + 0.005, HANG[1] - 0.052, HANG[2]], fov: 34 },
+    // "… he owned 10% of Apple." — ONE slow pull-back through the line: by "10%" the limb, the apple (≥ 90 px) and the fall path below it are
+    // framed for the tear
+    { a: -20, b: 58, pos: [0.76, 2.8, 2.62], target: [HANG[0] + 0.06, HANG[1] - 0.62, 0], fov: 38 },
     // the fall, followed down (the camera takes 42 f while the apple drops in ~22)
     { a: 58, b: 100, pos: [0.78, 1.5, 3.15], target: [0.42, 0.75, 0], fov: 38 },
     // "10% of Apple is worth over $500 billion." — one long truck along the rising staircase to the top block (its band lands on the word)
