@@ -11,13 +11,11 @@ import { canvasTex, rnd } from "./kit";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export const LOGO = { sx: 0.042, sy: 0.047, sz: 0.039, bite: { c: [0.0575, 0.004, 0.0], r: 0.0305 }, top: 0.04, bottom: -0.045 };
-const skinTex = () => canvasTex("l_skin", 1024, 512, (c, w, h) => {
-  // canvas x = round the apple (φ), y = top (θ = 0) … foot (θ = π)
-  const g = c.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, "#6E7A26"); g.addColorStop(0.1, "#8E3A1C"); g.addColorStop(0.25, "#A8201A"); g.addColorStop(0.6, "#B01C18"); g.addColorStop(0.88, "#8E1A14"); g.addColorStop(1, "#6E5A22");
-  c.fillStyle = g; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 220; i++) { const x = rnd(i) * w, y = rnd(i + 1) * h * 0.8, l = 40 + rnd(i + 2) * 160; c.strokeStyle = `rgba(${rnd(i + 3) < 0.5 ? "205,48,32" : "120,12,14"},${0.06 + rnd(i + 4) * 0.1})`; c.lineWidth = 3 + rnd(i + 5) * 8; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (rnd(i + 6) - 0.5) * 10, y + l); c.stroke(); }
-  for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(245,215,150,${0.12 + rnd(i + 9) * 0.25})`; c.fillRect(rnd(i + 10) * w, rnd(i + 11) * h, 1.6, 1.6); }   // speckle (lenticels)
+// (rev 3, Timur: "change the apple color from red to like the original Apple logo's color" → then "not … the rainbow … use like more of the
+// plain ones that they have"): the plain modern logo finish — polished silver aluminium, a faint fine brushed grain, no stripes, no red
+const skinTex = () => canvasTex("l_skin_silver", 1024, 1024, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#E9EDF2"); g.addColorStop(0.5, "#D5DBE3"); g.addColorStop(1, "#BCC4CE"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1400; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "255,255,255" : "90,100,115"},${0.03 + rnd(i + 1) * 0.05})`; c.fillRect(0, rnd(i + 2) * h, w, 1); }   // fine brushed grain
 });
 let LG = null, LF2 = null;
 /** the apple's body: a deformed sphere (logo silhouette); the BITE is a real chunk taken out of its right side — every point inside the
@@ -81,9 +79,9 @@ const leafGeo = () => LF ??= (() => {
   g.computeVertexNormals(); return g;
 })();
 export const LEAF_AT = { p: [0.011, 0.0, 0.0], rz: -0.72, rx: 0.25 };   // the leaf's foot, set just above the body's top (LOGO.top + gap)
-export const logoAppleMat = () => new THREE.MeshPhysicalMaterial({ map: skinTex(), color: "#C2AEAE", roughness: 0.24, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.07, envMapIntensity: 1.0,
-  sheen: 0.25, sheenColor: new THREE.Color("#FF9A80"), emissive: new THREE.Color("#FF5A2A"), emissiveMap: skinTex(), emissiveIntensity: 0.07 });
-const leafMat = () => new THREE.MeshPhysicalMaterial({ color: "#3E8A3A", roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2, emissive: new THREE.Color("#1E5A20"), emissiveIntensity: 0.18, side: THREE.DoubleSide });
+export const logoAppleMat = () => new THREE.MeshPhysicalMaterial({ map: skinTex(), color: "#FFFFFF", roughness: 0.18, metalness: 0.85, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.35,
+  emissive: new THREE.Color("#C8D6EA"), emissiveMap: skinTex(), emissiveIntensity: 0.1 });
+const leafMat = () => new THREE.MeshPhysicalMaterial({ map: skinTex(), color: "#FFFFFF", roughness: 0.18, metalness: 0.85, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.35, emissive: new THREE.Color("#C8D6EA"), emissiveIntensity: 0.1, side: THREE.DoubleSide });
 /** <LogoApple mat /> — the body and its floating leaf, origin at the body's centre */
 export const LogoApple = ({ mat, position = [0, 0, 0], quaternion, rotation }) => {
   const lm = useMemo(leafMat, []), fm = useMemo(fleshMat, []), sm = useMemo(() => new THREE.MeshStandardMaterial({ color: "#4A3420", roughness: 0.85 }), []), sg = useMemo(stemGeo, []);

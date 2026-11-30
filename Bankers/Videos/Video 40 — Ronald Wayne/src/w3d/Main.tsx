@@ -29,9 +29,12 @@ export const CLOSE_AT = VO_END + 12;          // the close begins after the last
 //   It holds one level from its first second (no intro, no drop), so it plays from its top in one regime; its volume matches the 711 bed it
 //   replaces AS HEARD over the film's 73.4 s (711 at 0.18 from 110.0 s: −25.2 LUFS; Radiohead at 1.0 from 0: −14.7 LUFS → 0.30).
 //   (The 711 settings were: BED_FILE "711.mp3", BED_START 3521 − farm.start − 4, BED_VOL 0.18.)
-const BED_FILE = "music_radiohead.mp3";
+// rev 3 (Timur, 2026-11-30: "we gotta change the song" → "use the one used in the previous apple video" = Video 28 "Apple Thousand X":
+// "Me And The Devil", public/music_devil.mp3 (the same file as Videos 13/14). Even level from its first second, so it plays from its top;
+// matched AS HEARD to the Radiohead bed it replaces: −10.6 vs −14.7 LUFS over the film's length → 0.30 × 10^(−4.1/20) = 0.19.
+const BED_FILE = "music_devil.mp3";
 const BED_START = 0;
-const BED_VOL = 0.30;
+const BED_VOL = 0.19;
 // rev 4c: every station but the hook is authored in STORY time (real − S): its shots move by +S
 const real = (s) => (sh) => (s.id === HOOK_ID ? sh : { ...sh, a: sh.a + S, b: sh.b + S });
 const shotsAll = STATIONS.flatMap((s) => s.shots().map(real(s))).sort((p, q) => p.a - q.a);

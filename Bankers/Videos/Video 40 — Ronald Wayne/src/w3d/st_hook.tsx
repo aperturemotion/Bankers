@@ -153,8 +153,8 @@ const Scene = ({ f }) => {
       </group>}
       <Crate position={CRATE_AT} />
       <LogoApple mat={am} position={a.p} quaternion={a.q} />
-      <Glow position={[a.p[0], a.p[1], a.p[2] - 0.03]} size={0.36} color="#FF9A6A" opacity={0.22} />
-      <pointLight position={[a.p[0], a.p[1] + 0.06, a.p[2] + 0.18]} color="#FFB27A" intensity={0.3} distance={1.4} decay={2} />
+      <Glow position={[a.p[0], a.p[1], a.p[2] - 0.03]} size={0.36} color="#FFF0D8" opacity={0.2} />
+      <pointLight position={[a.p[0], a.p[1] + 0.06, a.p[2] + 0.18]} color="#FFF2E0" intensity={0.3} distance={1.4} decay={2} />
       {FLUT.map((i) => { const q = leafAt(i, f); return q && <mesh key={i} position={q} rotation={[f / 6 + i, f / 9 + i * 2, f / 7]} material={leafM}><planeGeometry args={[0.05, 0.075]} /></mesh>; })}
     </group>
   );
