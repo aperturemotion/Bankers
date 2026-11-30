@@ -43,6 +43,17 @@ export const contractPt = (x, z, y = 0) => { const c = Math.cos(CONTRACT_AT.ry),
 export const tagPt = () => contractPt(TAG_ON.x, TAG_ON.z, 0.004);
 /** the in-plane direction of a frame turned by ry (its local +z, i.e. "toward the reader") */
 export const fwd = (ry) => [Math.sin(ry), Math.cos(ry)];
+// ── LINE's lot stand (coordinator revision, approved): a small walnut-and-brass display easel standing on the floor on the tower's axis,
+//    ~7.45 m in front of the plinth, the three pages (modest fan) leaning back on it 25° from vertical, the $500 tag standing on its ledge
+//    against page 1. Its INNER frame = the page plane: x across, +y out of the pages (toward the camera), +z DOWN the slant (the pages'
+//    foot); origin on the ledge's top edge. ─────────────────────────────────────────────────────────────────────────────────────────
+export const EASEL = { z: 8.2, ledgeY: 0.18, lean: (65 * Math.PI) / 180, fan: 0.15, tag: { x: 0.03, z: -0.0485, ry: 0.06 } };
+/** inner (page-plane) point → local */
+export const easelPt = (x, y, z) => { const c = Math.cos(EASEL.lean), s = Math.sin(EASEL.lean); return [x, EASEL.ledgeY + y * c - z * s, EASEL.z + y * s + z * c]; };
+/** the page plane's normal (toward the camera), local */
+export const EASEL_N = [0, Math.cos(EASEL.lean), Math.sin(EASEL.lean)];
+export const PAGE1_C = () => easelPt(0, 0.002, -0.1405);
+export const easelTagPt = () => easelPt(EASEL.tag.x, 0.0045, EASEL.tag.z);
 
 // ── the $100 scan, preloaded (module level, like money.tsx) and composed with the strap on a canvas once it has loaded ───────────
 const STRAP = { c0: "#C49A3C", c1: "#D8B256", ink: "#3A2A0C" };   // the ABA mustard strap of 100 × $100
@@ -244,7 +255,7 @@ const setRes = () => {
   const stone = (map, extra = {}) => new THREE.MeshStandardMaterial({ map, color: "#FFFFFF", roughness: 0.26, metalness: 0.05, envMapIntensity: 0.9, ...extra });
   const bodyMats = [stone(gSide), stone(gSide), stone(gSide), stone(gSide), stone(gFront, { bumpMap: engraveBump(), bumpScale: 1.2 }), stone(gSide)];
   const capMat = stone(tex(gSide, [2, 0.15])), kickMat = new THREE.MeshStandardMaterial({ color: "#0B1018", roughness: 0.5 });
-  const floor = new THREE.MeshStandardMaterial({ map: tex(floorTex(), [100, 100]), color: "#FFFFFF", roughness: 0.24, metalness: 0.08, envMapIntensity: 0.4 });
+  const floor = new THREE.MeshStandardMaterial({ map: tex(floorTex(), [100, 100]), color: "#FFFFFF", roughness: 0.3, metalness: 0.08, envMapIntensity: 0.18 });   // (grazing reflections kept low: from the line's worm's-eye pose a bright floor band read as an edge at the horizon)
   const bandMat = new THREE.MeshStandardMaterial({ map: bandTex(false).clone(), color: "#FFFFFF", roughness: 0.55, emissive: new THREE.Color("#DCEBFF"), emissiveMap: bandTex(true).clone(), emissiveIntensity: 0 });
   for (const t of [bandMat.map, bandMat.emissiveMap]) { t.needsUpdate = true; }
   const bandEdge = new THREE.MeshStandardMaterial({ color: "#2C5FA8", roughness: 0.6 });
@@ -288,7 +299,7 @@ const shadeBuild = (s) => {
  *   band 0..1  the band unrolled round the top storey (k), bandGlow 0..1 its letters lit
  *   check / contract: which prop lies at the plinth's foot
  */
-export const TowerSet = ({ lit = 0, band = 0, bandGlow = 0, check = false, contract = false }) => {
+export const TowerSet = ({ lit = 0, band = 0, bandGlow = 0, check = false, contract = false, easel = false }) => {
   const R = setRes();
   // the top storey lit from inside: its notes take the Bankers blue (colour) and glow (emissive), never a white bloom
   for (const m of R.top.all) { m.emissiveIntensity = 0.8 * lit; m.color.set("#FFFFFF").lerp(_LITC, 0.75 * lit); }
@@ -330,6 +341,7 @@ export const TowerSet = ({ lit = 0, band = 0, bandGlow = 0, check = false, contr
       {/* at the plinth's foot */}
       {check && <Check which="800" position={CHECK_AT.p} rotation={[0, CHECK_AT.ry, 0]} />}
       {check && <ContactBlob p={[CHECK_AT.p[0], 0.0008, CHECK_AT.p[2]]} w={CHECK.w + 0.03} d={CHECK.h + 0.03} ry={CHECK_AT.ry} k={0.42} />}
+      {easel && <LotStand />}
       {contract && <>
         <ContractPages fan={CONTRACT_AT.fan} position={CONTRACT_AT.p} rotation={[0, CONTRACT_AT.ry, 0]} />
         <PriceTag position={tagPt()} rotation={[0, CONTRACT_AT.ry + TAG_ON.ry, 0]} />
@@ -339,6 +351,56 @@ export const TowerSet = ({ lit = 0, band = 0, bandGlow = 0, check = false, contr
   );
 };
 // a soft contact shadow under a flat paper (rect kind: blurred footprint)
+// walnut: straight grain with a few darker streaks and pores (canvas), brass: warm polished metal (a small warm accent in the blue world)
+const walnutTex = () => canvasTex("a_walnut", 512, 512, (c, w, h) => {
+  c.fillStyle = "#5A3A24"; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) { const y = rnd(i) * h, t = 0.6 + rnd(i + 1) * 2.2; c.fillStyle = `rgba(${rnd(i + 2) < 0.5 ? "30,16,8" : "120,80,50"},${0.12 + rnd(i + 3) * 0.2})`;
+    c.beginPath(); c.moveTo(0, y); for (let x = 0; x <= w; x += 32) c.lineTo(x, y + 4 * Math.sin(x / 70 + i)); c.lineTo(w, y + t); c.lineTo(0, y + t); c.fill(); }
+  for (let i = 0; i < 2200; i++) { c.fillStyle = "rgba(20,10,4,0.35)"; c.fillRect(rnd(i + 9) * w, rnd(i + 7) * h, 2 + rnd(i + 5) * 3, 1); }
+});
+let ES = null;
+const easelRes = () => {
+  if (ES) return ES;
+  const wt = walnutTex(); wt.wrapS = wt.wrapT = THREE.RepeatWrapping;
+  ES = { wood: new THREE.MeshStandardMaterial({ map: wt, color: "#FFFFFF", roughness: 0.42, metalness: 0.0, envMapIntensity: 0.7 }),
+    brass: new THREE.MeshStandardMaterial({ color: "#C49A4A", roughness: 0.28, metalness: 0.9, envMapIntensity: 1.1 }) };
+  return ES;
+};
+// a round strut from a to b (local), radius r
+const Strut = ({ a, b, r, mat }) => {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(d[0], d[1], d[2]);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(d[0] / L, d[1] / L, d[2] / L));
+  return <mesh position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]} quaternion={q} material={mat}><cylinderGeometry args={[r, r * 1.08, L, 14]} /></mesh>;
+};
+/** the lot stand with the pages and the tag (LINE). Every part overlaps its neighbour's volume or keeps ≥ 1 mm off (no coplanar faces). */
+const LotStand = () => {
+  const M = easelRes(), lean = EASEL.lean;
+  const top = easelPt(0, -0.0185, -0.25), legTop = (sx) => easelPt(sx * 0.135, 0.012, 0.02);
+  const legFoot = (sx) => [sx * 0.15, 0.0, EASEL.z + 0.075], rearFoot = [0, 0.0, EASEL.z - 0.36];
+  const shade = useMemo(() => { const sh = new Shade(); sh.floor("rect", [0, 0.0009, EASEL.z - 0.13], 0.46, 0.56, 0, 0.5); for (const p of [legFoot(-1), legFoot(1), rearFoot]) sh.floor("blob", [p[0], 0.001, p[2]], 0.07, 0.07, 0, 0.55); return sh.meshes(); }, []);
+  return (
+    <group>
+      {shade.map((m, i) => <primitive key={i} object={m} />)}
+      <group position={[0, EASEL.ledgeY, EASEL.z]} rotation-x={lean}>
+        {/* the slanted back panel (walnut), its chamfered brass top rail, the ledge and its brass lip */}
+        <mesh position={[0, -0.0105, -0.15]} material={M.wood}><boxGeometry args={[0.275, 0.016, 0.34]} /></mesh>
+        <mesh position={[0, -0.0105, -0.318]} rotation-z={Math.PI / 2} material={M.brass}><cylinderGeometry args={[0.0095, 0.0095, 0.285, 16]} /></mesh>
+        <mesh position={[0, 0.0105, 0.012]} material={M.wood}><boxGeometry args={[0.32, 0.045, 0.024]} /></mesh>
+        <mesh position={[0, 0.0345, 0.009]} material={M.brass}><boxGeometry args={[0.324, 0.005, 0.03]} /></mesh>
+        {/* the pages (page 1 on top) resting on the ledge, leaning on the panel */}
+        <ContractPages fan={EASEL.fan} position={[0, 0, -0.1405]} />
+        {/* the dealer's $500 tag standing on the ledge against page 1 (its foot inside the lip) */}
+        <PriceTag position={[EASEL.tag.x, 0.0042, EASEL.tag.z]} rotation={[0, EASEL.tag.ry, 0]} />
+      </group>
+      {/* two front legs, a brass stretcher between them, the rear strut on a brass hinge, brass feet */}
+      {[-1, 1].map((sx) => <Strut key={sx} a={legTop(sx)} b={legFoot(sx)} r={0.009} mat={M.wood} />)}
+      <Strut a={[-0.148, 0.055, EASEL.z + 0.06]} b={[0.148, 0.055, EASEL.z + 0.06]} r={0.0035} mat={M.brass} />
+      <Strut a={top} b={rearFoot} r={0.008} mat={M.wood} />
+      <mesh position={top} rotation-z={Math.PI / 2} material={M.brass}><cylinderGeometry args={[0.011, 0.011, 0.05, 14]} /></mesh>
+      {[legFoot(-1), legFoot(1), rearFoot].map((p, i) => <mesh key={i} position={[p[0], 0.007, p[2]]} material={M.brass}><sphereGeometry args={[0.011, 14, 10]} /></mesh>)}
+    </group>
+  );
+};
 const ContactBlob = ({ p, w, d, ry, k }) => {
   const m = useMemo(() => { const s = new Shade(); s.floor("rect", [0, 0, 0], w, d, 0, k); return s.meshes()[0]; }, [w, d, k]);
   return <group position={p} rotation-y={ry}><primitive object={m} /></group>;
