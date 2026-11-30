@@ -56,7 +56,7 @@ export const PAGE1_C = () => easelPt(0, 0.002, -0.1405);
 export const easelTagPt = () => easelPt(EASEL.tag.x, 0.0045, EASEL.tag.z);
 
 // ── the $100 scan, preloaded (module level, like money.tsx) and composed with the strap on a canvas once it has loaded ───────────
-const STRAP = { c0: "#C49A3C", c1: "#D8B256", ink: "#3A2A0C" };   // the ABA mustard strap of 100 × $100
+export const STRAP = { c0: "#C49A3C", c1: "#D8B256", ink: "#3A2A0C" };   // the ABA mustard strap of 100 × $100
 const faceCanvas = typeof document !== "undefined" ? document.createElement("canvas") : null;
 const FACE = { tex: null, ready: false };
 const drawFace = (img) => {
@@ -86,7 +86,7 @@ if (faceCanvas) {
   img.onerror = () => { drawFace(img); FACE.ready = true; continueRender(hd); };
   img.src = aud("bill100.png");
 }
-const faceTex = () => {
+export const faceTex = () => {
   if (!FACE.tex) {
     const t = new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
     if (FACE.ready) { t.image = faceCanvas; t.needsUpdate = true; }
@@ -95,7 +95,7 @@ const faceTex = () => {
   return FACE.tex;
 };
 // the long side of a bundle: 100 sheets edge-on with the strap band across its middle (canvas x = along the bundle, y = thickness)
-const longSideTex = () => canvasTex("a_bun_long", 512, 64, (c, w, h) => {
+export const longSideTex = () => canvasTex("a_bun_long", 512, 64, (c, w, h) => {
   const base = billEdgeTex().image;
   c.drawImage(base, 0, 0, w, h);
   const sw = w * 0.22, sx = (w - sw) / 2;
@@ -103,7 +103,7 @@ const longSideTex = () => canvasTex("a_bun_long", 512, 64, (c, w, h) => {
   c.fillStyle = "rgba(255,240,200,0.35)"; c.fillRect(sx, 0, sw, 3); c.fillStyle = "rgba(40,25,0,0.35)"; c.fillRect(sx, h - 4, sw, 4);
   c.fillStyle = "rgba(40,25,0,0.25)"; c.fillRect(sx - 1, 0, 2, h); c.fillRect(sx + sw - 1, 0, 2, h);
 });
-const shortSideTex = () => canvasTex("a_bun_short", 256, 64, (c, w, h) => { c.drawImage(billEdgeTex().image, 0, 0, w, h); });
+export const shortSideTex = () => canvasTex("a_bun_short", 256, 64, (c, w, h) => { c.drawImage(billEdgeTex().image, 0, 0, w, h); });
 
 // ── the bundles: one InstancedMesh per group of storeys (materials: +x/−x short ends, ±y faces, ±z long sides) ─────────────────
 const BGEO = new THREE.BoxGeometry(BUN.w * 0.985, BUN.t * 0.95, BUN.d * 0.97);
