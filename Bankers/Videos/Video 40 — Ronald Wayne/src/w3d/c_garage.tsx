@@ -21,10 +21,11 @@ import { contractTex, LETTER } from "./p_props";
 import { ShadeLayer } from "./c_shade";
 import { Apple1Bench, A1 } from "./c_apple1";
 import { LosAltosStreet, RidgeLayer } from "./c_street";
+import { DebtDesk } from "./c_debt";
 
 // ── the plan ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const FLOOR = 0.02, GX = 2.94, BACK = -3.4, FRONT = 3.0, CEIL = 2.6, DOOR = { x: 2.4, h: 2.15 };
-export const BENCH = { x0: -2.2, x1: 1.2, z0: BACK, z1: BACK + 0.72, top: 0.9 };
+export const BENCH = { x0: -2.2, x1: 1.6, z0: BACK, z1: BACK + 0.72, top: 0.9 };   // rev 2: 40 cm longer (the debt row lies under the cork)
 export const PEG = { x0: -2.2, x1: -0.35, y0: 1.05, y1: 2.05 };
 export const CALP = { x: 0.04, y: 1.5, z: BACK + 0.008 };                 // the calendar's centre (it hangs on a nail)
 export const CORK = { x0: 0.45, x1: 1.25, y0: 1.08, y1: 1.86, z: BACK + 0.026 };   // the cork's FRONT face
@@ -172,9 +173,11 @@ const buildBench = (m, debt) => {
   // the parts-drawer cabinet's body (its drawer face is a textured mesh), the clamp lamp's arm and clamp
   m.box("paint", [-1.86, B.top + 0.151, B.z0 + 0.1], [0.36, 0.3, 0.16], "#2B4C7A");
   // the soldering station: base, the coil stand (a helix tube, added below), the iron, a sponge tray; a spool of solder
+  if (!debt) {
   m.box("paint", [0.98, B.top + 0.011, -2.9], [0.14, 0.02, 0.1], "#2A3240");
   m.box("plastic", [1.02, B.top + 0.025, -2.88], [0.05, 0.008, 0.05], "#D8C27A");
   m.cyl("steel", [1.12, B.top + 0.021, -2.78], 0.035, 0.04, "#C8CCD2", { seg: 18 }); m.cyl("plastic", [1.12, B.top + 0.042, -2.78], 0.012, 0.005, "#30363E", { seg: 12 });
+  }
   // a bench power supply with a meter, its banana jacks
   if (!debt) {
   m.box("paint", [-0.75, B.top + 0.061, -3.18], [0.24, 0.12, 0.22], "#3A4C66");
@@ -336,8 +339,7 @@ const Corkboard = ({ debt }) => {
         <Face tex={page} w={LETTER.w} h={LETTER.h} position={PAGE_AT} rotation={[0, 0, 0.025]} depth={0.0008} edge="#E6DFCB" />
         <Pin p={[PAGE_AT[0] - 0.08, PAGE_AT[1] + LETTER.h / 2 - 0.014, CORK.z + 0.0022]} color="#C23A3A" />
         <Pin p={[PAGE_AT[0] + 0.08, PAGE_AT[1] + LETTER.h / 2 - 0.012, CORK.z + 0.0022]} color="#C23A3A" />
-        <Face tex={slip} w={SLIP.w} h={SLIP.h} position={SLIP_AT} rotation={[0, 0, SLIP_RZ]} depth={0.0008} edge="#E8E0C4" />
-        <Pin p={[SLIP_AT[0] - 0.052, SLIP_AT[1] + SLIP.h / 2 - 0.0075 - 0.052 * SLIP_RZ, CORK.z + 0.004]} color="#2B5FA8" />
+        {/* rev 2: the $15,000 invoice now lies on the bench below (c_debt INV) */}
       </>}
     </group>
   );
@@ -348,7 +350,7 @@ const Cartons = () => {
   const tex = useMemo(() => cartonTex(ready), [ready]);
   const list = [   // [x, y0, z, w, h, d, ry, label]
     [-1.15, BENCH.top, -3.1, 0.44, 0.28, 0.5, 0.05, 0], [-1.13, BENCH.top + 0.282, -3.12, 0.38, 0.22, 0.42, -0.06, 2],
-    [-0.62, BENCH.top, -3.12, 0.4, 0.24, 0.42, -0.05, 1], [0.85, BENCH.top, -3.2, 0.3, 0.16, 0.3, 0.08, 3],
+    [-0.62, BENCH.top, -3.12, 0.4, 0.24, 0.42, -0.05, 1],
     [-1.55, FLOOR, -2.4, 0.48, 0.34, 0.44, 0.2, 4], [-1.5, FLOOR + 0.342, -2.42, 0.4, 0.26, 0.36, 0.12, 5], [-0.95, FLOOR, -2.3, 0.44, 0.3, 0.4, -0.15, 6], [1.0, FLOOR, -2.45, 0.42, 0.3, 0.4, 0.1, 7],
   ];
   const mats = useMemo(() => list.map((b) => { const lab = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }); const r = cartonRect(b[7]);
@@ -388,7 +390,7 @@ const shades = (debt) => (s) => {
   s.edge([(BENCH.x0 + BENCH.x1) / 2, BENCH.top + 0.002, BACK + 0.01], [1, 0, 0], [0, 0, 1], BENCH.x1 - BENCH.x0, 0.12, 0.35);
   if (!debt) s.floor("rect", [-1.2, BENCH.top + 0.002, -3.1], 0.36, 0.46, 0, 0.45); s.floor("rect", [-1.86, BENCH.top + 0.002, BENCH.z0 + 0.1], 0.4, 0.2, 0, 0.45);
   if (!debt) s.floor("rect", [-0.75, BENCH.top + 0.002, -3.18], 0.28, 0.26, 0, 0.4);
-  if (debt) { s.floor("rect", [-1.5, FLOOR + 0.003, -2.4], 0.62, 0.56, 0.2, 0.5); s.floor("rect", [-0.95, FLOOR + 0.003, -2.3], 0.56, 0.52, -0.15, 0.5); s.floor("rect", [1.0, FLOOR + 0.003, -2.45], 0.54, 0.52, 0.1, 0.5); s.floor("rect", [CASH_AT[0], BENCH.top + 0.002, CASH_AT[2]], 0.32, 0.24, -0.22, 0.45); }
+  if (debt) { s.floor("rect", [-1.5, FLOOR + 0.003, -2.4], 0.62, 0.56, 0.2, 0.5); s.floor("rect", [-0.95, FLOOR + 0.003, -2.3], 0.56, 0.52, -0.15, 0.5); s.floor("rect", [1.0, FLOOR + 0.003, -2.45], 0.54, 0.52, 0.1, 0.5); }
   s.floor("rect", [-11.0, 0.002, 2.2], 8, 1.2, 0, 0.35);   // the house's foot on the lawn
   s.floor("rect", [0, 0.012, FRONT + 0.15], 2 * GX + 0.4, 0.3, 0, 0.3);
 };
@@ -472,7 +474,7 @@ const ExtCord = () => {
 };
 
 /** <GarageSet mode="start" | "debt" origin /> — the whole set, local coordinates */
-export const GarageSet = ({ mode = "start", origin = [800, 0, 0] }) => {
+export const GarageSet = ({ mode = "start", origin = [800, 0, 0], f = 0 }) => {
   const debt = mode === "debt";
   return (
     <group>
@@ -483,8 +485,8 @@ export const GarageSet = ({ mode = "start", origin = [800, 0, 0] }) => {
       <Merged build={(m) => buildBench(m, debt)} deps={[debt]} />
       <ShadeLayer build={shades(debt)} deps={[debt]} />
       <Spill />
-      {!debt && <Scope />}<Iron /><WorkLamp /><Tubes /><Apple1Bench /><BinRack /><ExtCord /><Drawers /><Calendar /><Corkboard debt={debt} />
-      {debt && <><Cartons /><CashBox /></>}
+      {!debt && <><Scope /><Iron /></>}<WorkLamp /><Tubes /><Apple1Bench /><BinRack /><ExtCord /><Drawers /><Calendar /><Corkboard debt={debt} />
+      {debt && <><Cartons /><DebtDesk f={f} /></>}
       {/* the interior's lights: the fluorescent fixture (cool; it also throws the door's light down the drive), the clamp lamp (warm) */}
       <pointLight position={[-0.5, CEIL - 0.45, -1.2]} intensity={1.2} distance={11} decay={1.4} color="#DCE8FA" />
       <pointLight position={[0.2, 1.4, 2.2]} intensity={1.0} distance={9} decay={1.4} color="#C8DAF4" />

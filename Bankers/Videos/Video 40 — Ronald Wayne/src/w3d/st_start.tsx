@@ -6,20 +6,19 @@
 //   · ARRIVAL (cut at start, the boundary atari → start): B tilts up out of Atari's window into the navy night sky; we start in the navy
 //     sky over the garage (≥ 80 % sky) and CRANE DOWN onto it — the lit door, the drive, the house beside it — and glide straight on
 //     through the open door to the bench: the calendar APRIL 1976 is square and legible over the bench on "April 1, 1976," (by ~500).
-//   · "Jobs and Wozniak started Apple." — the camera sinks from the calendar onto the bench (the bare board, the scope's trace, the iron)
-//     and PUSHES INTO THE BENCH'S WOOD (clear butcher block in front of the board) until the grain fills the frame at 567: the boundary
-//     start → contract (B lands on the wood desk top beside the typewriter and pulls back). It keeps easing in through 575.
+//   · rev 2 "Jobs and Wozniak started Apple." — ONE slow glide down onto the Apple-1 board (c_apple1), ending centred and lit by the clamp
+//     lamp, then a slow push-in on it through 575. No paper push: the contract opens with a HARD CUT at 567 onto the typewriter.
 import React from "react";
 import { WIN, wAt } from "./windows";
 import { GarageSet, KEY } from "./c_garage";
-import { A1, A1_TOP, SCHEM_C, TV, TOPY } from "./c_apple1";
+import { A1, A1_TOP, TV, TOPY } from "./c_apple1";
 import { toW, orb } from "./c_cam";
 
 export const GARAGE_O = [800, 0, 0];
 const O = GARAGE_O, Wp = toW(O);
 export const T = () => { const w = WIN().start; return { start: w.start, end: w.end, april: wAt("April 1, 1976,", w.start - 10), jobs: wAt("jobs", w.start) }; };
 const Scene = ({ f }) => <GarageSet mode="start" origin={O} />;
-const A1C = [A1.x + 0.1, A1_TOP + 0.04, A1.z + 0.06];   // the Apple-1 with its keyboard and the TV's prompt beside it   // the Apple-1's centre (a hair above its chips)
+const A1B = [A1.x, A1_TOP + 0.006, A1.z + 0.04];   // the Apple-1 board's centre (a hair above its chips)
 // the TV's screen (c_apple1 Television: screen at local [-0.05, 0, d/2 + 0.01], cabinet turned TV.ry)
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const TVN = [Math.sin(TV.ry), 0, Math.cos(TV.ry)];
@@ -32,11 +31,11 @@ const shots = () => {
     // the calendar APRIL 1976 legible on "April 1, 1976," …
     { a: t.start, b: t.start, cut: true, pos: Wp(add(TVC, TVN, 0.35)), target: Wp(TVC), fov: 40 },
     { a: t.start + 1, b: t.april + 74, pos: Wp([0.12, 1.55, -0.75]), target: Wp([0.02, 1.22, -3.4]), fov: 42 },
-    // "Jobs and Wozniak started Apple." — the glide ENDS on the Apple-1 (lit by the work lamp, centred: board, keyboard, the TV's prompt)
-    { a: t.jobs - 4, b: t.end - 26, pos: Wp(orb(A1C, 6, 40, 0.88)), target: Wp(A1C), fov: 40 },
-    // … then a short final push into the hand-drawn schematic beside it (paper → B's typewriter page)
-    { a: t.end - 32, b: t.end + 1, pos: Wp(orb(SCHEM_C, 4, 64, 0.3)), target: Wp(SCHEM_C), fov: 40 },
-    { a: t.end + 1, b: t.end + 24, pos: Wp(orb(SCHEM_C, 4, 66, 0.25)), target: Wp(SCHEM_C), fov: 40 },
+    // rev 2 "Jobs and Wozniak started Apple." — ONE slow glide from the bench wall down onto the Apple-1 board (the accent on the green
+    // panel itself): it ends centred on the board, lit by the clamp lamp, and keeps a slow push-in on it to the end (no paper push; the
+    // contract opens with a hard cut onto the typewriter)
+    { a: t.jobs - 1, b: t.end - 6, pos: Wp(orb(A1B, 4, 52, 0.8)), target: Wp(A1B), fov: 40 },
+    { a: t.end - 16, b: t.end + 8, pos: Wp(orb(A1B, 4, 54, 0.66)), target: Wp(A1B), fov: 40, zoom: false },
   ];
 };
 const sfx = () => [];
