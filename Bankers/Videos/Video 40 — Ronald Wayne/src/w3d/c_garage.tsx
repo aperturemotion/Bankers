@@ -19,6 +19,8 @@ import { tileTex, woodTex, noiseTex, brushedTex, usePropFonts } from "./c_tex";
 import { calendarTex, CAL, pcbTex, PCB, scopePanelTex, scopeScreenTex, drawerTex, pegTex, corkTex, cardTex, CARD, slipTex, SLIP, cartonTex, cartonRect } from "./c_print";
 import { contractTex, LETTER } from "./p_props";
 import { ShadeLayer } from "./c_shade";
+import { Apple1Bench, A1 } from "./c_apple1";
+import { LosAltosStreet, RidgeLayer } from "./c_street";
 
 // ── the plan ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const FLOOR = 0.02, GX = 2.94, BACK = -3.4, FRONT = 3.0, CEIL = 2.6, DOOR = { x: 2.4, h: 2.15 };
@@ -30,7 +32,7 @@ export const PCB_AT = [0.12, BENCH.top + 0.008, -3.02];                    // th
 export const WOOD_AT = [-0.3, BENCH.top, -2.83];                            // clear bench wood (start's exit push lands here)
 // debt: the pinned papers (centres on the cork's face; the slip is the order station's slip, upright)
 export const PAGE_AT = [0.70, 1.44, CORK.z + 0.002], SLIP_AT = [0.925, 1.6, CORK.z + 0.0035], SLIP_RZ = -0.035;
-export const CASH_AT = [0.62, BENCH.top, -2.86];
+export const CASH_AT = [0.82, BENCH.top, -2.83];
 export const KEY = [-3.2, 12, 5.5];   // the station key's offset from its target (steep, from the front-left: through the "roof")
 
 // ── materials (vertex-coloured, so one material serves many tints) ────────────────────────────────────────────────────────────
@@ -124,9 +126,6 @@ const buildShell = (m) => {
   for (let k = 0; k < 3; k++) m.ico("plant", [4.2 + k * 0.9, 0.35, FRONT - 0.2 + k * 0.1], [0.45, 0.4, 0.42], ["#1E3C3C", "#24443F", "#1A3438"][k % 3]);
   m.cyl("lumber", [-6.8, 1.0, 7.4], 0.09, 2.0, "#5A4636", { seg: 8 });
   for (let k = 0; k < 6; k++) m.ico("plant", [-6.8 + (rnd(k) - 0.5) * 1.6, 2.3 + rnd(k + 3) * 1.1, 7.4 + (rnd(k + 6) - 0.5) * 1.6], [1.0 + rnd(k + 9) * 0.5, 0.8 + rnd(k + 2) * 0.4, 1.0], ["#173230", "#1D3A38", "#14302E"][k % 3]);
-  // the neighbour across the street: a dark low house front in the fog, one lit window
-  m.box("siding", [4, 1.3, 26.5], [14, 2.6, 0.2], "#6E8098", { metric: true });
-  m.quad("win", [1.5, 1.4, 26.39], 0.7, 1.1, "#FFFFFF", winRect(1, 0)); m.quad("win", [2.25, 1.4, 26.39], 0.7, 1.1, "#FFFFFF", winRect(1, 0));
   // a utility pole and a mailbox at the kerb
   m.cyl("lumber", [6.5, 4.5, 12.1], 0.13, 9, "#4A3C30", { seg: 8 }); m.box("lumber", [6.5, 8.4, 12.1], [2.2, 0.12, 0.12], "#4A3C30");
   m.cyl("lumber", [3.4, 0.5, 11.0], 0.045, 1.0, "#3A3028", { seg: 6 }); m.box("paint", [3.4, 1.08, 11.0], [0.2, 0.2, 0.46], "#2E4E78");
@@ -172,13 +171,10 @@ const buildBench = (m, debt) => {
   hook(-0.55, 1.5); m.cyl("paint", [-0.55, 1.44, Z + 0.035], 0.035, 0.03, "#D6B23A", { r: [Math.PI / 2, 0, 0], seg: 14 });
   // the parts-drawer cabinet's body (its drawer face is a textured mesh), the clamp lamp's arm and clamp
   m.box("paint", [-1.86, B.top + 0.151, B.z0 + 0.1], [0.36, 0.3, 0.16], "#2B4C7A");
-  m.box("steel", [-0.36, 1.99, BACK + 0.05], [0.04, 0.06, 0.07], "#3A4250");        // the clamp on the pegboard's top strip
-  { const a = new THREE.Vector3(-0.36, 2.0, BACK + 0.08), b = new THREE.Vector3(-0.13, 1.93, BACK + 0.3), mid = a.clone().add(b).multiplyScalar(0.5), d = b.clone().sub(a);
-    m.add("steel", new THREE.CylinderGeometry(0.008, 0.008, 1, 6), new THREE.Matrix4().compose(mid, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()), new THREE.Vector3(1, d.length(), 1)), "#3A4250"); }
   // the soldering station: base, the coil stand (a helix tube, added below), the iron, a sponge tray; a spool of solder
-  m.box("paint", [0.58, B.top + 0.011, -2.98], [0.14, 0.02, 0.1], "#2A3240");
-  m.box("plastic", [0.62, B.top + 0.025, -2.96], [0.05, 0.008, 0.05], "#D8C27A");
-  m.cyl("steel", [0.76, B.top + 0.021, -2.86], 0.035, 0.04, "#C8CCD2", { seg: 18 }); m.cyl("plastic", [0.76, B.top + 0.042, -2.86], 0.012, 0.005, "#30363E", { seg: 12 });
+  m.box("paint", [0.98, B.top + 0.011, -2.9], [0.14, 0.02, 0.1], "#2A3240");
+  m.box("plastic", [1.02, B.top + 0.025, -2.88], [0.05, 0.008, 0.05], "#D8C27A");
+  m.cyl("steel", [1.12, B.top + 0.021, -2.78], 0.035, 0.04, "#C8CCD2", { seg: 18 }); m.cyl("plastic", [1.12, B.top + 0.042, -2.78], 0.012, 0.005, "#30363E", { seg: 12 });
   // a bench power supply with a meter, its banana jacks
   if (!debt) {
   m.box("paint", [-0.75, B.top + 0.061, -3.18], [0.24, 0.12, 0.22], "#3A4C66");
@@ -220,7 +216,7 @@ export const LocalSky = ({ origin, R = 120 }) => {
   const { camera } = useThree();
   const near = () => Math.hypot(camera.position.x - origin[0], camera.position.z - origin[2]) < R;
   useFrame(() => { if (ref.current) ref.current.visible = near(); }, -2);
-  return <group ref={ref} visible={near()}><Sky radius={260} /></group>;
+  return <group ref={ref} visible={near()}><Sky radius={260} /><RidgeLayer /></group>;
 };
 
 // ── the textured props (each its own small mesh: a printed face needs its own map) ────────────────────────────────────────────────
@@ -263,7 +259,7 @@ const Iron = () => {
   const coil = useMemo(() => new THREE.TubeGeometry(new Helix(0.022, 0.12, 6), 160, 0.0022, 5), []);
   return (
     <group>
-      <group position={[0.54, BENCH.top + 0.021, -2.99]} rotation={[0.0, 0, -0.75]}>
+      <group position={[0.94, BENCH.top + 0.021, -2.91]} rotation={[0.0, 0, -0.75]}>
         <mesh geometry={coil}><meshStandardMaterial color="#AEB6C0" metalness={0.7} roughness={0.35} /></mesh>
         {/* the iron in its coil: a grey handle out the top, the shaft and tip inside */}
         <mesh position={[0, 0.17, 0]}><cylinderGeometry args={[0.012, 0.014, 0.12, 12]} /><meshStandardMaterial color="#3A4E6A" roughness={0.45} /></mesh>
@@ -410,6 +406,71 @@ const Spill = () => {
   </mesh>;
 };
 
+
+// ── rev 1: a real clamp work lamp (Timur: "fix the lamp … more detailed"): a C-clamp on the bench's front edge, a two-section arm with
+//    its tension springs, an aluminium shade aimed at the Apple-1, the bulb, the cord ───────────────────────────────────────────────
+const rodBetween = (a, b, r, mat, key) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), mid = A.clone().add(B).multiplyScalar(0.5), dv = B.clone().sub(A);
+  return <mesh key={key} position={mid} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dv.clone().normalize())} material={mat}><cylinderGeometry args={[r, r, dv.length(), 8]} /></mesh>; };
+const LAMP = { clamp: [-0.58, BENCH.top, BENCH.z1 - 0.02], elbow: [-0.64, 1.36, -2.9], head: [-0.34, 1.2, -2.98] };
+export const WorkLamp = () => {
+  const arm = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2E3644", metalness: 0.6, roughness: 0.35 }), []);
+  const spr = useMemo(() => new THREE.MeshStandardMaterial({ color: "#B8C0CA", metalness: 0.85, roughness: 0.3 }), []);
+  const c = LAMP.clamp, e = LAMP.elbow, h = LAMP.head;
+  const springs = useMemo(() => [[c, e], [e, h]].map(([a, b]) => { const A = new THREE.Vector3(...a).add(new THREE.Vector3(0.012, 0.01, 0)), B = new THREE.Vector3(...b).add(new THREE.Vector3(0.012, -0.01, 0)), L = A.distanceTo(B);
+    const curve = new (class extends THREE.Curve { getPoint(u, o = new THREE.Vector3()) { const t = 0.2 + u * 0.35, p = A.clone().lerp(B, t), a = u * 26 * Math.PI * 2; const dv = B.clone().sub(A).normalize(), n1 = new THREE.Vector3(1, 0, 0).cross(dv).normalize(), n2 = dv.clone().cross(n1); return o.copy(p).addScaledVector(n1, 0.005 * Math.cos(a)).addScaledVector(n2, 0.005 * Math.sin(a)); } })();
+    return new THREE.TubeGeometry(curve, 400, 0.0011, 4); }), []);
+  const dir = new THREE.Vector3(A1.x - h[0], BENCH.top - h[1], A1.z - h[2]).normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+  const cord = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[h[0] + 0.03, h[1] + 0.06, h[2]], [e[0] + 0.02, e[1] + 0.04, e[2] - 0.03], [c[0] - 0.02, c[1] + 0.1, c[2] - 0.05], [c[0] - 0.05, c[1] - 0.05, c[2] - 0.02], [c[0] - 0.1, 0.4, c[2] - 0.2], [c[0] - 0.15, FLOOR + 0.01, c[2] - 0.4]].map((p) => new THREE.Vector3(...p))), 60, 0.003, 6), []);
+  return (
+    <group>
+      {/* the C-clamp round the bench's front edge, its screw and pad */}
+      <mesh position={[c[0], c[1] + 0.012, c[2]]} material={arm}><boxGeometry args={[0.035, 0.024, 0.05]} /></mesh>
+      <mesh position={[c[0], c[1] - 0.04, c[2] + 0.03]} material={arm}><boxGeometry args={[0.035, 0.11, 0.014]} /></mesh>
+      <mesh position={[c[0], c[1] - 0.085, c[2]]} material={arm}><boxGeometry args={[0.035, 0.014, 0.05]} /></mesh>
+      <mesh position={[c[0], c[1] - 0.07, c[2] - 0.01]} material={spr}><cylinderGeometry args={[0.004, 0.004, 0.04, 8]} /></mesh>
+      <mesh position={[c[0], c[1] + 0.04, c[2]]} material={arm}><cylinderGeometry args={[0.012, 0.014, 0.04, 12]} /></mesh>
+      {rodBetween([c[0] - 0.008, c[1] + 0.05, c[2]], e, 0.0045, arm, 1)}{rodBetween([c[0] + 0.008, c[1] + 0.05, c[2]], e, 0.0045, arm, 2)}
+      {rodBetween(e, h, 0.0045, arm, 3)}
+      <mesh position={e} rotation={[0, 0, Math.PI / 2]} material={arm}><cylinderGeometry args={[0.011, 0.011, 0.03, 12]} /></mesh>
+      {springs.map((gg, i) => <mesh key={i} geometry={gg} material={spr} />)}
+      <group position={h} quaternion={q}>
+        <mesh position={[0, -0.05, 0]}><cylinderGeometry args={[0.03, 0.085, 0.11, 28, 1, true]} /><meshStandardMaterial color="#C6CED8" metalness={0.8} roughness={0.28} side={THREE.DoubleSide} /></mesh>
+        <mesh position={[0, 0.01, 0]} material={arm}><cylinderGeometry args={[0.022, 0.03, 0.03, 16]} /></mesh>
+        <mesh position={[0, -0.05, 0]}><sphereGeometry args={[0.026, 14, 10]} /><meshBasicMaterial color="#FFE9C4" toneMapped={false} /></mesh>
+      </group>
+      <mesh geometry={cord}><meshStandardMaterial color="#1A1C20" roughness={0.6} /></mesh>
+      <spotLight position={[h[0] + dir.x * 0.06, h[1] + dir.y * 0.06, h[2] + dir.z * 0.06]} target-position={[A1.x, BENCH.top, A1.z]} angle={0.75} penumbra={0.6} intensity={1.6} distance={2.5} decay={2} color="#FFD2A0" />
+      <Glow position={[h[0] + dir.x * 0.07, h[1] + dir.y * 0.07, h[2] + dir.z * 0.07]} size={0.22} color="#FFD49A" opacity={0.55} />
+    </group>
+  );
+};
+// stacking parts bins on a louvered wall rack (right of the corkboard), each bin with its typed label
+const BinRack = () => {
+  const ready = usePropFonts();
+  const tex = useMemo(() => canvasTex("c40_bins_" + (ready ? 1 : 0), 1024, 1024, (c, w, h) => {
+    c.fillStyle = "#3A4250"; c.fillRect(0, 0, w, h);
+    const L = ["RES 1/4W", "RES 1/2W", "CAP CER", "CAP ELEC", "DIODES", "LEDS", "IC SOCK", "TRANSIST", "7400 SER", "MOLEX", "HEADERS", "SWITCHES", "FUSES", "SCREWS", "NUTS", "SPACERS", "WIRE NUTS", "CLIPS", "GROMMETS", "TERMINALS", "SHRINK", "TIES", "JUMPERS", "MISC"];
+    for (let r = 0; r < 4; r++) { c.fillStyle = "#2A303A"; for (let y = r * 256 + 20; y < r * 256 + 60; y += 8) c.fillRect(0, y, w, 3);
+      for (let k = 0; k < 6; k++) { const x = k * w / 6 + 10, y = r * 256 + 70, bw = w / 6 - 20, bh = 170; c.fillStyle = "#2F5E9E"; c.fillRect(x, y, bw, bh); c.fillStyle = "#24497E"; c.fillRect(x, y + bh - 40, bw, 40);
+        c.fillStyle = "#F2EEE2"; c.fillRect(x + 12, y + 18, bw - 24, 40); c.fillStyle = "#1A2230"; c.font = `700 22px "Liberation Mono", monospace`; c.textAlign = "center"; c.fillText(L[r * 6 + k], x + bw / 2, y + 46);
+        for (let q = 0; q < 10; q++) { c.fillStyle = ["#C8A060", "#8A949E", "#2A2A30", "#B84A3A"][(q + k + r) % 4]; c.fillRect(x + 10 + rnd(q + k * 10 + r * 60) * (bw - 30), y + 70 + rnd(q * 3 + k + r) * 40, 10, 5); } } }
+  }), [ready]);
+  const mats = useMemo(() => { const f = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }); const e = new THREE.MeshStandardMaterial({ color: "#2F5E9E", roughness: 0.5 }); return [e, e, e, e, f, e]; }, [tex]);
+  return <mesh position={[1.88, 1.42, BACK + 0.07]} material={mats}><boxGeometry args={[0.95, 0.95, 0.12]} /></mesh>;
+};
+// an orange extension cord from the wall outlet beside the bench, across the floor in a loose loop, to a power strip under the bench
+const ExtCord = () => {
+  const geo = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[1.32, 0.42, BACK + 0.02], [1.33, 0.2, BACK + 0.05], [1.3, FLOOR + 0.006, BACK + 0.25], [0.7, FLOOR + 0.006, -2.05], [0.3, FLOOR + 0.006, -2.05], [-0.1, FLOOR + 0.006, -2.5], [-0.3, FLOOR + 0.006, -2.9], [-0.2, FLOOR + 0.006, -3.2], [-0.05, 0.03, -3.3]].map((p) => new THREE.Vector3(...p))), 120, 0.0045, 6), []);
+  return (
+    <group>
+      <mesh geometry={geo}><meshStandardMaterial color="#D9692A" roughness={0.55} /></mesh>
+      <mesh position={[1.32, 0.42, BACK + 0.012]}><boxGeometry args={[0.07, 0.115, 0.008]} /><meshStandardMaterial color="#E6E2D6" roughness={0.5} /></mesh>
+      <mesh position={[0.05, FLOOR + 0.02, -3.3]}><boxGeometry args={[0.3, 0.04, 0.06]} /><meshStandardMaterial color="#C8CCD2" metalness={0.5} roughness={0.4} /></mesh>
+    </group>
+  );
+};
+
 /** <GarageSet mode="start" | "debt" origin /> — the whole set, local coordinates */
 export const GarageSet = ({ mode = "start", origin = [800, 0, 0] }) => {
   const debt = mode === "debt";
@@ -417,11 +478,12 @@ export const GarageSet = ({ mode = "start", origin = [800, 0, 0] }) => {
     <group>
       <LocalSky origin={origin} />
       <Merged build={buildShell} />
+      <LosAltosStreet />
       <Merged build={buildRoof} noShadow />
       <Merged build={(m) => buildBench(m, debt)} deps={[debt]} />
       <ShadeLayer build={shades(debt)} deps={[debt]} />
       <Spill />
-      {!debt && <Scope />}<Iron /><Lamp /><Tubes /><Chips /><Board /><Drawers /><Calendar /><Corkboard debt={debt} />
+      {!debt && <Scope />}<Iron /><WorkLamp /><Tubes /><Apple1Bench /><BinRack /><ExtCord /><Drawers /><Calendar /><Corkboard debt={debt} />
       {debt && <><Cartons /><CashBox /></>}
       {/* the interior's lights: the fluorescent fixture (cool; it also throws the door's light down the drive), the clamp lamp (warm) */}
       <pointLight position={[-0.5, CEIL - 0.45, -1.2]} intensity={1.2} distance={11} decay={1.4} color="#DCE8FA" />

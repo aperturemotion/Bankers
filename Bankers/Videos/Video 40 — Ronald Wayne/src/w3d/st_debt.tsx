@@ -27,10 +27,15 @@ const shots = () => {
   return [
     // the match: square-on to the pinned slip at order's distance (the idle drift it receives on the landing frame subtracted)
     { a: t.start, b: t.start, cut: true, pos: Wp(undrift([s[0], s[1], face + SLIP_D], t.start + 1)), target: Wp([s[0], s[1], face]), fov: 40 },
-    { a: t.start + 1, b: t.start + 66, pos: Wp([0.8, 1.5, CORK.z + 0.95]), target: Wp([0.8, 1.5, CORK.z]), fov: 40 },
-    { a: t.start + 54, b: t.start + 116, pos: Wp([0.15, 1.55, 4.4]), target: Wp([-0.25, 0.75, -3.2]), fov: 44, raw: true },   // raw: kept as authored (smoothed, it rose through the door's header)
-    { a: t.start + 102, b: t.end + 6, pos: Wp([0.1, 7.2, 11.5]), target: Wp([0.0, 13.0, -6.5]), fov: 46, raw: true, zoom: false },
-    { a: t.end + 6, b: t.end + 30, pos: Wp([0.1, 7.6, 12.0]), target: Wp([0.0, 13.6, -6.5]), fov: 46 },
+    // "every partner owes every debt." — the slip and the contract's signature page side by side
+    { a: t.start + 1, b: t.start + 50, pos: Wp([0.84, 1.5, CORK.z + 1.0]), target: Wp([0.84, 1.5, CORK.z]), fov: 40 },
+    // rev 1 ZOOM OUT: the whole workbench — the Apple-1 and its TV, the parts cartons crowding it, the empty cash box, the pegboard
+    { a: t.start + 40, b: t.start + 82, pos: Wp([0.15, 1.62, -0.6]), target: Wp([-0.2, 1.1, -3.3]), fov: 44 },
+    // "The Steves had little to lose." — back out through the door: the bare garage framed by it
+    { a: t.start + 68, b: t.start + 110, pos: Wp([0.15, 1.6, 6.0]), target: Wp([-0.2, 1.2, -3.2]), fov: 44, raw: true },
+    // rev 1: the SLOW, even rise over the roofs and trees of the street (≤ 0.4 m/f), pitching up to ~20°: the street lamps and the ridge stay
+    // in view; it is still moving at the cut — D's house arrival continues the same direction and speed
+    { a: t.start + 76, b: t.end + 80, pos: Wp([0.1, 20.0, 30.0]), target: Wp([0.0, 34.0, -20.0]), fov: 46, raw: true, zoom: false },
   ];
 };
 const sfx = () => [];

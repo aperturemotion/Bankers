@@ -16,22 +16,42 @@ export const CAL = { w: 0.46, h: 0.7 };
 export const calendarTex = (ready) => canvasTex("c40_cal_" + (ready ? 1 : 0), 1024, 1558, (c, w, h) => {
   c.fillStyle = "#F2EFE6"; c.fillRect(0, 0, w, h);
   grain(c, w, h, 5000, (i) => rnd(i + 17), "110,100,80", 0.02, 0.05, 1.6);
-  // the picture: a mountain lake at dusk (painted look), framed by a white margin
+  // the picture (rev 1, Timur: "make the photo more detailed"): a printed colour photograph of a mountain lake at dusk — sky with lit
+  // clouds, three ranges of mountains shaded by noise with snow fields and gullies, a dense conifer forest down to the shore, the lake
+  // mirroring it all with ripples, shore rocks and a meadow in the foreground; then the print's halftone grain
   const PX = 40, PY = 40, PW = w - 80, PH = 640;
-  const g = c.createLinearGradient(0, PY, 0, PY + PH);
-  g.addColorStop(0, "#1C3E73"); g.addColorStop(0.45, "#5C87C0"); g.addColorStop(0.62, "#B9CCE3"); g.addColorStop(0.63, "#2F4E78"); g.addColorStop(1, "#16304F");
-  c.fillStyle = g; c.fillRect(PX, PY, PW, PH);
   c.save(); c.beginPath(); c.rect(PX, PY, PW, PH); c.clip();
-  const hz = PY + PH * 0.62;
-  const ridge = (col, base, amp, per, ph) => { c.fillStyle = col; c.beginPath(); c.moveTo(PX, hz); for (let x = PX; x <= PX + PW; x += 6) c.lineTo(x, base - amp * Math.abs(Math.sin(x / per + ph)) - amp * 0.35 * Math.sin(x / (per * 0.37) + ph * 2)); c.lineTo(PX + PW, hz); c.fill(); };
-  ridge("#6F8DB8", hz - 40, 150, 160, 0.4); ridge("#4A6A98", hz - 10, 90, 110, 1.7); ridge("#2B4870", hz, 46, 70, 2.9);
-  c.fillStyle = "#EAF1FA"; for (let k = 0; k < 4; k++) { const x = PX + 180 + k * 190; c.beginPath(); c.moveTo(x - 40, hz - 150 + k * 18); c.lineTo(x, hz - 200 + k * 20); c.lineTo(x + 38, hz - 150 + k * 18); c.fill(); }
-  // the lake's reflection, a few ripples
-  c.globalAlpha = 0.35; c.save(); c.translate(0, 2 * hz); c.scale(1, -1); ridge("#6F8DB8", hz - 40, 150, 160, 0.4); c.restore(); c.globalAlpha = 1;
-  for (let k = 0; k < 40; k++) { c.fillStyle = `rgba(220,232,248,${0.15 + rnd(k) * 0.25})`; c.fillRect(PX + rnd(k + 3) * PW, hz + 20 + rnd(k + 5) * (PH * 0.36), 30 + rnd(k) * 80, 2); }
-  // pines on the near shore
-  for (let k = 0; k < 18; k++) { const x = PX + rnd(k * 7) * PW, th = 70 + rnd(k * 3) * 120, b = hz + 6; c.fillStyle = "#0E2440"; c.beginPath(); c.moveTo(x - th * 0.22, b); c.lineTo(x, b - th); c.lineTo(x + th * 0.22, b); c.fill(); }
+  const sky = c.createLinearGradient(0, PY, 0, PY + PH * 0.55);
+  sky.addColorStop(0, "#14315E"); sky.addColorStop(0.5, "#4F7DB8"); sky.addColorStop(0.85, "#C9B8C8"); sky.addColorStop(1, "#E8C9A8");
+  c.fillStyle = sky; c.fillRect(PX, PY, PW, PH);
+  for (let k = 0; k < 60; k++) { const x = PX + rnd(k * 3 + 1) * PW, y = PY + 30 + rnd(k * 5 + 2) * 200, rw = 40 + rnd(k) * 120, rh = 8 + rnd(k + 9) * 18;
+    const g2 = c.createRadialGradient(x, y, 2, x, y, rw); g2.addColorStop(0, `rgba(${230 + rnd(k) * 25},${200 + rnd(k + 1) * 40},${210},0.35)`); g2.addColorStop(1, "rgba(200,190,210,0)"); c.fillStyle = g2; c.beginPath(); c.ellipse(x, y, rw, rh, 0, 0, 7); c.fill(); }
+  const hz = PY + PH * 0.6;
+  const range = (base, amp, per, ph, col, snow, seed) => {
+    const top = (x) => base - amp * (0.55 + 0.45 * Math.sin(x / per + ph)) - amp * 0.3 * Math.abs(Math.sin(x / (per * 0.31) + ph * 3)) - amp * 0.12 * Math.sin(x / (per * 0.09) + seed);
+    c.fillStyle = col; c.beginPath(); c.moveTo(PX, hz + 2); for (let x = PX; x <= PX + PW; x += 3) c.lineTo(x, top(x)); c.lineTo(PX + PW, hz + 2); c.fill();
+    for (let x = PX; x < PX + PW; x += 2) { const t = top(x); for (let q = 0; q < 6; q++) { const y = t + rnd(x * 7 + q + seed) * (hz - t); const sh = Math.sin(x / 23 + y / 31 + seed); c.fillStyle = sh > 0.3 ? "rgba(255,255,255,0.06)" : "rgba(0,10,30,0.08)"; c.fillRect(x, y, 2, 3 + rnd(q + x) * 8); } }
+    if (snow) for (let x = PX; x < PX + PW; x += 2) { const t = top(x), sd = (amp * 0.35) * (0.4 + 0.6 * Math.abs(Math.sin(x / 17 + seed))); if (base - t < amp * 0.75) continue; c.fillStyle = "rgba(236,242,250,0.85)"; c.fillRect(x, t, 2, sd * (0.5 + rnd(x + seed) * 0.5)); }
+    return top;
+  };
+  range(hz - 60, 220, 150, 0.4, "#7088B4", true, 3); range(hz - 20, 140, 110, 1.9, "#4E6898", true, 7); range(hz, 70, 80, 3.1, "#2E4A74", false, 11);
+  // the forest down to the shore: hundreds of small conifers, darker toward the front
+  for (let k = 0; k < 420; k++) { const x = PX + rnd(k * 7 + 3) * PW, row = rnd(k * 11 + 5), b = hz - 8 + row * 26, th = 16 + row * 40 + rnd(k) * 20;
+    c.fillStyle = `rgb(${12 + row * 8},${34 + row * 10},${44 + row * 12})`; c.beginPath(); c.moveTo(x - th * 0.18, b); for (let q = 1; q <= 4; q++) { c.lineTo(x - th * 0.18 * (1 - q / 5), b - th * q / 4 + th * 0.06); c.lineTo(x - th * 0.06 * (1 - q / 5), b - th * q / 4 + th * 0.1); } c.lineTo(x, b - th); for (let q = 4; q >= 1; q--) { c.lineTo(x + th * 0.06 * (1 - q / 5), b - th * q / 4 + th * 0.1); c.lineTo(x + th * 0.18 * (1 - q / 5), b - th * q / 4 + th * 0.06); } c.lineTo(x + th * 0.18, b); c.fill(); }
+  // the lake: the scene above mirrored, darkened, broken by ripples
+  const ly = hz + 26;
+  c.save(); c.beginPath(); c.rect(PX, ly, PW, PY + PH - ly); c.clip(); c.translate(0, 2 * ly); c.scale(1, -1); c.globalAlpha = 0.55;
+  c.drawImage(c.canvas, PX, ly - (PY + PH - ly), PW, PY + PH - ly, PX, ly - (PY + PH - ly), PW, PY + PH - ly); c.restore();
+  c.fillStyle = "rgba(10,30,60,0.35)"; c.fillRect(PX, ly, PW, PY + PH - ly);
+  for (let k = 0; k < 260; k++) { c.fillStyle = `rgba(${rnd(k) < 0.5 ? "230,236,248" : "8,20,40"},${0.12 + rnd(k + 3) * 0.2})`; c.fillRect(PX + rnd(k + 5) * PW, ly + 4 + rnd(k + 7) * (PY + PH - ly - 60), 20 + rnd(k) * 90, 1.5); }
+  // shore rocks and the meadow at the foot
+  for (let k = 0; k < 26; k++) { const x = PX + rnd(k * 13) * PW, y = PY + PH - 50 + rnd(k * 3) * 20, r = 10 + rnd(k) * 26; c.fillStyle = ["#56627A", "#465268", "#6A7488"][k % 3]; c.beginPath(); c.ellipse(x, y, r * 1.4, r * 0.8, 0, Math.PI, 0); c.fill(); c.fillStyle = "rgba(255,255,255,0.12)"; c.beginPath(); c.ellipse(x - r * 0.3, y - r * 0.5, r * 0.6, r * 0.2, 0, 0, 7); c.fill(); }
+  c.fillStyle = "#2C4A3A"; c.fillRect(PX, PY + PH - 34, PW, 34);
+  for (let k = 0; k < 500; k++) { c.fillStyle = rnd(k) < 0.08 ? "#E8D27A" : `rgba(${60 + rnd(k) * 40},${100 + rnd(k + 1) * 50},${70},0.8)`; c.fillRect(PX + rnd(k + 2) * PW, PY + PH - 40 + rnd(k + 3) * 38, 2, 4 + rnd(k) * 8); }
+  // the print: a fine halftone grain over the photo
+  for (let i = 0; i < 26000; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "255,255,255" : "0,0,0"},0.05)`; c.fillRect(PX + rnd(i + 1) * PW, PY + rnd(i + 2) * PH, 1.5, 1.5); }
   c.restore();
+  c.strokeStyle = "rgba(0,0,0,0.25)"; c.lineWidth = 2; c.strokeRect(PX, PY, PW, PH);
   // the month
   line(c, "APRIL", w / 2 - 20, 800, { px: 104, w: 800, fam: SANSF, color: "#14305A", align: "right", track: 6 });
   line(c, "1976", w / 2 + 20, 800, { px: 104, w: 800, fam: SANSF, color: "#3B6FB0", align: "left", track: 4 });
@@ -247,15 +267,32 @@ export const shopSignTex = (ready) => canvasTex("c40_shopsign_" + (ready ? 1 : 0
 });
 // the shop's boxed goods on the shelves (2 × 4 cells: a kit box, a manual, a magazine stack …) — generic titles
 export const GOODS = [["COMPUTER KIT", "8-BIT MICROCOMPUTER"], ["MEMORY BOARD", "4K STATIC RAM"], ["CASSETTE", "INTERFACE"], ["VIDEO", "TERMINAL KIT"], ["BASIC", "PROGRAMMING"], ["MICRO-", "PROCESSORS"], ["POWER", "SUPPLY KIT"], ["KEYBOARD", "ASCII · KIT"]];
-export const goodsTex = (ready) => canvasTex("c40_goods_" + (ready ? 1 : 0), 1024, 1024, (c, w, h) => {
-  const cols = [["#E8E2D2", "#123E73"], ["#1F4E8C", "#F2F4F8"], ["#D9DEE6", "#2A3240"], ["#2C3E5A", "#E8EEF6"], ["#F0ECE0", "#7A2E2E"], ["#C9D6E6", "#0E2F5C"], ["#3A4A62", "#F0F2F6"], ["#E6E0CE", "#1E3A60"]];
+// rev 1 (Timur: "the boxes on top a lot more detailed"): real period packaging — a maker band in generic type, the product name, a line
+// drawing of what is inside, three feature lines, a colour stripe and a corner flash (no prices, no real brands)
+export const goodsTex = (ready) => canvasTex("c40_goods2_" + (ready ? 1 : 0), 2048, 2048, (c, w, h) => {
+  const cols = [["#E8E2D2", "#123E73", "#C23A3A"], ["#1F4E8C", "#F2F4F8", "#E0B63A"], ["#D9DEE6", "#2A3240", "#2F7A5A"], ["#2C3E5A", "#E8EEF6", "#7FB4F2"], ["#F0ECE0", "#7A2E2E", "#123E73"], ["#C9D6E6", "#0E2F5C", "#C23A3A"], ["#3A4A62", "#F0F2F6", "#E0B63A"], ["#E6E0CE", "#1E3A60", "#2F7A5A"]];
+  const MAKER = ["MICRO SYSTEMS", "DATA LINE", "SOLID STATE KITS", "VIDEO LOGIC", "COMPUTER BOOKS", "TECH PRESS", "POWER KITS", "KEY TRONICS"];
+  const FEAT = [["8-bit microprocessor", "1K memory, expandable", "complete instructions"], ["4096 bytes static RAM", "plugs into any bus", "low power"], ["save programs on tape", "300 baud", "uses any recorder"], ["24 lines × 40 characters", "connects to your TV", "upper case ASCII"], ["learn to program", "step by step", "with examples"], ["how they work", "designs and circuits", "for hobbyists"], ["+5 V and ±12 V", "regulated", "transformer included"], ["full ASCII", "parallel output", "solid state switches"]];
   for (let i = 0; i < 8; i++) {
-    const x = (i % 2) * 512, y = Math.floor(i / 2) * 256, [bg, fg] = cols[i];
-    c.fillStyle = bg; c.fillRect(x, y, 512, 256);
-    c.fillStyle = fg; c.fillRect(x, y + 200, 512, 20);
-    let px = 64; c.font = `800 ${px}px ${SANSF}`; while (c.measureText(GOODS[i][0]).width > 440) { px -= 2; c.font = `800 ${px}px ${SANSF}`; }
-    line(c, GOODS[i][0], x + 256, y + 100, { px, w: 800, fam: SANSF, color: fg, align: "center" });
-    line(c, GOODS[i][1], x + 256, y + 160, { px: 34, w: 700, fam: SANSF, color: fg, align: "center", track: 3 });
+    const x = (i % 2) * 1024, y = Math.floor(i / 2) * 512, [bg, fg, ac] = cols[i];
+    c.save(); c.translate(x, y);
+    c.fillStyle = bg; c.fillRect(0, 0, 1024, 512);
+    for (let q = 0; q < 1500; q++) { c.fillStyle = `rgba(0,0,0,${0.02 + rnd(q + i * 97) * 0.03})`; c.fillRect(rnd(q * 3 + i) * 1024, rnd(q * 7 + i) * 512, 3, 2); }
+    c.fillStyle = fg; c.fillRect(0, 0, 1024, 70); c.fillStyle = bg; c.font = `800 40px ${SANSF}`; c.textAlign = "left"; c.fillText(MAKER[i], 30, 50);
+    c.fillStyle = ac; c.fillRect(0, 70, 1024, 14); c.fillRect(0, 470, 1024, 42);
+    c.fillStyle = fg; let px = 92; c.font = `800 ${px}px ${SANSF}`; while (c.measureText(GOODS[i][0]).width > 560) { px -= 3; c.font = `800 ${px}px ${SANSF}`; } c.fillText(GOODS[i][0], 30, 190);
+    c.font = `700 44px ${SANSF}`; c.fillText(GOODS[i][1], 30, 250);
+    c.font = `500 32px ${SANSF}`; FEAT[i].forEach((t, k) => { c.fillText("•  " + t, 34, 320 + k * 46); });
+    // the line drawing on the right
+    c.strokeStyle = fg; c.lineWidth = 6; c.lineJoin = "round"; const ox = 640, oy = 120;
+    if (i === 0 || i === 1 || i === 6) { c.strokeRect(ox, oy + 60, 330, 210); for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) c.strokeRect(ox + 25 + k * 75, oy + 85 + r * 62, 52, 34); for (let k = 0; k < 10; k++) c.fillRect(ox + 20 + k * 30, oy + 270, 16, 26); }
+    else if (i === 2) { c.strokeRect(ox, oy + 80, 320, 190); c.beginPath(); c.arc(ox + 100, oy + 175, 40, 0, 7); c.arc(ox + 220, oy + 175, 40, 0, 7); c.stroke(); c.strokeRect(ox + 60, oy + 140, 200, 70); }
+    else if (i === 3 || i === 7) { c.strokeRect(ox + 20, oy + 30, 290, 210); c.strokeRect(ox + 45, oy + 55, 240, 160); c.font = `700 30px "Liberation Mono", monospace`; c.fillStyle = fg; c.fillText("READY", ox + 70, oy + 110); c.strokeRect(ox, oy + 260, 330, 50); }
+    else { c.strokeRect(ox + 40, oy + 40, 240, 300); c.beginPath(); c.moveTo(ox + 70, oy + 40); c.lineTo(ox + 70, oy + 340); c.stroke(); for (let k = 0; k < 6; k++) c.fillRect(ox + 100, oy + 90 + k * 36, 150, 6); }
+    // the corner flash
+    c.fillStyle = ac; c.beginPath(); c.arc(960, 400, 52, 0, 7); c.fill(); c.fillStyle = bg; c.font = `800 30px ${SANSF}`; c.textAlign = "center"; c.fillText("NEW", 960, 410);
+    c.fillStyle = bg; c.font = `700 24px ${SANSF}`; c.textAlign = "left"; c.fillText("COMPLETE WITH MANUAL", 30, 500);
+    c.restore();
   }
 });
 export const goodsRect = (i) => { const x = (i % 2) * 0.5, y = 1 - (Math.floor(i / 2) + 1) * 0.25; return [x + 0.002, y + 0.002, x + 0.498, y + 0.248]; };

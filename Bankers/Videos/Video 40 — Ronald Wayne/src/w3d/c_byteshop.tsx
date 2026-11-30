@@ -13,16 +13,21 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Glow, rnd, canvasTex, easeOut, ease, Sky } from "./kit";
 import { Mesher, townMats } from "./town_parts";
-import { tileTex, woodTex, noiseTex, speckTex, brushedTex, usePropFonts } from "./c_tex";
+import { tileTex, woodTex, noiseTex, speckTex, brushedTex, usePropFonts, SANSF } from "./c_tex";
 import { poTex, PO_PX, PO_INK, slipTex, SLIP, shopSignTex, goodsTex, goodsRect, termTex } from "./c_print";
 import { LETTER } from "./p_props";
 import { ShadeLayer } from "./c_shade";
 import { LocalSky } from "./c_garage";
+import * as BT from "./b_tex";
+import { sheetEdgeTex } from "./c_tex";
 
 export const TOP = 0.95, BACKW = -2.0, SIDE = 2.6;
-export const COUNTER = { x0: -1.25, x1: 1.25, z0: -0.9, z1: -0.3 };
-export const PO_AT = [-0.05, TOP + 0.0012, -0.52], PO_RY = 0.03;
-export const SLIP_REST = [0.27, TOP + 0.0016, -0.49], SLIP_RY = -0.035;   // where the slip comes to rest (yaw matches `debt`'s pinned slip)
+export const COUNTER = { x0: -1.25, x1: 1.25, z0: -1.0, z1: -0.3 };
+export const PO_AT = [0.0, TOP + 0.0012, -0.47], PO_RY = -0.03;
+// rev 1: the APPLE-1 manual lies behind the order (the landing of the mark → order match); its cover is B's manualCoverTex()
+export const MAN = { x: -0.07, z: -0.82, ry: 0.06, t: 0.004 };
+export const onMan = (u, v) => { const lx = (u - 0.5) * LETTER.w, lz = (v - 0.5) * LETTER.h, a = MAN.ry; return [MAN.x + lx * Math.cos(a) + lz * Math.sin(a), TOP + MAN.t + 0.0006, MAN.z - lx * Math.sin(a) + lz * Math.cos(a)]; };
+export const SLIP_REST = [0.34, TOP + 0.0016, -0.5], SLIP_RY = -0.035;   // where the slip comes to rest (yaw matches `debt`'s pinned slip)
 export const SIGN = { x: 0, y: 1.62, w: 1.32, h: 0.33 };
 export const KEY = [-3.0, 11, 6];
 /** a point on the slip at rest (u, v from its printed top-left) → station-local */
@@ -149,8 +154,37 @@ const PurchaseOrder = ({ ink }) => {
     </group>
   );
 };
+
+// the APPLE-1 OPERATION MANUAL: a stapled booklet (cover + pages), B's cover texture (b_tex manualCoverTex, or its manualTex until exported)
+const Manual = () => {
+  const cover = useMemo(() => (BT.manualCoverTex ?? BT.manualTex)(), []);
+  const mats = useMemo(() => { const t = new THREE.MeshStandardMaterial({ map: cover, roughness: 0.82 }); const e = new THREE.MeshStandardMaterial({ map: sheetEdgeTex("c40_man", 64), roughness: 0.9 }); return [e, e, t, e, e, e]; }, [cover]);
+  return (
+    <group position={[MAN.x, TOP, MAN.z]} rotation={[0, MAN.ry, 0]}>
+      <mesh position={[0, MAN.t / 2 + 0.0002, 0]} material={mats}><boxGeometry args={[LETTER.w, MAN.t, LETTER.h]} /></mesh>
+      {[-1, 1].map((sd) => <mesh key={sd} position={[-LETTER.w / 2 + 0.014, MAN.t + 0.0006, sd * 0.09]}><boxGeometry args={[0.0018, 0.0009, 0.018]} /><meshStandardMaterial color="#C8CDD4" metalness={0.9} roughness={0.25} /></mesh>)}
+    </group>
+  );
+};
+// rev 1: posters on the side walls (generic period store posters, plain type)
+const posterTex = (k, ready) => canvasTex("c40_poster_" + k + (ready ? 1 : 0), 768, 1024, (c, w, h) => {
+  const P = [["#0E2F5C", "#F2F4F8", "#7FB4F2", "COMPUTERS", "FOR THE HOME", "kits · assembled systems · terminals"], ["#E8E2D2", "#7A2E2E", "#123E73", "LEARN BASIC", "IN ONE EVENING", "classes every Saturday · ask at the counter"]][k];
+  c.fillStyle = P[0]; c.fillRect(0, 0, w, h); c.fillStyle = P[2]; c.fillRect(0, h * 0.62, w, 14);
+  c.textAlign = "center"; c.fillStyle = P[1]; c.font = `800 96px ${SANSF}`; c.fillText(P[3], w / 2, 200); c.font = `700 56px ${SANSF}`; c.fillText(P[4], w / 2, 280);
+  // a line drawing: a terminal on a desk (k 0) / a program listing (k 1)
+  c.strokeStyle = P[1]; c.lineWidth = 8; c.lineJoin = "round";
+  if (k === 0) { c.strokeRect(220, 360, 330, 240); c.strokeRect(250, 390, 270, 180); c.strokeRect(180, 620, 410, 50); for (let i = 0; i < 9; i++) c.strokeRect(200 + i * 42, 632, 30, 26); c.font = `700 34px "Liberation Mono", monospace`; c.fillStyle = P[1]; c.fillText("READY", 385, 470); c.fillText("_", 300, 520); }
+  else { c.font = `700 40px "Liberation Mono", monospace`; c.fillStyle = P[1]; c.textAlign = "left"; ["10 PRINT \"HELLO\"", "20 LET A = A + 1", "30 PRINT A", "40 GOTO 10", "RUN"].forEach((t, i) => c.fillText(t, 120, 400 + i * 56)); }
+  c.textAlign = "center"; c.fillStyle = P[1]; c.font = `500 32px ${SANSF}`; c.fillText(P[5], w / 2, h * 0.62 + 90);
+  c.font = `800 52px ${SANSF}`; c.fillText("THE BYTE SHOP", w / 2, h - 90);
+});
+const Posters = () => {
+  const ready = usePropFonts();
+  const t = useMemo(() => [posterTex(0, ready), posterTex(1, ready)], [ready]);
+  return <>{[[-SIDE + 0.006, 1.75, -1.0, Math.PI / 2, 0], [SIDE - 0.006, 1.75, -1.0, -Math.PI / 2, 1]].map(([x, y, z, ry, k]) => <mesh key={k} position={[x, y, z]} rotation={[0, ry, 0]}><planeGeometry args={[0.6, 0.8]} /><meshStandardMaterial map={t[k]} roughness={0.6} /></mesh>)}</>;
+};
 const Pen = () => (
-  <group position={[-0.22, TOP + 0.006, -0.47]} rotation={[0, 0.5, Math.PI / 2]}>
+  <group position={[0.24, TOP + 0.006, -0.8]} rotation={[0, 0.5, Math.PI / 2]}>
     <mesh><cylinderGeometry args={[0.0045, 0.0045, 0.13, 10]} /><meshStandardMaterial color="#1E3A6E" roughness={0.35} /></mesh>
     <mesh position={[0, -0.072, 0]}><coneGeometry args={[0.0045, 0.014, 10]} /><meshStandardMaterial color="#C8CCD2" metalness={0.8} roughness={0.3} /></mesh>
     <mesh position={[0.005, 0.045, 0]}><boxGeometry args={[0.003, 0.04, 0.003]} /><meshStandardMaterial color="#C8CCD2" metalness={0.8} roughness={0.3} /></mesh>
@@ -161,8 +195,9 @@ const Slip = ({ k }) => {
   const tex = useMemo(() => slipTex(ready), [ready]);
   if (k <= 0) return null;
   // slides in from the right along the counter (eased out), lifting off the laminate by a hair as it glides
-  const x = SLIP_REST[0] + (1 - k) * 0.5, y = SLIP_REST[1] + 0.004 * (1 - k), ry = SLIP_RY + (1 - k) * 0.35;
-  return <Sheet tex={tex} w={SLIP.w} d={SLIP.h} position={[x, y, SLIP_REST[2] - (1 - k) * 0.04]} ry={ry} edge="#E8E0C4" />;
+  // rev 1 (Timur: "make sure it doesn't slide off the table"): a short slide that starts and ends fully ON the counter top
+  const x = SLIP_REST[0] + (1 - k) * 0.22, y = SLIP_REST[1] + 0.003 * (1 - k), ry = SLIP_RY + (1 - k) * 0.15;
+  return <Sheet tex={tex} w={SLIP.w} d={SLIP.h} position={[x, y, SLIP_REST[2] - (1 - k) * 0.02]} ry={ry} edge="#E8E0C4" />;
 };
 const SignBoard = () => {
   const ready = usePropFonts();
@@ -170,14 +205,35 @@ const SignBoard = () => {
   const mats = useMemo(() => { const f = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color("#FFFFFF"), emissiveIntensity: 0.35, roughness: 0.5 }); const e = new THREE.MeshStandardMaterial({ color: "#0A2448", roughness: 0.5 }); return [e, e, e, e, f, e]; }, [tex]);
   return <mesh position={[SIGN.x, SIGN.y, BACKW + 0.035]} material={mats}><boxGeometry args={[SIGN.w, SIGN.h, 0.06]} /></mesh>;
 };
+// rev 1 (Timur: "the computer more realistic"): a 1970s video terminal — a beige moulded cabinet with a tapered back, a bevelled bezel, a
+// curved CRT face showing BASIC, a detached keyboard with sculpted key rows and legends, its coiled cable, a cassette recorder beside it
 const Terminal = () => {
   const t = useMemo(termTex, []);
+  const crt = useMemo(() => new THREE.SphereGeometry(0.5, 32, 16, Math.PI / 2 - 0.27, 0.54, Math.PI / 2 - 0.2, 0.4), []);
+  const beige = useMemo(() => new THREE.MeshStandardMaterial({ color: "#D9D3C2", roughness: 0.45 }), []);
+  const dark = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2C2F36", roughness: 0.5 }), []);
+  const keys = useMemo(() => { const g = new THREE.BoxGeometry(0.021, 0.012, 0.021); const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: "#E6E0D0", roughness: 0.45 }), 58); let n = 0;
+    for (let r = 0; r < 4; r++) for (let k = 0; k < (r === 3 ? 10 : 12) + (r === 0 ? 2 : 0); k++) { if (n >= 58) break; m.setMatrixAt(n++, new THREE.Matrix4().makeTranslation(-0.17 + k * 0.025 + r * 0.006, 0.05 + r * 0.004, 0.31 - r * 0.026)); }
+    m.count = n; m.instanceMatrix.needsUpdate = true; return m; }, []);
+  const coil = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.14, 0.04, 0.24], [-0.2, 0.02, 0.2], [-0.22, 0.02, 0.1], [-0.16, 0.06, -0.02]].map((p) => new THREE.Vector3(...p))), 40, 0.004, 6), []);
   return (
-    <group position={[-0.55, 0.87, BACKW + 0.26]} rotation={[0, 0.12, 0]}>
-      <mesh position={[0, 0.17, 0]}><boxGeometry args={[0.36, 0.3, 0.34]} /><meshStandardMaterial color="#D9D4C6" roughness={0.5} /></mesh>
-      <mesh position={[0, 0.18, 0.172]}><planeGeometry args={[0.27, 0.2]} /><meshBasicMaterial map={t} toneMapped={false} /></mesh>
-      <mesh position={[0, 0.02, 0.28]} rotation={[0.12, 0, 0]}><boxGeometry args={[0.42, 0.04, 0.17]} /><meshStandardMaterial color="#CFC9BA" roughness={0.5} /></mesh>
-      {Array.from({ length: 36 }, (_, i) => <mesh key={i} position={[-0.17 + (i % 12) * 0.03, 0.046 - Math.floor(i / 12) * 0.006, 0.24 + Math.floor(i / 12) * 0.035]}><boxGeometry args={[0.024, 0.012, 0.026]} /><meshStandardMaterial color={i % 12 > 9 ? "#6A7486" : "#3A3A40"} roughness={0.5} /></mesh>)}
+    <group position={[-0.55, 0.87, BACKW + 0.3]} rotation={[0, 0.16, 0]}>
+      <mesh position={[0, 0.2, 0]} material={beige}><boxGeometry args={[0.42, 0.34, 0.12]} /></mesh>
+      <mesh position={[0, 0.19, -0.14]} rotation={[0, 0, 0]} material={beige}><boxGeometry args={[0.36, 0.3, 0.18]} /></mesh>
+      <mesh position={[0, 0.03, -0.05]} material={beige}><boxGeometry args={[0.44, 0.05, 0.36]} /></mesh>
+      <mesh position={[0, 0.21, 0.061]} material={dark}><planeGeometry args={[0.32, 0.25]} /></mesh>
+      <mesh geometry={crt} position={[0, 0.21, 0.07 - 0.49]}><meshBasicMaterial map={t} toneMapped={false} /></mesh>
+      {[[-0.13, 0.055], [0.0, 0.055], [0.13, 0.055]].map(([x, y], i) => <mesh key={i} position={[x, y, 0.13]} rotation={[Math.PI / 2, 0, 0]} material={dark}><cylinderGeometry args={[0.008, 0.008, 0.012, 12]} /></mesh>)}
+      {/* the keyboard */}
+      <mesh position={[0, 0.025, 0.27]} rotation={[0.08, 0, 0]} material={beige}><boxGeometry args={[0.44, 0.04, 0.15]} /></mesh>
+      <primitive object={keys} />
+      <mesh geometry={coil} material={dark} />
+      {/* a cassette recorder (program storage) beside it */}
+      <group position={[0.38, 0.0, 0.08]} rotation={[0, -0.2, 0]}>
+        <mesh position={[0, 0.03, 0]} material={dark}><boxGeometry args={[0.16, 0.06, 0.24]} /></mesh>
+        <mesh position={[0, 0.061, -0.03]}><boxGeometry args={[0.1, 0.002, 0.065]} /><meshStandardMaterial color="#8A929E" metalness={0.6} roughness={0.3} /></mesh>
+        {[0, 1, 2, 3, 4].map((k) => <mesh key={k} position={[-0.05 + k * 0.025, 0.063, 0.08]}><boxGeometry args={[0.02, 0.008, 0.03]} /><meshStandardMaterial color="#C8CDD4" metalness={0.7} roughness={0.3} /></mesh>)}
+      </group>
     </group>
   );
 };
@@ -207,7 +263,7 @@ export const ShopSet = ({ ink, slip, origin }) => (
     <Merged build={buildShop} />
     <ShadeLayer build={shades} />
     <Troffers />
-    <SignBoard /><Terminal /><LampHead /><Pen />
+    <SignBoard /><Terminal /><LampHead /><Pen /><Manual /><Posters />
     <PurchaseOrder ink={ink} />
     <Slip k={slip} />
     {/* the fluorescent troffers' cool light, the lamp's small warm pool on the counter, the terminal's glow */}

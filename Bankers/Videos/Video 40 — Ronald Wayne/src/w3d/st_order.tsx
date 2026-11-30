@@ -14,7 +14,7 @@ import React from "react";
 import { WIN, wAt } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
 import { ease, easeOut } from "./kit";
-import { ShopSet, onPO, onSlip, KEY } from "./c_byteshop";
+import { ShopSet, onPO, onSlip, onMan, TOP, KEY } from "./c_byteshop";
 import { SLIP_D, SLIP_V } from "./st_debt";
 import { toW, orb, undrift } from "./c_cam";
 
@@ -31,17 +31,18 @@ const Scene = ({ f }) => {
 };
 const shots = () => {
   const t = T();
-  const p0 = onPO(0.5, 0.5), p1 = onPO(0.5, 0.47), sl = onSlip(0.5, SLIP_V);   // the slip framed on its AMOUNT DUE (clear of the captions)
-  // the slip close-up is near top-down: the pose subtracts makeCam's idle drift at the frame it must match (c_cam.undrift)
+  const m0 = onMan(0.5, 0.36), mid = onPO(0.5, 0.42), sl = onSlip(0.5, SLIP_V);
+  // near-top-down poses subtract makeCam's idle drift at the frame they must match (c_cam.undrift)
   const slipPose = (D, f) => undrift([sl[0], sl[1] + D * 0.995, sl[2] + D * 0.1], f);
   return [
-    { a: t.start, b: t.start, cut: true, pos: Wp(undrift([p0[0], p0[1] + 0.418, p0[2] + 0.05], t.start + 1)), target: Wp(p0), fov: 40 },
-    // a slow rise off the paper while the order line writes itself (the whole form stays legible)
-    { a: t.start + 1, b: t.fifty + 16, pos: Wp(orb(p1, 0, 72, 0.53)), target: Wp(p1), fov: 40 },
-    // pull back and up: the counter, the shop, its sign THE BYTE SHOP
-    { a: t.fifty + 14, b: t.money - 1, pos: Wp([0.05, 1.62, 1.75]), target: Wp([0.03, 1.28, -1.4]), fov: 50 },
-    // "$15,000": the slip slides in; the one final move pushes down onto it (fills the frame at the cut into `debt`)
-    { a: t.money + 1, b: t.money + 46, pos: Wp(orb(sl, 0, 54, 0.72)), target: Wp(sl), fov: 42, zoom: false, raw: true },   // the aim reaches the slip first …
+    // rev 1: the match from B's mark — the APPLE-1 OPERATION MANUAL's cover, lying on the counter, at B's exit size (0.33 m, fov 40)
+    { a: t.start, b: t.start, cut: true, pos: Wp(undrift([m0[0], m0[1] + 0.325, m0[2] + 0.06], t.start + 1)), target: Wp(m0), fov: 40 },
+    // the pull-back begins: the manual and, in front of it, the Byte Shop's purchase order (the order line writes itself on "50 computers.")
+    { a: t.start + 1, b: t.fifty + 10, pos: Wp(orb(mid, 0, 64, 0.62)), target: Wp(mid), fov: 40 },
+    // … and keeps going: the whole shop — the counter, the sign THE BYTE SHOP, the shelves of kits, the terminal
+    { a: t.fifty + 12, b: t.money - 1, pos: Wp([0.05, 1.62, 1.75]), target: Wp([0.03, 1.28, -1.4]), fov: 50 },
+    // "$15,000": the invoice slides a hand's width along the counter beside the order; the one final move pushes into it
+    { a: t.money + 1, b: t.money + 46, pos: Wp(orb(sl, 0, 54, 0.72)), target: Wp(sl), fov: 42, zoom: false, raw: true },
     { a: t.money + 38, b: t.end - 1, pos: Wp(slipPose(SLIP_D, t.end - 1)), target: Wp(sl), fov: 40, zoom: false, raw: true },
     { a: t.end - 1, b: t.end + 20, pos: Wp(slipPose(0.27, t.end + 4)), target: Wp(sl), fov: 40 },
   ];
