@@ -10,9 +10,10 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Sky, Glow, std, rnd } from "./kit";
+import { Sky, Glow, std, rnd, canvasTex } from "./kit";
 import { vctTex, ceilTex, noiseTex, signTex, screenTex, marqueeTex, noticeTex, sideArtTex, bezelTex, panelTex, coinLabelTex, boxLabelTex } from "./b_tex";
 import { ShadeLayer } from "./b_fakeshade";
+import { SANS } from "./print_type";
 
 export const BACK = -5.5, LEFT = -6.5, RIGHT = 6.5, FRONT = 6.6, CEIL = 3.9;
 // the high window band in the back wall (mullions at the listed x) and the SKYLIGHTS (centre x, z; 1.8 m square, wells 0.35 deep)
@@ -136,13 +137,62 @@ const Outside = ({ M }) => {
   );
 };
 
-// ── the ATARI · ENGINEERING wall sign (plain capitals, no logo artwork), with two small cool wall-washers over it ─────────────────────
+// ── the ATARI · ENGINEERING wall sign (rev 2, Timur: "make the atari name visual on the wall more detailed and eye-catching"): a real
+//   illuminated sign — dimensional CHANNEL LETTERS (plain capitals built as shapes, no logo artwork) with lit white acrylic faces,
+//   polished returns and a halo glow on a brushed-navy backer with a lit blue edge, ENGINEERING on a lit strip under them, chrome
+//   stand-offs, two wall-washers over it. ─────────────────────────────────────────────────────────────────────────────────────────────
+const LH = 0.45, LS = 0.07 * 1.25;   // letter height, stroke
+const letterShapes = () => {
+  const k = 1.25, P = (pts) => { const sh = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? sh.lineTo(x * k, y * k) : sh.moveTo(x * k, y * k))); return sh; };
+  const A = () => { const sh = P([[0, 0], [0.085, 0], [0.104, 0.08], [0.196, 0.08], [0.215, 0], [0.3, 0], [0.19, 0.36], [0.11, 0.36]]);
+    const h = new THREE.Path(); [[0.122, 0.142], [0.178, 0.142], [0.15, 0.255]].forEach(([x, y], i) => (i ? h.lineTo(x * k, y * k) : h.moveTo(x * k, y * k))); sh.holes.push(h); return { sh, w: 0.3 * k }; };
+  const T = () => ({ sh: P([[0.095, 0], [0.165, 0], [0.165, 0.29], [0.26, 0.29], [0.26, 0.36], [0, 0.36], [0, 0.29], [0.095, 0.29]]), w: 0.26 * k });
+  const I = () => ({ sh: P([[0, 0], [0.07, 0], [0.07, 0.36], [0, 0.36]]), w: 0.07 * k });
+  const R = () => { const sh = new THREE.Shape(), m = (x, y) => [x * k, y * k];
+    sh.moveTo(...m(0, 0)); sh.lineTo(...m(0.07, 0)); sh.lineTo(...m(0.07, 0.15)); sh.lineTo(...m(0.115, 0.15)); sh.lineTo(...m(0.2, 0)); sh.lineTo(...m(0.285, 0)); sh.lineTo(...m(0.198, 0.157));
+    sh.absarc(0.16 * k, 0.255 * k, 0.105 * k, -1.2, Math.PI / 2, false); sh.lineTo(...m(0, 0.36)); sh.lineTo(...m(0, 0));
+    const h = new THREE.Path(); h.moveTo(...m(0.07, 0.205)); h.lineTo(...m(0.16, 0.205)); h.absarc(0.16 * k, 0.255 * k, 0.05 * k, -Math.PI / 2, Math.PI / 2, false); h.lineTo(...m(0.07, 0.305)); h.lineTo(...m(0.07, 0.205)); sh.holes.push(h);
+    return { sh, w: 0.285 * k }; };
+  const L = [A(), T(), A(), R(), I()], gap = 0.05 * k; let x = 0; const out = [];
+  L.forEach((l) => { out.push({ ...l, x }); x += l.w + gap; });
+  const total = x - gap; out.forEach((o) => (o.x -= total / 2));
+  return out;
+};
+const backerTex = () => canvasTex("b40_sign_backer", 2048, 640, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#14345F"); g.addColorStop(1, "#0B2448"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "255,255,255" : "0,0,0"},${0.02 + rnd(i + 1) * 0.04})`; c.fillRect(0, rnd(i + 2) * h, w, 1); }   // brushed grain
+  // the ENGINEERING strip: a lit band with real lettering and two rules
+  c.fillStyle = "rgba(10,30,60,0.9)"; c.fillRect(300, 470, w - 600, 110);
+  c.fillStyle = "#BFD8F7"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 74px ${SANS}`; if ("letterSpacing" in c) c.letterSpacing = "34px"; c.fillText("ENGINEERING", w / 2 + 17, 527); if ("letterSpacing" in c) c.letterSpacing = "0px";
+  c.fillStyle = "#7FB4F2"; c.fillRect(300, 470, w - 600, 4); c.fillRect(300, 576, w - 600, 4);
+});
 const WallSign = ({ M }) => {
-  const m = useMemo(() => { const t = signTex(); return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: "#FFFFFF", emissiveIntensity: 0.28, roughness: 0.55 }); }, []);
+  const G = useMemo(() => letterShapes().map((l) => ({ x: l.x, g: new THREE.ExtrudeGeometry(l.sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2, curveSegments: 18 }) })), []);
+  const mats = useMemo(() => ({
+    backer: new THREE.MeshStandardMaterial({ map: backerTex(), emissiveMap: backerTex(), emissive: "#FFFFFF", emissiveIntensity: 0.18, roughness: 0.38, metalness: 0.55 }),
+    face: new THREE.MeshStandardMaterial({ color: "#F4F8FF", emissive: "#DCEBFF", emissiveIntensity: 0.85, roughness: 0.3 }),
+    ret: new THREE.MeshStandardMaterial({ color: "#B9C6D8", roughness: 0.22, metalness: 0.92 }),
+    edge: new THREE.MeshStandardMaterial({ color: "#7FB4F2", emissive: "#5EA2F0", emissiveIntensity: 1.6, roughness: 0.4 }),
+    frame: new THREE.MeshStandardMaterial({ color: "#C5CFDC", roughness: 0.25, metalness: 0.9 }),
+  }), []);
+  const W = SIGN.w, H = SIGN.h, base = -0.12;   // the letters' baseline on the backer (backer-local)
   return (
     <group position={[SIGN.x, SIGN.y, BACK + 0.02]}>
-      <mesh material={m} position={[0, 0, 0.015]}><boxGeometry args={[SIGN.w, SIGN.h, 0.025]} /></mesh>
-      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b], i) => <mesh key={i} position={[a * (SIGN.w / 2 - 0.06), b * (SIGN.h / 2 - 0.06), 0.033]} rotation-x={Math.PI / 2} material={M.chrome}><cylinderGeometry args={[0.012, 0.012, 0.012, 12]} /></mesh>)}
+      {/* the backer: brushed navy, a polished frame, a lit blue edge line inset all round */}
+      <mesh material={mats.backer} position={[0, 0, 0.015]}><boxGeometry args={[W, H, 0.025]} /></mesh>
+      {[[0, H / 2 + 0.012, W + 0.05, 0.024], [0, -H / 2 - 0.012, W + 0.05, 0.024]].map(([x, y, w, h], i) => <mesh key={"fh" + i} material={mats.frame} position={[x, y, 0.017]}><boxGeometry args={[w, h, 0.034]} /></mesh>)}
+      {[-1, 1].map((sx) => <mesh key={"fv" + sx} material={mats.frame} position={[sx * (W / 2 + 0.012), 0, 0.017]}><boxGeometry args={[0.024, H, 0.034]} /></mesh>)}
+      {[[0, H / 2 - 0.045, W - 0.09, 0.008], [0, -H / 2 + 0.045, W - 0.09, 0.008]].map(([x, y, w, h], i) => <mesh key={"eh" + i} material={mats.edge} position={[x, y, 0.0285]}><boxGeometry args={[w, h, 0.003]} /></mesh>)}
+      {[-1, 1].map((sx) => <mesh key={"ev" + sx} material={mats.edge} position={[sx * (W / 2 - 0.045), 0, 0.0285]}><boxGeometry args={[0.008, H - 0.09, 0.003]} /></mesh>)}
+      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b], i) => <mesh key={i} position={[a * (W / 2 - 0.075), b * (H / 2 - 0.075), 0.034]} rotation-x={Math.PI / 2} material={M.chrome}><cylinderGeometry args={[0.014, 0.014, 0.014, 16]} /></mesh>)}
+      {/* the channel letters: 3 cm off the backer on short stand-offs, lit faces, polished returns, a halo glow behind each */}
+      {G.map(({ x, g }, i) => (
+        <group key={"L" + i} position={[x, base, 0.058]}>
+          <mesh geometry={g} material={[mats.face, mats.ret]} castShadow />
+          <Glow position={[0.14, LH / 2, -0.035]} size={0.8} color="#8EBBFF" opacity={0.34} />
+        </group>
+      ))}
+      {[-0.7, -0.2, 0.3, 0.75].map((x, i) => <mesh key={"so" + i} position={[x, base + 0.03, 0.043]} rotation-x={Math.PI / 2} material={M.chrome}><cylinderGeometry args={[0.006, 0.006, 0.03, 10]} /></mesh>)}
       {[-0.8, 0.8].map((x, i) => (
         <group key={"l" + i} position={[x, SIGN.h / 2 + 0.16, 0.25]}>
           <mesh material={M.black} rotation-x={0.6}><cylinderGeometry args={[0.05, 0.07, 0.14, 16, 1, true]} /></mesh>

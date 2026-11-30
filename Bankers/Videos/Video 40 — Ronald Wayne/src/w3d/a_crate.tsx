@@ -24,23 +24,46 @@ const stencilTex = () => canvasTex("c_stencil", 1024, 256, (c, w, h) => {
   c.globalCompositeOperation = "destination-out"; for (let x = 60; x < w; x += 118) c.fillRect(x, h * 0.46, 7, 18); c.globalCompositeOperation = "source-over";
   for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(25,30,45,${rnd(i) * 0.12})`; c.fillRect(150 + rnd(i + 1) * (w - 300), 30 + rnd(i + 2) * (h - 60), 1.5, 1.5); }
 });
-export const tag800Tex = () => canvasTex("c_tag800", 600, 1036, (c, w, h) => {
-  c.fillStyle = "#E7CFA0"; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(120,90,40,${0.04 + rnd(i + 31) * 0.05})`; c.fillRect(rnd(i + 1) * w, rnd(i + 2) * h, 1.4, 1.4); }
-  c.fillStyle = "#D7BC88"; c.beginPath(); c.arc(w / 2, 120, 58, 0, Math.PI * 2); c.fill();
-  c.fillStyle = "#3B3020"; c.beginPath(); c.arc(w / 2, 120, 26, 0, Math.PI * 2); c.fill();
-  c.fillStyle = "#1C2A55"; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.font = `700 205px "Liberation Sans", sans-serif`; c.fillText("$800", w / 2, 560);
-  c.fillRect(90, 638, w - 180, 5);
+export const tag800Tex = () => canvasTex("c_tag800b", 600, 1036, (c, w, h) => {
+  c.fillStyle = "#E3C996"; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 4200; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "120,90,40" : "250,235,200"},${0.04 + rnd(i + 31) * 0.07})`; c.fillRect(rnd(i + 1) * w, rnd(i + 2) * h, 1 + rnd(i + 3) * 3, 1.2); }   // fibres
+  for (let i = 0; i < 160; i++) { c.strokeStyle = `rgba(110,80,35,${0.05 + rnd(i + 7) * 0.08})`; c.lineWidth = 1; c.beginPath(); const x = rnd(i + 8) * w, y = rnd(i + 9) * h; c.moveTo(x, y); c.lineTo(x + 6 + rnd(i + 10) * 18, y + (rnd(i + 11) - 0.5) * 4); c.stroke(); }
+  // worn, darkened edges
+  const eg = (x0, y0, x1, y1) => { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, "rgba(120,85,35,0.35)"); g.addColorStop(1, "rgba(120,85,35,0)"); return g; };
+  c.fillStyle = eg(0, 0, 40, 0); c.fillRect(0, 0, 40, h); c.fillStyle = eg(w, 0, w - 40, 0); c.fillRect(w - 40, 0, 40, h); c.fillStyle = eg(0, h, 0, h - 40); c.fillRect(0, h - 40, w, 40);
+  // the reinforcement patch round the hole (a printed paler ring; the real patch is its own disc on the mesh)
+  c.fillStyle = "#D2B47C"; c.beginPath(); c.arc(w / 2, 120, 64, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = "rgba(90,65,25,0.45)"; c.lineWidth = 3; c.beginPath(); c.arc(w / 2, 120, 64, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = "#2A2216"; c.beginPath(); c.arc(w / 2, 120, 22, 0, Math.PI * 2); c.fill();
+  // the printed form
+  c.fillStyle = "#3A3428"; c.textAlign = "left"; c.textBaseline = "alphabetic"; c.font = `700 30px "Liberation Sans", sans-serif`;
+  c.fillText("No.", 70, 238); c.fillRect(136, 240, 180, 2.5);   // a blank number field (no invented serial)
+  c.fillStyle = "rgba(58,52,40,0.9)"; c.fillRect(60, 258, w - 120, 3);
+  // "$800" in blue marker, a little slanted
+  c.save(); c.translate(w / 2, 520); c.rotate(-0.04); c.fillStyle = "#1C2A55"; c.textAlign = "center"; c.font = `italic 700 200px "Liberation Sans", sans-serif`; c.fillText("$800", 0, 0);
+  c.fillRect(-170, 40, 340, 7); c.restore();
+  // ruled fields
+  c.fillStyle = "#3A3428"; c.font = `700 30px "Liberation Sans", sans-serif`;
+  [["TO", 680], ["FROM", 780], ["VIA", 880]].forEach(([t, y]) => { c.fillText(t, 70, y); c.fillRect(70 + c.measureText(t).width + 14, y + 2, w - 140 - c.measureText(t).width - 14, 2.5); });
+  c.font = `400 22px "Liberation Sans", sans-serif`; c.textAlign = "center"; c.fillText("SHIPPING TAG  ·  MADE IN U.S.A.", w / 2, h - 50);
+  // a faint fold crease and a thumb smudge
+  c.strokeStyle = "rgba(255,245,220,0.35)"; c.lineWidth = 2; c.beginPath(); c.moveTo(20, 610); c.lineTo(w - 20, 600); c.stroke();
+  c.strokeStyle = "rgba(110,80,35,0.18)"; c.beginPath(); c.moveTo(20, 612); c.lineTo(w - 20, 602); c.stroke();
+  const sm = c.createRadialGradient(470, 930, 4, 470, 930, 60); sm.addColorStop(0, "rgba(90,70,40,0.16)"); sm.addColorStop(1, "rgba(90,70,40,0)"); c.fillStyle = sm; c.fillRect(380, 850, 180, 160);
 });
 // the tag's cut shape (clipped top corners), its UVs across its face
+export const TAG_HOLE = { y: TAG8.h / 2 - 0.011, r: 0.0026 };   // tag-local hole centre (matches the texture's hole at v = 120 / 1036)
 const tagGeo = () => {
   const s = new THREE.Shape(), W = TAG8.w / 2, H = TAG8.h / 2, k = 0.014;
   s.moveTo(-W, -H); s.lineTo(W, -H); s.lineTo(W, H - k); s.lineTo(W - k, H); s.lineTo(-W + k, H); s.lineTo(-W, H - k); s.lineTo(-W, -H);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.0004, bevelEnabled: false });
+  const hole = new THREE.Path(); hole.absarc(0, TAG_HOLE.y, TAG_HOLE.r, 0, Math.PI * 2, true); s.holes.push(hole);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.0008, bevelEnabled: false, curveSegments: 20 });
   const uv = g.attributes.uv, pos = g.attributes.position;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / TAG8.w + 0.5, pos.getY(i) / TAG8.h + 0.5);
   return g;
 };
+// the reinforcement patch: a thin card ring glued on each face round the hole
+const patchGeo = () => { const s = new THREE.Shape(); s.absarc(0, 0, 0.0062, 0, Math.PI * 2, false); const h = new THREE.Path(); h.absarc(0, 0, TAG_HOLE.r, 0, Math.PI * 2, true); s.holes.push(h); return new THREE.ExtrudeGeometry(s, { depth: 0.0003, bevelEnabled: false, curveSegments: 24 }); };
 /** where the tag's face centre is (crate-local), for the camera's last push */
 export const TAG_AT = [0.11, 0.155, CRATE.d / 2 + CRATE.slatT + 0.008];
 export const TAG_TILT = 0.05;
@@ -51,15 +74,30 @@ export const Crate = ({ position = [0, 0, 0] }) => {
     const st = stencilTex();
     return { slat: mk("a", "#B08A5E"), slat2: mk("b", "#A47E54"), post: mk("c", "#9A744C"), nail: new THREE.MeshStandardMaterial({ color: "#3A3A3E", roughness: 0.4, metalness: 0.8 }),
       stencil: new THREE.MeshStandardMaterial({ map: st, transparent: true, alphaTest: 0.25, depthWrite: false, roughness: 0.9 }),
-      tag: new THREE.MeshStandardMaterial({ map: tag800Tex(), roughness: 0.85 }), string: new THREE.MeshStandardMaterial({ color: "#D9CDB2", roughness: 0.9 }) };
+      tag: new THREE.MeshStandardMaterial({ map: tag800Tex(), roughness: 0.85 }), string: new THREE.MeshStandardMaterial({ color: "#D9CDB2", roughness: 0.9 }), patch: new THREE.MeshStandardMaterial({ color: "#CDAE74", roughness: 0.8 }) };
   }, []);
   const slatH = 0.064, gap = 0.012, ys = [0.06, 0.06 + slatH + gap, 0.06 + 2 * (slatH + gap)];
   const tg = useMemo(tagGeo, []);
+  const TAG_ROT = new THREE.Euler(-TAG_TILT, 0, 0.06);
+  const tagPt = (x, y, z) => new THREE.Vector3(x, y, z).applyEuler(TAG_ROT).add(new THREE.Vector3(...TAG_AT));   // tag-local → crate-local
   const string = useMemo(() => {
-    const nail = new THREE.Vector3(TAG_AT[0], ys[2] + slatH * 0.5, d / 2 + slatT + 0.004), hole = new THREE.Vector3(TAG_AT[0] + 0.002, TAG_AT[1] + TAG8.h / 2 - 0.013, TAG_AT[2] + 0.001);
-    const cv = new THREE.CatmullRomCurve3([nail.clone().add(new THREE.Vector3(-0.004, 0, 0.002)), nail.clone().lerp(hole, 0.5).add(new THREE.Vector3(-0.006, 0, 0.004)), hole, hole.clone().add(new THREE.Vector3(0.005, 0.004, 0.0015)), nail.clone().lerp(hole, 0.5).add(new THREE.Vector3(0.006, 0, 0.004)), nail.clone().add(new THREE.Vector3(0.004, 0, 0.002))]);
-    return { g: new THREE.TubeGeometry(cv, 40, 0.0011, 6, false), nail };
+    const nail = new THREE.Vector3(TAG_AT[0], ys[2] + slatH * 0.5, d / 2 + slatT + 0.004);
+    const T = 0.0008, hy = TAG_HOLE.y;
+    const front = tagPt(0, hy, T + 0.0016), mid = tagPt(0, hy, T / 2), back = tagPt(0, hy - 0.0005, -0.0016);
+    const ny = nail.y, gap = (front.y + ny) / 2;
+    const cv = new THREE.CatmullRomCurve3([
+      nail.clone().add(new THREE.Vector3(-0.002, 0.002, 0.0035)),                 // round the nail shank (front)
+      new THREE.Vector3(front.x - 0.003, gap, front.z + 0.0012),                  // down the front of the tag
+      tagPt(0, hy + TAG_HOLE.r * 0.9, T + 0.0012),                                // over the top lip of the hole
+      front, mid, back,                                                           // THROUGH the hole, front → back
+      tagPt(0, hy + TAG_HOLE.r * 0.9, -0.0012),                                   // round the lip behind
+      new THREE.Vector3(back.x + 0.003, gap, back.z - 0.0008),                    // up behind the tag
+      nail.clone().add(new THREE.Vector3(0.002, 0.002, -0.0015)),                 // round the nail shank (behind)
+      nail.clone().add(new THREE.Vector3(-0.002, 0.002, 0.0035)),
+    ], true, "centripetal");
+    return { g: new THREE.TubeGeometry(cv, 120, 0.00085, 6, true), nail, knot: nail.clone().add(new THREE.Vector3(0.0015, 0.0005, 0.0045)) };
   }, []);
+  const patch = useMemo(patchGeo, []);
   const shade = useMemo(() => { const s = new Shade(); s.floor("rect", [0, 0.0009, 0], w + 0.12, d + 0.12, 0, 0.6); return s.meshes(); }, []);
   const S = (key, s, p, m) => <mesh key={key} position={p} material={m}><boxGeometry args={s} /></mesh>;
   const parts = [];
@@ -87,7 +125,12 @@ export const Crate = ({ position = [0, 0, 0] }) => {
       {/* the nail the tag hangs on, the string loop, the tag */}
       <mesh position={string.nail} rotation-x={Math.PI / 2} material={M.nail}><cylinderGeometry args={[0.003, 0.003, 0.012, 8]} /></mesh>
       <mesh geometry={string.g} material={M.string} />
-      <mesh geometry={tg} material={M.tag} position={TAG_AT} rotation={[-TAG_TILT, 0, 0.06]} castShadow receiveShadow />
+      <mesh position={string.knot} material={M.string}><sphereGeometry args={[0.0024, 10, 8]} /></mesh>
+      <group position={TAG_AT} rotation={[-TAG_TILT, 0, 0.06]}>
+        <mesh geometry={tg} material={M.tag} castShadow receiveShadow />
+        <mesh geometry={patch} material={M.patch} position={[0, TAG_HOLE.y, 0.0008]} />
+        <mesh geometry={patch} material={M.patch} position={[0, TAG_HOLE.y, -0.0003]} />
+      </group>
     </group>
   );
 };

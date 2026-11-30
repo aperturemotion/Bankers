@@ -14,7 +14,7 @@ import { BODY, FIGURE } from "./fonts3d";
 import { BundleBlock, Band, blockSize } from "./a_bundles";
 import { Shade } from "./a_shade";
 
-export const SC = { plinth: { w: 1.0, h: 0.95, d: 0.7 }, pivotY: 1.85, half: 0.52, hang: 0.56, panR: 0.24, needle: 0.32 };
+export const SC = { plinth: { w: 1.0, h: 0.95, d: 0.7 }, pivotY: 1.85, half: 0.52, hang: 0.56, panR: 0.27, needle: 0.32 };
 // ── the beam's geometry as a function of its angle (+ = left end DOWN) and the pans' swing angles (about z, + = toward +x) ───────────
 export const scaleState = (th, sl = 0, sr = 0) => {
   const c = Math.cos(th), s = Math.sin(th), P = [0, SC.pivotY, 0];
@@ -59,7 +59,9 @@ const geos = () => {
   const col = lathe([[0.001, base], [0.2, base], [0.2, base + 0.03], [0.17, base + 0.035], [0.17, base + 0.06], [0.13, base + 0.07], [0.1, base + 0.13], [0.06, base + 0.17], [0.05, base + 0.2],
     ...Array.from({ length: 24 }, (_, i) => [0.038 + (i % 2) * 0.004, base + 0.22 + i * 0.025]), [0.05, base + 0.83], [0.065, base + 0.85], [0.05, base + 0.87], [0.04, SC.pivotY - 0.06], [0.06, SC.pivotY - 0.045], [0.001, SC.pivotY - 0.04]], 40);
   // a pan: a shallow spun dish with a rolled rim, flat floor (contents rest at y = PAN_FLOOR)
-  const pan = lathe([[0.001, -0.045], [0.12, -0.045], [0.16, -0.035], [0.19, -0.015], [SC.panR, 0.0], [SC.panR + 0.006, 0.004], [SC.panR - 0.004, 0.006], [0.185, -0.01], [0.15, -0.03], [0.11, -0.039], [0.001, -0.039]], 56);
+  // (rev 2, Timur: "the money sinks into the golden plate") the flat floor now reaches r 0.238 — the $500 BILLION block's corners (r 0.227)
+  // and the fanned bills rest on it; the old floor was flat only to r 0.11 and the block's corners cut into the sloping wall
+  const pan = lathe([[0.001, -0.045], [0.24, -0.045], [0.255, -0.036], [0.265, -0.018], [SC.panR, 0.0], [SC.panR + 0.006, 0.004], [SC.panR - 0.004, 0.006], [0.258, -0.014], [0.249, -0.03], [0.238, -0.039], [0.001, -0.039]], 72);
   // a chain link (a stretched torus)
   const link = new THREE.TorusGeometry(0.009, 0.0022, 6, 12); link.scale(1, 1.6, 1);
   GEO = { col, pan, link };
