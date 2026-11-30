@@ -60,7 +60,8 @@ const HALF = 7;
 // V39: EVERY scene boundary is a cross-dissolve (twelve unlike places): the incoming station's first shot is a cut at its window start
 // Bankers style rule 2 (Timur, 2026-11-27, V38: "seamless transitions … preferably no fade outs"): NO cross-dissolves — every station designs
 // its own arrival (a continuous camera move, or a motivated match cut on a shared/filling surface). The old every-boundary dissolve is off.
-export const DISSOLVES = [].filter((s) => s.arrive !== "fly").map((s) => ({ at: WIN()[s.id].start, pre: STATIONS[STATIONS.indexOf(s) - 1].id, post: s.id })).map((d) => ({
+// rev 2 (Timur, 2026-11-30: no lamp/glow push, "just make like a normal smooth transition"): Nasdaq → Pahrump and Pahrump → the dealer
+export const DISSOLVES = STATIONS.filter((s) => s.id === "ending" || s.id === "sale").map((s) => ({ at: WIN()[s.id].start, pre: STATIONS[STATIONS.indexOf(s) - 1].id, post: s.id })).map((d) => ({
   ...d, camPre: makeCam([...shotsAll.filter((s) => s.a < d.at), OUTRO].filter((s) => s.a < d.at)), camPost: makeCam(shotsAll.filter((s) => s.a >= d.at))
 }));
 const dissolveAt = (f) => DISSOLVES.find((d) => f >= d.at + 1 - HALF && f < d.at + 1 + HALF);   // a cut shot at `at` lands on at + 1
@@ -72,7 +73,7 @@ const HAZE = [];   // rev 3: the 24 s flight through the haze is a cross-dissolv
 // ── Bankers style rule 18 (Timur, 2026-11-27, V38): "each sound effect should be linked to an actual visual or change … perfectly synced …
 // starts when the movement … starts and ends when the movement … finishes". Camera whooshes ONLY on fast camera moves MEASURED on the film's own
 // camera (scratchpad/fastmoves.py out/cam_s.json 40 18) — REAL frames [start, end]; re-run it after any camera change and paste its list here.
-const FAST_MOVES = [[0,99],[258,284],[306,428],[444,563],[567,612],[766,798],[831,870],[888,922],[942,990],[1007,1129],[1162,1183],[1190,1295],[1413,1469],[1482,1544],[1626,1671],[1683,1746],[1755,1823],[1839,1888],[1992,2037],[2060,2091],[2102,2143]];   // V40 rev 1: fastmoves.py out/cam_s.json 40 18 (2026-11-30), same-station neighbours merged
+const FAST_MOVES = [[0,99],[258,284],[306,427],[526,549],[766,798],[831,870],[888,922],[942,990],[1186,1295],[1414,1463],[1478,1508],[1763,1815],[1992,2037],[2060,2091],[2102,2143]];   // V40 rev 2: fastmoves.py out/cam_s.json 40 18 (2026-11-30, after the rev 2 integration)
 const CAM_WHOOSH = new Set(["whooshsoft", "whooshlong", "airwoosh"]);   // the old per-travel whooshes: replaced by the synced ones below
 const WH_VOL = { whooshlong: 0.56, airwoosh: 0.4, ee_whoosh_medium_whoosh_01: 0.29, ee_whoosh_large_whoosh_01: 0.37 };   // each ≈ −19 dB under bed + voice (V38 sfxaudit.py)
 const WH_FILES = { whooshlong: 31.5, airwoosh: 53.4, ee_whoosh_medium_whoosh_01: 62.9, ee_whoosh_large_whoosh_01: 74.4 };   // file length, frames

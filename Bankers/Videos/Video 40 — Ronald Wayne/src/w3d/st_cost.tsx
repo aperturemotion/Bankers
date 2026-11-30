@@ -1,18 +1,22 @@
 // @ts-nocheck
 // ★ V40 station COST (builder E): "On November 27, 2026, Apple closed at a record: $5.2 trillion."   (window 1471–1678)
 //   The Nasdaq MarketSite tower on Times Square at night (e_nasdaq.tsx): the seven-storey LED cylinder on the corner of 4 Times Square.
-//   · ARRIVAL (boundary 9, from D's exit craning up into the sky): a CUT in the navy sky HIGH over Times Square (the frame is sky and fog:
-//     the tower of 4 Times Square only a haze in it), then one long crane DOWN that tilts onto the tower's top as the date is spoken.
-//   · The figures live ON the wrap, in its own LED type: the date band rolls to NOV 27, 2026 on "…2026,", APPLE on "Apple", RECORD CLOSE
-//     on "record:", and $5.2 TRILLION on "$5.2 trillion." — while one slow glide sinks down the screen from the date to the figure.
-//   · EXIT (boundary 10, into D's ending): the camera rises and tilts up past the tower into the night sky; its last frames are navy sky
-//     and fog (the tower of 4 Times Square fogged out above the screen).
+//   · rev 2 ARRIVAL (Timur: "the transitions with the text or with the papers with the zoom in are great"; never from the sky): D's exit
+//     pushes into a pale paper at the mailbox → a CUT onto the front page of an evening paper in a newsstand's rack on the plaza across
+//     the street (e_newsstand.tsx: masthead, FRIDAY, NOVEMBER 27, 2026, APPLE CLOSES AT A RECORD / $5.2 TRILLION) filling the frame,
+//     then one eased pull-back off the stand to the street and the MarketSite as the date rolls up on its wrap.
+//   · The figures live ON the wrap, in its own LED type: NOV 27, 2026 on "…2026,", APPLE on "Apple", RECORD CLOSE on "record:",
+//     $5.2 TRILLION on "$5.2 trillion." — while the camera drifts slowly round the corner.
+//   · rev 2 EXIT (Timur: "show the whole tower as you did before when you went up … and make it somehow disappear after … more smooth,
+//     without the white lightning"): the slow rise that shows the WHOLE tower top to bottom, ending level with it in a calm framing that
+//     keeps easing back while the night haze thickens over it (the tower recedes into the blue fog, never to blank); no glow, no sky.
+//     The last frames are that settled framing — the integrator wires a hard cut / short cross-dissolve to D's ending.
 import React, { useMemo } from "react";
-import * as THREE from "three";
-import { ease, Sky, canvasTex } from "./kit";
+import { ease, Sky } from "./kit";
 import { WIN, wAt, wEndAt } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
-import { NasdaqSet, FogAt, AX, NDQ_FOG, bandY } from "./e_nasdaq";
+import { NasdaqSet, FogAt, AX, NDQ_FOG } from "./e_nasdaq";
+import { Newsstand, slotPose, SLOTS, HERO, RACK_TILT } from "./e_newsstand";
 
 export const O_COST = [2200, 0, 0];
 const O = O_COST;
@@ -26,56 +30,54 @@ export const ROLLS = () => {
   const t = T();
   return { date: [t.dateEnd - 22, t.dateEnd - 10], apple: [t.apple - 4, t.apple + 8], record: [t.rec - 4, t.rec + 8], trillion: [t.tril - 5, t.tril + 7] };
 };
+// a point round the cylinder's axis: azimuth θ (degrees, from +x toward +z; the screen's front is 45°), distance from the axis, height
+const round = (th, d, y) => { const a = (th * Math.PI) / 180; return [AX[0] + d * Math.cos(a), y, AX[1] + d * Math.sin(a)]; };
+// the newsstand: on the plaza corner diagonally across from the tower, its front (and its rack) facing away from the tower, so the pull-back
+// off its front page opens onto the street and the MarketSite behind it
+const NS_AZ = 42, NS_D = 42;
+const NS = { pos: round(NS_AZ, NS_D, 0.16), ry: ((90 - NS_AZ) * Math.PI) / 180 };
+const toWorld = (p) => { const c = Math.cos(NS.ry), s = Math.sin(NS.ry); return [NS.pos[0] + p[0] * c + p[2] * s, NS.pos[1] + p[1], NS.pos[2] - p[0] * s + p[2] * c]; };
+const dirWorld = (v) => { const c = Math.cos(NS.ry), s = Math.sin(NS.ry); return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]; };
+export const PAPER = () => { const p = slotPose(SLOTS[HERO]); return { face: toWorld(p.face), n: dirWorld(p.n) }; };
+// rev 2 exit: the haze over the set thickens by EXIT_FOG over the last ~50 f (the tower recedes into the blue night; the frame never blanks)
+const EXIT_FOG = 0.0065;
+export const EXIT = () => { const t = T(); return { rise: [t.tril + 6, t.end - 20], back: [t.end - 26, t.end + 22], fog: [t.end - 50, t.end + 4] }; };
+
 const Scene = ({ f }) => {
   const r = useMemo(ROLLS, []), t = useMemo(T, []), x = useMemo(EXIT, []);
   const roll = Object.fromEntries(Object.entries(r).map(([k, [a, b]]) => [k, ease(f, a, b)]));
-  const g = ease(f, x.glow[0], x.glow[1]);
   return (
     <group>
-      <FogAt origin={O} density={NDQ_FOG} extra={0.05 * ease(f, x.fog[0], x.fog[1])} />
+      <FogAt origin={O} density={NDQ_FOG} extra={EXIT_FOG * ease(f, x.fog[0], x.fog[1])} />
       <Sky />
       <NasdaqSet roll={roll} crawl={(f - t.s0) * 0.07} f={f} />
-      {/* the top band's light through the thickening haze (fog-free additive glows: they are what is left when the tower has gone) */}
-      {g > 0.002 && <BandGlow size={10 + 46 * g} color="#8FBDF5" opacity={0.85 * g} />}
-      {g > 0.002 && <BandGlow size={4 + 10 * g} color="#DCEBFF" opacity={0.45 * g} />}
+      <Newsstand position={NS.pos} ry={NS.ry} />
     </group>
   );
 };
-// the band's bloom: an additive, fog-free light sprite drawn OVER the cornice (no depth test), so nothing cuts a dark edge into the glow
-const glowTex = () => canvasTex("e_cost_glow", 128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, "rgba(255,255,255,0.6)"); g.addColorStop(0.6, "rgba(255,255,255,0.15)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
-const BandGlow = ({ size, color, opacity }) => {
-  const tex = useMemo(glowTex, []);
-  return (
-    <sprite position={BAND_FRONT()} scale={[size, size, size]} renderOrder={10}>
-      <spriteMaterial map={tex} color={color} transparent opacity={opacity} blending={THREE.AdditiveBlending} depthWrite={false} depthTest={false} fog={false} />
-    </sprite>
-  );
-};
-// a point round the cylinder's axis: azimuth θ (degrees, from +x toward +z; the screen's front is 45°), distance from the axis, height
-const round = (th, d, y) => { const a = (th * Math.PI) / 180; return [AX[0] + d * Math.cos(a), y, AX[1] + d * Math.sin(a)]; };
-// ★ rev 1 (Timur: "the tower disappears too fast … it fades away but then it just disappears … make sure the camera moves to the top of the
-//   building and then slowly disappears without any fast movements"): the exit is now ONE slow rise past the top of the cylinder, looking
-//   down onto the NASDAQ band, while the haze thickens over ~36 f (EXIT_FOG) and the band's light blooms (a soft glow, fog-free) until the
-//   last frames are that glow — D lands on the "92" candles' glow. The station stays drawn to end + 8 (no unmount on screen).
-export const EXIT = () => { const t = T(); return { rise: [t.tril + 8, t.end + 8], fog: [t.end - 30, t.end + 2], glow: [t.end - 34, t.end - 2] }; };
-const BAND_FRONT = () => { const a = (33 * Math.PI) / 180; return [AX[0] + 7.7 * Math.cos(a), bandY("nasdaq"), AX[1] + 7.7 * Math.sin(a)]; };
 const shots = () => {
-  const t = T(), x = EXIT();
-  const p0 = round(45, 70, 96);
+  const t = T(), x = EXIT(), P = PAPER();
+  const D = 0.55, up = [0, Math.cos(RACK_TILT), -Math.sin(RACK_TILT)];
+  const aim0 = P.face.map((v, i) => v + dirWorld(up)[i] * 0.02);   // aimed a hair above the page centre: the page fills the frame top to bottom
+  const cam0 = aim0.map((v, i) => v + P.n[i] * D);
+  const TW = (y) => Wp([AX[0], y, AX[1]]);
   return [
-    // the sky match: high over Times Square in the haze, looking out level-and-up toward the tower of 4 Times Square (fogged to navy)
-    { a: t.s0, b: t.s0, cut: true, pos: Wp(p0), target: Wp([p0[0] - 36, p0[1] + 7, p0[2] - 36]), fov: 40 },
-    // rev 1: one long crane down out of the haze to the STREET across the plaza — cabs, steam, lit storefronts at the foot of the frame, the
-    // whole screen rising over them as the date rolls up on it
-    { a: t.s0 + 1, b: t.apple + 4, pos: Wp(round(40, 55, 6)), target: Wp([AX[0], 19, AX[1]]), fov: 46 },
-    // a slow glide round and in as APPLE, RECORD CLOSE and the figure roll up (the whole wrap and the street in frame)
-    { a: t.apple - 8, b: t.tril + 14, pos: Wp(round(32, 46, 8)), target: Wp([AX[0], 19, AX[1]]), fov: 46 },
-    // the exit: one slow rise up past the top of the screen, turning down onto the NASDAQ band as the haze takes the tower
-    { a: x.rise[0], b: x.rise[1], pos: Wp(round(33, 27, 43.4)), target: Wp([BAND_FRONT()[0], BAND_FRONT()[1] - 0.6, BAND_FRONT()[2]]), fov: 44, raw: true },
+    // the paper match: the evening paper's front page filling the frame (masthead, dateline, APPLE CLOSES AT A RECORD / $5.2 TRILLION)
+    { a: t.s0, b: t.s0, cut: true, pos: Wp(cam0), target: Wp(aim0), fov: 40 },
+    // one eased pull-back straight off the page to the whole stand (its NEWS sign, the rack, the magazines), the MarketSite behind it
+    { a: t.s0 + 1, b: t.s0 + 44, pos: Wp(toWorld([SLOTS[HERO], 1.75, 0.9 + 6.6])), target: Wp(toWorld([SLOTS[HERO], 1.7, 0.9])), fov: 46, raw: true },
+    // (raw: smoothed in aim space, the aim's swing from the stand to the tower dragged the camera forward and back)
+    // …continuing back and craning up a little, tilting up over the stand's roof to the whole tower as the date rolls up on its wrap
+    { a: t.s0 + 36, b: t.dateEnd + 4, pos: Wp(round(41, 57, 3.4)), target: TW(17.6), fov: 52, raw: true },
+    // a slow drift round the corner as APPLE, RECORD CLOSE and the figure roll up (the whole wrap, the street, the stand's roof)
+    { a: t.dateEnd - 8, b: t.tril + 12, pos: Wp(round(37.5, 57, 6)), target: TW(20), fov: 50 },
+    // the slow rise that shows the WHOLE tower top to bottom, easing back a little, ending level with its middle
+    { a: x.rise[0], b: x.rise[1], pos: Wp(round(35, 61, 25)), target: TW(22.5), fov: 52 },
+    // the settled framing keeps easing back while the haze takes the tower (still moving gently through end + 8)
+    { a: x.back[0], b: x.back[1], pos: Wp(round(34, 66, 26.5)), target: TW(22.5), fov: 52 },
   ];
 };
-const Overlay = () => null;   // rule 6/10/11: no 2-D labels — every figure is on the LED wrap
+const Overlay = () => null;   // rule 6/10/11: no 2-D labels — every figure is on the LED wrap / the printed page
 // sound (rules 14/16/18): one soft LED click as each band rolls its copy in (start of each roll), nothing else
 const sfx = () => {
   const r = ROLLS();

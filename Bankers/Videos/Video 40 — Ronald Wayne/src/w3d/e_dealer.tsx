@@ -128,7 +128,7 @@ const spinesTex = () => canvasTex("e_dl_spines", 2048, 512, (c, w, h) => {
 const boardSignTex = () => canvasTex("e_dl_sign", 2048, 512, (c, w, h) => {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0E2347"); g.addColorStop(1, "#091A36"); c.fillStyle = g; c.fillRect(0, 0, w, h);
   c.strokeStyle = "#C9A55A"; c.lineWidth = 8; c.strokeRect(22, 22, w - 44, h - 44); c.lineWidth = 2; c.strokeRect(40, 40, w - 80, h - 80);
-  line(c, "STAMPS · COINS · AUTOGRAPHS", w / 2, 250, { px: 150, fam: SERIF, color: "#E2C27A", align: "center", w: 700, track: 6 });
+  line(c, "STAMPS · COINS · AUTOGRAPHS", w / 2, 250, { px: 150, fam: SERIF, color: "#E2C27A", align: "center", w: 700, track: 6, maxW: w - 170 });   // rev 2: fitted inside the frame (it ran past the board: "AMPS … AUTOGRA")
   line(c, "BOUGHT & SOLD", w / 2, 400, { px: 80, fam: SERIF, color: "#C9A55A", align: "center", w: 400, track: 18, style: "italic" });
 });
 const nightTex = () => canvasTex("e_dl_night", 512, 512, (c, w, h) => {

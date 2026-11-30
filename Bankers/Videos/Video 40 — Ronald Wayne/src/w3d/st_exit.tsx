@@ -73,7 +73,7 @@ const shots = () => {
     // REV2 EXIT (boundary exit → cost; Timur: "don't go up to the sky again … do the transition straight away from the mailbox"): on
     // "give up any claim." one slow push down into the $1,500 check until its pale printed face (DATE 1977, the $1,500.00 box, DOLLARS,
     // the signature line) fills the frame at the window's end — E lands on a matching pale newspaper page
-    { a: t.d1500 + 24, b: t.end, pos: undrift(onCheck(0.865, 0.5, [0, 0.142, 0.046]), t.end), target: onCheck(0.865, 0.5), fov: 22.5 },
+    { a: t.d1500 + 2, b: t.end, pos: undrift(onCheck(0.865, 0.5, [0, 0.142, 0.046]), t.end), target: onCheck(0.865, 0.5), fov: 22.5 },
     // a last tiny creep on the paper through end + 8 (never still)
     { a: t.end - 2, b: t.end + 14, pos: undrift(onCheck(0.865, 0.49, [0, 0.132, 0.043]), t.end + 8), target: onCheck(0.865, 0.49), fov: 22.5 },
   ].map((sh) => ({ ...sh, pos: A(sh.pos), target: A(sh.target) }));

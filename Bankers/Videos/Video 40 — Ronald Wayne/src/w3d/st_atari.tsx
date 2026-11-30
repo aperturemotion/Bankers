@@ -42,7 +42,7 @@ const shots = () => {
     // EXIT (rev 2, Timur: "don't do that … keep the camera on the Atari interior"): no rise into the sky — on "where he met Steve Jobs"
     // the camera glides across the floor into the glowing CRT of a cabinet on test, until the screen fills the frame (C's start lands
     // on the garage TV's screen at the same size and pulls back: screen → screen)
-    { at: t.end, a: t.atari + 6, b: t.end + 8, pos: Wp(add(CRT_C, CRT_N, 0.5)), target: Wp(CRT_C), fov: 40 },
+    { at: t.end, a: t.atari - 10, b: t.end + 8, pos: Wp(add(CRT_C, CRT_N, 0.5)), target: Wp(CRT_C), fov: 40 },
   ]);
 };
 export const ST = {
