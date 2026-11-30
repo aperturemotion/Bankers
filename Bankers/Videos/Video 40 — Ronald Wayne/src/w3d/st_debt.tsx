@@ -1,0 +1,38 @@
+// @ts-nocheck
+// ★ V40 station DEBT (builder C): "In a partnership, every partner owes every debt. The Steves had little to lose." (996–1144)
+//   Back in the garage (the `start` set, c_garage mode "debt"): the bench crowded with parts cartons (INTEGRATED CIRCUITS, PC BOARDS ·
+//   QTY 50 …), an open EMPTY cash box at its front edge; on the corkboard over the bench the $15,000 parts invoice — the very slip the Byte
+//   Shop counter showed — pinned beside the partnership agreement's signature page (p_props contractTex(2): the three typed names, the
+//   neutral pen strokes): the debt and the three partners who owe it, side by side. No people.
+//   · ARRIVAL (cut at start, the boundary order → debt): order ends top-down on the $15,000 slip filling the frame; we land square-on on
+//     the SAME slip pinned on the cork, at the same size and in-frame tilt, and pull straight back.
+//   · "every partner owes every debt." — the pull-back settles on the slip and the signature page together (≈ 0.9 m).
+//   · "The Steves had little to lose." — the pull-back keeps going: over the bench (the cartons, the empty cash box), back through the
+//     garage and out of the open door — the whole bare garage framed by the door — then CRANES UP into the navy sky (the boundary debt →
+//     house: ≥ 80 % sky from ~1138; D starts in the sky and cranes down onto Wayne's house).
+import React from "react";
+import { WIN } from "./windows";
+import { GarageSet, SLIP_AT, SLIP_RZ, CORK, KEY } from "./c_garage";
+import { SLIP } from "./c_print";
+import { GARAGE_O } from "./st_start";
+import { toW, undrift } from "./c_cam";
+
+const O = GARAGE_O, Wp = toW(O);
+export const T = () => { const w = WIN().debt; return { start: w.start, end: w.end }; };
+const Scene = ({ f }) => <GarageSet mode="debt" origin={O} />;
+export const SLIP_D = 0.3;
+export const SLIP_V = 0.7;    // … aimed at this height down the slip (v from its top): AMOUNT DUE $15,000.00 sits mid-frame, clear of the captions   // the camera's distance to the slip at the match cut (the same as order's last frame)
+const shots = () => {
+  const t = T(), face = SLIP_AT[2] + 0.0004, dv = (SLIP_V - 0.5) * SLIP.h, s = [SLIP_AT[0] - dv * Math.sin(-SLIP_RZ), SLIP_AT[1] - dv * Math.cos(SLIP_RZ), SLIP_AT[2]];
+  return [
+    // the match: square-on to the pinned slip at order's distance (the idle drift it receives on the landing frame subtracted)
+    { a: t.start, b: t.start, cut: true, pos: Wp(undrift([s[0], s[1], face + SLIP_D], t.start + 1)), target: Wp([s[0], s[1], face]), fov: 40 },
+    { a: t.start + 1, b: t.start + 66, pos: Wp([0.8, 1.5, CORK.z + 0.95]), target: Wp([0.8, 1.5, CORK.z]), fov: 40 },
+    { a: t.start + 54, b: t.start + 116, pos: Wp([0.15, 1.55, 4.4]), target: Wp([-0.25, 0.75, -3.2]), fov: 44, raw: true },   // raw: kept as authored (smoothed, it rose through the door's header)
+    { a: t.start + 102, b: t.end + 6, pos: Wp([0.1, 7.2, 11.5]), target: Wp([0.0, 13.0, -6.5]), fov: 46, raw: true, zoom: false },
+    { a: t.end + 6, b: t.end + 30, pos: Wp([0.1, 7.6, 12.0]), target: Wp([0.0, 13.6, -6.5]), fov: 46 },
+  ];
+};
+const sfx = () => [];
+export const ST = { id: "debt", origin: O, from: WIN().debt.start - 8, to: WIN().debt.end + 8,
+  light: { target: [0, 0, -1], key: KEY, keyColor: "#C8DAF6", shadowBox: 6.5, keyI: 1.7, fillI: 0.35, rimI: 0.9 }, shots, Scene, sfx };
