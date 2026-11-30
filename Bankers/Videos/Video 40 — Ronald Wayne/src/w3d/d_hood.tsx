@@ -78,7 +78,7 @@ export const Hills = ({ R = 220, color = "#0F305E" }) => {
     const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); return geo;
   }, [R]);
   const mat = useMemo(() => new THREE.MeshBasicMaterial({ color, fog: false, side: THREE.DoubleSide, depthWrite: false }), [color]);
-  return <mesh geometry={g} material={mat} renderOrder={-1} userData={{ noShadow: true }} />;
+  return <mesh geometry={g} material={mat} renderOrder={1} userData={{ noShadow: true }} />;
 };
 
 // ── the LIVING ROOM behind the picture window (x −1.45 … 2.95, z 0.6 … 3.8, floor 0.19) ────────────────────────────────────────────

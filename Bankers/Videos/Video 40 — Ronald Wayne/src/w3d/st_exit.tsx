@@ -8,13 +8,15 @@
 //                     at the kerb; one slow pull back and up — the mailbox, U.S. MAIL, the street lamp's blue light — as the $800 check
 //                     slides out of the envelope onto the door (lands on "$800.").
 //   "A year later"    the $1,500 check (1977) comes out of the box over them and settles beside it, on the door (on "$1,500").
-//   "give up any claim." → end + 8   one crane UP from the mailbox into the navy sky (boundary 9: E starts high over Times Square).
+//   "give up any claim." → end   REV2: NO crane into the sky — one slow push down into the $1,500 check until its pale printed face
+//                     fills the frame at the window's end (boundary exit → cost: E lands on a matching pale newspaper page).
 import React from "react";
 import { Sky, ease } from "./kit";
 import { WIN, wAt } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
 import { HouseSet, HOUSE_O, PAGE_AT, DOOR_AT, MAIL, MBX } from "./d_house";
 import { HOUSE_LIGHT } from "./st_house";
+import { CHECK } from "./p_props";
 
 const A = (p) => [p[0] + HOUSE_O[0], p[1] + HOUSE_O[1], p[2] + HOUSE_O[2]];
 const W0 = () => WIN().exit;
@@ -41,6 +43,13 @@ const onEnv = (u, v, off = [0, 0, 0]) => {
   const e = DOOR_AT(MAIL.env), x = (u - 0.5) * 0.165 + off[0], z = (v - 0.5) * 0.092 + off[2], c = Math.cos(ENV_RY), s = Math.sin(ENV_RY);
   return [e[0] + 0.006 + x * c + z * s, e[1] + 0.0024 + off[1], e[2] - x * s + z * c];
 };
+// the $1,500 check at rest on the door (Mail: centre DOOR_AT(MAIL.c1500[1]) − 4 mm in x, turned −0.025): a point on its face (u, v from the
+// top-left of its printing; the top of the print is toward the hinge), off = a camera offset in the check's own frame
+const C15_RY = -0.025;
+const onCheck = (u, v, off = [0, 0, 0]) => {
+  const e = DOOR_AT(MAIL.c1500[1]), x = (u - 0.5) * CHECK.w + off[0], z = (v - 0.5) * CHECK.h + off[2], c = Math.cos(C15_RY), s = Math.sin(C15_RY);
+  return [e[0] - 0.004 + x * c + z * s, e[1] + 0.0006 + off[1], e[2] - x * s + z * c];
+};
 const CLOSE = [0, 0.235, 0.11];
 // ★ kit.makeCam adds a slow idle drift (±6 cm) to every pose — at 0.26 m off the paper that turned the typed lines 10–15°. A close-up
 //   pose subtracts the drift the camera will have at the frame it is meant to be exact on (CLAUDE.md: "undrift … the kit's clock")
@@ -58,13 +67,15 @@ const shots = () => {
     { a: t.cut, b: t.cut, cut: true, pos: undrift(onEnv(0.59, 0.6, CLOSE), t.cut + 1), target: onEnv(0.59, 0.6), fov: 34 },
     // one slow pull back and up: the envelope, the open door, the mailbox; the $800 check slides out on "$800."
     { a: t.cut, b: t.d800 + 34, pos: undrift([mid[0] + 0.04, mid[1] + 0.33, mid[2] + 0.55], t.d800 + 30), target: [mid[0], mid[1] + 0.005, mid[2] - 0.01], fov: 32 },
-    // a gentle drift on across the door as the $1,500 check settles beside it
-    { a: t.d800 + 20, b: t.d1500 + 4, pos: undrift([mid[0] + 0.1, mid[1] + 0.46, mid[2] + 0.74], t.d1500 + 10), target: [mid[0], mid[1] + 0.005, mid[2] + 0.0], fov: 32 },
-    // the exit (boundary 9): one continuous move OUT and UP — first a slow pull back and rise off the door (the two checks shrink into
-    // the mailbox, the house and the street lamp's light around it), then the crane rises on and tilts up into the navy sky, turned a
-    // little left so the palms stay out of the frame (≥ 80 % sky — haze below — for the last frames; E starts high over Times Square)
-    { a: t.d1500 + 6, b: t.give + 9, pos: [MBX.x + 0.35, 2.05, MBX.z + 3.5], target: [MBX.x - 0.1, 1.45, MBX.z - 1.2], fov: 42, raw: true },   // raw: kept as authored (smoothCam pre-moved the far sky aim and jolted the rise)
-    { a: t.give - 3, b: t.end + 7, pos: [MBX.x + 0.75, 6.5, MBX.z + 5.1], target: [MBX.x + 0.75 - 5.0, 6.5 + 5.85, MBX.z + 5.1 - 18.4], fov: 54, raw: true },
+    // a gentle widening drift as the $1,500 check settles beyond it: the open door with both checks, the mailbox, the detailed shrubs in
+    // their mulch bed either side of the post, the sidewalk and the lawn behind (REV2 "the bush … more detailed on second 47")
+    { a: t.d800 + 20, b: t.d1500 + 30, pos: [mid[0] + 0.1, mid[1] + 0.7, mid[2] + 1.22], target: [mid[0] - 0.01, mid[1] - 0.1, mid[2] - 0.14], fov: 38 },
+    // REV2 EXIT (boundary exit → cost; Timur: "don't go up to the sky again … do the transition straight away from the mailbox"): on
+    // "give up any claim." one slow push down into the $1,500 check until its pale printed face (DATE 1977, the $1,500.00 box, DOLLARS,
+    // the signature line) fills the frame at the window's end — E lands on a matching pale newspaper page
+    { a: t.d1500 + 24, b: t.end, pos: undrift(onCheck(0.865, 0.5, [0, 0.142, 0.046]), t.end), target: onCheck(0.865, 0.5), fov: 22.5 },
+    // a last tiny creep on the paper through end + 8 (never still)
+    { a: t.end - 2, b: t.end + 14, pos: undrift(onCheck(0.865, 0.49, [0, 0.132, 0.043]), t.end + 8), target: onCheck(0.865, 0.49), fov: 22.5 },
   ].map((sh) => ({ ...sh, pos: A(sh.pos), target: A(sh.target) }));
 };
 const Scene = ({ f }) => {

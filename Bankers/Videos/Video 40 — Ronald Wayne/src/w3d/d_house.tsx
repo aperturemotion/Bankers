@@ -19,6 +19,7 @@ import { CurbMailbox, MB2, DOOR_LEN } from "./d_mailbox";
 import { ShadeLayer, keyDir } from "./d_fakeshade";
 import { Check, CHECK } from "./p_props";
 import { bush, buildHood, Hills, LivingRoom } from "./d_hood";
+import { shrub, shrubMats } from "./d_shrub";
 
 export const HOUSE_O = [1500, 0, 0];
 export const HOUSE_KEY = [-10, 13, 9];
@@ -212,9 +213,18 @@ const buildHouse = (m) => {
   m.box("lawn", [0, -0.05, P.street[1] + 25], [120, 0.1, 50], "#E8F0EC", { metric: true });
   // the shrubs along the foundation (junipers, a pittosporum by the door), a small ornamental tree on the lawn
   // the shrubs along the foundation and by the drive (dense foliage bushes: REV1 "the bush on the left")
-  [[-8.6, 4.55, 0.55, 0.5], [-7.4, 4.5, 0.5, 0.45], [-6.0, 4.55, 0.55, 0.5], [-4.8, 4.5, 0.45, 0.42], [-3.95, 4.6, 0.4, 0.5], [2.85, 4.55, 0.42, 0.55], [g1 + 0.45, 4.35, 0.55, 0.6], [g1 + 0.5, 2.7, 0.5, 0.55], [P.x0 - 0.55, 1.5, 0.6, 0.6]].forEach(([x, z, r, h], i) => bush(m, x, z, r, h, r * 0.85, 300 + i * 7));
+  [[-8.6, 4.55, 0.55, 0.5], [-7.4, 4.5, 0.5, 0.45], [-6.0, 4.55, 0.55, 0.5], [-4.8, 4.5, 0.45, 0.42], [-3.95, 4.6, 0.4, 0.5], [2.85, 4.55, 0.42, 0.55], [P.x0 - 0.55, 1.5, 0.6, 0.6]].forEach(([x, z, r, h], i) => bush(m, x, z, r, h, r * 0.85, 300 + i * 7));
   m.cyl("wood", [-7.2, 1.0, 7.2], 0.07, 2.0, "#4A3A2E", { seg: 8 });
   bush(m, -7.2, 7.2, 1.3, 0.9, 1.2, 391, 1.7, ["#2A4A46", "#325450", "#264240", "#2E5046"]);
+};
+// ── REV2 (Timur: "make the bush a bit more detailed on second 47"): the DETAILED shrubs seen round the mailbox and the garage corner —
+//    real branching, dense leaf sprays in varied greens, dead twigs, a mulch bed at the foot (d_shrub.tsx)
+export const SHRUBS = [[P.garage[1] + 0.45, 4.35, 0.58, 0.72, 11], [P.garage[1] + 0.5, 2.7, 0.52, 0.66, 23], [10.36, 10.02, 0.33, 0.62, 37], [11.34, 9.99, 0.29, 0.52, 41]];
+const buildShrubs = (m) => {
+  SHRUBS.forEach(([x, z, r, h, seed], i) => shrub(m, x, z, r, h, seed, { mulch: i < 2, rz: i < 2 ? r * 0.9 : Math.min(0.36, r * 0.9) }));
+  // the mailbox's planting bed in the parkway: one elliptical ring of bark mulch round the post (its top 22 mm up)
+  m.add("mulch", new THREE.CylinderGeometry(1, 1, 0.022, 36), new THREE.Matrix4().compose(new THREE.Vector3(MBX.x, 0.011, MBX.z - 0.06), new THREE.Quaternion(), new THREE.Vector3(1.0, 1, 0.4)), "#FFFFFF");
+  for (let k = 0; k < 40; k++) { const a = rnd(k + 70) * Math.PI * 2, r = 0.2 + rnd(k + 71) * 0.72; m.box("mulch", [MBX.x + Math.cos(a) * r, 0.026, MBX.z - 0.06 + Math.sin(a) * r * 0.38], [0.03 + rnd(k + 72) * 0.03, 0.008, 0.014], "#D8C8B8", { r: [0, rnd(k + 73) * 3, 0.15] }); }
 };
 // ── the ROOF (one long gable over house, carport and garage): shingle slopes, ridge cap, fascia, soffits, gable-end stucco ─────────
 const buildRoof = (m) => {
@@ -398,6 +408,8 @@ const buildShade = (s) => {
   s.floor("rect", [(BENCH.x0 + BENCH.x1) / 2 - 0.1, 0.103, (BENCH.z0 + BENCH.z1) / 2], BENCH.x1 - BENCH.x0 + 0.2, 0.8, 0, 0.5);
   s.floor("blob", [P.garage[0] + 0.55, 0.103, P.gBack + 0.4], 0.8, 0.8, 0, 0.55);
   s.edge([(P.garage[0] + P.garage[1]) / 2, 0.103, P.gBack + 0.005], [1, 0, 0], [0, 0, 1], P.garage[1] - P.garage[0] - 0.4, 0.5, 0.35);
+  // REV2: the detailed shrubs' feet (a soft dark pool under each crown, offset away from the key)
+  SHRUBS.forEach(([x, z, r]) => s.floor("blob", [x + kx * 0.12, 0.03, z + kz * 0.12], r * 2.3, r * 2.1, 0, 0.62));
   // the mailbox post, the street lamp's base
   s.floor("blob", [MBX.x + kx * 0.15, 0.005, MBX.z - 0.04 + kz * 0.15], 0.45, 0.4, 0, 0.55);
   s.floor("blob", [12.6, 0.005, 10.35], 0.5, 0.5, 0, 0.5);
@@ -413,9 +425,11 @@ const Pool = ({ p, w, d, o = 0.16, color = "#FFB46A" }) => (
 /** the whole set. mail = { door 0..1, c800 0..1, c1500 0..1 } (exit), reelSpin for the machine's reels (static here: it's dead) */
 export const HouseSet = ({ f, mail = { door: 0, c800: 0, c1500: 0 } }) => {
   const set = useMemo(() => { const m = new Mesher(); buildHouse(m); buildRoof(m); buildHood(m); return m.build(houseMats()); }, []);
+  const shrubs = useMemo(() => { const m = new Mesher(); buildShrubs(m); return m.build(shrubMats()); }, []);
   return (
     <group>
       <primitive object={set} />
+      <primitive object={shrubs} />
       <Hills />
       <LivingRoom />
       {/* the sedan backed under the carport nose-first: its tail (badges, lamps, bumper) faces the street */}
