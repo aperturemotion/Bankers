@@ -14,6 +14,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { delayRender, continueRender } from "remotion";
+import { FONTS_READY } from "../bnx/fonts";
 import { aud } from "../bnx/aud";
 import { canvasTex, rnd, clamp01, Glow, Sky } from "./kit";
 import { billEdgeTex } from "./money";
@@ -82,8 +83,11 @@ const drawFace = (img) => {
 if (faceCanvas) {
   const img = new Image();
   const hd = delayRender("img bill100");
-  img.onload = () => { drawFace(img); FACE.ready = true; if (FACE.tex) { FACE.tex.image = faceCanvas; FACE.tex.needsUpdate = true; } continueRender(hd); };
-  img.onerror = () => { drawFace(img); FACE.ready = true; continueRender(hd); };
+  // ★ V40 rev 3d: the strap's "$10,000" is Anton — draw only once the bill AND the house fonts are loaded (a tab that drew it early kept
+  //   the fallback font, and the straps flickered between tabs' frames)
+  const done = () => FONTS_READY.then(() => { drawFace(img); FACE.ready = true; if (FACE.tex) { FACE.tex.image = faceCanvas; FACE.tex.needsUpdate = true; } continueRender(hd); });
+  img.onload = done;
+  img.onerror = done;
   img.src = aud("bill100.png");
 }
 export const faceTex = () => {

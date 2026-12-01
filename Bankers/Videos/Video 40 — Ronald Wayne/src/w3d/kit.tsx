@@ -19,6 +19,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import * as THREE from "three";
+import { FONTS_READY } from "../bnx/fonts";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 export const W = 1080, H = 1920;
@@ -238,17 +239,59 @@ export const phys = (color, extra = {}) => new THREE.MeshPhysicalMaterial({ colo
 // ── canvas textures (print, signage) — drawn once per key, after the page fonts are loaded ─────────────────────────────────
 const texCache = new Map();
 let fontsReady = false;
+let fontsSeen = 0;
+// ★ V40 rev 3d — THE TEXT-ON-CANVAS GUARD (the sweep for font-race flicker). Every fillText/strokeText on any canvas in the film is
+//   checked: text in a house face (Anton, Figtree, …) drawn before FONTS_READY (all house faces loaded) logs "TEXEARLY <font> <text>" as a browser
+//   error, unless it is canvasTex's provisional pass (redrawn once the fonts are in). scratchpad/texcheck.mjs renders a still of every
+//   scene in a fresh tab and refuses on any TEXEARLY. Canary: inputProps.texcanary draws one early Anton line on purpose.
+let provisional = 0;
+const HOUSE = /Anton|Figtree|Archivo|JetBrains|Instrument/i;
+if (typeof window !== "undefined" && window.CanvasRenderingContext2D && !window.__texGuard) {
+  window.__texGuard = true;
+  const P = window.CanvasRenderingContext2D.prototype;
+  for (const m of ["fillText", "strokeText"]) {
+    const orig = P[m];
+    P[m] = function (text, ...rest) {
+      try {
+        // keyed on FONTS_READY, not document.fonts.check(): before Remotion's loader registers a face, check() answers TRUE for any family
+        if (!provisional && !fontsReady && HOUSE.test(this.font)) {
+          console.error(`TEXEARLY ${this.font} "${String(text).slice(0, 40)}" (${this.canvas.width}x${this.canvas.height})`);
+        }
+      } catch (e) {}
+      return orig.call(this, text, ...rest);
+    };
+  }
+  try {
+    if (getInputProps()?.texcanary) { const c = document.createElement("canvas"); c.width = 64; c.height = 32; const x = c.getContext("2d"); x.font = "400 20px Anton"; x.fillText("CANARY", 2, 20); }
+  } catch (e) {}
+}
 if (typeof document !== "undefined") {
   const h = delayRender("w3d fonts");
-  document.fonts.ready.then(() => { fontsReady = true; continueRender(h); });
+  FONTS_READY.then(() => { fontsReady = true; continueRender(h); }, () => { fontsReady = true; continueRender(h); });
 }
-/** canvasTex(key, w, h, draw(ctx, w, h)) → a THREE.CanvasTexture (sRGB, anisotropic), cached by key */
+/** run draw(ctx) now, and if the house faces are not loaded yet draw it AGAIN once they are (holding the frame until then).
+ *  ★ V40 rev 3d: canvas print drawn before Anton/Figtree loaded kept the fallback font in that render tab only, so tabs disagreed and the
+ *  $10,000 straps flickered frame to frame. Every canvas that prints text goes through here. */
+export const fontSafeDraw = (key, canvas, draw, onRedraw) => {
+  const ctx = canvas.getContext("2d");
+  if (fontsReady) { draw(ctx, canvas.width, canvas.height); return; }
+  provisional++; try { draw(ctx, canvas.width, canvas.height); } finally { provisional--; }
+  const h = delayRender("font redraw " + key);
+  FONTS_READY.then(() => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+    draw(ctx, canvas.width, canvas.height); fontsSeen++;
+    onRedraw && onRedraw();
+    continueRender(h);
+  });
+};
+/** canvasTex(key, w, h, draw(ctx, w, h)) → a THREE.CanvasTexture (sRGB, anisotropic), cached by key; always drawn with the loaded fonts */
 export const canvasTex = (key, w, h, draw) => {
   if (texCache.has(key)) return texCache.get(key);
   const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const ctx = c.getContext("2d");
-  draw(ctx, w, h);
-  const t = new THREE.CanvasTexture(c);
+  let t = null;
+  fontSafeDraw(key, c, draw, () => { if (t) t.needsUpdate = true; });
+  t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
   texCache.set(key, t);
   return t;

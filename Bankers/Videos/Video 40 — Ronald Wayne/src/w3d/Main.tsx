@@ -7,8 +7,9 @@
 //     Scene: ({ f }) => <R3F group content in the station's LOCAL coords>,
 //     Overlay: ({ f, P }) => <HTML; P(localPoint) → screen {x,y} through the live camera>,
 //     sfx: () => [cueAt(...)] }
-import React from "react";
-import { AbsoluteFill, Audio, Sequence, useCurrentFrame } from "remotion";
+import React, { useEffect, useState } from "react";
+import { AbsoluteFill, Audio, Sequence, useCurrentFrame, delayRender, continueRender } from "remotion";
+import { FONTS_READY } from "../bnx/fonts";
 import { aud } from "../bnx/aud";
 import { World3D, makeCam, smoothCam, projectWith, HouseLights, ease } from "./kit";
 import { Karaoke } from "./karaoke";
@@ -100,7 +101,18 @@ const AudioLayers = () => (
     <SfxLayer cues={SFX} total={TOTAL} />
   </>
 );
-export const RonaldWayne = ({ solo }) => {
+// ★ V40 rev 3d: THE WORLD MOUNTS ONLY AFTER THE HOUSE FONTS HAVE LOADED. Every canvas print (straps, bands, signs, paper) is drawn when its
+//   component first mounts; drawn before Anton/Figtree arrived it kept the fallback face in that render tab only, so frames from different
+//   tabs disagreed and the $10,000 straps flickered (Timur, 2026-12-01). The frame is held (delayRender) until the fonts are in.
+export const RonaldWayne = (props) => {
+  const [ok, setOk] = useState(false);
+  const [hold] = useState(() => delayRender("world waits for fonts"));
+  useEffect(() => { let live = true; FONTS_READY.then(() => live && setOk(true), () => live && setOk(true)); return () => { live = false; }; }, []);
+  useEffect(() => { if (ok) continueRender(hold); }, [ok, hold]);
+  if (!ok && props.solo !== "audio") return <AbsoluteFill style={{ background: "#001C3C" }} />;
+  return <RonaldWayneWorld {...props} />;
+};
+const RonaldWayneWorld = ({ solo }) => {
   const f = useCurrentFrame();
   if (solo === "audio") return <AbsoluteFill style={{ background: "#001C3C" }}><AudioLayers /></AbsoluteFill>;   // the render's audio pass (no WebGL)
   const k = CAM(f);

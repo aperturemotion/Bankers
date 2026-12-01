@@ -25,7 +25,9 @@ the other accounts (100bps, offcamcelebs and more).
     pop or a one-frame flash in the file;
   - compare the MP4 with FRESH stills of the same frames, grabbed by frame NUMBER (`mp4check.mjs`, 48-px tiles): anything the render drew
     differently, across the whole film;
-  - check the specs, the audio (no clipping) and the post-voice tail.
+  - check the specs, the audio (no clipping) and the post-voice tail;
+  - ★ (2026-12-01) the font-race sweeps: `texcheck.mjs` before the render and `tabflicker.py` on the decoded MP4 (3-D World section,
+    "CANVAS PRINT IS DRAWN ONLY AFTER THE FONTS HAVE LOADED"); every flag on a static surface is looked at in consecutive full frames.
   A master that fails is renamed `…_v1_<fault>.mp4` (never deleted), fixed, and rendered again; it is never handed back with a glitch.
 - **★★★★ FROM VIDEO 38 (2026-11-25) THE CURRENT STYLE IS "THE BANKERS 3-D WORLD" (section below, Timur's 8 reference reels).** Where it
   conflicts with the older rules here, STYLE.md or the visual vocabulary (3-D worlds, cutaways, x-ray shells, machinery, real photos as proof,
@@ -270,6 +272,24 @@ induction loop. All 720×1280 at 30 fps, 63–98 s, −14.1 LUFS.
   eye-catching" (houses, shop interiors, machines, cars, tubs, paper); and a detail fix applies to EVERY scene where that object
   appears again ("if the visuals come up again in the video … do them also the same exact"). Money is the real US note
   (`public/bill1.jpg`, the public-domain $1 scan) on every bill in the film.
+- **★★★ CANVAS PRINT IS DRAWN ONLY AFTER THE FONTS HAVE LOADED — NO FONT-RACE FLICKER (Timur, 2026-12-01, V40: "in the very beginning,
+  for the cash stacks, the yellow thing on them is glitching … at the very end as well … avoid this glitching for all future videos. Do
+  sweeps that avoid this").** The $10,000 straps' print was drawn on a canvas when the $100 scan loaded, before Anton/Figtree had: each
+  render TAB won or lost that race on its own, so frames from different tabs swapped between the Anton print and a fallback face and the
+  straps flickered (hook 3–10 s, the scale 70–77 s). Every popscan "BLIP" on that static strap had been waved off as motion. The engine now
+  (V40 kit, clone it):
+  - `src/bnx/fonts.ts` exports `FONTS_READY` (every house face's `waitUntilDone()`); ⚠ `document.fonts.ready` / `document.fonts.check()`
+    are NOT enough — before Remotion's loader registers a face, `check()` answers true for any family;
+  - Main mounts the world only after `FONTS_READY` (held by delayRender), so every component's canvas is drawn with the real faces;
+  - `canvasTex` goes through `fontSafeDraw` (drawn again and re-uploaded once the fonts are in, holding the frame); any module-level
+    canvas (like a_tower's strap) waits on `FONTS_READY` itself;
+  - **the guard:** kit wraps every canvas `fillText`/`strokeText`; text in a house face drawn before `FONTS_READY` logs `TEXEARLY`.
+  - **The sweeps, before every render and on every MP4:** `node scratchpad/texcheck.mjs` (a still of every scene in a fresh tab; refuses on
+    any TEXEARLY; its canary must be reported) — proven: it refuses the old strap code at 150 and 2160 and passes the fix on 20 scenes;
+    and `python3 scratchpad/tabflicker.py <frames dir>` on the decoded MP4 (a tile that differs from both neighbours even after a ±40 px
+    motion search, while the neighbours agree; cheap A-B-A test + motion-compensated confirm; canaries: a swap caught, a sliding repeating
+    pattern not). It catches the big cases; a small strap under a swinging camera can hide from it, which is why texcheck checks the cause.
+    A BLIP or FLICKER on a surface that is not itself moving is never waved off as motion: look at it in consecutive full-size frames.
 - **Tags pinned to a station must leave BEFORE the camera flies off it** (V38: the balance's tags and RIGGED? hung over an empty floor,
   leader lines to nothing, for ~10 f). Key a tag's `out` to the next station's flight start, not to the word's end.
 
