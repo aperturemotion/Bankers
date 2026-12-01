@@ -9,6 +9,7 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTex, rnd } from "./kit";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { SPUR } from "./a_tree";
 
 export const LOGO = { sx: 0.042, sy: 0.047, sz: 0.039, bite: { c: [0.0575, 0.004, 0.0], r: 0.0305 }, top: 0.04, bottom: -0.045 };
 // (rev 3, Timur: "change the apple color from red to like the original Apple logo's color" → then "not … the rainbow … use like more of the
@@ -68,6 +69,21 @@ const fleshMat = () => new THREE.MeshPhysicalMaterial({ color: "#FFF4DE", vertex
 // the stem: a thin woody stalk rising from the stem dip (it stays with the apple when it tears)
 const STEM_DIP = 0.012;
 const stemGeo = () => { const L = LOGO.top + 0.004 - (LOGO.top - STEM_DIP); const cv = new THREE.CatmullRomCurve3([new THREE.Vector3(0, LOGO.top - STEM_DIP - 0.003, 0), new THREE.Vector3(0.001, LOGO.top - STEM_DIP + L * 0.5, 0.0005), new THREE.Vector3(-0.0015, LOGO.top + 0.006, 0)]); return new THREE.TubeGeometry(cv, 12, 0.0017, 6, false); };
+// (rev 4, Timur 2026-12-01: "actually hanging from the tree and actually connected to it") while the apple hangs, its stem is a flexible stalk
+// from the stem dip to the tree's spur tip (SPUR.j, world): as the apple trembles about its centre the stalk bends, its top stays in the
+// spur's bourse knob. It is "hanging" only when <Tree> says so (before the tear) AND the apple sits where the spur expects it.
+const _q = new THREE.Quaternion(), _p = new THREE.Vector3();
+const hangStem = (position, quaternion) => {
+  if (!SPUR.hold || !SPUR.hang || !quaternion) return null;
+  const top = [position[0], position[1] + 0.004 + LOGO.top, position[2]];
+  if (Math.hypot(top[0] - SPUR.hang[0], top[1] - SPUR.hang[1], top[2] - SPUR.hang[2]) > 0.002) return null;
+  _q.copy(quaternion).invert();
+  const J = _p.set(SPUR.j[0] - position[0], SPUR.j[1] - position[1], SPUR.j[2] - position[2]).applyQuaternion(_q).clone();   // the joint, apple-local
+  const b0 = new THREE.Vector3(0, LOGO.top - STEM_DIP - 0.003, 0), b1 = new THREE.Vector3(0.0005, LOGO.top - STEM_DIP + 0.006, 0.0003);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(_q);   // world-up in apple space: the stalk enters the knob vertically
+  const m = J.clone().addScaledVector(up, -0.007);
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([b0, b1, b1.clone().lerp(m, 0.5), m, J.clone().addScaledVector(up, 0.002)]), 16, 0.0017, 6, false);
+};
 // the leaf: an almond with a bevelled thickness and a midrib crease, tilted up and to the right, floating just above the stem dip
 let LF = null;
 const leafGeo = () => LF ??= (() => {
@@ -84,13 +100,15 @@ export const logoAppleMat = () => new THREE.MeshPhysicalMaterial({ map: skinTex(
 const leafMat = () => new THREE.MeshPhysicalMaterial({ map: skinTex(), color: "#FFFFFF", roughness: 0.18, metalness: 0.85, clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.35, emissive: new THREE.Color("#C8D6EA"), emissiveIntensity: 0.1, side: THREE.DoubleSide });
 /** <LogoApple mat /> — the body and its floating leaf, origin at the body's centre */
 export const LogoApple = ({ mat, position = [0, 0, 0], quaternion, rotation }) => {
-  const lm = useMemo(leafMat, []), fm = useMemo(fleshMat, []), sm = useMemo(() => new THREE.MeshStandardMaterial({ color: "#4A3420", roughness: 0.85 }), []), sg = useMemo(stemGeo, []);
+  const lm = useMemo(leafMat, []), fm = useMemo(fleshMat, []), sm = useMemo(() => new THREE.MeshStandardMaterial({ color: "#4A3420", roughness: 0.85 }), []), sg0 = useMemo(stemGeo, []);
+  const hs = hangStem(position, quaternion), sg = hs ?? sg0;
+  React.useEffect(() => () => { if (hs) hs.dispose(); }, [hs]);
   logoAppleGeo();
   return (
     <group position={position} {...(quaternion ? { quaternion } : { rotation: rotation ?? [0, 0, 0] })}>
       <mesh geometry={logoAppleGeo()} material={mat} castShadow />
       <mesh geometry={logoFleshGeo()} material={fm} castShadow />
-      <mesh geometry={sg} material={sm} />
+      <mesh geometry={sg} material={sm} castShadow />
       <mesh geometry={leafGeo()} material={lm} position={[LEAF_AT.p[0], LOGO.top + 0.0085, 0]} rotation={[LEAF_AT.rx, 0, LEAF_AT.rz]} castShadow />
     </group>
   );

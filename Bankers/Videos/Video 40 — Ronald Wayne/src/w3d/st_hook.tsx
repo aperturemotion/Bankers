@@ -64,12 +64,12 @@ const pchip = (K, s0, s1) => {
 let PLAN = null;
 const plan = () => {
   if (PLAN) return PLAN;
-  const t = T(), r0 = R0(), y0 = HANG[1] - 0.004 - LOGO.top;
+  const t = T(), r0 = R0(), H0 = swayPt(HANG, t.ten), y0 = H0[1] - 0.004 - LOGO.top;   // rev 3b: the fall starts where the SWAYED apple hangs at the tear (it jumped ~6 mm sideways at 58)
   // the vertical schedule: contacts and their arcs
   const ys = [], contacts = [];
   // (rev 3) the first contact is the reader's crown: place him so the top of his head is under the apple, and find the frame it lands
   let tc = t.ten + 20, crown = null;
-  for (let it = 0; it < 3; it++) { placeReader([HANG[0], HANG[2]], tc); crown = crownAt(tc); tc = t.ten + Math.sqrt((2 * (y0 - crown.y - r0)) / G); }
+  for (let it = 0; it < 3; it++) { placeReader([H0[0], H0[2]], tc); crown = crownAt(tc); tc = t.ten + Math.sqrt((2 * (y0 - crown.y - r0)) / G); }
   RD.hit = tc; RD.crown = crown;
   const y1 = crown.y + r0, Tf = Math.sqrt((2 * (y0 - y1)) / G);
   ys.push({ a: t.ten, T: Tf, y0, v0: 0 }); let tt = t.ten + Tf, yc = y1; contacts.push(tt);
@@ -78,8 +78,8 @@ const plan = () => {
   const rollA = tt, rollB = t.d800 - 18;                   // it rolls to the edge and leaves it at 248 (in the crate at ~263, before "$800.")
   const stepTop = yc, floorC = CRATE.floorTop + r0, Tc = Math.sqrt((2 * (stepTop - floorC)) / G);
   // the horizontal curves (x along the staircase, z toward the steps' front edge)
-  const xs = [[t.ten, HANG[0]], [contacts[0], crown.x], ...contacts.slice(1, 5).map((c, k) => [c, stepX(k)]), [contacts[7], stepX(LAST) + 0.05], [rollB, stepX(LAST) + 0.12]];
-  const zs = [[t.ten, HANG[2]], [contacts[0], crown.z], [contacts[4], 0.06], [rollA, 0.1], [rollB - 26, 0.16], [rollB, EDGE_Z + 0.004]];
+  const xs = [[t.ten, H0[0]], [contacts[0], crown.x], ...contacts.slice(1, 5).map((c, k) => [c, stepX(k)]), [contacts[7], stepX(LAST) + 0.05], [rollB, stepX(LAST) + 0.12]];
+  const zs = [[t.ten, H0[2]], [contacts[0], crown.z], [contacts[4], 0.06], [rollA, 0.1], [rollB - 26, 0.16], [rollB, EDGE_Z + 0.004]];
   const fx = pchip(xs, 0, 0.0012), fz = pchip(zs, 0, 0.0085);
   PLAN = { ys, contacts, rollA, rollB, stepTop, floorC, Tc, fx, fz, landT: rollB + Tc };
   // the spin, integrated once frame by frame (quaternions), its rate changing only at contacts
