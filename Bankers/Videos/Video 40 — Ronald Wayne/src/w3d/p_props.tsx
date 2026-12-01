@@ -125,10 +125,15 @@ export const checkTex = (which) => canvasTex(`v40_check_${which}`, 2048, 943, (c
   ? { amount: "1,500.00", words: "Fifteen hundred and 00/100 ------------", payee: "Ronald G. Wayne", year: "1977", tint: "#DCE6F2" }
   : { amount: "800.00", words: "Eight hundred and 00/100 ----------------", payee: "Ronald G. Wayne", year: "1976" }));
 /** <Check which="800" | "1500" /> — a check lying flat (+y up), centred; 0.2 mm paper box, casts/receives shadow */
-export const Check = ({ which = "800", position = [0, 0, 0], rotation = [0, 0, 0], scale = 1 }) => {
-  const mats = useMemo(() => { const top = new THREE.MeshStandardMaterial({ map: checkTex(which), roughness: 0.8, metalness: 0 }); const e = std("#DCE3DA", 0.9, 0); return [e, e, top, e, e, e]; }, [which]);
+export const Check = ({ which = "800", position = [0, 0, 0], rotation = [0, 0, 0], scale = 1, fade = undefined }) => {
+  // fade (optional, 0..1): a smooth opacity dissolve; its shadow dissolves with it through alpha-hashed shadow materials (render v1: the $1,500 check appeared
+  // in mid-air over the mailbox door in one frame, 1386 → 1387)
+  const h = fade !== undefined;
+  const mats = useMemo(() => { const top = new THREE.MeshStandardMaterial({ map: checkTex(which), roughness: 0.8, metalness: 0, transparent: h }); const e = std("#DCE3DA", 0.9, 0); if (h) e.transparent = true; return [e, e, top, e, e, e]; }, [which]);
+  const sh = useMemo(() => h ? { d: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaHash: true }), x: new THREE.MeshDistanceMaterial({ alphaHash: true }) } : null, []);
+  if (h) { const o = Math.max(0, Math.min(1, fade)); for (const m of mats) m.opacity = o; sh.d.opacity = o; sh.x.opacity = o; }
   const geo = useMemo(() => new THREE.BoxGeometry(CHECK.w, 0.0003, CHECK.h), []);
-  return <mesh geometry={geo} material={mats} position={position} rotation={rotation} scale={scale} castShadow receiveShadow />;
+  return <mesh geometry={geo} material={mats} position={position} rotation={rotation} scale={scale} castShadow receiveShadow {...(sh ? { customDepthMaterial: sh.d, customDistanceMaterial: sh.x } : {})} />;
 };
 
 // ── the dealer's PRICE TAG ($500 — sale, line): a manila string tag, its hole reinforced, "$500" in marker ──────────────────────────────

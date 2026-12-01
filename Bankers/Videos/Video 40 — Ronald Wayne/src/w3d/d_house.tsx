@@ -389,7 +389,7 @@ export const Mail = ({ c800 = 0, c1500 = 0 }) => {
     <group>
       <mesh position={[0.006, envY, MAIL.env]} rotation-y={0.035} material={env}><boxGeometry args={[ENV.w, ET, ENV.h]} /></mesh>
       <Check which="800" position={[0.004, rest, MAIL.c800[1]]} rotation={[0, 0.02, 0]} />
-      {c1500 > 0 && <Check which="1500" position={[-0.004, rest + 0.11 * drop, MAIL.c1500[1] + 0.02 * drop]} rotation={[0.25 * drop * Math.sin(e * 9), -0.025 + 0.2 * drop, 0.12 * drop]} />}
+      {c1500 > 0 && <Check which="1500" fade={Math.min(1, e / 0.5) ** 2 * (3 - 2 * Math.min(1, e / 0.5))} position={[-0.004, rest + 0.11 * drop, MAIL.c1500[1] + 0.02 * drop]} rotation={[0.25 * drop * Math.sin(e * 9), -0.025 + 0.2 * drop, 0.12 * drop]} />}
     </group>
   );
 };

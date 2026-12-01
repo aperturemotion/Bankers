@@ -82,7 +82,7 @@ const buildShop = (m) => {
   for (const s of [-1, 1]) m.box("panel", [s * (C.x1 - 0.015), (TOP - 0.03) / 2, cz], [0.03, TOP - 0.03, C.z1 - C.z0 - 0.02], "#FFFFFF", { metric: true });
   m.box("lam", [cx, TOP - 0.015, cz], [C.x1 - C.x0 + 0.06, 0.03, C.z1 - C.z0 + 0.04], "#FFFFFF", { metric: true });
   m.box("paint", [cx, TOP - 0.015, C.z1 + 0.024], [C.x1 - C.x0 + 0.064, 0.034, 0.012], "#2A2018");   // the dark edge band
-  m.box("paint", [cx, 0.5, C.z0 + 0.02], [C.x1 - C.x0 - 0.04, 0.9, 0.02], "#3A2E24");               // the clerk side (open shelves)
+  m.box("paint", [cx, 0.49, C.z0 + 0.02], [C.x1 - C.x0 - 0.04, 0.88, 0.02], "#3A2E24");             // the clerk side (open shelves) — its top 2 cm under the laminate's top (render v1: it sat AT the counter top and z-fought behind the manual, 824–833)
   // the cash register at the counter's left end (a 70s mechanical register: body, key bank, the drawer, the readout window)
   m.box("paint", [-0.92, TOP + 0.09, -0.62], [0.36, 0.18, 0.4], "#4A5466");
   m.box("paint", [-0.92, TOP + 0.24, -0.72], [0.3, 0.14, 0.18], "#4A5466", { r: [-0.35, 0, 0] });
@@ -124,8 +124,9 @@ const Merged = ({ build }) => {
   return grp ? <primitive object={grp} /> : null;
 };
 // a flat printed sheet lying on the counter (+y up; the print's top toward −z)
-const Sheet = ({ tex, w, d, position, ry = 0, edge = "#E6E0D0", rough = 0.82 }) => {
-  const mats = useMemo(() => { const t = new THREE.MeshStandardMaterial({ map: tex, roughness: rough }); const e = new THREE.MeshStandardMaterial({ color: edge, roughness: 0.9 }); return [e, e, t, e, e, e]; }, [tex]);
+const Sheet = ({ tex, w, d, position, ry = 0, edge = "#E6E0D0", rough = 0.82, fade = undefined }) => {
+  const mats = useMemo(() => { const h = fade !== undefined; const t = new THREE.MeshStandardMaterial({ map: tex, roughness: rough, transparent: h }); const e = new THREE.MeshStandardMaterial({ color: edge, roughness: 0.9, transparent: h }); return [e, e, t, e, e, e]; }, [tex]);
+  if (fade !== undefined) for (const m of mats) m.opacity = Math.max(0, Math.min(1, fade));   // a smooth opacity dissolve (an alpha-hash one speckled on the clean paper)
   return <mesh position={position} rotation={[0, ry, 0]} material={mats}><boxGeometry args={[w, 0.0004, d]} /></mesh>;
 };
 /** the handwriting on the PO that appears left → right as k goes 0 → 1 (a wipe through its own texture — no per-frame rebuild) */
@@ -190,14 +191,15 @@ const Pen = () => (
     <mesh position={[0.005, 0.045, 0]}><boxGeometry args={[0.003, 0.04, 0.003]} /><meshStandardMaterial color="#C8CCD2" metalness={0.8} roughness={0.3} /></mesh>
   </group>
 );
-const Slip = ({ k }) => {
+const Slip = ({ k, fade = 1 }) => {
   const ready = usePropFonts();
   const tex = useMemo(() => slipTex(ready), [ready]);
   if (k <= 0) return null;
   // slides in from the right along the counter (eased out), lifting off the laminate by a hair as it glides
   // rev 1 (Timur: "make sure it doesn't slide off the table"): a short slide that starts and ends fully ON the counter top
   const x = SLIP_REST[0] + (1 - k) * 0.22, y = SLIP_REST[1] + 0.003 * (1 - k), ry = SLIP_RY + (1 - k) * 0.15;
-  return <Sheet tex={tex} w={SLIP.w} d={SLIP.h} position={[x, y, SLIP_REST[2] - (1 - k) * 0.02]} ry={ry} edge="#E8E0C4" />;
+  // render v1: it APPEARED mid-counter in one frame (930) — it now dissolves in over the first frames of its slide
+  return <Sheet tex={tex} w={SLIP.w} d={SLIP.h} position={[x, y, SLIP_REST[2] - (1 - k) * 0.02]} ry={ry} edge="#E8E0C4" fade={fade} />;
 };
 const SignBoard = () => {
   const ready = usePropFonts();
@@ -257,7 +259,7 @@ const shades = (s) => {
   for (const sd of [-1, 1]) s.floor("rect", [sd * (SIDE - 0.2), 0.003, 1.0], 0.5, 2.4, 0, 0.45);
 };
 /** <ShopSet f ink={{qty,desc,price,each}} slip={0..1} origin /> */
-export const ShopSet = ({ ink, slip, origin }) => (
+export const ShopSet = ({ ink, slip, slipFade = 1, origin }) => (
   <group>
     <LocalSky origin={origin} />
     <Merged build={buildShop} />
@@ -265,7 +267,7 @@ export const ShopSet = ({ ink, slip, origin }) => (
     <Troffers />
     <SignBoard /><Terminal /><LampHead /><Pen /><Manual /><Posters />
     <PurchaseOrder ink={ink} />
-    <Slip k={slip} />
+    <Slip k={slip} fade={slipFade} />
     {/* the fluorescent troffers' cool light, the lamp's small warm pool on the counter, the terminal's glow */}
     <pointLight position={[0, 2.5, -0.4]} intensity={2.2} distance={8} decay={1.4} color="#DCE8FA" />
     <pointLight position={[0, 2.4, 1.6]} intensity={1.2} distance={7} decay={1.4} color="#D0E0F6" />

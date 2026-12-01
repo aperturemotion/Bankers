@@ -27,7 +27,8 @@ export const SLIP_T = () => { const t = T(); return [t.money, t.money + 16]; };
 const Scene = ({ f }) => {
   const k = INK_T(), s = SLIP_T();
   const ink = Object.fromEntries(Object.entries(k).map(([id, [a, b]]) => [id, ease(f, a, b)]));
-  return <ShopSet origin={O} ink={ink} slip={f < s[0] ? 0 : easeOut(f, s[0], s[1])} />;
+  const fade = f < s[0] ? 0 : ease(f, s[0], s[0] + 12);   // render v1: the slip dissolves in over 12 f as it slides (it had popped in at 930)
+  return <ShopSet origin={O} ink={ink} slip={f < s[0] ? 0 : easeOut(f, s[0], s[1])} slipFade={fade} />;
 };
 const shots = () => {
   const t = T();
