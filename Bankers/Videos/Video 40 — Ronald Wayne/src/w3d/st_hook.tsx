@@ -182,13 +182,16 @@ const shots = () => {
     // "… he owned 10% of Apple." — ONE slow pull-back through the line: by "10%" the limb, the apple (≥ 90 px) and the fall path below it are
     // framed for the tear
     { a: -6, b: 84, pos: [1.02, 1.97, 4.6], target: [0.45, 0.72, 0.25], fov: 46 },
-    // the fall, followed down (the camera takes 42 f while the apple drops in ~22)
-    { a: 80, b: 108, pos: [1.2, 1.9, 4.55], target: [0.55, 0.78, 0.2], fov: 44 },
-    // "10% of Apple is worth over $500 billion." — one long truck along the rising staircase to the top block (its band lands on the word)
-    { a: 88, b: 188, pos: [c4 + 0.05, 1.68, 4.0], target: [c4, 0.95, 0], fov: 38 },
+    // rev 3b (Timur, 2026-12-01: "when the apple bounces at the money, make a more zoomed in camera … the apple is in the center of
+    // attention … really smooth, no fast movements"): from the head hit ONE slow eased glide in and along the staircase, its aim keyed to the
+    // apple's measured path (x 0.40 at 80 → 1.45 at 128, y 0.8–1.45), so the bouncing apple stays near the centre at ~2 m (was ~4.4 m) …
+    // (short overlapping shots whose aims sit on a SMOOTHED apple path — its progress up the steps, not its bounces — at ~1.5 m)
+    ...[[72, 100, 0.94, 1.0], [86, 116, 1.21, 1.1], [102, 132, 1.52, 1.24], [118, 148, 1.75, 1.3]].map(([a, b, x, y]) => ({ a, b, pos: [x + 0.18, y + 0.34, 1.5], target: [x, y + 0.04, 0.04], fov: 36 })),
+    // … then easing back a little as it settles on the last step, so the top block's whole $521,000,000,000 band reads on "$500 billion." (172)
+    { a: 140, b: 176, pos: [2.22, 1.68, 2.0], target: [2.03, 1.36, 0.1], fov: 36 },
     // a slow crane down to the crate and its tag while the apple settles and rolls along the last step (it leaves the top of frame and
     // drops back INTO this framing, into the crate, at ~258)
-    { a: 210, b: 256, pos: [CRATE_AT[0] + 0.14, 0.62, CRATE_AT[2] + 1.02], target: [CRATE_AT[0] + 0.07, 0.33, CRATE_AT[2] - 0.02], fov: 44 },
+    { a: 176, b: 256, pos: [CRATE_AT[0] + 0.14, 0.62, CRATE_AT[2] + 1.02], target: [CRATE_AT[0] + 0.07, 0.33, CRATE_AT[2] - 0.02], fov: 44 },   // rev 3b: 80 f (was 46) — it now starts closer
     // "… with $800." — one eased push (39 f) into the crate's $800 tag as the apple drops in (exact at the cut; the tag ≈ 60 % of the width)
     { a: 252, b: end, pos: undrift([tag[0], tag[1] + 0.02, tag[2] + 0.22], end + HOOK_SHIFT), target: [tag[0], tag[1], tag[2]], fov: 40 },
   ];

@@ -33,7 +33,10 @@ export const CLOSE_AT = VO_END + 12;          // the close begins after the last
 // "Me And The Devil", public/music_devil.mp3 (the same file as Videos 13/14). Even level from its first second, so it plays from its top;
 // matched AS HEARD to the Radiohead bed it replaces: −10.6 vs −14.7 LUFS over the film's length → 0.30 × 10^(−4.1/20) = 0.19.
 const BED_FILE = "music_devil.mp3";
-const BED_START = 0;
+// rev 3b (Timur, 2026-12-01: "the song starts on the second … make it start right away from the very start"): the file opens with ~5.5 s of a
+// sparse riff broken by near-silent gaps (55 % of its 0.1 s windows under −40 dB); the full arrangement starts at 5.55 s. Start there (frame
+// 166 = 5.533 s) so the song is fully in from frame 0. Loudness over the film is the same from either point (−10.6 LUFS), so BED_VOL stays.
+const BED_START = 166;
 const BED_VOL = 0.19;
 // rev 4c: every station but the hook is authored in STORY time (real − S): its shots move by +S
 const real = (s) => (sh) => (s.id === HOOK_ID ? sh : { ...sh, a: sh.a + S, b: sh.b + S });
@@ -76,7 +79,7 @@ const HAZE = [];   // rev 3: the 24 s flight through the haze is a cross-dissolv
 // ── Bankers style rule 18 (Timur, 2026-11-27, V38): "each sound effect should be linked to an actual visual or change … perfectly synced …
 // starts when the movement … starts and ends when the movement … finishes". Camera whooshes ONLY on fast camera moves MEASURED on the film's own
 // camera (scratchpad/fastmoves.py out/cam_s.json 40 18) — REAL frames [start, end]; re-run it after any camera change and paste its list here.
-const FAST_MOVES = [[1,68],[258,284],[306,427],[526,549],[766,798],[831,870],[888,922],[942,990],[1186,1295],[1414,1463],[1478,1508],[1763,1815],[1992,2037],[2060,2091],[2102,2143]];   // V40 rev 3: fastmoves.py out/cam_s.json 40 18 (2026-11-30, after the reader hook)
+const FAST_MOVES = [[1, 63],[258,284],[306,427],[526,549],[766,798],[831,870],[888,922],[942,990],[1186,1295],[1414,1463],[1478,1508],[1763,1815],[1992,2037],[2060,2091],[2102,2143]];   // V40 rev 3: fastmoves.py out/cam_s.json 40 18 (2026-11-30, after the reader hook)
 const CAM_WHOOSH = new Set(["whooshsoft", "whooshlong", "airwoosh"]);   // the old per-travel whooshes: replaced by the synced ones below
 const WH_VOL = { whooshlong: 0.56, airwoosh: 0.4, ee_whoosh_medium_whoosh_01: 0.29, ee_whoosh_large_whoosh_01: 0.37 };   // each ≈ −19 dB under bed + voice (V38 sfxaudit.py)
 const WH_FILES = { whooshlong: 31.5, airwoosh: 53.4, ee_whoosh_medium_whoosh_01: 62.9, ee_whoosh_large_whoosh_01: 74.4 };   // file length, frames
