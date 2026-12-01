@@ -43,7 +43,7 @@ const shots = () => {
     // … and keeps going: the whole shop — the counter, the sign THE BYTE SHOP, the shelves of kits, the terminal
     { a: t.fifty + 12, b: t.money - 1, pos: Wp([0.05, 1.62, 1.75]), target: Wp([0.03, 1.28, -1.4]), fov: 50 },
     // "$15,000": the invoice slides a hand's width along the counter beside the order; the one final move pushes into it
-    { a: t.money + 1, b: t.money + 46, pos: Wp(orb(sl, 0, 54, 0.72)), target: Wp(sl), fov: 42, zoom: false, raw: true },
+    { a: t.money - 7, b: t.money + 46, pos: Wp(orb(sl, 0, 54, 0.72)), target: Wp(sl), fov: 42, zoom: false, raw: true },
     { a: t.money + 38, b: t.end - 1, pos: Wp(slipPose(SLIP_D, t.end - 1)), target: Wp(sl), fov: 40, zoom: false, raw: true },
     { a: t.end - 1, b: t.end + 20, pos: Wp(slipPose(0.27, t.end + 4)), target: Wp(sl), fov: 40 },
   ];

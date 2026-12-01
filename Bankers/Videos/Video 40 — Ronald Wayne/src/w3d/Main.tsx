@@ -79,7 +79,7 @@ const HAZE = [];   // rev 3: the 24 s flight through the haze is a cross-dissolv
 // ── Bankers style rule 18 (Timur, 2026-11-27, V38): "each sound effect should be linked to an actual visual or change … perfectly synced …
 // starts when the movement … starts and ends when the movement … finishes". Camera whooshes ONLY on fast camera moves MEASURED on the film's own
 // camera (scratchpad/fastmoves.py out/cam_s.json 40 18) — REAL frames [start, end]; re-run it after any camera change and paste its list here.
-const FAST_MOVES = [[1, 63],[258,284],[306,427],[526,549],[766,798],[831,870],[888,922],[942,990],[1186,1295],[1414,1463],[1478,1508],[1763,1815],[1992,2037],[2060,2091],[2102,2143]];   // V40 rev 3: fastmoves.py out/cam_s.json 40 18 (2026-11-30, after the reader hook)
+const FAST_MOVES = [[1, 63],[258,284],[306,427],[526,549],[766,798],[831,870],[891,922],[938,990],[1186,1295],[1408,1461],[1478,1508],[1763,1815],[1992,2033],[2048,2087],[2106,2159]];   // V40 rev 3c: fastmoves.py out/cam_s.json 40 18 (2026-12-01, after the camera-consistency pass; runs < 6 f apart merged)
 const CAM_WHOOSH = new Set(["whooshsoft", "whooshlong", "airwoosh"]);   // the old per-travel whooshes: replaced by the synced ones below
 const WH_VOL = { whooshlong: 0.56, airwoosh: 0.4, ee_whoosh_medium_whoosh_01: 0.29, ee_whoosh_large_whoosh_01: 0.37 };   // each ≈ −19 dB under bed + voice (V38 sfxaudit.py)
 const WH_FILES = { whooshlong: 31.5, airwoosh: 53.4, ee_whoosh_medium_whoosh_01: 62.9, ee_whoosh_large_whoosh_01: 74.4 };   // file length, frames

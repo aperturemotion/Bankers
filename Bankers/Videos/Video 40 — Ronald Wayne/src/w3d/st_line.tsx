@@ -58,9 +58,9 @@ const shots = () => {
     // the match: close over the $500 band, square-ish (60° down), upright — its printed face ≈ 85 % of the frame's width
     { a: s, b: s, cut: true, pos: undrift([band[0], band[1] + 0.13 * Math.sin(1.05), band[2] + 0.13 * Math.cos(1.05)], s + HOOK_SHIFT), target: band, fov: 34 },
     // ONE continuous pull-back (geometric zoom, eased) to the whole balance on its plinth — revealed by ~2150
-    { a: s + 1, b: b500 + 26, raw: true, pos: [0.3, 2.2, 3.4], target: [0, 1.45, 0], fov: 44 },
+    { a: s + 1, b: b500 + 46, raw: true, pos: [0.3, 2.2, 3.4], target: [0, 1.45, 0], fov: 44 },
     // a gentle drift back while the beam tips (the outro continues the same way)
-    { a: b500 + 16, b: WIN().line.end, pos: [0.35, 2.3, 3.85], target: [0, 1.46, 0], fov: 44 },
+    { a: b500 + 36, b: WIN().line.end, pos: [0.35, 2.3, 3.85], target: [0, 1.46, 0], fov: 44 },
   ];
 };
 // a soft metallic creak/rattle of the chains as the beam tips (the length of the main swing)

@@ -60,7 +60,7 @@ const shots = () => {
   const mid = DOOR_AT(0.165);
   return [
     // the glide on from house's push into the garage, onto the page on the bench (the date line upper-middle, on "Eleven days in")
-    { a: t.start + 2, b: t.eleven + 44, pos: undrift(onPage(0.56, 0.36, [0, 0.82, 0.55]), t.eleven + 40), target: onPage(0.56, 0.36), fov: 34 },
+    { a: t.start - 12, b: t.eleven + 44, pos: undrift(onPage(0.56, 0.36, [0, 0.82, 0.55]), t.eleven + 40), target: onPage(0.56, 0.36), fov: 34 },
     // the creep in until "… RONALD G. WAYNE hereby withdraws as a partner …" fills the frame (on "quit.")
     { a: t.eleven + 34, b: t.cut, pos: undrift(onPage(0.47, 0.49, CLOSE), t.cut), target: onPage(0.47, 0.49), fov: 34 },
     // MATCH CUT to the envelope's typed name on the open mailbox door: the same framing, the same typed size, paper → paper
@@ -73,7 +73,7 @@ const shots = () => {
     // REV2 EXIT (boundary exit → cost; Timur: "don't go up to the sky again … do the transition straight away from the mailbox"): on
     // "give up any claim." one slow push down into the $1,500 check until its pale printed face (DATE 1977, the $1,500.00 box, DOLLARS,
     // the signature line) fills the frame at the window's end — E lands on a matching pale newspaper page
-    { a: t.d1500 + 2, b: t.end, pos: undrift(onCheck(0.865, 0.5, [0, 0.142, 0.046]), t.end), target: onCheck(0.865, 0.5), fov: 22.5 },
+    { a: t.d1500 - 10, b: t.end, pos: undrift(onCheck(0.865, 0.5, [0, 0.142, 0.046]), t.end), target: onCheck(0.865, 0.5), fov: 22.5 },
     // a last tiny creep on the paper through end + 8 (never still)
     { a: t.end - 2, b: t.end + 14, pos: undrift(onCheck(0.865, 0.49, [0, 0.132, 0.043]), t.end + 8), target: onCheck(0.865, 0.49), fov: 22.5 },
   ].map((sh) => ({ ...sh, pos: A(sh.pos), target: A(sh.target) }));

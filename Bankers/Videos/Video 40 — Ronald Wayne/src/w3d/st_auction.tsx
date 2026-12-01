@@ -51,7 +51,7 @@ const shots = () => {
     // the chairs to the aisle's end — the case at the centre, the rostrum and the board above it (the zoom eased in log-distance)
     { a: t.s0 + 1, b: t.mil - 10, pos: Wp(WIDE), target: Wp([C[0], C[1] + 0.25, C[2]]), fov: 48 },
     // the final push: one move down into the pages in their case (it bows up a little so it comes over the case, not at its side)
-    { a: t.mil - 1, b: t.end + 4, pos: Wp([C[0], C[1] + PV.up, C[2] + PV.back]), target: Wp(C), fov: PV.fov, arc: 0.6, raw: true },
+    { a: t.mil - 16, b: t.end + 4, pos: Wp([C[0], C[1] + PV.up, C[2] + PV.back]), target: Wp(C), fov: PV.fov, arc: 0.6, raw: true },
   ];
 };
 const Overlay = () => null;
