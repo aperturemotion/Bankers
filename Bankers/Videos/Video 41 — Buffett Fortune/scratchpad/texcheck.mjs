@@ -1,0 +1,37 @@
+// V40 rev 3d — THE FONT-RACE SWEEP (Timur, 2026-12-01: the $10,000 straps "glitching" at the start and the end; "do sweeps that avoid this").
+// The cause: canvas print (straps, bands, signs, paper) drawn before the house fonts loaded keeps the fallback face in THAT render tab;
+// tabs disagree, so consecutive frames swap between two looks of the same surface. A pixel sweep (tabflicker.py) misses small cases under
+// camera motion, so this checks the cause: kit.tsx's guard logs "TEXEARLY …" whenever text is drawn on a canvas in a house face that is
+// not loaded yet. This renders a still of every scene, each in a FRESH tab (the cold start where the race happens), and refuses on any.
+//   node scratchpad/texcheck.mjs [frames…]      (default: one frame per scene across the film)
+// Canary first: inputProps.texcanary draws an Anton line at module load on purpose — it MUST be reported, or the guard is not wired.
+import { bundle } from "@remotion/bundler";
+import { selectComposition, renderStill } from "@remotion/renderer";
+import path from "path"; import fs from "fs"; import os from "os";
+const PORT = Number(process.env.PORT_STILL ?? 5931);
+const args = process.argv.slice(2).map(Number).filter((n) => Number.isFinite(n));
+const frames = args.length ? args : [40, 150, 260, 330, 450, 560, 680, 800, 930, 1080, 1230, 1380, 1500, 1640, 1780, 1900, 2050, 2150, 2250, 2310];
+const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
+const chromiumOptions = { gl: "swangle" };
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "texcheck-"));
+const shot = async (frame, extra = {}) => {
+  const inputProps = { solo: "picture", ...extra };
+  const composition = await selectComposition({ serveUrl, id: "RonaldWayne", port: PORT, chromiumOptions, inputProps });
+  const early = [];
+  await renderStill({ serveUrl, composition, frame, scale: 0.25, port: PORT, chromiumOptions, inputProps, output: path.join(tmp, `t${frame}.png`), timeoutInMilliseconds: 300000,
+    onBrowserLog: (l) => { if (l.text.includes("TEXEARLY")) early.push(l.text.slice(0, 200)); } });
+  return early;
+};
+const can = await shot(frames[0], { texcanary: true });
+if (!can.some((t) => t.includes("CANARY"))) { console.log("canary NOT reported — the guard is not wired; refusing"); process.exit(2); }
+console.log("canary reported ✓");
+let bad = 0;
+for (const f of frames) {
+  const t = Date.now();
+  const e = await shot(f);
+  bad += e.length;
+  console.log(`f${f} ${((Date.now() - t) / 1000).toFixed(0)}s ${e.length ? "EARLY ×" + e.length : "ok"}`);
+  for (const x of [...new Set(e)].slice(0, 6)) console.log("   ", x);
+}
+console.log(bad ? `texcheck: REFUSED — ${bad} canvas text draw(s) before their font loaded` : `texcheck: CLEAN — ${frames.length} scenes, every canvas print drawn with its font loaded`);
+process.exit(bad ? 1 : 0);
