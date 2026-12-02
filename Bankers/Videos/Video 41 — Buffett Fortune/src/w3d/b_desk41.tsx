@@ -387,7 +387,7 @@ const Dressing = ({ M }) => (
 export const DeskSet = ({ mode, origin, ages = [0, 0, 0], pen, line = 0, glow = 0 }) => {
   const M = useM();
   const key = REL_AT.key;
-  const k0 = relPx(key.x0, key.y + 15), k1 = relPx(key.x1, key.y + 15);
+  const k0 = relPx(key.x0, key.y + 17), k1 = relPx(key.x1, key.y + 17);
   return (
     <group>
       <DeskKeyTune origin={origin} />

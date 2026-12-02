@@ -108,7 +108,7 @@ const LEAD = [
   "In a news release on July 14, 2026, he set a date: every share is to be given away by December 31, 2034. “My children are unfortunately growing older,” he wrote.",
   "He had already given away more than $60 billion in stock during his lifetime.",
   "In 1986 he told Fortune that a rich parent should leave the children “enough money so that they would feel they could do anything, but not so much that they could do nothing.”",
-  "Berkshire Hathaway said its shareholders would be told of any arrangements in due course. The company's board expressed its gratitude for his decades of service.",
+  "He had led Berkshire Hathaway since 1965.",
 ];
 const SECOND = [
   "Mr. Buffett's fortune is put at about $158 billion, according to wealth indexes, and almost all of it is held in Berkshire Hathaway shares.",
@@ -116,7 +116,7 @@ const SECOND = [
   "The shares go to four foundations: the Susan Thompson Buffett Foundation, the Sherwood Foundation, the Howard G. Buffett Foundation and the NoVo Foundation.",
   "His children, who decide where the money goes, are 73, 71 and 68.",
   "In his July statement Mr. Buffett said his goal was to dispose of all of his Berkshire shares within about eight years.",
-  "The deadline is set out in the release itself: “My remaining shares will be donated to the four foundations one way or the other by December 31, 2034.”",
+  "The deadline is set out in the release itself: “Of course, mortality is unpredictable, but my remaining shares will be donated to the four foundations one way or the other by December 31, 2034.”",
 ];
 export const newspaperTex = () => canvasTex("b41_news", NEWS.px[0], NEWS.px[1], (c, w, h) => {
   c.fillStyle = NP.paper; c.fillRect(0, 0, w, h);
@@ -192,33 +192,31 @@ export const certEdgeTex = () => canvasTex("b41_certedge", 256, 32, (c, w, h) =>
 export const REL = { w: 0.2159, h: 0.2794, px: [1582, 2048] };
 /** the key line's place on the sheet, in page px — the camera, the pen and the underline read it (set when the page is drawn) */
 // fixed layout (the camera reads these in node too); key.x1 is measured when the page is drawn (the underline reads it)
-export const REL_AT = { date: [1250, 476], quote: [791, 1070], head: [791, 300], key: { x0: 240, x1: 1030, y: 1070 } };
+export const REL_AT = { date: [1250, 430], quote: [791, 1270], head: [791, 210], key: { x0: 240, x1: 1110, y: 1275 } };
+// ★ the REAL release text (Berkshire Hathaway, July 14, 2026), verbatim; the key line "my children are unfortunately growing older." is set on
+//   its own line in a larger italic (typographic emphasis only — the words are his, unchanged)
 export const releaseTex = () => canvasTex("b41_release", REL.px[0], REL.px[1], (c, w, h) => {
   c.fillStyle = "#F4F2EC"; c.fillRect(0, 0, w, h);
   grain(c, w, h, 14000, rnd, "80,80,90", 0.012, 0.025, 1.4);
-  const ink = "#15161A", L = 170, R = w - 170;
+  const ink = "#15161A", L = 170, R = w - 170, o = { px: 36, lh: 1.4, color: ink, justify: true };
   line(c, "BERKSHIRE HATHAWAY INC.", w / 2, 210, { px: 66, w: 700, color: ink, align: "center", track: 3 });
-  line(c, "3555 FARNAM STREET · OMAHA, NEBRASKA 68131", w / 2, 262, { px: 28, color: ink, align: "center", track: 2 });
-  rule(c, L, 300, R, 2, ink);
-  line(c, "NEWS RELEASE", w / 2, 380, { px: 58, w: 700, color: ink, align: "center", track: 6 });
-  rule(c, L, 410, R, 1, ink);
-  line(c, "FOR IMMEDIATE RELEASE", L, 476, { px: 36, w: 700, color: ink, track: 1 });
-  line(c, "July 14, 2026", R, 476, { px: 38, w: 700, color: ink, align: "right" });
-  let y = 590;
-  y = para(c, "Omaha, NE — Warren E. Buffett today announced gifts of Berkshire Hathaway Class B shares to four family foundations: the Susan Thompson Buffett Foundation, the Sherwood Foundation, the Howard G. Buffett Foundation and the NoVo Foundation.", L, y, R - L, { px: 38, lh: 1.42, color: ink, justify: true, indent: 60 });
-  para(c, "Mr. Buffett said:", L, 860, R - L, { px: 38, lh: 1.42, color: ink, indent: 60 });
-  y = 950;
-  // the quote, set by hand so the key line stands on its own (a 0.6-inch indent both sides, like a block quotation)
-  const qL = REL_AT.key.x0, q = ["“My goal is to dispose of all of my Berkshire shares", "within about eight years. As I explained last year,", "my children are unfortunately growing older.", "I have every hope that the three of them are able to", "carry out the disposal of my shares by December 31, 2034.”"];
-  q.forEach((s, i) => {
-    const wd = line(c, s, qL, y, { px: 40, color: ink });
-    if (i === 2) { REL_AT.key.x1 = qL + wd; }
-    y += 40 * 1.5;
-  });
-  y += 30;
-  y = para(c, "Mr. Buffett added that his remaining Berkshire shares are to be given away in full: “My remaining shares will be donated to the four foundations one way or the other by December 31, 2034.”", L, y, R - L, { px: 38, lh: 1.42, color: ink, justify: true, indent: 60 });
-  y += 30;
-  line(c, "* * *", w / 2, y + 20, { px: 36, color: ink, align: "center" });
+  rule(c, L, 260, R, 2, ink);
+  line(c, "NEWS RELEASE", w / 2, 340, { px: 58, w: 700, color: ink, align: "center", track: 6 });
+  rule(c, L, 370, R, 1, ink);
+  line(c, "FOR IMMEDIATE RELEASE", L, 430, { px: 36, w: 700, color: ink, track: 1 });
+  line(c, "July 14, 2026", R, 430, { px: 38, w: 700, color: ink, align: "right" });
+  para(c, "Omaha, NE (BRK.A; BRK.B) – Today, Warren E. Buffett will convert 8,000 Berkshire Hathaway Class A shares into 12,000,000 Berkshire Hathaway Class B shares in order to donate the 12,000,000 Class “B” shares to four foundations: 9,000,000 shares to the Susan Thompson Buffett Foundation and 1,000,000 shares to each of the Sherwood Foundation, Howard G. Buffett Foundation and Novo Foundation.", L, 510, R - L, o);
+  para(c, "Mr. Buffett’s ownership of Berkshire now consists of 188,290 Class A shares and 1,162 Class B shares.", L, 880, R - L, o);
+  line(c, "************", w / 2, 1000, { px: 36, color: ink, align: "center", track: 4 });
+  para(c, "Mr. Buffett’s comments follow:", L, 1070, R - L, { ...o, justify: false });
+  const qL = REL_AT.key.x0;
+  line(c, "“My goal is to dispose of all of my Berkshire shares", qL, 1150, { px: 38, color: ink });
+  line(c, "within about eight years. As I explained last year,", qL, 1210, { px: 38, color: ink });
+  const wd = line(c, "my children are unfortunately growing older.", qL, REL_AT.key.y, { px: 46, style: "italic", color: ink });
+  REL_AT.key.x1 = qL + wd;
+  line(c, "I have every hope that the three of them are able to", qL, 1342, { px: 38, color: ink });
+  line(c, "carry out the disposal of my shares by December 31, 2034.", qL, 1402, { px: 38, color: ink });
+  para(c, "Of course, mortality is unpredictable, but my remaining shares will be donated to the four foundations one way or the other by December 31, 2034. …”", qL, 1480, R - qL, { ...o, px: 38, lh: 1.5 });
   rule(c, L, h - 150, R, 1, ink);
   line(c, "Berkshire Hathaway Inc. · Omaha, Nebraska", w / 2, h - 110, { px: 26, color: "#333", align: "center", track: 1 });
 });
