@@ -356,6 +356,18 @@ induction loop. All 720×1280 at 30 fps, 63–98 s, −14.1 LUFS.
     LIKES: "the transitions with the text or with the papers with the zoom in are great" — a push into a page/card/printed face landing on a matching paper — and, where he
     asks, a plain direct change (a hard cut from a settled slow framing onto the next scene's settled slow framing) or a short smooth cross-dissolve.
 
+20. **(Video 8 of 15, 2026-12-02) ★★★ NOTHING UNLIT, NOTHING LOW QUALITY — THE MAIN SUBJECT IS PROPERLY LIT WITH NICE SHADOWS.** Timur: "I do not want any
+    visuals that look unlit or low quality. If you're going to add visuals, especially ones that are the main subject in a scene, they need to be properly lit, so nice
+    shadows." Every hero object: lit by the scene's key from the upper left, casting a real shadow-map shadow onto what it stands on (castShadow + receiveShadow, a
+    shadow camera fitted tightly round it so the edge is crisp, not blocky), a soft contact shadow under it, a rim light to separate it from the fog, and real material
+    (roughness/metalness, a normal or bump where the real thing has texture). Before the Studio goes back: a still of every scene's main subject checked for a missing
+    or blocky shadow, a flat unlit face, a blown-out face, or a low-poly/placeholder silhouette — any one is a defect.
+21. **(2026-12-02) ★★★ EVERY STUDIO LINK COMES WITH A RENDERED PREVIEW, AND THE PREVIEW IS SWEPT FIRST.** Timur: "make sure you do a proper sweep of the entire
+    video before giving me back the rendered preview. From now on, every time you give me the studio link, I also want the rendered preview version." This is a
+    standing order to render a PREVIEW MP4 whenever a Studio link goes back (it does not authorise handing in or submitting). The preview gets the full MP4 sweep of
+    the glitch-check rule above — every frame decoded; flash, popscan and tabflicker; texcheck before the render; fresh stills vs MP4; audio level and peak; every
+    flag looked at in consecutive full frames — and any fault is fixed and re-rendered (only the affected chunks) before the link and the preview go back together.
+
 ## 0. What this account is
 
 - **The page:** short-form vertical videos for **Bankers — @bankers** (~361K followers, Sept 2026).
