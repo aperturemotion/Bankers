@@ -59,11 +59,11 @@ const shots = () => {
     // "My children are unfortunately growing older." — the slow push until the line fills the frame
     { a: t.my - 10, b: t.grow - 4, raw: true, ...look(O, keyC, 0.36, 72, -2, 36) },   // raw: smoothCam would average the close-up with the pull-back and never reach it
     // "They're 73, 71 and 68." — back and up to the three plates …
-    { a: t.older - 26, b: t.ages[1] + 12, raw: true, ...look(O, row(-0.08), 1.3, 30, 26, 40) },
+    { a: t.older - 26, b: t.ages[1] + 12, raw: true, ...look(O, row(-0.06), 1.2, 24, 28, 40) },
     // … a slow lateral glide along them as each age lands, ending settled on all three
-    { a: t.ages[1] + 4, b: t.ages[2] + 6, ...look(O, row(0), 1.36, 27, 32, 40) },
+    { a: t.ages[1] + 4, b: t.ages[2] + 6, ...look(O, row(0.045), 1.46, 21, 30, 40) },
     // settled on all three, complete with margin, a whisper of drift to the end
-    { a: t.ages[2] + 2, b: t.end + 8, at: t.end, ...look(O, row(0.004), 1.33, 27, 33, 40) },
+    { a: t.ages[2] + 2, b: t.end + 8, at: t.end, ...look(O, row(0.047), 1.44, 21, 31, 40) },
   ]);
 };
 const sfx = () => {
