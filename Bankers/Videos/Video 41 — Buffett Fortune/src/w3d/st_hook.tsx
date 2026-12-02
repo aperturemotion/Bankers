@@ -1,81 +1,61 @@
 // @ts-nocheck
-// ★ V41 station HOOK (0 → news's cut, origin [0,0,0]; builder A) — THE CALENDAR VAULT.
-//   "Warren Buffett's three children now have to give away about $53 million. Every day. For 8 years."
-//   · frame 0, already moving: a foundation's marble vault at night — the steel dock door (cool blue beyond), the big tear-off day calendar
-//     on the wall above it (WEDNESDAY · DECEMBER 2 · 2026, the brass YEAR flip-plate at 2026), and before the door, on its roller track, a
-//     pallet of 53 bricks of $100 notes; one slow glide toward the pallet;
-//   · "$53 million." (83): the load's paper band reads $53,000,000, square in the frame;
-//   · "Every day." (140): the pallet rolls out through the door on its rollers; the camera cranes up the wall as the top page peels and
-//     tears off (rip on "day.") and floats down to the floor — THURSDAY · DECEMBER 3 · 2026 is the new top page;
-//   · "For 8 years." (169): the door's draught riffles the pages (they fall back flat) while the YEAR plate flips 2027 … 2034, landing on
-//     2034 before the cut; the camera settles square on the calendar (the page ≈ 60 % of the frame) — B lands on the newspaper page.
+// ★ V41 station HOOK (0 → news's cut at 210, origin [0,0,0]; builder H, rev 1) — THE DOMINO LINE. (The calendar vault it replaces is kept,
+//   unregistered, as st_hook_calendar_v1.tsx.)  "Warren Buffett's three children now have to give away about $53 million. Every day.
+//   For 8 years."
+//   · frame 0, already moving: a tight low glide on ONE heavy block of banded $100 notes standing on its end on polished black-and-navy
+//     marble, its gold strap printed DEC 3 · 2026 / $53,000,000; it trembles and tips onto its front edge (anticipation);
+//   · "give away" (65): it teeters over its balance point and falls into the next — first clack ≈ 77 — and the chain runs away from the
+//     camera (h_chain.ts: a constrained-chain solver; every block pivots on its front edge, strikes, rebounds a hair and comes to rest
+//     LEANING on the next, θ* 67.7°); "$53 million." (83): the near straps' $53,000,000 square to the lens;
+//   · "Every day." (140): the camera rises and tracks over the accelerating chain — the fallen blocks show their straps to the lens,
+//     DEC 4 · 2026, DEC 5 · 2026 … legible on the near ones;
+//   · "For 8 years." (169): a slow rise and pull-back of the view reveals the line snaking away into the blue fog and the long rows of
+//     standing blocks (2,951 in all: one a day to DEC 31 · 2034) — and at the line's end, beside the lane, the GOLD block on its plinth
+//     under a small warm light; settled by ≈ 200 (the film hard-cuts to the newspaper at 210; rule 19: settled framing → settled framing).
 import React from "react";
 import { WIN, wAt } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
-import { ease } from "./kit";
-import { Vault, TRACK, TRACK_TOP } from "./a_vault";
-import { Calendar, tornPose, riffleTh, CAL, PAD } from "./a_calendar";
-import { Pallet53 } from "./a_pallet";
-import { MovingBlob } from "./a_shade";
+import { Hall } from "./h_hall";
+import { Blocks, HKEY, goldCentre } from "./h_blocks";
+import { hitFrame } from "./h_chain";
 
-const T = () => {
-  const every = wAt("every"), fr = wAt("for", 160);
-  return { d53: wAt("$53 million."), every, day: wAt("day."), fr, yrs: wAt("8 years.") };
-};
-export const PAL_Z0 = 1.25;
-// the pallet rolls out on "Every" at a believable pace (≈ 1 m/s at most), through the door by the cut
-export const palletZ = (f) => { const t = T(); return PAL_Z0 - 2.0 * ease(f, t.every + 1, t.every + 112); };
-export const tearT = () => { const t = T(); return { t0: t.every + 3, t1: t.day - 1, tl: t.day + 46 }; };
-export const riffleT = () => { const t = T(); return { a: t.fr + 4, b: t.yrs + 20 }; };
-export const FLIPS = () => { const t = T(); return Array.from({ length: 8 }, (_, i) => t.fr + 6 + i * 3.3); };
-export const yearState = (f) => {
-  const F = FLIPS(); let i = 0; while (i < F.length && F[i] <= f) i++;
-  if (i > 0 && f < F[i - 1] + 3) return { from: 2026 + i - 1, to: 2026 + i, k: (f - F[i - 1]) / 3 };
-  return { from: 2026 + i, to: 2026 + i, k: 0 };
-};
-const Scene = ({ f }) => {
-  const tt = tearT(), rf = riffleT();
-  const tp = tornPose(f, tt.t0, tt.t1, tt.tl);
-  const rth = riffleTh(f, rf.a, rf.b, 5);
-  const pages = [];
-  if (tp.attached) pages.push({ d: 2, th: tp.th, p: 2.2 });
-  [3, 4, 5, 6, 7].forEach((d, k) => pages.push({ d, th: rth[k], p: 2.3 }));
-  const pz = palletZ(f), roll = (PAL_Z0 - pz) / TRACK.rollR;
-  return (
-    <group>
-      <Vault roll={roll} />
-      <Calendar pages={pages} torn={tp.attached ? null : { ...tp, d: 2 }} yr={yearState(f)} />
-      <group position={[0, TRACK_TOP + 0.001, pz]}><Pallet53 /></group>
-      {/* the load's soft contact dark on the floor and rollers under it (leaning away from the key: back and right) */}
-      <MovingBlob p={[0.06, 0.0035, pz - 0.05]} w={1.5} d={1.3} k={0.62} kind="rect" />
-      <MovingBlob p={[0.04, TRACK_TOP + 0.0015, pz - 0.03]} w={1.32} d={1.12} k={0.35} kind="rect" />
-    </group>
-  );
-};
-export const CAL_CY = () => (CAL.y + PAD.top - PAD.h) / 2 + 0.25;   // the framing's centre: between the page's middle and the header
+const T = () => ({ give: wAt("give"), d53: wAt("$53 million."), every: wAt("every"), day: wAt("day."), fr: wAt("for", 160), yrs: wAt("8 years."), end: WIN().hook.end });
+const Scene = ({ f }) => (
+  <group>
+    <Hall />
+    <Blocks f={f} lightsOn={f <= WIN().hook.end} />
+  </group>
+);
 const shots = () => {
-  const t = T(), end = WIN().hook.end, cy = CAL_CY();
+  const t = T(), g = goldCentre();
   return [
-    // frame 0: wide and already gliding — the door, the calendar over it, the pallet on its track
-    { a: -6, b: -6, pos: [-1.9, 1.6, 7.6], target: [0.0, 1.9, 0.6], fov: 42 },
-    // "… about $53 million." — one slow glide down and in to the load: the band square and legible by 83
-    { a: -6, b: t.d53 + 10, pos: [-0.9, 1.2, 5.5], target: [0.0, 0.62, 1.3], fov: 36 },
-    // "Every day." — a slow crane up the wall: the whole calendar over the door, the pallet rolling out below it, the page tearing
-    { a: t.d53 + 20, b: t.day + 6, pos: [-0.6, 2.0, 5.4], target: [0.0, 2.2, 0.5], fov: 44 },
-    // "For 8 years." — one eased push to the calendar, square on (≈ 60 % of the frame), settled for the cut
-    { a: t.day - 4, b: end - 6, pos: [0.05, cy, 2.78], target: [0.0, cy, 0.05], fov: 34 },
-    // the last shot keeps creeping gently through end + 8
-    { a: end - 6, b: end + 30, pos: [0.04, cy, 2.55], target: [0.0, cy, 0.05], fov: 34 },
+    // frame 0: low and close on block 0's back face (its strap square to the lens) from the right of the line — the hall's left wall,
+    // its pilasters, arches and warm sconces behind — already gliding in
+    { a: -10, b: -10, pos: [0.6, 0.36, 1.36], target: [-0.06, 0.31, -0.3], fov: 32 },
+    { a: -10, b: t.d53 + 2, pos: [0.47, 0.39, 1.1], target: [-0.07, 0.3, -0.42], fov: 32 },
+    // "… $53 million." (83) still close: block 0 tips away onto block 1 (first clack 77), its strap still square to the lens. Then the
+    // camera rises up behind the line and looks along it as the chain runs away from it …
+    { a: t.d53 + 1, b: t.every - 10, pos: [0.12, 1.4, -0.4], target: [-0.06, 0.28, -4.8], fov: 32 },
+    // … and glides on out to the left, forward and up, onto a long lens ≈ 44° off the line (the angle at which no block hides the next
+    // one's strap): "Every day." (140) — the standing blocks just ahead of the wave show their dated straps (DEC 24 · 2026, DEC 25 · 2026 …)
+    // as the wave runs into them, the long rows of waiting blocks behind
+    { a: t.every - 30, b: t.every + 22, pos: [-3.3, 1.3, -5.0], target: [0.0, 0.32, -8.4], fov: 26 },
+    // "For 8 years." — one slow rise and pull-back, the final move: the view opens down the hall — the line snaking into the fog, the
+    // rows, and the gold block at the line's end (DEC 31 · 2034, right of centre), settled by ≈ 198
+    { a: t.fr - 12, b: t.end - 12, pos: [-0.6, 4.0, -1.2], target: [0.75, -0.2, -9.8], fov: 42 },
+    // the last shot creeps on gently through the cut (end + 8)
+    { a: t.end - 12, b: t.end + 40, pos: [-0.62, 4.05, -1.26], target: [0.75, -0.2, -9.86], fov: 42 },
   ];
 };
+// sound: a heavy, soft clack for each NEAR fall (block k striking k+1, on its solver frame), quieter as the wave runs away
 const sfx = () => {
-  const t = T(), tt = tearT(), out = [];
-  out.push({ ...cueAt("ov_drawer", t.every + 1, 66, 0.22), fade: 14 });               // the pallet's rollers
-  out.push(cueAt("ee_paper_paper_tear_01", tt.t1 - 8, 12, 0.32));                     // the page tears off
-  out.push({ ...cueAt("ov_paper_flutter", riffleT().a, 26, 0.26), fade: 8 });          // the pages riffle
-  FLIPS().forEach((x) => out.push(cueAt("flick", Math.round(x), 3, 0.16)));             // the year plate's flaps
+  const out = [];
+  for (let k = 0; k < 9; k++) {
+    const h = hitFrame(k); if (h === undefined) continue;
+    out.push(cueAt("thud", Math.round(h), 8, Math.max(0.12, 0.42 * Math.pow(0.84, k))));
+  }
   return out;
 };
 const W0 = () => WIN().hook;
 export const ST = { id: "hook", origin: [0, 0, 0], get from() { return 0; }, get to() { return W0().end + 8; },
-  light: { target: [0, 1.9, 0.7], shadowBox: 2.4, keyI: 2.3, fillI: 0.38, rimI: 1.3, key: [-7, 8, 3.6] }, shots, Scene, sfx };
+  light: { target: HKEY.target, shadowBox: HKEY.box, keyI: 2.7, fillI: 0.32, rimI: 1.7, key: HKEY.key, rim: [5, 4.5, -9] }, shots, Scene, sfx };
