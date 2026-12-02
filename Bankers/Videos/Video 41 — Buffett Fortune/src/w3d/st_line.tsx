@@ -11,7 +11,8 @@ import React from "react";
 import { WIN, wAt } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
 import { clamp01 } from "./kit";
-import { Vault } from "./a_vault";
+import { Vault, SCONCES } from "./a_vault";
+import { LineWall, LW_FACE } from "./a_linewall";
 import { Calendar } from "./a_calendar";
 import { YearBlocks, YearCabinet, blockAt, colX, YB, CAB, CAB_H } from "./a_years";
 
@@ -19,9 +20,12 @@ const T = () => ({ start: WIN().line.start, sixty: wAt("60 years", 1700), fortun
 export const LAMPS = () => { const t = T(); return Array.from({ length: 8 }, (_, k) => t.eight + 1 + k * 3.4); };
 const litAt = (f) => LAMPS().map((a) => clamp01((f - a) / 4));
 const PAGES = [3, 4, 5, 6, 7].map((d) => ({ d, th: 0, p: 1.7 }));
+// rev 1: the sconce left of the door (x −4.6) is mounted on its stile's face in front of the line's panelling (the others as in the hook)
+const LINE_SCONCES = SCONCES.map(([x, y, z, i]) => [x, y, x < -2 && x > -7 ? LW_FACE : z, i]);
 const Scene = ({ f }) => (
   <group>
-    <Vault roll={0} />
+    <Vault roll={0} sconces={LINE_SCONCES} />
+    <LineWall />
     <Calendar pages={PAGES} torn={null} yr={{ from: 2034, to: 2034, k: 0 }} />
     <YearBlocks />
     <YearCabinet lit={litAt(f)} />
@@ -36,9 +40,10 @@ const shots = () => {
     // "He spent 60 years building the fortune." — one slow pull-back into a lateral glide along the wall (the camera looks along it)
     { a: s + 2, b: t.fortune + 10, pos: [colX(1) + 0.1, 0.88, 1.75], target: [colX(3) + 0.12, 0.3, front], fov: 40 },
     // "His children have eight to give it away." — on along the wall and up to the cabinet: settled square on the eight pads
-    { a: t.fortune - 12, b: t.eight + 22, pos: [cx - 0.14, cy + 0.06, 2.95], target: [cx - 0.14, cy - 0.04, 0.15], fov: 36 },
+    // rev 1 (Timur: "make sure it's centred at the end"): the settle and the creep are square on the cabinet's centre (x = CAB.x)
+    { a: t.fortune - 12, b: t.eight + 22, pos: [cx, cy + 0.06, 2.95], target: [cx, cy - 0.04, 0.15], fov: 36 },
     // a gentle creep in through the close (the outro pulls back along this view)
-    { a: t.eight + 22, b: s + 270, pos: [cx - 0.12, cy + 0.04, 2.72], target: [cx - 0.12, cy - 0.04, 0.15], fov: 36 },
+    { a: t.eight + 22, b: s + 270, pos: [cx, cy + 0.04, 2.72], target: [cx, cy - 0.04, 0.15], fov: 36 },
   ];
 };
 const sfx = () => LAMPS().map((a) => cueAt("flick", Math.round(a), 3, 0.11));   // each picture light's switch

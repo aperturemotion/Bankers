@@ -48,4 +48,5 @@ const Overlay = () => null;
 // sound: none needed — no object moves here except the light on two words (rule 18: sounds only on visible actions with a sound)
 const sfx = () => [];
 const w0 = WIN().rule;
-export const ST = { id: "rule", origin: O, from: w0.start - 8, to: w0.end + 8, light: ARCH_LIGHT, shots, Scene, Overlay, sfx };
+// rev 1: mounted from RULE_FROM (not start − 8): `before` hands the room over that frame — one light, one caster (see st_before.tsx)
+export const ST = { id: "rule", origin: O, from: RULE_FROM(), to: w0.end + 8, light: ARCH_LIGHT, shots, Scene, Overlay, sfx };

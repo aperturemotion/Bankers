@@ -13,11 +13,12 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Glow, clamp01 } from "./kit";
+import { Glow, clamp01, rnd } from "./kit";
 import { LightPool, LightWash } from "./e_fx";
 import { ShadeLayer, MovingBlob } from "./e_shade";
 import {
-  YEARS, spineTex, drawerCardTex, clothTex, pageEdgeTex, letterTex, LETTER_M, plateTex, plateGlowTex, PLATE_M, archBoxTex, walnutTex, floorTex, plasterTex,
+  YEARS, spineTex, spineBumpTex, SPL, drawerCardTex, clothTex, pageEdgeTex, letterTex, LETTER_M, plateTex, plateBumpTex, plateGlowTex, plateHaloTex, PLATE_HALO, PLATE_M,
+  boardTex, boxCardTex, BOXCARD_ATLAS, railCardTex, walnutTex, floorTex, plasterTex,
   rugTex, nightTex, PAGE_M, PAGE_PX, magLeftTex, magRightTex, quoteWordBox, litBandTex, magCoverEdge,
 } from "./e_archtex";
 
@@ -142,36 +143,69 @@ const Cabinet = ({ m }) => {
 };
 
 // ── the binders ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+// rev 1 (Timur: "make the books a lot more detailed and a lot more realistic"): each binder is built like a real ledger binder —
+//   cloth-covered boards (bevelled, rounded worn corners, a weave bump) over a page block, a ROUNDED spine (the face is bent, 5 mm
+//   proud at its crown) with four RAISED BANDS, gilt-stamped title and rules, a curved brass label holder over a typed card, a nickel
+//   finger-pull ring; slightly different heights, two leaning a little in the run (each pivots on its own bottom corner — no overlap).
+const SAG = 0.005;                                   // the spine's crown, proud of its hinges
+const BW = 0.068;                                    // a binder's width (the 6-mm gaps between them let two lean a little)
+const crown = (x, hw = BW / 2) => SAG * Math.max(0, 1 - (x / hw) * (x / hw));
+const bend = (g, off = 0) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + crown(p.getX(i) + off)); g.computeVertexNormals(); return g; };
+export const binderH = (i) => BIND.h + Math.round((rnd(i * 7 + 3) - 0.5) * 14) / 1000;    // ±7 mm
+const LEAN = { 4: 0.012, 15: -0.011 };               // radians: two binders lean (toward +x / −x)
+const binderMat = (i) => {
+  const x = binderX(i), dz = (Math.sin(i * 2.3) * 0.5 + 0.5) * 0.004, th = LEAN[i] ?? 0, px = th > 0 ? -BW / 2 : BW / 2;
+  // local: x across, y up from the cabinet top, z = 0 the spine's hinge plane (SPINE_Z), −z into the shelf
+  return new THREE.Matrix4().makeTranslation(x + px, TOPY, SPINE_Z - dz).multiply(new THREE.Matrix4().makeRotationZ(th)).multiply(new THREE.Matrix4().makeTranslation(-px, 0, 0));
+};
 const Binders = ({ m }) => {
   const g = useMemo(() => {
-    const covers = [], blocks = [], holders = [];
-    const yC = TOPY + BIND.h / 2;
+    const covers = [], blocks = [], holders = [], rings = [], bands = [], spines = [];
+    const D = BIND.d;
     YEARS.forEach((_, i) => {
-      const x = binderX(i), dz = (Math.sin(i * 2.3) * 0.5 + 0.5) * 0.004;   // pushed back a few mm here and there
-      [-1, 1].forEach((s) => covers.push(rbox(0.0032, BIND.h, BIND.d - 0.02, 0.0012).translate(x + s * (BIND.w / 2 - 0.0016), yC, BIND.back + (BIND.d - 0.02) / 2 - dz)));
-      blocks.push(new THREE.BoxGeometry(BIND.w - 0.012, BIND.h - 0.02, BIND.d - 0.04).translate(x, yC, BIND.back + (BIND.d - 0.04) / 2 + 0.006 - dz));
-      // the brass frame of the spine's label holder (four thin bars round the card)
-      const yc = TOPY + BIND.h * (1 - 635 / 1024), zc = SPINE_Z + 0.0005 - dz, hw = 0.026, hh = 0.0245;
-      holders.push(new THREE.BoxGeometry(2 * hw + 0.004, 0.0025, 0.0022).translate(x, yc + hh, zc), new THREE.BoxGeometry(2 * hw + 0.004, 0.0025, 0.0022).translate(x, yc - hh, zc),
-        new THREE.BoxGeometry(0.0025, 2 * hh, 0.0022).translate(x - hw, yc, zc), new THREE.BoxGeometry(0.0025, 2 * hh, 0.0022).translate(x + hw, yc, zc));
+      const h = binderH(i), M = binderMat(i), at = (geo) => geo.applyMatrix4(M);
+      // the boards: 3.5 mm, bevelled, corners rounded (worn); from the back of the shelf to the spine's hinge
+      [-1, 1].forEach((s) => covers.push(at(rbox(0.0035, h, D - 0.006, 0.0016, 3).translate(s * (BW / 2 - 0.00175), h / 2, -(D - 0.006) / 2 - 0.006))));
+      // the page block, set in from the boards (its top shows between them)
+      blocks.push(at(new THREE.BoxGeometry(BW - 0.0095, h - 0.014, D - 0.02).translate(0, h / 2 + 0.001, -(D - 0.02) / 2 - 0.01)));
+      // the rounded spine: a 6-mm slab whose face is bent to the crown (one per binder: its own print)
+      const sp = new THREE.BoxGeometry(BW, h + 0.002, 0.006, 24, 1, 1).translate(0, h / 2, -0.003);
+      { const p = sp.attributes.position; for (let k = 0; k < p.count; k++) if (p.getZ(k) > -0.001) p.setZ(k, p.getZ(k) + crown(p.getX(k))); sp.computeVertexNormals(); }
+      spines.push(at(sp));
+      // four raised bands across the spine (cloth-covered cords under the cloth), following the crown
+      SPL.bands.forEach((f) => bands.push(at(bend(new THREE.CylinderGeometry(0.0032, 0.0032, BW - 0.0012, 10, 24).rotateZ(Math.PI / 2).scale(1, 1.25, 0.8).translate(0, h * (1 - f), -0.0002)))));
+      // the curved brass label holder: a frame of four bars over the card, 1.5 mm off the cloth, following the crown
+      const yc0 = h * (1 - SPL.card[1]), yc1 = h * (1 - SPL.card[0]), hx = ((SPL.cardX[1] - SPL.cardX[0]) / 2 / 224) * BW + 0.0012;
+      [[0, yc1 + 0.0012, 2 * hx + 0.0024, 0.0032], [0, yc0 - 0.0012, 2 * hx + 0.0024, 0.0032]].forEach(([x, y, w, t]) => holders.push(at(bend(new THREE.BoxGeometry(w, t, 0.0016, 16, 1, 1).translate(x, y, 0.0012)))));
+      [-1, 1].forEach((s) => holders.push(at(new THREE.BoxGeometry(0.0026, yc1 - yc0 + 0.0048, 0.0016).translate(s * hx, (yc0 + yc1) / 2, 0.0012 + crown(s * hx)))));
+      // three tiny rivets fixing the holder (on its bottom bar)
+      [-1, 0, 1].forEach((s) => holders.push(at(new THREE.SphereGeometry(0.0011, 8, 6).scale(1, 1, 0.6).translate(s * hx * 0.8, yc0 - 0.0012, 0.0022 + crown(s * hx * 0.8)))));
+      // the nickel finger-pull ring round the hole (the hole itself is printed dark; a dark disc just behind the ring deepens it)
+      const yr = h * (1 - SPL.ring), rr = (SPL.ringR / 224) * BW;
+      rings.push(at(new THREE.TorusGeometry(rr + 0.0012, 0.0019, 10, 40).scale(1, 1, 0.75).translate(0, yr, SAG + 0.0008)));
     });
-    return { covers: mg(covers), blocks: mg(blocks), holders: mg(holders), spine: rbox(BIND.w, BIND.h, 0.02, 0.006, 3) };
+    return { covers: mg(covers), blocks: mg(blocks), holders: mg(holders), rings: mg(rings), bands: mg(bands), spines, end: rbox(0.006, 0.22, 0.15, 0.0025) };
   }, []);
-  const spineMats = useMemo(() => YEARS.map((yr) => {
-    const face = new THREE.MeshStandardMaterial({ map: spineTex(yr), roughness: 0.78, metalness: 0.0 });
-    return [m.cloth, m.cloth, m.cloth, m.cloth, face, m.cloth];
-  }), [m]);
+  const mats = useMemo(() => {
+    const cl = clothTex(), bump = spineBumpTex();
+    const cover = new THREE.MeshStandardMaterial({ map: cl, bumpMap: cl, bumpScale: 1.2, roughness: 0.86, color: "#FFFFFF" });
+    const band = new THREE.MeshStandardMaterial({ map: cl, bumpMap: cl, bumpScale: 0.8, roughness: 0.8, color: "#D8DEEA" });
+    const faces = YEARS.map((yr) => new THREE.MeshStandardMaterial({ map: spineTex(yr), bumpMap: bump, bumpScale: 1.1, roughness: 0.8, metalness: 0.0 }));
+    return { cover, band, spines: faces.map((face) => [cover, cover, cover, cover, face, cover]) };
+  }, []);
   return (
     <group>
-      <mesh geometry={g.covers} material={m.cloth} />
+      <mesh geometry={g.covers} material={mats.cover} />
       <mesh geometry={g.blocks} material={m.pages} />
+      <mesh geometry={g.bands} material={mats.band} />
       <mesh geometry={g.holders} material={m.brass} />
-      {YEARS.map((yr, i) => <mesh key={yr} geometry={g.spine} material={spineMats[i]} position={[binderX(i), TOPY + BIND.h / 2, SPINE_Z - 0.01 - (Math.sin(i * 2.3) * 0.5 + 0.5) * 0.004]} />)}
+      <mesh geometry={g.rings} material={m.nickel} />
+      {g.spines.map((sp, i) => <mesh key={i} geometry={sp} material={mats.spines[i]} />)}
       {/* brass bookends at both ends of the run */}
       {[-1, 1].map((s) => (
         <group key={s} position={[s * (10.5 * BIND.pitch + 0.006), TOPY, BIND.back + BIND.d / 2 - 0.01]}>
-          <mesh material={m.brass} position={[s * 0.05, 0.0025, 0]}><boxGeometry args={[0.1, 0.005, 0.16]} /></mesh>
-          <mesh material={m.brass} position={[s * 0.004, 0.11, 0]}><boxGeometry args={[0.006, 0.22, 0.15]} /></mesh>
+          <mesh material={m.brass} position={[s * 0.05, 0.003, 0]}><boxGeometry args={[0.1, 0.006, 0.16]} /></mesh>
+          <mesh material={m.brass} position={[s * 0.004, 0.11, 0]} geometry={g.end} />
         </group>
       ))}
     </group>
@@ -191,41 +225,163 @@ const Letter = () => {
 };
 
 // ── the brass plate (lit = 0 → 1 on "$60 billion") ───────────────────────────────────────────────────────────────────────
+// rev 1 (Timur: "make the 'MORE THAN $60 BILLION GIVEN' a bit more eye-catching"): a thick, bevelled engraved brass plaque in a moulded
+//   brass frame, four domed slotted screws, the legend cut deep (bump + black infill); on "$60 billion" the cut letters light warm
+//   (emissive map = the letters only) with a soft bloom halo laid just in front (additive, the letters blurred wide).
+const PF = 0.0085;                                   // the frame's moulding width
 const Plate = ({ m, lit }) => {
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: plateTex(), roughness: 0.32, metalness: 0.75, emissiveMap: plateGlowTex(), emissive: new THREE.Color("#FFB45C"), emissiveIntensity: 0 }), []);
-  const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#B88E44", roughness: 0.3, metalness: 0.9 }), []);
-  const back = useMemo(() => rbox(PLATE_M.w + 0.006, PLATE_M.h + 0.006, 0.004, 0.0018), []);
-  mat.emissiveIntensity = 2.6 * lit;
+  const mats = useMemo(() => {
+    const face = new THREE.MeshStandardMaterial({ map: plateTex(), bumpMap: plateBumpTex(), bumpScale: 1.6, roughness: 0.3, metalness: 0.82, emissiveMap: plateGlowTex(), emissive: new THREE.Color("#FFB45C"), emissiveIntensity: 0 });
+    const edge = new THREE.MeshStandardMaterial({ color: "#C99F50", roughness: 0.26, metalness: 0.92 });
+    const frame = new THREE.MeshStandardMaterial({ color: "#A27A36", roughness: 0.3, metalness: 0.92 });
+    const halo = new THREE.MeshBasicMaterial({ map: plateHaloTex(), color: new THREE.Color("#FFB466"), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, opacity: 0 });
+    return { plate: [edge, edge, edge, edge, face, edge], face, frame, halo };
+  }, []);
+  const g = useMemo(() => {
+    const W = PLATE_M.w, H = PLATE_M.h, fr = [];
+    // the frame: four bevelled moulding bars round the plate (mitred look: the long bars run the full width), proud of the plate face
+    [1, -1].forEach((s) => fr.push(rbox(W + 2 * PF, PF, 0.0075, 0.0028, 3).translate(0, s * (H / 2 + PF / 2 - 0.0012), 0.00375)));
+    [1, -1].forEach((s) => fr.push(rbox(PF, H - 0.0024, 0.0075, 0.0028, 3).translate(s * (W / 2 + PF / 2 - 0.0012), 0, 0.00375)));
+    // a fine bead along the frame's inner edge
+    [1, -1].forEach((s) => fr.push(new THREE.CylinderGeometry(0.0011, 0.0011, W - 0.002, 8).rotateZ(Math.PI / 2).translate(0, s * (H / 2 - 0.0008), 0.0062)));
+    [1, -1].forEach((s) => fr.push(new THREE.CylinderGeometry(0.0011, 0.0011, H - 0.002, 8).translate(s * (W / 2 - 0.0008), 0, 0.0062)));
+    // four domed screws with their slots (on the plate, at its ends)
+    const heads = [], slots = [];
+    [[-1, 1], [-1, -1], [1, 1], [1, -1]].forEach(([sx, sy], i) => {
+      const x = sx * (W / 2 - 0.03), y = sy * 0.0165;
+      heads.push(new THREE.SphereGeometry(0.0042, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.5).translate(x, y, 0.0048));
+      slots.push(new THREE.BoxGeometry(0.0072, 0.0009, 0.0016).rotateZ(0.4 + i * 0.9).translate(x, y, 0.0062));
+    });
+    return { plate: rbox(W, H, 0.0048, 0.0016, 3).translate(0, 0, 0.0024), frame: mg(fr), heads: mg(heads), slots: mg(slots) };
+  }, []);
+  mats.face.emissiveIntensity = 3.4 * lit;
+  mats.halo.opacity = 0.62 * lit;
   return (
-    <group position={[PLATE.x, PLATE.y, PLATE.z]}>
-      <mesh geometry={back} material={edge} position={[0, 0, -0.001]} />
-      <mesh material={mat} position={[0, 0, 0.002]}><planeGeometry args={[PLATE_M.w, PLATE_M.h]} /></mesh>
-      {[-1, 1].map((s) => <mesh key={s} material={m.brass} position={[s * (PLATE_M.w / 2 - 0.011), 0, 0.0022]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.0042, 0.0046, 0.0024, 18]} /></mesh>)}
-      <LightWash position={[0, 0, 0.0045]} w={PLATE_M.w * 1.5} h={0.2} color="#FFB868" opacity={0.24 * lit} />
+    <group position={[PLATE.x, PLATE.y, CAB.z1 + 0.0006]}>
+      <mesh geometry={g.plate} material={mats.plate} />
+      <mesh geometry={g.frame} material={mats.frame} />
+      <mesh geometry={g.heads} material={m.brass} />
+      <mesh geometry={g.slots} material={m.woodDark} />
+      {lit > 0.002 && <mesh material={mats.halo} position={[0, 0, 0.012]} renderOrder={3} userData={{ noShadow: true }}><planeGeometry args={[PLATE_M.w * PLATE_HALO.sx, PLATE_M.h * PLATE_HALO.sy]} /></mesh>}
+      <LightWash position={[0, 0, 0.0095]} w={PLATE_M.w * 1.5} h={0.2} color="#FFB868" opacity={0.2 * lit} />
     </group>
   );
 };
 
-// ── the upper shelves with their archive boxes, and the picture light over the binders ───────────────────────────────────
+// ── the hutch above the cabinet: uprights, two shelves, a cornice; archive boxes; the picture light over the binders ──────────
+// rev 1 (Timur: "the shelves also make them more detailed"): real shelving — walnut uprights standing on the cabinet with reeded
+//   pilasters, thick shelves with a moulded front lip (nosing) carrying a brass label rail with typed cards, a frieze and a moulded
+//   cornice on top; their own shadows (the key casts; contact shades under each shelf on the wall).
+// rev 1 ("the boxes on top of the shelf … more detailed and eye-catching"): real archive boxes — board boxes with a telescoping lid, a
+//   handle cut-out (a real hole, dark inside), a brass label holder with a typed card and rivets, rubbed edges and corners.
+export const HUT = { x: 0.972, t: 0.035, y1: 2.30, d: 0.322, shelves: [1.5, 1.98], plank: 0.028 };
+const HZ0 = WALLZ + 0.003;                            // the hutch's back
+const NOSE = { h: 0.05, d: 0.024 };                   // the shelves' front lip
+const BOX = { w: 0.25, hb: 0.25, d: 0.28, lid: 0.05 };
+// the faces of a BoxGeometry, split: [every face but the front, the front face] (non-indexed)
+const splitFront = (geo) => {
+  const g = geo.toNonIndexed(), grp = g.groups.find((x) => x.materialIndex === 4);
+  const pick = (keep) => {
+    const out = new THREE.BufferGeometry();
+    ["position", "normal", "uv"].forEach((n) => {
+      const a = g.attributes[n], is = a.itemSize, arr = [];
+      for (let i = 0; i < a.count; i++) { const f = i >= grp.start && i < grp.start + grp.count; if (f === keep) for (let k = 0; k < is; k++) arr.push(a.array[i * is + k]); }
+      out.setAttribute(n, new THREE.Float32BufferAttribute(arr, is));
+    });
+    return out;
+  };
+  return [pick(false), pick(true)];
+};
+const remapUv = (geo, fn) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) { const [u, v] = fn(uv.getX(i), uv.getY(i)); uv.setXY(i, u, v); } return geo; };
 const UpperShelves = ({ m }) => {
-  const mats = useMemo(() => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const f = new THREE.MeshStandardMaterial({ map: archBoxTex(i), roughness: 0.85 }); const s = new THREE.MeshStandardMaterial({ color: i % 2 ? "#2B3A55" : "#33445F", roughness: 0.85 }); return [s, s, s, s, f, s]; }), []);
-  const boxG = useMemo(() => rbox(0.25, 0.27, 0.28, 0.006), []);
-  const shelfG = useMemo(() => rbox(2.0, 0.03, 0.31, 0.005), []);
+  const g = useMemo(() => {
+    const wood = [], brass = [], rails = [], railCards = [];
+    const H = HUT.y1 - TOPY, inner = HUT.x - HUT.t / 2, L = 2 * inner;
+    // the uprights, standing on the cabinet top, with a reeded pilaster on the front: plinth block, three reeds, capital block
+    [-1, 1].forEach((s) => {
+      const x = s * HUT.x, zf = HZ0 + HUT.d;
+      wood.push(rbox(HUT.t, H, HUT.d, 0.004).translate(x, TOPY + H / 2, HZ0 + HUT.d / 2));
+      wood.push(rbox(0.044, H - 0.16, 0.009, 0.003).translate(x, TOPY + H / 2 + 0.01, zf + 0.0045));
+      [-0.011, 0, 0.011].forEach((dx) => wood.push(new THREE.CylinderGeometry(0.0042, 0.0042, H - 0.2, 12).translate(x + dx, TOPY + H / 2 + 0.01, zf + 0.0085)));
+      wood.push(rbox(0.052, 0.07, 0.02, 0.004, 3).translate(x, TOPY + 0.035, zf + 0.009));
+      wood.push(rbox(0.052, 0.05, 0.02, 0.004, 3).translate(x, HUT.y1 - 0.085, zf + 0.009));
+    });
+    // the shelves: a thick plank, the moulded nosing (its top 1.1 cm above the plank: a lip), a brass label rail with lips and cards
+    HUT.shelves.forEach((y, r) => {
+      wood.push(rbox(L - 0.004, HUT.plank, HUT.d - NOSE.d, 0.003).translate(0, y - HUT.plank / 2, HZ0 + (HUT.d - NOSE.d) / 2));
+      const zn = HZ0 + HUT.d - NOSE.d / 2;
+      wood.push(rbox(L - 0.004, NOSE.h, NOSE.d, 0.006, 3).translate(0, y - HUT.plank / 2 - 0.002, zn));
+      // a small cove under the nosing (a quarter-round), in the corner with the plank's underside
+      wood.push(new THREE.CylinderGeometry(0.009, 0.009, L - 0.006, 12, 1, false, Math.PI, Math.PI / 2).rotateZ(Math.PI / 2).translate(0, y - HUT.plank, zn - NOSE.d / 2));
+      const zr = HZ0 + HUT.d + 0.0016, yr = y - HUT.plank / 2 - 0.002;
+      rails.push(rbox(L - 0.06, 0.02, 0.0032, 0.0012).translate(0, yr, zr));
+      [1, -1].forEach((s) => rails.push(new THREE.CylinderGeometry(0.0017, 0.0017, L - 0.062, 10).rotateZ(Math.PI / 2).translate(0, yr + s * 0.0092, zr + 0.0022)));
+      [-1, 1].forEach((s) => rails.push(new THREE.SphereGeometry(0.0024, 10, 8).translate(s * (L / 2 - 0.045), yr, zr + 0.002)));
+      [0, 1, 2, 3, 4, 5, 6].forEach((k) => { if ((k + r) % 7 === 5) return; const i = (k + r * 3) % 8;
+        railCards.push(remapUv(new THREE.PlaneGeometry(0.05, 0.0155).translate(-0.8 + k * 0.268, yr, zr + 0.0026), (u, v) => [(i + u) / 8, v])); });
+    });
+    // the frieze and the moulded cornice on top (a cove-and-ovolo profile, extruded along the run), and the top board
+    wood.push(rbox(2 * HUT.x + 0.05, 0.065, 0.024, 0.004).translate(0, HUT.y1 - 0.0325 + 0.012, HZ0 + HUT.d + 0.012));
+    const pr = new THREE.Shape();
+    [[0, 0], [0.012, 0], [0.012, 0.006], [0.018, 0.009], [0.026, 0.016], [0.036, 0.027], [0.045, 0.036], [0.05, 0.042], [0.05, 0.048], [0.056, 0.05], [0.058, 0.056], [0.0, 0.056]].forEach(([a, b], i) => (i ? pr.lineTo(a, b) : pr.moveTo(a, b)));
+    const CL = 2 * HUT.x + 0.1;
+    wood.push(new THREE.ExtrudeGeometry(pr, { depth: CL, bevelEnabled: false, curveSegments: 6 }).rotateY(-Math.PI / 2).translate(CL / 2, HUT.y1 + 0.012, HZ0 + HUT.d + 0.024));
+    wood.push(rbox(CL + 0.012, 0.024, HUT.d + 0.024 + 0.064, 0.005, 3).translate(0, HUT.y1 + 0.012 + 0.056 + 0.012, HZ0 + (HUT.d + 0.024 + 0.064) / 2));
+    wood.push(rbox(2 * HUT.x + 0.035, 0.03, HUT.d, 0.004).translate(0, HUT.y1 - 0.003, HZ0 + HUT.d / 2));
+    // the solid block behind the cornice moulding (no hollow seen from the run's ends)
+    wood.push(rbox(CL - 0.02, 0.056, HUT.d + 0.024, 0.003).translate(0, HUT.y1 + 0.012 + 0.028, HZ0 + (HUT.d + 0.024) / 2));
+    return { wood: mg(wood), rails: mg(rails), railCards: mg(railCards) };
+  }, []);
+  const boxes = useMemo(() => {
+    const side = [[], []], front = [], panel = [[], []], lid = [[], []], brass = [], cards = [];
+    HUT.shelves.forEach((y, r) => [0, 1, 2, 3, 4, 5, 6].forEach((k) => {
+      if ((k + r) % 7 === 5) return;
+      const i = (k + r * 3) % 8, par = i % 2;
+      const M = new THREE.Matrix4().makeTranslation(-0.8 + k * 0.268, y, HZ0 + 0.008 + BOX.d / 2).multiply(new THREE.Matrix4().makeRotationY(Math.sin(k * 3 + r) * 0.02));
+      const at = (geo) => geo.applyMatrix4(M);
+      const [sides, fr] = splitFront(new THREE.BoxGeometry(BOX.w, BOX.hb, BOX.d).translate(0, BOX.hb / 2 + 0.0005, 0));
+      side[par].push(at(sides)); front.push(at(fr));
+      // the front panel with its handle cut-out (a stadium hole) — a real hole; through it the box's dark inside
+      const sh = new THREE.Shape(); const pw = BOX.w - 0.002, ph = BOX.hb - 0.004;
+      sh.moveTo(-pw / 2, 0); sh.lineTo(pw / 2, 0); sh.lineTo(pw / 2, ph); sh.lineTo(-pw / 2, ph); sh.closePath();
+      const hole = new THREE.Path(), hy = 0.058, hw = 0.042, hr = 0.0135;
+      hole.absarc(hw - hr, hy, hr, -Math.PI / 2, Math.PI / 2, false); hole.lineTo(-hw + hr, hy + hr); hole.absarc(-hw + hr, hy, hr, Math.PI / 2, Math.PI * 1.5, false); hole.closePath();
+      sh.holes.push(hole);
+      const pg = new THREE.ExtrudeGeometry(sh, { depth: 0.0025, bevelEnabled: true, bevelThickness: 0.0006, bevelSize: 0.0006, bevelSegments: 1, curveSegments: 16 });
+      { const p = pg.attributes.position, uv = pg.attributes.uv; for (let n = 0; n < p.count; n++) uv.setXY(n, (p.getX(n) + pw / 2) / pw, p.getY(n) / ph); }
+      panel[par].push(at(pg.translate(0, 0.002, BOX.d / 2 + 0.0012)));
+      // the telescoping lid: 8 mm proud all round, its skirt down over the top 4.4 cm of the box
+      lid[par].push(at(rbox(BOX.w + 0.016, BOX.lid, BOX.d + 0.016, 0.003, 3).translate(0, BOX.hb + 0.006 - BOX.lid / 2, 0)));
+      // the brass label holder: a frame of four bars round a typed card, two rivets
+      const zf = BOX.d / 2 + 0.0012 + 0.0025 + 0.0006, yc = 0.152, cw = 0.124, chh = 0.054;
+      [[0, yc + chh / 2, cw + 0.006, 0.0045], [0, yc - chh / 2, cw + 0.006, 0.0045]].forEach(([x, yy, w, t]) => brass.push(at(rbox(w, t, 0.0022, 0.0009).translate(x, yy, zf + 0.0011))));
+      [-1, 1].forEach((s) => { brass.push(at(rbox(0.0045, chh, 0.0022, 0.0009).translate(s * (cw / 2 + 0.0008), yc, zf + 0.0011))); brass.push(at(new THREE.SphereGeometry(0.0021, 10, 8).scale(1, 1, 0.6).translate(s * (cw / 2 + 0.0008), yc, zf + 0.0024))); });
+      const col = i % 2, row = Math.floor(i / 2);
+      cards.push(at(remapUv(new THREE.PlaneGeometry(cw, chh).translate(0, yc, zf + 0.0009), (u, v) => [(col + u) / 2, 1 - (row + 1) / 4 + v / 4])));
+    }));
+    return { side: side.map(mg), front: mg(front), panel: panel.map(mg), lid: lid.map(mg), brass: mg(brass), cards: mg(cards) };
+  }, []);
+  const mats = useMemo(() => {
+    const board = (k, tint) => new THREE.MeshStandardMaterial({ map: boardTex(k), roughness: 0.86, color: tint });
+    return { board: [board(0, "#FFFFFF"), board(1, "#FFFFFF")], lid: [board(1, "#E8EEF8"), board(0, "#E8EEF8")], inside: new THREE.MeshStandardMaterial({ color: "#05080F", roughness: 1 }),
+      cards: new THREE.MeshStandardMaterial({ map: boxCardTex(), roughness: 0.85 }), railCards: new THREE.MeshStandardMaterial({ map: railCardTex(), roughness: 0.85 }) };
+  }, []);
   const plG = useMemo(() => ({ top: rbox(1.1, 0.006, 0.062, 0.002), lip: rbox(1.1, 0.03, 0.005, 0.002) }), []);
-  const shelves = [1.5, 1.98];
   return (
     <group>
-      {shelves.map((y, r) => (
-        <group key={r}>
-          <mesh material={m.wood} geometry={shelfG} position={[0, y - 0.015, WALLZ + 0.155]} />
-          {[-0.85, 0, 0.85].map((x, k) => <mesh key={k} material={m.brass} position={[x, y - 0.06, WALLZ + 0.08]}><boxGeometry args={[0.012, 0.09, 0.14]} /></mesh>)}
-          {[0, 1, 2, 3, 4, 5, 6].map((k) => { const i = (k + r * 3) % 8; if ((k + r) % 7 === 5) return null; return <mesh key={k} geometry={boxG} material={mats[i]} position={[-0.8 + k * 0.268, y + 0.135, WALLZ + 0.16]} rotation={[0, (Math.sin(k * 3 + r) * 0.02), 0]} />; })}
-        </group>
-      ))}
+      <mesh geometry={g.wood} material={m.wood} />
+      <mesh geometry={g.rails} material={m.brass} />
+      <mesh geometry={g.railCards} material={mats.railCards} />
+      {[0, 1].map((p) => <mesh key={"s" + p} geometry={boxes.side[p]} material={mats.board[p]} />)}
+      {[0, 1].map((p) => <mesh key={"p" + p} geometry={boxes.panel[p]} material={mats.board[p]} />)}
+      {[0, 1].map((p) => <mesh key={"l" + p} geometry={boxes.lid[p]} material={mats.lid[p]} />)}
+      <mesh geometry={boxes.front} material={mats.inside} />
+      <mesh geometry={boxes.brass} material={m.brass} />
+      <mesh geometry={boxes.cards} material={mats.cards} />
       {/* the brass picture light under the lower shelf's front edge, throwing warm light down onto the spines */}
       {/* an open-bottomed brass channel: top plate, two lips, end caps; the lit strip recessed inside (never seen from above) */}
       <group position={[0, 1.43, -0.27]}>
-        {[-0.45, 0.45].map((x) => <mesh key={x} material={m.brass} position={[x, 0.024, -0.04]}><cylinderGeometry args={[0.005, 0.005, 0.045, 12]} /></mesh>)}
+        {[-0.45, 0.45].map((x) => <mesh key={x} material={m.brass} position={[x, 0.0225, -0.04]}><cylinderGeometry args={[0.005, 0.005, 0.039, 12]} /></mesh>)}
         <mesh material={m.brass} geometry={plG.top} position={[0, 0.003, 0]} />
         {[-1, 1].map((s) => <mesh key={"l" + s} material={m.brass} geometry={plG.lip} position={[0, -0.012, s * 0.0285]} />)}
         {[-1, 1].map((s) => <mesh key={"c" + s} material={m.brass} position={[s * 0.553, -0.01, 0]}><boxGeometry args={[0.006, 0.026, 0.062]} /></mesh>)}
@@ -362,9 +518,11 @@ export const ArchiveSet = ({ plate = 0, lit1 = 0, lit2 = 0 }) => {
         s.edge([-0.25, 0.122, WALLZ + 0.003], [1, 0, 0], [0, 1, 0], 4.6, 0.25, 0.3);
         s.edge([0, TOPY + 0.0006, SPINE_Z + 0.002], [1, 0, 0], [0, 0, 1], 21 * BIND.pitch, 0.06, 0.45);
         s.edge([0, TOPY + 0.002, WALLZ + 0.003], [1, 0, 0], [0, 1, 0], CAB.x1 - CAB.x0, 0.35, 0.35);
-        s.edge([0, 1.485, WALLZ + 0.003], [1, 0, 0], [0, -1, 0], 2.0, 0.2, 0.35);
-        s.edge([0, 1.5 + 0.002, WALLZ + 0.003], [1, 0, 0], [0, 1, 0], 2.0, 0.25, 0.3);
-        s.edge([0, 1.98 + 0.002, WALLZ + 0.003], [1, 0, 0], [0, 1, 0], 2.0, 0.25, 0.3);
+        HUT.shelves.forEach((y) => {
+          s.edge([0, y - HUT.plank - 0.002, WALLZ + 0.003], [1, 0, 0], [0, -1, 0], 2 * HUT.x - HUT.t, 0.2, 0.4);     // under each shelf, on the wall
+          s.edge([0, y + 0.0015, WALLZ + 0.02], [1, 0, 0], [0, 0, 1], 2 * HUT.x - HUT.t, 0.12, 0.35);            // where the shelf meets the wall
+        });
+        [-1, 1].forEach((sx) => s.edge([sx * (HUT.x - HUT.t / 2 - 0.002), 1.7, WALLZ + 0.003], [0, 1, 0], [-sx, 0, 0], 1.5, 0.1, 0.3));   // beside the uprights
         s.floor("rect", [LETTER.x + 0.006, TOPY + 0.0003, LETTER.z + 0.008], LETTER_M.w + 0.03, LETTER_M.h + 0.03, LETTER.ry, 0.3);
         // the reading corner: the pedestal's foot, the lamp's base, the magazine on the table, the chair
         s.floor("blob", [TABLE.x, 0.0095, TABLE.z], 0.62, 0.62, 0, 0.55);

@@ -128,7 +128,9 @@ export const Track = ({ roll = 0 }) => {
 };
 // ── the room ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const WT = 0.3;
-export const Vault = ({ roll = 0, extraShade }) => {
+// the four sconces [x, y, z, intensity]: hook = these defaults (unchanged); rev1 line passes its own (mounted on its panelling's stile faces)
+export const SCONCES = [[-1.62, 3.25, 0, 1.1], [1.62, 3.25, 0, 1.1], [-4.6, 2.55, 0, 0.9], [4.6, 2.55, 0, 0.9]];
+export const Vault = ({ roll = 0, extraShade, sconces = SCONCES }) => {
   const M = vaultMats();
   const back = useMemo(() => {
     // the back wall (z = 0 face) as three slabs round the door opening, a marble dado over the lower 1.05 m (2 cm proud)
@@ -178,10 +180,7 @@ export const Vault = ({ roll = 0, extraShade }) => {
       <spotLight position={[0, 3.6, -6]} target-position={[0, 0, 1.6]} color="#86AEEA" intensity={9} distance={13} angle={0.42} penumbra={0.8} decay={2} />
       <Track roll={roll} />
       {/* sconces: two flanking the calendar over the door, two further along the wall */}
-      <Sconce p={[-1.62, 3.25, 0]} />
-      <Sconce p={[1.62, 3.25, 0]} />
-      <Sconce p={[-4.6, 2.55, 0]} i={0.9} />
-      <Sconce p={[4.6, 2.55, 0]} i={0.9} />
+      {sconces.map(([x, y, z, i], k) => <Sconce key={k} p={[x, y, z]} i={i} />)}
       {/* contact darkness: the wall's foot, the door jambs' feet, under the track's rails */}
       <ShadeLayer build={(s) => {
         s.edge([(ROOM.x0 + DOOR.x0) / 2, 0.003, 0.04], [1, 0, 0], [0, 0, 1], DOOR.x0 - ROOM.x0, 0.35, 0.5);

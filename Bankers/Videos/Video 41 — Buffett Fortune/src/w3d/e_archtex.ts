@@ -22,32 +22,61 @@ const clothBase = (c, w, h, seed, col = "#152C55") => {
   for (let x = 0; x < w; x += 3) { c.fillStyle = `rgba(255,255,255,${0.02 + rnd(x * 3 + seed) * 0.03})`; c.fillRect(x, 0, 1, h); }
   grain(c, w, h, Math.floor(w * h / 60), (k) => rnd(k + seed * 13), "180,200,240", 0.015, 0.04, 2);
 };
-/** a binder's spine (0.072 × 0.315 m): gilt rules, GIFTS, the year, a brass-framed label card, the finger hole */
-export const spineTex = (yr) => canvasTex(`e41_spine_${yr}`, 256, 1024, (c, w, h) => {
-  clothBase(c, w, h, yr, "#14295A");
-  // the rounded spine: darker towards both edges, a soft highlight off-centre (the key from the upper left)
-  const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "rgba(0,0,0,0.42)"); g.addColorStop(0.28, "rgba(255,255,255,0.07)"); g.addColorStop(0.5, "rgba(255,255,255,0.03)"); g.addColorStop(1, "rgba(0,0,0,0.45)");
+// rev 1 (Timur: "make the books a lot more detailed and a lot more realistic"): a ledger-style binder spine, laid on a ROUNDED spine
+//   (e_arch.tsx bends the face) with four RAISED BANDS in 3-D. The print follows the bands: gilt double rules either side of each band,
+//   a gilt title panel (GIFTS · ornament · the year), the label card that slides under the 3-D brass label holder (typed), the dark finger
+//   hole behind the 3-D nickel ring, rubbed head/tail and frayed, lighter cloth along both hinge edges (worn corners).
+export const SPINE_PX = { w: 224, h: 1024 };
+// the spine's layout as fractions of its height from the TOP (shared with the 3-D bands, holder and ring in e_arch.tsx)
+export const SPL = { bands: [0.062, 0.352, 0.648, 0.938], card: [0.425, 0.585], cardX: [30, 194], ring: 0.79, ringR: 26 };
+export const spineTex = (yr) => canvasTex(`e41_spine2_${yr}`, SPINE_PX.w, SPINE_PX.h, (c, w, h) => {
+  clothBase(c, w, h, yr, "#15295A");
+  // the rounded spine: darker toward both hinges, a soft highlight off-centre (the key from the upper left)
+  const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "rgba(0,0,0,0.5)"); g.addColorStop(0.12, "rgba(0,0,0,0.12)"); g.addColorStop(0.32, "rgba(255,255,255,0.08)"); g.addColorStop(0.55, "rgba(255,255,255,0.02)"); g.addColorStop(0.88, "rgba(0,0,0,0.18)"); g.addColorStop(1, "rgba(0,0,0,0.55)");
   c.fillStyle = g; c.fillRect(0, 0, w, h);
-  // rubbed head and tail
-  c.fillStyle = "rgba(200,215,240,0.08)"; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 10, w, 10);
-  const gr = (y, t = 3) => { c.fillStyle = GOLD; c.fillRect(22, y, w - 44, t); };
-  gr(58); gr(66, 1.5);
-  line(c, "GIFTS", w / 2, 150, { px: 50, fam: SERIF, w: 700, color: GOLD, align: "center", track: 6 });
-  line(c, String(yr), w / 2, 262, { px: 86, fam: SERIF, w: 700, color: GOLD, align: "center", track: 2 });
-  gr(296, 1.5); gr(303);
-  // the label holder's card (the holder itself is a brass frame in 3-D): typed archive reference
-  c.fillStyle = "#EDE6D2"; c.fillRect(40, 560, w - 80, 150); grain(c, w, h, 0, rnd);
-  c.strokeStyle = "rgba(60,50,30,0.35)"; c.lineWidth = 1.5; c.strokeRect(46, 566, w - 92, 138);
-  line(c, "GIFT", w / 2, 612, { px: 30, fam: MONO, color: "#2A2A30", align: "center", w: 700 });
-  line(c, "RECORDS", w / 2, 648, { px: 30, fam: MONO, color: "#2A2A30", align: "center", w: 700 });
-  line(c, String(yr), w / 2, 690, { px: 28, fam: MONO, color: "#2A3F78", align: "center" });
-  // the finger hole: a dark hole with a nickel grommet
-  const cx = w / 2, cy = 860;
-  const rg = c.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 40); rg.addColorStop(0, "#E9EEF5"); rg.addColorStop(0.6, "#A7B2C2"); rg.addColorStop(1, "#59647A");
-  c.fillStyle = rg; c.beginPath(); c.arc(cx, cy, 40, 0, Math.PI * 2); c.fill();
-  c.fillStyle = "#05080F"; c.beginPath(); c.arc(cx, cy, 27, 0, Math.PI * 2); c.fill();
-  c.fillStyle = "rgba(0,0,0,0.5)"; c.beginPath(); c.arc(cx + 3, cy + 4, 42, 0, Math.PI * 2); c.lineWidth = 3; c.strokeStyle = "rgba(0,0,0,0.35)"; c.stroke();
-  gr(950, 1.5); gr(958);
+  // wear: frayed, rubbed cloth along both hinge edges (heavier toward head and tail) and at the head and tail caps
+  for (let k = 0; k < 900; k++) {
+    const side = rnd(k + yr) < 0.5, y = rnd(k * 3 + yr) * h, endK = Math.max(0, 1 - Math.min(y, h - y) / (h * 0.22));
+    const x = side ? rnd(k * 5 + yr) * 9 : w - rnd(k * 5 + yr) * 9;
+    c.fillStyle = `rgba(150,170,205,${(0.05 + 0.14 * endK) * rnd(k + 17)})`; c.fillRect(x, y, 1.5, 2 + rnd(k + 2) * 6);
+  }
+  const cap = (y0, dir) => { const gg = c.createLinearGradient(0, y0, 0, y0 + dir * 22); gg.addColorStop(0, "rgba(170,185,215,0.32)"); gg.addColorStop(1, "rgba(170,185,215,0)"); c.fillStyle = gg; c.fillRect(0, Math.min(y0, y0 + dir * 22), w, 22); };
+  cap(0, 1); cap(h, -1);
+  for (let k = 0; k < 60; k++) { c.fillStyle = `rgba(190,200,225,${0.1 + rnd(k + yr * 7) * 0.2})`; c.fillRect(rnd(k + yr) * w, rnd(k * 2 + yr) < 0.5 ? rnd(k + 4) * 8 : h - rnd(k + 4) * 8, 2 + rnd(k) * 5, 1.5); }
+  // gilt: a slightly mottled gold (stamped foil), never flat yellow
+  const gilt = (x, y, ww, hh) => { const gg = c.createLinearGradient(0, y, 0, y + hh); gg.addColorStop(0, "#F1D38A"); gg.addColorStop(0.5, "#C9A04E"); gg.addColorStop(1, "#8E6A2C"); c.fillStyle = gg; c.fillRect(x, y, ww, hh); };
+  const dbl = (y) => { gilt(16, y - 1.5, w - 32, 3); gilt(16, y + 4, w - 32, 1.4); };
+  SPL.bands.forEach((f) => { const y = f * h; dbl(y - 22); dbl(y + 18); });
+  // the title panel between bands 1 and 2: GIFTS, a small gilt lozenge, the year
+  const GT = { fam: SERIF, w: 700, align: "center" };
+  line(c, "GIFTS", w / 2 + 1, 158 + 1, { ...GT, px: 42, track: 5, color: "rgba(0,0,0,0.45)" });
+  line(c, "GIFTS", w / 2, 158, { ...GT, px: 42, track: 5, color: "#D9B66A" });
+  c.fillStyle = "#C9A04E"; c.beginPath(); c.moveTo(w / 2, 184); c.lineTo(w / 2 + 9, 193); c.lineTo(w / 2, 202); c.lineTo(w / 2 - 9, 193); c.closePath(); c.fill();
+  gilt(w / 2 - 58, 192, 40, 1.6); gilt(w / 2 + 18, 192, 40, 1.6);
+  line(c, String(yr), w / 2 + 1, 288 + 1, { ...GT, px: 70, track: 1, color: "rgba(0,0,0,0.45)", maxW: w - 30 });
+  line(c, String(yr), w / 2, 288, { ...GT, px: 70, track: 1, color: "#E2BF72", maxW: w - 30 });
+  // the label card (under the 3-D brass holder): typed
+  const [c0, c1] = SPL.card.map((f) => f * h), [x0, x1] = SPL.cardX;
+  c.fillStyle = "#ECE4CE"; c.fillRect(x0, c0, x1 - x0, c1 - c0);
+  grain(c, w, h, 0, rnd);
+  for (let k = 0; k < 500; k++) { c.fillStyle = `rgba(120,105,80,${0.04 + rnd(k + yr) * 0.06})`; c.fillRect(x0 + rnd(k * 3) * (x1 - x0), c0 + rnd(k * 7 + yr) * (c1 - c0), 1.4, 1.4); }
+  c.fillStyle = "rgba(90,70,40,0.10)"; c.fillRect(x0, c0, x1 - x0, 8);   // the holder's shadow on the card's top edge
+  const TY = { fam: MONO, color: "#23252C", align: "center", w: 700 };
+  line(c, "GIFT", w / 2, c0 + 46, { ...TY, px: 27 });
+  line(c, "RECORDS", w / 2, c0 + 80, { ...TY, px: 27 });
+  c.fillStyle = "rgba(40,50,80,0.5)"; c.fillRect(x0 + 22, c0 + 96, x1 - x0 - 44, 1.5);
+  line(c, String(yr), w / 2, c0 + 136, { ...TY, px: 30, color: "#243C78" });
+  // the finger hole: the dark cut-out behind the 3-D nickel ring, a crushed ring of cloth round it
+  const cy = SPL.ring * h, cx = w / 2;
+  c.fillStyle = "rgba(0,0,0,0.35)"; c.beginPath(); c.arc(cx + 2, cy + 3, SPL.ringR + 12, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#04070D"; c.beginPath(); c.arc(cx, cy, SPL.ringR, 0, Math.PI * 2); c.fill();
+});
+/** the spine's relief (bump): the cloth weave, the gilt stamping pressed in, the bands' shoulders */
+export const spineBumpTex = () => canvasTex("e41_spinebump", SPINE_PX.w, SPINE_PX.h, (c, w, h) => {
+  c.fillStyle = "#808080"; c.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 3) { c.fillStyle = `rgba(0,0,0,${0.12 + rnd(y + 3) * 0.1})`; c.fillRect(0, y, w, 1); }
+  for (let x = 0; x < w; x += 3) { c.fillStyle = `rgba(255,255,255,${0.08 + rnd(x + 9) * 0.08})`; c.fillRect(x, 0, 1, h); }
+  grain(c, w, h, 5000, (k) => rnd(k + 333), "0,0,0", 0.05, 0.1, 2);
 });
 export const clothTex = () => canvasTex("e41_cloth", 256, 256, (c, w, h) => clothBase(c, w, h, 7, "#132852"));
 export const pageEdgeTex = () => canvasTex("e41_pageedge", 256, 256, (c, w, h) => {
@@ -93,35 +122,112 @@ export const drawerCardTex = () => canvasTex("e41_dcard", 256, 128, (c, w, h) =>
   line(c, "FLAT FILES", w / 2, 98, { px: 24, fam: MONO, color: "#2A3F78", align: "center" });
 });
 // ── the brass plate ─────────────────────────────────────────────────────────────────────────────────────────────────────
-export const PLATE_M = { w: 0.6, h: 0.072 };
-const PLATE_TXT = "MORE THAN $60 BILLION GIVEN";
-export const plateTex = () => canvasTex("e41_plate", 2048, 256, (c, w, h) => {
-  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#E7C779"); g.addColorStop(0.45, "#C79A48"); g.addColorStop(1, "#9E7531"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-  for (let k = 0; k < 900; k++) { c.fillStyle = `rgba(${rnd(k) < 0.5 ? "255,240,200" : "90,60,20"},${0.05 + rnd(k + 9) * 0.08})`; c.fillRect(0, rnd(k + 3) * h, w, 1); }   // brushed grain
-  c.strokeStyle = "rgba(70,45,12,0.75)"; c.lineWidth = 4; c.strokeRect(26, 26, w - 52, h - 52); c.lineWidth = 1.5; c.strokeRect(38, 38, w - 76, h - 76);
-  // the engraving: a dark cut with a bright lower lip
-  const T = { px: 104, fam: SERIF, w: 700, align: "center", track: 10, maxW: w - 300 };
-  line(c, PLATE_TXT, w / 2 + 2, 168 + 3, { ...T, color: "rgba(255,236,180,0.7)" });
-  line(c, PLATE_TXT, w / 2, 168, { ...T, color: "#2A1A08" });
+// rev 1 (Timur: "make the 'MORE THAN $60 BILLION GIVEN' a bit more eye-catching"): a richer engraved brass plaque — brushed brass, an
+//   engraved double border with corner ornaments, the legend cut DEEP (black-enamel infill, a bright lower lip, a bump map that sinks the
+//   letters), its figure set larger; on "$60 billion" the cut letters light (emissive map = the letters only, plus a soft bloom halo).
+export const PLATE_M = { w: 0.58, h: 0.066 };
+const PLATE_PX = { w: 2048, h: 234 };
+const PT = { pre: "MORE THAN", fig: "$60 BILLION", post: "GIVEN" };
+// the legend's three runs, centred as one line: [text, px, x-left] (measured, so the halo and the glow map sit on the cut letters)
+const plateRuns = (c) => {
+  const runs = [[PT.pre, 92], [PT.fig, 120], [PT.post, 92]], gap = 46, track = 9;
+  const ws = runs.map(([t, px]) => { c.font = `700 ${px}px ${SERIF}`; if ("letterSpacing" in c) c.letterSpacing = `${track}px`; const m = c.measureText(t).width; if ("letterSpacing" in c) c.letterSpacing = "0px"; return m; });
+  const tot = ws.reduce((a, b) => a + b, 0) + gap * 2, sc = Math.min(1, (PLATE_PX.w - 330) / tot);
+  let x = PLATE_PX.w / 2 - (tot * sc) / 2;
+  return runs.map(([t, px], i) => { const r = { t, px: px * sc, x, track: track * sc }; x += (ws[i] + gap) * sc; return r; });
+};
+const legend = (c, color, dy = 0, dx = 0) => plateRuns(c).forEach((r) => line(c, r.t, r.x + dx, 150 + dy + (r.px > 100 ? 4 : 0), { px: r.px, fam: SERIF, w: 700, color, track: r.track }));
+const plateBorder = (c, w, h, col, lw = 1) => {
+  c.strokeStyle = col; c.lineWidth = 5 * lw; c.strokeRect(30, 26, w - 60, h - 52); c.lineWidth = 2 * lw; c.strokeRect(44, 40, w - 88, h - 80);
+  // corner ornaments: a small lozenge and quarter-circle inside each corner of the inner border
+  [[44, 40, 1, 1], [w - 44, 40, -1, 1], [44, h - 40, 1, -1], [w - 44, h - 40, -1, -1]].forEach(([x, y, sx, sy]) => {
+    c.beginPath(); c.arc(x, y, 22, sx > 0 ? (sy > 0 ? 0 : -Math.PI / 2) : (sy > 0 ? Math.PI / 2 : Math.PI), sx > 0 ? (sy > 0 ? Math.PI / 2 : 0) : (sy > 0 ? Math.PI : Math.PI * 1.5)); c.stroke();
+    c.save(); c.translate(x + sx * 40, y + sy * 34); c.rotate(Math.PI / 4); c.fillStyle = col; c.fillRect(-5 * lw, -5 * lw, 10 * lw, 10 * lw); c.restore();
+  });
+  // the screw positions are left plain (3-D screws sit there): two small engraved rules either side of the legend instead
+};
+export const plateTex = () => canvasTex("e41_plate2", PLATE_PX.w, PLATE_PX.h, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#EBCD84"); g.addColorStop(0.42, "#CDA352"); g.addColorStop(1, "#A27935"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let k = 0; k < 1400; k++) { c.fillStyle = `rgba(${rnd(k) < 0.5 ? "255,244,210" : "95,62,22"},${0.04 + rnd(k + 9) * 0.08})`; c.fillRect(0, rnd(k + 3) * h, w, 1); }   // brushed grain
+  // a soft polish highlight across the upper third
+  const hg = c.createLinearGradient(0, 0, 0, h); hg.addColorStop(0.1, "rgba(255,250,225,0)"); hg.addColorStop(0.3, "rgba(255,250,225,0.16)"); hg.addColorStop(0.5, "rgba(255,250,225,0)"); c.fillStyle = hg; c.fillRect(0, 0, w, h);
+  // engraved border: the cut (dark) with its bright lower lip
+  c.save(); c.translate(1.5, 2); plateBorder(c, w, h, "rgba(255,240,190,0.55)"); c.restore();
+  plateBorder(c, w, h, "#3A260C");
+  // the legend: bright lip, then the black-enamel infill of the cut
+  legend(c, "rgba(255,240,190,0.75)", 3.5, 2);
+  legend(c, "#1A1006");
+  // small engraved dashes between the runs' ends and the screws
+  [[110, 190], [w - 190, w - 110]].forEach(([a, b]) => { c.fillStyle = "#3A260C"; c.fillRect(a, h / 2 - 2, b - a, 4); });
 });
-/** the lit engraving (emissive map: the letters only) */
-export const plateGlowTex = () => canvasTex("e41_plate_glow", 2048, 256, (c, w, h) => {
+/** the engraving's relief: the cut letters and border sink (dark = low) */
+export const plateBumpTex = () => canvasTex("e41_plate2_bump", PLATE_PX.w, PLATE_PX.h, (c, w, h) => {
+  c.fillStyle = "#FFFFFF"; c.fillRect(0, 0, w, h);
+  plateBorder(c, w, h, "#000000"); legend(c, "#000000");
+  [[110, 190], [w - 190, w - 110]].forEach(([a, b]) => { c.fillStyle = "#000"; c.fillRect(a, h / 2 - 2, b - a, 4); });
+});
+/** the lit engraving (emissive map: the cut letters only) */
+export const plateGlowTex = () => canvasTex("e41_plate2_glow", PLATE_PX.w, PLATE_PX.h, (c, w, h) => {
   c.fillStyle = "#000"; c.fillRect(0, 0, w, h);
-  line(c, PLATE_TXT, w / 2, 168, { px: 104, fam: SERIF, w: 700, align: "center", track: 10, maxW: w - 300, color: "#FFFFFF" });
+  legend(c, "#FFFFFF");
+});
+/** the bloom round the lit letters: the legend blurred wide (an additive halo laid just in front of the plate) */
+export const PLATE_HALO = { sx: 1.16, sy: 2.4 };
+export const plateHaloTex = () => canvasTex("e41_plate2_halo", 1024, 256, (c, w, h) => {
+  c.fillStyle = "#000"; c.fillRect(0, 0, w, h);
+  // the plate's canvas, scaled into the halo's (which is PLATE_HALO larger), blurred twice (a tight core + a wide bloom)
+  const s = (w / PLATE_HALO.sx) / PLATE_PX.w, oy = (h - PLATE_PX.h * ((h / PLATE_HALO.sy) / PLATE_PX.h)) / 2;
+  [[26, 1.0], [9, 0.9]].forEach(([blur, a]) => {
+    c.save(); c.translate((w - w / PLATE_HALO.sx) / 2, oy); c.scale(s, (h / PLATE_HALO.sy) / PLATE_PX.h);
+    c.filter = `blur(${blur}px)`; c.globalAlpha = a; legend(c, "#FFFFFF"); c.restore();
+  });
 });
 
 // ── the archive boxes on the upper shelves ───────────────────────────────────────────────────────────────────────────────
+// rev 1 (Timur: "the boxes on top of the shelf … more detailed and eye-catching"): real archive boxes — a board box with a separate
+//   telescoping lid, a handle cut-out, a brass label holder with a typed card, scuffed edges and corners.
 const BOXLAB = ["MINUTES OF THE BOARD", "GRANT FILES", "CORRESPONDENCE", "ANNUAL REPORTS", "TRUSTEES", "GIFT LETTERS", "AUDITED ACCOUNTS", "PLEDGES"];
-export const archBoxTex = (i) => canvasTex(`e41_abox_${i}`, 512, 384, (c, w, h) => {
-  c.fillStyle = i % 2 ? "#2B3A55" : "#33445F"; c.fillRect(0, 0, w, h);
-  grain(c, w, h, 3000, (k) => rnd(k + i * 17), "200,210,230", 0.02, 0.05, 2);
-  c.fillStyle = "rgba(0,0,0,0.25)"; c.fillRect(0, 0, w, 16); c.fillRect(0, h - 12, w, 12);
-  // the handle hole
-  c.fillStyle = "#0B1220"; c.beginPath(); c.ellipse(w / 2, 300, 70, 20, 0, 0, Math.PI * 2); c.fill();
-  // the brass-framed label
-  c.fillStyle = "#B8914A"; c.fillRect(96, 70, w - 192, 150); c.fillStyle = "#ECE5D0"; c.fillRect(108, 82, w - 216, 126);
-  line(c, BOXLAB[i % BOXLAB.length], w / 2, 135, { px: 26, fam: SANS, w: 700, color: "#22283A", align: "center", maxW: w - 240, track: 1 });
-  line(c, "THE FOUNDATION", w / 2, 182, { px: 22, fam: SERIF, color: "#3A4258", align: "center", style: "italic" });
+/** the box board: a blue-grey archival board with its texture, darker toward the edges, rubbed (lighter) along every edge and corner */
+export const boardTex = (k) => canvasTex(`e41_board_${k}`, 512, 512, (c, w, h) => {
+  c.fillStyle = k ? "#2A3954" : "#34465F"; c.fillRect(0, 0, w, h);
+  grain(c, w, h, 9000, (i) => rnd(i + k * 31), "205,215,235", 0.02, 0.05, 2);
+  grain(c, w, h, 4000, (i) => rnd(i + k * 37 + 5), "5,10,20", 0.03, 0.06, 2);
+  // the edges: a dark band (handling grime) and rubbed, frayed light where the board's surface paper wore through
+  const edge = (x, y, ww, hh) => { c.fillStyle = "rgba(0,0,0,0.18)"; c.fillRect(x, y, ww, hh); };
+  edge(0, 0, w, 14); edge(0, h - 14, w, 14); edge(0, 0, 14, h); edge(w - 14, 0, 14, h);
+  for (let i = 0; i < 1600; i++) {
+    const s = Math.floor(rnd(i + k) * 4), t = rnd(i * 3 + k), d = Math.pow(rnd(i * 7 + k), 2.2) * 12;
+    const corner = Math.max(0, 1 - Math.min(t, 1 - t) / 0.18);
+    const x = s === 0 ? t * w : s === 1 ? t * w : s === 2 ? d : w - d, y = s === 0 ? d : s === 1 ? h - d : t * h;
+    c.fillStyle = `rgba(185,195,215,${(0.06 + 0.22 * corner) * rnd(i + 99)})`; c.fillRect(x, y, s < 2 ? 3 + rnd(i) * 6 : 2, s < 2 ? 2 : 3 + rnd(i) * 6);
+  }
+  // a couple of faint scuffs across the face
+  for (let i = 0; i < 6; i++) { c.strokeStyle = `rgba(170,185,210,${0.05 + rnd(i + k * 5) * 0.06})`; c.lineWidth = 2 + rnd(i) * 4; c.beginPath(); const x = rnd(i * 9 + k) * w, y = rnd(i * 11 + k) * h; c.moveTo(x, y); c.lineTo(x + 40 + rnd(i) * 90, y + (rnd(i + 3) - 0.5) * 30); c.stroke(); }
+});
+/** the typed label cards of all eight boxes in one atlas (2 columns × 4 rows of 512 × 224) */
+export const BOXCARD_ATLAS = { cols: 2, rows: 4 };
+export const boxCardTex = () => canvasTex("e41_boxcards", 1024, 896, (c, w, h) => {
+  BOXLAB.forEach((lab, i) => {
+    const x0 = (i % 2) * 512, y0 = Math.floor(i / 2) * 224;
+    c.fillStyle = "#EDE5CF"; c.fillRect(x0, y0, 512, 224);
+    grain(c, 512, 224, 0, rnd);
+    for (let k = 0; k < 900; k++) { c.fillStyle = `rgba(120,105,80,${0.03 + rnd(k + i * 41) * 0.06})`; c.fillRect(x0 + rnd(k * 3 + i) * 512, y0 + rnd(k * 7 + i) * 224, 1.6, 1.6); }
+    c.strokeStyle = "rgba(60,50,30,0.35)"; c.lineWidth = 2; c.strokeRect(x0 + 22, y0 + 20, 468, 184);
+    line(c, "THE FOUNDATION", x0 + 256, y0 + 66, { px: 26, fam: MONO, color: "#3A4258", align: "center", track: 4 });
+    c.fillStyle = "rgba(40,50,80,0.45)"; c.fillRect(x0 + 60, y0 + 84, 392, 2);
+    line(c, lab, x0 + 256, y0 + 140, { px: 38, fam: MONO, w: 700, color: "#1F2229", align: "center", maxW: 440 });
+    line(c, "ARCHIVE", x0 + 256, y0 + 184, { px: 24, fam: MONO, color: "#2A3F78", align: "center", track: 6 });
+  });
+});
+/** the shelves' brass label rails: small typed cards (one atlas, a row of 8) */
+const RAILLAB = ["MINUTES", "GRANTS", "LETTERS", "REPORTS", "TRUSTEES", "GIFTS", "ACCOUNTS", "PLEDGES"];
+export const railCardTex = () => canvasTex("e41_railcards2", 1024, 40, (c, w, h) => {   // each card 128 × 40 (its 50 × 15.5 mm)
+  RAILLAB.forEach((lab, i) => {
+    const x0 = i * 128;
+    c.fillStyle = "#EAE2CB"; c.fillRect(x0, 0, 128, h); grain(c, w, h, 0, rnd);
+    for (let k = 0; k < 120; k++) { c.fillStyle = `rgba(120,105,80,${0.05 + rnd(k + i * 13) * 0.06})`; c.fillRect(x0 + rnd(k * 3 + i) * 128, rnd(k * 7 + i) * h, 1.4, 1.4); }
+    line(c, lab, x0 + 64, 27, { px: 19, fam: MONO, w: 700, color: "#22252C", align: "center", maxW: 112 });
+  });
 });
 
 // ── the room ─────────────────────────────────────────────────────────────────────────────────────────────────────────────

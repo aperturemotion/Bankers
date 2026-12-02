@@ -16,8 +16,10 @@ import { ArchiveSet, TOPY } from "./e_arch";
 export const O_ARCH = [1600, 0, 0];
 const O = O_ARCH;
 const Wp = (p) => [p[0] + O[0], p[1] + O[1], p[2] + O[2]];
-// one light for the whole room (both stations): key from the upper left/front, a box fitted round cabinet + reading corner
-export const ARCH_LIGHT = { target: [-0.3, 0.75, -0.2], shadowBox: 1.45, keyI: 1.05, fillI: 0.34, rimI: 0.85, key: [-2.4, 4.3, 3.1] };
+// one light for the whole room (both stations): key from the upper left/front, a box fitted round cabinet + hutch + reading corner
+// rev 1 (Timur: "when the camera moves … a shadow glitches. It … makes it a bit lighter and then darker"): the box was 1.45 — the hutch's
+//   upper wall fell outside it (a diagonal lit band on the wall where its shadow stopped); it now holds the whole set (2048 map: 1.9 mm/texel).
+export const ARCH_LIGHT = { target: [-0.4, 1.05, -0.2], shadowBox: 1.95, keyI: 1.05, fillI: 0.34, rimI: 0.85, key: [-2.4, 4.3, 3.1] };
 export const RULE_FROM = () => WIN().rule.start;
 export const T = () => {
   const w = WIN().before, s0 = w.start;
@@ -44,4 +46,10 @@ const Overlay = () => null;
 // sound: the plate's light coming on (a soft switch click as the engraving starts to glow)
 const sfx = () => { const a = ACT(); return [cueAt("ee_click_click_01", a.plate[0], 8, 0.16)]; };
 const w0 = WIN().before;
-export const ST = { id: "before", origin: O, from: w0.start - 8, to: w0.end + 8, light: ARCH_LIGHT, shots, Scene, Overlay, sfx };
+// rev 1 — THE LIGHT JUMP (Timur: "when the camera moves the background, a shadow glitches … a bit lighter and then darker"). The cause:
+//   `before` and `rule` were both mounted over the overlap (rule.start − 8 … before.end + 8 = 1514 … 1530, inside the glide to the
+//   reading corner). Main.tsx cross-fades the lights of overlapping stations by aim (here 50/50: same target) and lets only ONE key cast,
+//   so for those 17 frames half the key light was unshadowed — every shadow in the room went pale at 1514 and dark again at 1531.
+//   The fix: the two stations are one room with one light, so they hand over WITHOUT overlap — `before` is mounted to RULE_FROM − 1,
+//   `rule` from RULE_FROM (no double light, never two casters); the camera (assembled from all shots) is unchanged.
+export const ST = { id: "before", origin: O, from: w0.start - 8, to: RULE_FROM() - 1, light: ARCH_LIGHT, shots, Scene, Overlay, sfx };

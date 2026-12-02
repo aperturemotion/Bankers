@@ -19,7 +19,11 @@ import { ShadeLayer } from "./b_shade41";
 import {
   walnutTex, leatherTex, leatherBump, carpetTex, plasterTex, brassTex, nightTex,
   NEWS, newspaperTex, newsUnderTex, CERT, certEdgeTex, REL, REL_AT, releaseTex, PLATE, plateTex, ageTex, PLATE_AGE_X,
+  REL_FOLD, REL_CLIP, INLAY, inlayTex, inlayMR, inlayBump,
 } from "./b_tex41";
+import { Room } from "./b_room41";
+import { Chair } from "./b_chair41";
+import { NamePlate as SharedPlate } from "./c_plate41";
 import { certTex } from "./b_cert41";
 
 export const TOP = 0.76;                 // the desk top's surface
@@ -96,82 +100,7 @@ const useM = () => useMemo(() => {
 }, []);
 const rbox = (w, h, d, r = 0.006, s = 3) => new RoundedBoxGeometry(w, h, d, s, r);
 
-// ── the room ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const WALL_Z = -1.75, WIN = { x0: -0.95, x1: 0.95, y0: 0.92, y1: 2.55 };
-const Room = ({ M }) => {
-  const books = useMemo(() => {   // the bookcase on the left wall: leather-bound runs, merged per colour
-    const out = { a: [], b: [], p: [] };
-    for (let sh = 0; sh < 5; sh++) {
-      let z = -1.6;
-      const y = 0.12 + sh * 0.42;
-      while (z < 0.9) {
-        const t = 0.025 + rnd(z * 31 + sh) * 0.03, hh = 0.24 + rnd(z * 17 + sh * 3) * 0.1, dd = 0.2 + rnd(z * 7) * 0.04;
-        const g = rbox(dd, hh, t, 0.004, 2); g.translate(-2.36 + dd / 2, y + hh / 2, z + t / 2);
-        (rnd(z * 13 + sh * 5) < 0.55 ? out.a : out.b).push(g);
-        z += t + 0.002;
-        if (rnd(z * 3 + sh) < 0.05) z += 0.12;
-      }
-    }
-    return { a: mergeGeometries(out.a), b: mergeGeometries(out.b) };
-  }, []);
-  return (
-    <group>
-      <mesh material={M.carpet} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[8, 8]} /></mesh>
-      {/* the back wall round the window: plaster above a walnut wainscot */}
-      <mesh material={M.plaster} position={[(-4 + WIN.x0) / 2, 1.6, WALL_Z]}><boxGeometry args={[4 + WIN.x0, 3.2, 0.12]} /></mesh>
-      <mesh material={M.plaster} position={[(4 + WIN.x1) / 2, 1.6, WALL_Z]}><boxGeometry args={[4 - WIN.x1, 3.2, 0.12]} /></mesh>
-      <mesh material={M.plaster} position={[0, (3.2 + WIN.y1) / 2, WALL_Z]}><boxGeometry args={[WIN.x1 - WIN.x0, 3.2 - WIN.y1, 0.12]} /></mesh>
-      <mesh material={M.panel} position={[0, WIN.y0 / 2, WALL_Z + 0.02]}><boxGeometry args={[8, WIN.y0, 0.1]} /></mesh>
-      {[-3, -1.8, -0.6, 0.6, 1.8, 3].map((x, i) => <mesh key={i} material={M.walnutDark} position={[x, WIN.y0 / 2 - 0.04, WALL_Z + 0.085]}><boxGeometry args={[1.0, WIN.y0 - 0.36, 0.02]} /></mesh>)}
-      <mesh material={M.walnutDark} position={[0, WIN.y0 + 0.02, WALL_Z + 0.1]}><boxGeometry args={[8, 0.04, 0.14]} /></mesh>
-      {/* the window: casing, sill, sashes and mullions; the night beyond */}
-      <mesh material={M.trim} position={[0, WIN.y0 - 0.005, WALL_Z + 0.13]}><boxGeometry args={[WIN.x1 - WIN.x0 + 0.16, 0.04, 0.2]} /></mesh>
-      {[WIN.x0 - 0.05, WIN.x1 + 0.05].map((x, i) => <mesh key={i} material={M.trim} position={[x, (WIN.y0 + WIN.y1) / 2, WALL_Z + 0.08]}><boxGeometry args={[0.1, WIN.y1 - WIN.y0 + 0.1, 0.06]} /></mesh>)}
-      <mesh material={M.trim} position={[0, WIN.y1 + 0.05, WALL_Z + 0.08]}><boxGeometry args={[WIN.x1 - WIN.x0 + 0.2, 0.1, 0.06]} /></mesh>
-      {[-0.475, 0, 0.475].map((x, i) => <mesh key={i} material={M.sash} position={[x, (WIN.y0 + WIN.y1) / 2, WALL_Z]}><boxGeometry args={[0.035, WIN.y1 - WIN.y0, 0.05]} /></mesh>)}
-      {[1.2, 1.55, 1.9, 2.25].map((y, i) => <mesh key={i} material={M.sash} position={[0, y, WALL_Z]}><boxGeometry args={[WIN.x1 - WIN.x0, 0.025, 0.04]} /></mesh>)}
-      <mesh material={M.sash} position={[0, 1.73, WALL_Z + 0.01]}><boxGeometry args={[WIN.x1 - WIN.x0, 0.05, 0.06]} /></mesh>
-      <mesh material={M.night} position={[0, 1.7, WALL_Z - 0.6]} userData={{ noShadow: true }}><planeGeometry args={[3.2, 2.6]} /></mesh>
-      {/* the side walls: the bookcase on the left, panelling on the right */}
-      <mesh material={M.plaster} position={[-2.45, 1.6, 0]}><boxGeometry args={[0.1, 3.2, 5]} /></mesh>
-      <mesh material={M.panel} position={[2.45, 1.0, 0]}><boxGeometry args={[0.1, 2.0, 5]} /></mesh>
-      <mesh material={M.plaster} position={[2.45, 2.6, 0]}><boxGeometry args={[0.1, 1.2, 5]} /></mesh>
-      {[0, 1, 2, 3, 4, 5].map((i) => <mesh key={i} material={M.walnutDark} position={[-2.25, 0.1 + i * 0.42, -0.35]}><boxGeometry args={[0.32, 0.025, 2.6]} /></mesh>)}
-      {[-1.65, 0.95].map((z, i) => <mesh key={i} material={M.walnutDark} position={[-2.25, 1.15, z]}><boxGeometry args={[0.32, 2.3, 0.04]} /></mesh>)}
-      <mesh geometry={books.a} material={M.bookA} />
-      <mesh geometry={books.b} material={M.bookB} />
-      <mesh material={M.plaster} position={[0, 3.2, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[5, 5]} /></mesh>
-      {/* the cool spill of the night through the window onto the chair and the desk's far edge */}
-      <pointLight position={[0, 1.8, WALL_Z + 0.4]} intensity={0.9} distance={3.2} decay={2} color="#8FB4F0" />
-      <ShadeLayer build={(s) => {
-        s.edge([0, 0.003, WALL_Z + 0.07], [1, 0, 0], [0, 0, 1], 8, 0.35, 0.45);
-        s.edge([-2.4, 0.003, 0], [0, 0, 1], [1, 0, 0], 5, 0.35, 0.45);
-        s.edge([2.4, 0.003, 0], [0, 0, 1], [-1, 0, 0], 5, 0.35, 0.45);
-      }} />
-    </group>
-  );
-};
-
-// ── the empty chair behind the desk (oxblood leather, tufted, on a five-star swivel base) ─────────────────────────────────────
-const Chair = ({ M }) => {
-  const buttons = useMemo(() => { const gs = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const g = new THREE.SphereGeometry(0.008, 10, 8); g.translate(-0.18 + i * 0.12 + (j % 2) * 0.06, 0.2 + j * 0.13, 0.062); gs.push(g); } return mergeGeometries(gs); }, []);
-  return (
-    <group position={[0.02, 0, -0.95]} rotation={[0, 0.1, 0]}>
-      <mesh material={M.oxblood} position={[0, 0.5, 0]} geometry={useMemo(() => rbox(0.6, 0.13, 0.56, 0.04, 4), [])} />
-      <group position={[0, 0.56, -0.25]} rotation={[-0.12, 0, 0]}>
-        <mesh material={M.oxblood} position={[0, 0.42, 0]} geometry={useMemo(() => rbox(0.62, 0.84, 0.12, 0.05, 4), [])} />
-        <mesh geometry={buttons} material={M.oxblood} />
-      </group>
-      {[-0.33, 0.33].map((x, i) => <mesh key={i} material={M.oxblood} position={[x, 0.66, -0.02]} geometry={rbox(0.08, 0.2, 0.5, 0.035, 3)} />)}
-      <mesh material={M.blackMetal} position={[0, 0.3, 0]}><cylinderGeometry args={[0.03, 0.035, 0.36, 20]} /></mesh>
-      {[0, 1, 2, 3, 4].map((i) => { const a = (i / 5) * Math.PI * 2; return (
-        <group key={i} rotation={[0, a, 0]}>
-          <mesh material={M.blackMetal} position={[0.17, 0.07, 0]} rotation={[0, 0, -0.12]}><boxGeometry args={[0.34, 0.03, 0.045]} /></mesh>
-          <mesh material={M.blackMetal} position={[0.33, 0.025, 0]}><sphereGeometry args={[0.025, 12, 10]} /></mesh>
-        </group>); })}
-    </group>
-  );
-};
+// ── the room and the chair: REV 1 → b_room41.tsx (wainscot, window, wall) and b_chair41.tsx (the tufted leather chair) ─────────────
 
 // ── the desk: a figured-walnut executive desk, the top with a moulded edge, two panelled pedestals and a modesty panel ──────────────
 const DESK = { w: 1.9, d: 0.92 };
@@ -198,14 +127,14 @@ const Desk = ({ M }) => {
   );
 };
 
-// ── the blotter: green pebbled leather between two dark leather rails ───────────────────────────────────────────────────────
-const Blotter = ({ M }) => (
-  <group position={[BLOT.c[0], TOP, BLOT.c[1]]}>
-    <mesh material={M.blotter} position={[0, BLOT.t / 2, 0]} geometry={useMemo(() => rbox(BLOT.w, BLOT.t, BLOT.d, 0.0015, 2), [])} />
-    {[-1, 1].map((s, i) => <mesh key={i} material={M.blotRail} position={[s * (BLOT.w / 2 + 0.024), 0.0045, 0]} geometry={rbox(0.05, 0.009, BLOT.d + 0.01, 0.003, 2)} />)}
-    {[-1, 1].map((s, i) => <mesh key={i} material={M.gild} position={[s * (BLOT.w / 2 - 0.0015), 0.0068, 0]}><boxGeometry args={[0.0025, 0.0012, BLOT.d]} /></mesh>)}
-  </group>
-);
+// ── the blotter: REV 1 — ONE continuous green leather inlay, its gilt tooling in the texture (b_tex41 inlayTex): no rails, no strips,
+//    no seam, nothing stacked or coplanar (Timur, 46 s: "there's a division between the green layers … so it's one full layer") ────────
+const Blotter = () => {
+  const g = useMemo(() => rbox(INLAY.w, BLOT.t, INLAY.d, 0.0018, 3), []);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: inlayTex(), metalnessMap: inlayMR(), roughnessMap: inlayMR(), metalness: 1, roughness: 1,
+    bumpMap: inlayBump(), bumpScale: 0.55, envMapIntensity: 0.55 }), []);
+  return <mesh geometry={g} material={mat} position={[BLOT.c[0], TOP + BLOT.t / 2, BLOT.c[1]]} />;
+};
 
 // ── the banker's lamp: brass base and stem, the green cased-glass shade (warm lining), the warm spot that casts its own shadow ──────
 export const BankersLamp = ({ aim, k = 1 }) => {
@@ -303,11 +232,59 @@ const CertStack = ({ M }) => {
   );
 };
 // ── WHY: the release sheet, the underline, the name plates ─────────────────────────────────────────────────────────────────
-const Release = () => {
-  const g = useMemo(() => sheetGeo(REL.w, REL.h, { lift: 0.0018, nx: 16, ny: 20 }), []);
-  const mat = useMemo(() => paperMat(releaseTex(), 0.82), []);
-  return <mesh geometry={g} material={mat} position={[RL_AT.c[0], PAPER_Y, RL_AT.c[1]]} rotation={[0, RL_AT.yaw, 0]} />;
+// REV 1 (Timur, 40 s: "make the paper … a lot more detailed … the paper itself, the design of it"): the sheet is real paper — unfolded from a
+// tri-fold (two soft creases, each panel bowing a little), its upper-right corner lifting off the blotter (≈ 11 mm, casting a real shadow
+// plus a soft contact shade), a steel gem paper clip on its top edge (the inner loop under the sheet, the outer loop over it).
+/** the sheet's height above PAPER_Y at (u across, v down) — the geometry, the clip and the underline all read it */
+export const relH = (u, v) => {
+  let h = 0.0004;
+  const k = Math.min(2, Math.max(0, Math.floor(v * 3)));
+  const v0 = k === 0 ? 0 : REL_FOLD[k - 1], v1 = k === 2 ? 1 : REL_FOLD[k];
+  h += 0.0009 * Math.sin(Math.PI * Math.min(1, Math.max(0, (v - v0) / (v1 - v0))));        // each panel bows; the creases stay down
+  const t = Math.max(0, (u - 0.62) / 0.38 + (0.2 - v) / 0.2 - 1);                              // the lifted upper-right corner (in view in every shot)
+  h += 0.011 * t * t;
+  return h;
 };
+export const relSurf = (u, v, dy = 0) => sheetPt(RL_AT, REL.w, REL.h, u, v, PAPER_Y + relH(u, v) + dy);
+const relSheetGeo = () => {
+  const W = REL.w, H = REL.h, g = new THREE.PlaneGeometry(W, H, 44, 160); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, relH(p.getX(i) / W + 0.5, p.getZ(i) / H + 0.5));
+  g.computeVertexNormals();
+  return g;
+};
+/** the gem clip: three legs and three bends (mm; x across, l along it from beyond the sheet's top edge inward), the outer loop over the sheet */
+const clipGeo = () => {
+  const pts = [], lay = [];   // lay: 0 under the sheet, 1 over it
+  const seg = (a, b, L) => { const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)); for (let i = 0; i < n; i++) { const t = i / n; pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); lay.push(typeof L === "function" ? L(t) : L); } };
+  const arc = (c, r, a0, a1, L) => { const n = 14; for (let i = 0; i < n; i++) { const a = a0 + ((a1 - a0) * i) / n; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); lay.push(typeof L === "function" ? L(i / n) : L); } };
+  seg([-1.3, 10], [-1.3, 27], 0); arc([0, 27], 1.3, Math.PI, 0, 0);
+  seg([1.3, 27], [1.3, 4], 0); arc([-0.85, 4], 2.15, 0, -Math.PI, (t) => t);           // round the sheet's edge, under → over
+  seg([-3.0, 4], [-3.0, 31], 1); arc([0, 31], 3.0, Math.PI, 0, 1);
+  seg([3.0, 31], [3.0, 12], 1); pts.push([3.0, 12]); lay.push(1);
+  const th = 0.06, R = 0.00045;
+  const v3 = pts.map(([x, l], i) => {
+    const xr = x * Math.cos(th) - (l - 7) * Math.sin(th), lr = x * Math.sin(th) + (l - 7) * Math.cos(th);
+    const u = REL_CLIP.x / REL.px[0] + xr / 1000 / REL.w, v = lr / 1000 / REL.h;
+    const top = PAPER_Y + relH(Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0, v))) + 0.0006, under = PAPER_Y - 0.0006;
+    const P = sheetPt(RL_AT, REL.w, REL.h, u, v, under + (top - under) * lay[i]);
+    return new THREE.Vector3(...P);
+  });
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v3, false, "centripetal"), 420, R, 8, false);
+};
+const Release = () => {
+  const g = useMemo(relSheetGeo, []);
+  const mat = useMemo(() => paperMat(releaseTex(), 0.8), []);
+  const clip = useMemo(clipGeo, []);
+  const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: "#D3D8DF", roughness: 0.2, metalness: 1 }), []);
+  return (
+    <group>
+      <mesh geometry={g} material={mat} position={[RL_AT.c[0], PAPER_Y, RL_AT.c[1]]} rotation={[0, RL_AT.yaw, 0]} />
+      <mesh geometry={clip} material={steel} />
+    </group>
+  );
+};
+// ═══ // PLATES — the current plate (builder B's V41 plate, unchanged in rev 1; the integrator replaces it with C's shared NamePlate) ═══
 const NamePlate = ({ M, name, age, k, i }) => {
   const G = useMemo(() => {
     const s = new THREE.Shape(); s.moveTo(-0.035, 0); s.lineTo(0.035, 0); s.lineTo(0.006, 0.052); s.lineTo(-0.035, 0.052); s.closePath();
@@ -391,10 +368,10 @@ export const DeskSet = ({ mode, origin, ages = [0, 0, 0], pen, line = 0, glow = 
   return (
     <group>
       <DeskKeyTune origin={origin} />
-      <Room M={M} />
-      <Chair M={M} />
+      <Room />
+      <Chair />
       <Desk M={M} />
-      <Blotter M={M} />
+      <Blotter />
       <Dressing M={M} />
       {mode === "news" && <Newspaper M={M} />}
       {mode === "news" && <CertStack M={M} />}
@@ -402,11 +379,16 @@ export const DeskSet = ({ mode, origin, ages = [0, 0, 0], pen, line = 0, glow = 
       {mode === "news" && <BankersLamp aim={[0.22, TOP, 0.03]} />}
       {mode === "why" && <Release />}
       {mode === "why" && <BankersLamp aim={[0.02, TOP, -0.12]} />}
-      {mode === "why" && ["SUSIE", "HOWARD", "PETER"].map((n, i) => <NamePlate key={n} M={M} name={n} age={["73", "71", "68"][i]} k={ages[i]} i={i} />)}
+      {/* ═══ // PLATES — BEGIN (integrator: swap in C's shared NamePlate from c_plate41.tsx here; keep positions/timings) ═══════════════
+           plate i (SUSIE · 73, HOWARD · 71, PETER · 68): base on the desk top at [PL_AT.xs[i], TOP, PL_AT.z] desk-local (+ the station origin),
+           yaw PL_AT.yaw[i]; size ≈ 0.20 w × 0.052 h × 0.07 d (wedge base), brass face PLATE.w × PLATE.h tilted back 29°; ages[i] = 0 → 1 as
+           each age lands (st_why: from wAt(age word) − 3 over 9 f). */}
+      {mode === "why" && ["SUSIE", "HOWARD", "PETER"].map((n, i) => <SharedPlate key={n} name={n} age={["73", "71", "68"][i]} glow={0.6 * ages[i]} position={[PL_AT.xs[i], TOP, PL_AT.z]} rotation={[0, PL_AT.yaw[i], 0]} scale={0.6} />)}   {/* rev 1: C's shared NamePlate (the boardroom's), each age lights on its word */}
+      {/* ═══ // PLATES — END ═══════════════════════════════════════════════════════════════════════════════════════════════════════ */}
       {mode === "why" && pen && <Pen M={M} pos={pen.pos} quat={penQuat(pen.dir)} />}
       {mode === "why" && line > 0.002 && (() => {
         const L = Math.hypot(k1[0] - k0[0], k1[2] - k0[2]) * line, a = Math.atan2(-(k1[2] - k0[2]), k1[0] - k0[0]);
-        const c = [k0[0] + Math.cos(a) * L / 2, PAPER_Y + 0.0021, k0[2] - Math.sin(a) * L / 2];
+        const c = [k0[0] + Math.cos(a) * L / 2, PAPER_Y + relH(0.4, (key.y + 17) / REL.px[1]) + 0.0004, k0[2] - Math.sin(a) * L / 2];
         return <mesh material={M.ink} position={c} rotation={[0, a, 0]} userData={{ noShadow: true }}><boxGeometry args={[L, 0.0003, 0.0011]} /></mesh>;
       })()}
       {mode === "why" && glow > 0.001 && <pointLight position={[(k0[0] + k1[0]) / 2, PAPER_Y + 0.09, (k0[2] + k1[2]) / 2 + 0.01]} intensity={0.35 * glow} distance={0.3} decay={2} color="#FFE2B0" />}
@@ -421,7 +403,10 @@ export const DeskSet = ({ mode, origin, ages = [0, 0, 0], pen, line = 0, glow = 
           s.floor("rect", [NP_AT.c[0] + 0.004, TOP + BLOT.t + 0.0006, NP_AT.c[1] - 0.002], NEWS.w + 0.02, NEWS.h + 0.02, NP_AT.yaw, 0.3);
         } else {
           s.floor("rect", [RL_AT.c[0] + 0.003, TOP + BLOT.t + 0.0006, RL_AT.c[1]], REL.w + 0.014, REL.h + 0.014, RL_AT.yaw, 0.25);
+          { const q = sheetPt(RL_AT, REL.w, REL.h, 0.92, 0.06, TOP + BLOT.t + 0.0006); s.floor("blob", [q[0] + 0.008, q[1], q[2] - 0.006], 0.06, 0.045, RL_AT.yaw + 0.5, 0.35); }   // under the lifted corner
+          // PLATES (contact shades) — BEGIN
           PL_AT.xs.forEach((x, i) => s.floor("rect", [x + 0.008, TOP + 0.0006, PL_AT.z - 0.012], 0.25, 0.11, PL_AT.yaw[i], 0.6));
+          // PLATES (contact shades) — END
         }
       }} />
     </group>
