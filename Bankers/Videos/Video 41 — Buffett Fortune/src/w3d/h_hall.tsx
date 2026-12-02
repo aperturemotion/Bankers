@@ -16,9 +16,11 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { canvasTex, rnd, Glow, FOG } from "./kit";
 import { BLK, pathAt, PATH_LEN } from "./h_chain";
-import { marbleTex, marbleRough, panelTex, damaskTex, stoneTex, washTex, blobTex } from "./h_tex";
+import { marbleTex, marbleLightTex, marbleRough, panelTex, damaskTex, stoneTex, washTex, blobTex } from "./h_tex";
 import { Shade } from "./a_shade";
 
+// the pale marble runner under the start of the line (its far edge falls in the gap between blocks 20 and 21, before the gold plinth)
+export const RUNNER = { x0: -1.05, x1: 1.05, z0: -6.15, z1: 2.6 };
 export const HALL = { xl: -5.2, xr: 29, z0: -58, z1: 9, h: 9.6, dado: 1.05, cornice: 7.6, pil: 4 };
 const ns = { noShadow: true };
 // ── geometry helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -54,7 +56,8 @@ const mats = () => {
   const fl = marbleTex(); fl.wrapS = fl.wrapT = THREE.RepeatWrapping; fl.anisotropy = 8;
   const fr = marbleRough(); fr.wrapS = fr.wrapT = THREE.RepeatWrapping;
   MT = {
-    floor: new THREE.MeshPhysicalMaterial({ map: fl, roughnessMap: fr, color: "#D6DEEE", roughness: 0.55, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.06, envMapIntensity: 0.3 }),
+    floor: new THREE.MeshPhysicalMaterial({ map: fl, color: "#E2E8F4", roughness: 0.42, metalness: 0, clearcoat: 0.75, clearcoatRoughness: 0.07, envMapIntensity: 0.3 }),
+    runner: (() => { const t = marbleLightTex(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return new THREE.MeshPhysicalMaterial({ map: t, color: "#FFFFFF", roughness: 0.38, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.07, envMapIntensity: 0.25 }); })(),
     brass: new THREE.MeshStandardMaterial({ color: "#C99C4E", metalness: 0.9, roughness: 0.28, envMapIntensity: 1.2 }),
     brassD: new THREE.MeshStandardMaterial({ color: "#8E6A2E", metalness: 0.85, roughness: 0.4 }),
     rope: new THREE.MeshStandardMaterial({ color: "#16306A", roughness: 0.82, envMapIntensity: 0.4 }),
@@ -237,8 +240,18 @@ const Sconce = ({ x, z, s }) => {
 export const Hall = () => {
   const M = mats(), A = arch();
   const W = HALL.xr - HALL.xl, Lz = HALL.z1 - HALL.z0, xc = (HALL.xl + HALL.xr) / 2, zc = (HALL.z0 + HALL.z1) / 2;
-  const floorGeo = useMemo(() => { const g = new THREE.PlaneGeometry(W, Lz, 1, 1); g.rotateX(-Math.PI / 2); g.translate(xc, 0, zc);
-    const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + 0.6) / 2.4, (p.getZ(i) + 0.6) / 2.4); return g; }, []);
+  // (the floor and runner only RECEIVE: flagged noShadow so ShadowAll never makes the floor cast onto itself — under the near spot's
+  //  perspective shadow camera that self-shadowing blacked the whole pool out)
+  // the floor: the dark slabs everywhere except the RUNNER (rev 1b) — a band of pale blue-grey veined marble under the start of the line,
+  // framed in brass, so the near blocks' shadows read on polished stone (on the black slabs only the mirror showed)
+  const rect = (x0, x1, z0, z1) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 1, 1); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, 0, (z0 + z1) / 2);
+    const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + 0.6) / 2.4, (p.getZ(i) + 0.6) / 2.4); return g; };
+  const R = RUNNER;
+  const floorGeo = useMemo(() => mergeGeometries([rect(HALL.xl, R.x0, HALL.z0, HALL.z1), rect(R.x1, HALL.xr, HALL.z0, HALL.z1), rect(R.x0, R.x1, HALL.z0, R.z0), rect(R.x0, R.x1, R.z1, HALL.z1)]), []);
+  const runnerGeo = useMemo(() => { const g = new THREE.PlaneGeometry(R.x1 - R.x0, R.z1 - R.z0, 1, 1); g.rotateX(-Math.PI / 2); g.translate((R.x0 + R.x1) / 2, 0, (R.z0 + R.z1) / 2);
+    const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - R.x0) / 2.1, (p.getZ(i) - R.z0) / 2.1); return g; }, []);
+  const runnerEdge = useMemo(() => { const e = 0.024, h = 0.01, L = R.z1 - R.z0, Wd = R.x1 - R.x0;
+    return merge([box(e, h, L + e, R.x0, h / 2, (R.z0 + R.z1) / 2), box(e, h, L + e, R.x1, h / 2, (R.z0 + R.z1) / 2), box(Wd + e, h, e, (R.x0 + R.x1) / 2, h / 2, R.z0), box(Wd + e, h, e, (R.x0 + R.x1) / 2, h / 2, R.z1)]); }, []);
   // the polished marble's mirror: a Reflector pass laid over the floor at low opacity (half resolution)
   const refl = useMemo(() => {
     const sh = { ...Reflector.ReflectorShader, fragmentShader: Reflector.ReflectorShader.fragmentShader.replace("blendOverlay( base.rgb, color ), 1.0 )", "blendOverlay( base.rgb, color ), 0.17 )") };
@@ -259,7 +272,9 @@ export const Hall = () => {
   const haze = useMemo(() => new THREE.MeshBasicMaterial({ map: hazeTex(), fog: true }), []);
   return (
     <group>
-      <mesh geometry={floorGeo} material={M.floor} receiveShadow />
+      <mesh geometry={floorGeo} material={M.floor} receiveShadow userData={ns} />
+      <mesh geometry={runnerGeo} material={M.runner} receiveShadow userData={ns} />
+      <mesh geometry={runnerEdge} material={M.brass} />
       <primitive object={refl} />
       {shade.map((m, i) => <primitive key={i} object={m} />)}
       <mesh geometry={inlayGeo()} material={M.brass} />

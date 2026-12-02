@@ -220,6 +220,22 @@ export const marbleTex = () => canvasTex("h_marble", 2048, 2048, (c, w, h) => {
     c.fillStyle = "rgba(150,170,205,0.05)"; c.fillRect(i * s + 1, 0, 1, h); c.fillRect(0, i * s + 1, w, 1);
   }
 });
+// the runner (rev 1b): pale blue-grey veined marble (one 2.1 m slab per tile, a hairline joint), so a cast shadow reads on it
+export const marbleLightTex = () => canvasTex("h_marble_light", 1024, 1024, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "hsl(214, 15%, 50%)"); g.addColorStop(1, "hsl(216, 17%, 45%)");
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let q = 0; q < 30; q++) { const x = rnd(q + 500) * w, y = rnd(q + 501) * h, rr = 60 + rnd(q + 502) * 200; const cg = c.createRadialGradient(x, y, 2, x, y, rr); cg.addColorStop(0, `rgba(${rnd(q) < 0.5 ? "230,236,248" : "40,52,76"},0.08)`); cg.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = cg; c.fillRect(x - rr, y - rr, 2 * rr, 2 * rr); }
+  for (let v = 0; v < 12; v++) {
+    const r0 = 700 + v * 13, bold = v < 3;
+    c.strokeStyle = bold ? `rgba(70,82,104,${0.28 + rnd(r0) * 0.15})` : `rgba(90,100,120,${0.1 + rnd(r0) * 0.12})`;
+    c.lineWidth = bold ? 1.5 + rnd(r0 + 1) * 2 : 0.6 + rnd(r0 + 1);
+    let x = rnd(r0 + 2) * w, y = rnd(r0 + 3) * h; const a = rnd(r0 + 4) * Math.PI * 2; c.beginPath(); c.moveTo(x, y);
+    for (let q = 0; q < 50; q++) { x += Math.cos(a + (rnd(r0 + q * 3) - 0.5) * 1.3) * 16; y += Math.sin(a + (rnd(r0 + q * 5) - 0.5) * 1.3) * 16; c.lineTo(x, y); }
+    c.stroke();
+  }
+  for (let i = 0; i < 40000; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "30,40,60" : "240,244,255"},${rnd(i + 1) * 0.06})`; c.fillRect(rnd(i + 2) * w, rnd(i + 3) * h, 1.5, 1.5); }
+  c.fillStyle = "rgba(20,28,44,0.5)"; c.fillRect(0, 0, w, 2); c.fillRect(0, 0, 2, h);
+});
 // the floor's roughness: polished slabs (low), the joints and a faint wear (higher)
 export const marbleRough = () => { const t = canvasTex("h_marble_r", 512, 512, (c, w, h) => {
   c.fillStyle = "rgb(38,38,38)"; c.fillRect(0, 0, w, h);

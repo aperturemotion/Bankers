@@ -18,7 +18,11 @@ import { noteFaceTex, edgeSideTex, edgeTopTex, strapTex, atlasTex, ATLAS, SB, go
 
 export const NN = 28;                                     // near (fully detailed, shadow-casting) blocks
 // the key (the station's light; h_blocks projects the far blocks' soft shadows along the same direction)
-export const HKEY = { target: [0.35, 0.3, -4.1], key: [-7.4, 8.0, 2.0], box: 4.7 };
+// ★ rev 1b (rule 20, the close shots f0–90): the key comes from the upper LEFT and a little BEHIND the first blocks, so block 0 and
+//   its neighbours throw their shadows forward-right onto the pale marble runner — the camera's side of the line, where every shot sees
+//   them (from the front-left they fell behind the line and were hidden). The straps facing the lens are lit by the soft frontal fill.
+//   (One shadow-casting light only: a second shadowed light — spot or directional — went fully black on SwiftShader.)
+export const HKEY = { target: [0.35, 0.3, -4.1], key: [-5.4, 7.2, -3.6], box: 4.7 };
 const L = (() => { const k = HKEY.key, n = Math.hypot(k[0], k[1], k[2]); return [-k[0] / n, -k[1] / n, -k[2] / n]; })();
 // the gold block stands a little apart (0.55 m after block 2949) on its plinth
 export const GOLD_AT = (() => { const p = pathAt(2949 * BLK.d + 0.55); return { x: p.x, z: p.z, yaw: Math.atan2(-p.hx, -p.hz) }; })();
@@ -226,9 +230,7 @@ const goldRes = () => {
 export const PLINTH_TOP = GOLD_BLK.plinthH + 0.022;
 const GoldBlock = ({ on }) => {
   const R = goldRes(), G = GOLD_BLK;
-  const spot = useMemo(() => { const s = new THREE.SpotLight("#FFB56A", 0, 4.0, 0.24, 0.7, 1.4); return s; }, []);
   const tgt = useMemo(() => new THREE.Object3D(), []);
-  spot.intensity = on ? 16 : 0; spot.target = tgt; spot.castShadow = false;
   const pw = G.plinthW, pd = G.plinthD, ph = G.plinthH;
   return (
     <group position={[GOLD_AT.x, 0, GOLD_AT.z]} rotation-y={GOLD_AT.yaw}>
@@ -241,7 +243,7 @@ const GoldBlock = ({ on }) => {
       {/* the gold block, standing on the cap (its face to the line's end, toward the camera) */}
       <group position={[0, PLINTH_TOP, 0]}><mesh geometry={R.body} material={R.mats} castShadow receiveShadow /></group>
       <primitive object={tgt} position={[0, PLINTH_TOP + G.H * 0.55, 0]} />
-      <primitive object={spot} position={[0.35, PLINTH_TOP + 2.4, -0.9]} />
+      <spotLight position={[0.35, PLINTH_TOP + 2.4, -0.9]} target={tgt} color="#FFB56A" intensity={on ? 16 : 0} distance={4.0} angle={0.24} penumbra={0.7} decay={1.4} />
     </group>
   );
 };
@@ -249,9 +251,8 @@ const GoldBlock = ({ on }) => {
 /** <Blocks f /> — the whole line at film frame f (local coords) */
 // a soft frontal fill for the straps (no shadow; on only while the hook's camera is here — it must never light the next station)
 const FrontFill = ({ on }) => {
-  const r = useMemo(() => { const l = new THREE.DirectionalLight("#CFE0FA", 0); const t = new THREE.Object3D(); t.position.set(0.2, 0.3, -4); l.target = t; return { l, t }; }, []);
-  r.l.intensity = on ? 0.75 : 0; r.l.castShadow = false;
-  return <><primitive object={r.t} /><primitive object={r.l} position={[2.2, 3.4, 6.0]} /></>;
+  const tgt = useMemo(() => { const t = new THREE.Object3D(); t.position.set(0.2, 0.3, -4); return t; }, []);
+  return <><primitive object={tgt} /><directionalLight position={[2.2, 3.4, 6.0]} target={tgt} color="#D2E2FA" intensity={on ? 1.45 : 0} /></>;
 };
 export const Blocks = ({ f, lightsOn = true }) => {
   const F = far(), a = anglesAt(f);

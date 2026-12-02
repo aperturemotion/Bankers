@@ -58,4 +58,4 @@ const sfx = () => {
 };
 const W0 = () => WIN().hook;
 export const ST = { id: "hook", origin: [0, 0, 0], get from() { return 0; }, get to() { return W0().end + 8; },
-  light: { target: HKEY.target, shadowBox: HKEY.box, keyI: 2.7, fillI: 0.32, rimI: 1.7, key: HKEY.key, rim: [5, 4.5, -9] }, shots, Scene, sfx };
+  light: { target: HKEY.target, shadowBox: HKEY.box, keyI: 3.3, fillI: 0.26, rimI: 1.7, key: HKEY.key, rim: [5, 4.5, -9] }, shots, Scene, sfx };
