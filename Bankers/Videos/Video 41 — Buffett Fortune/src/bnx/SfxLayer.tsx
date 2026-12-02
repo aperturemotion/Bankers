@@ -126,6 +126,8 @@ const EVEN = {
   ee_click_marimba_click_01: 0.0841,
   // 0.84s · active -12.8 dB · peak 1.8 dBFS · equal-mean
   ee_clock_clock_ticking_01: 0.3245,
+  // V41 builder D: the hourglass's sand (synthesized, band-passed pink noise with a grain flutter; 7.5 s; −34.9 dB mean, continuous)
+  d41_sandhiss: 0.32,
   // 5.80s · active -26.4 dB · peak -2.5 dBFS · equal-mean x 0.71
   ee_amb_press_conference_busy_camera_shutters: 0.3135
   // 9.76s · active -27.7 dB · peak -0.6 dBFS · equal-mean x 0.71
@@ -204,6 +206,7 @@ const LEN = {
   ee_click_click_01: 10,
   ee_click_marimba_click_01: 26,
   ee_clock_clock_ticking_01: 174,
+  d41_sandhiss: 225,
   ee_amb_press_conference_busy_camera_shutters: 293
 };
 const ONSET = {
@@ -278,6 +281,7 @@ const ONSET = {
   ee_click_click_01: 0,
   ee_click_marimba_click_01: 2,
   ee_clock_clock_ticking_01: 0,
+  d41_sandhiss: 0,
   ee_amb_press_conference_busy_camera_shutters: 5
 };
 export const cueAt = (s, vis, dur, vol = 1) => ({ s, at: vis - ONSET[s], dur: Math.min(LEN[s], dur + ONSET[s]), fade: 0, vol });
