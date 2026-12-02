@@ -407,7 +407,7 @@ const Vault = ({ M, f }) => {
   const t = TB();
   const lockPlates = useMemo(() => NAMES.map((n) => new THREE.MeshStandardMaterial({ map: lockPlateTex(n), roughness: 0.3, metalness: 0.9, envMapIntensity: 1.0 })), []);
   const turn = ease(f, t.keys[0], t.keys[1]);
-  const spin = 2.2 * Math.PI * ease(f, t.spin[0], t.spin[1]);
+  const spin = (2 * Math.PI / 3) * ease(f, t.spin[0], t.spin[1]);   // one heavy 120° turn (2.2 turns strobed at ~70°/f in the v1 preview, 772–782)
   const pull = 0.085 * ease(f, t.bolts[0], t.bolts[1]);
   const { x, y, w, h } = DOOR;
   const fw = 0.12, gap = 0.04, ox = w / 2 + gap, oy = h / 2 + gap;   // the frame's inner edge
