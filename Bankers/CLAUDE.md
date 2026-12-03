@@ -221,7 +221,14 @@ the picture changes every **0.17–0.39 s** on average (scene detection, text ch
   footage of the idea — never invent footage of the real event.
 - Sound bites only from PD / CC-licensed recordings (e.g. White House / Congress video), credited.
 
-### H. THE ENGINE (to be built in the first film of this style; plain Remotion, no WebGL)
+### H. THE ENGINE — `Resources/editorial-kit/` (built 2026-12-03; plain Remotion, no WebGL; copy it into each new video folder)
+- **Built and tested:** `src/er/kit.tsx` (Card, Media/Footage with the grades cool/duo/duo2/bw/bwhard/thermal/thresh, Build with mixed
+  sizes + cursor + light-blue marker, Slam, Echo, NumberCard with roll, Framed, Collage, CutOut, Grid, LogoCard, DocCard, IconRow,
+  Caption, Credit, Flash, GlitchWrap, Grain, Vignette), `src/er/Film.tsx` (the BEATS runner: cut / flash / glitch / whip / punch, the
+  caption layer, credits, the watermark switching to the black logo on paper cards, the BANKER$ close, voice + bed + SfxLayer),
+  `src/er/Demo.tsx` (one of every beat kind on a PD NASA clip), `tools/stills.mjs`. Stills render in ~1 s a frame.
+- ⚠ Pick source clips WITHOUT burned-in captions/lower thirds (NASA's KSC clips carry them) or crop them out of the frame.
+- The plan it follows:
 - A new composition (1080×1920, 30 fps) in the video folder's `src/er/`: `Main.tsx` (a BEATS list keyed to words: `{at: word,
   kind, src, text, grade, enter, exit}`), components `Footage` (OffthreadVideo/Img, cover crop, push/pan, grade via SVG filter),
   `Card` (blue/navy/white + grain), `Build` (word-by-word sentence, cursor), `Slam`, `Echo`, `NumberCard` (rolling), `Framed`,
