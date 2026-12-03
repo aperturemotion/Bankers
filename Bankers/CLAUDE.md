@@ -29,6 +29,8 @@ the other accounts (100bps, offcamcelebs and more).
   - ★ (2026-12-01) the font-race sweeps: `texcheck.mjs` before the render and `tabflicker.py` on the decoded MP4 (3-D World section,
     "CANVAS PRINT IS DRAWN ONLY AFTER THE FONTS HAVE LOADED"); every flag on a static surface is looked at in consecutive full frames.
   A master that fails is renamed `…_v1_<fault>.mp4` (never deleted), fixed, and rendered again; it is never handed back with a glitch.
+- **★★★★★★ FROM VIDEO 9 OF 15 (2026-12-03) THE CURRENT STYLE IS "THE BANKERS EDITORIAL REEL"** (section below, Timur's 5 reference reels:
+  real footage, fast cuts on words, kinetic type, blue cards; every scene in that style, never mixed). The 3-D World sections are history.
 - **★★★★ FROM VIDEO 38 (2026-11-25) THE CURRENT STYLE IS "THE BANKERS 3-D WORLD" (section below, Timur's 8 reference reels).** Where it
   conflicts with the older rules here, STYLE.md or the visual vocabulary (3-D worlds, cutaways, x-ray shells, machinery, real photos as proof,
   karaoke captions, chips with leader lines), the 3-D World section wins; the Bankers logo, the blue and the fonts stay.
@@ -91,7 +93,146 @@ the other accounts (100bps, offcamcelebs and more).
   idea (PLAN.md / VO_SCRIPT.txt) with the piece's script in the app. If they match, the video is in the changes phase: the routine builds
   nothing new, regenerates no voiceover, and only reports where it stands and acts on his notes. If a match is unclear, it asks him.
 
-## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (the current style, from Video 38 on)
+## ★★★★★★ 2026-12-03 — THE BANKERS EDITORIAL REEL STYLE (the current style, from Video 9 of 15 on)
+
+> **Timur, 2026-12-03:** the client asked to experiment with new styles to get more views. He sent 5 reference reels and said:
+> *"examine them with great detail, and copy their style … what visuals they use, photos, videos … what background … the plus minus
+> structure, where it uses specific visuals, where it uses real footage … what kind of animation … keeping the banker's logo … on the
+> bottom of the videos and in the end … keeping the main color as blue. That's really, really important … probably keeping the font …
+> keep the videos vertical with the same proportions as the bankers videos are right now … the new style has a main accent on basically
+> real footage, transitions and some visuals … there's not going to be a mixture … all of the scenes should be in that style … the main
+> rules of the banker should be kept … make it as aesthetic as possible and as eye catching as possible."* Then: *"wait for the script for
+> the video number 9, and then when the script appears in the Workers app, create the next video … with the new style."*
+>
+> **Every scene of a film in this style is in this style. No 3-D World station, no 100bps place, no old caption, ever mixed in.** The 3-D
+> World sections below stay as the history of Videos 38–41; where they conflict with this section, THIS section wins for new films
+> (e.g. its slow cinematic camera, "no 2-D cards", "no photos" and low whole-chunk subtitles do NOT apply here).
+
+**Where the evidence is:** `Resources/style-editorial-reel/REFERENCES.md` (per-reel, second-by-second breakdowns with measurements) and
+`ref_R{1-5}_sheet{k}.jpg` (a frame every 0.5 s), `ref_full_sheet.jpg` (16 typical frames). The 5 reels: R1 "$600 billion" (AI/
+distribution), R2 Drew Houston/Dropbox, R3 SpaceX's three failures, R4 Sam Altman fired and reinstated, R5 Jensen Huang/CUDA. 50–78 s;
+the picture changes every **0.17–0.39 s** on average (scene detection, text changes included); −14 to −20 LUFS.
+
+### A. KEPT FROM BANKERS (non-negotiable)
+- **Vertical 1080×1920, 30 fps**, as every Bankers film. The references are landscape exports; we compose for the vertical frame
+  (footage fills the frame with a cover crop; framed clips and cards are laid out for 9:16).
+- **The logo:** the 30 % Bankers watermark, 130 px wide, centred at y ≈ 1745, on EVERY frame (white file on dark, black file on light
+  cards, §2.5.4) and the **BANKER$ close** at the end (§2.4: gradient letters, `#005DC8` glow, sweep, mirror floor). No "follow" card.
+- **BLUE IS THE MAIN COLOUR ("really, really important").** The references' accent is RED (red cards, red slam words, red frames) and a
+  yellow highlighter. In Bankers:
+  - the references' **red card → the logo blue `#005DC8`** card (white type), with a deep edge vignette to `#003470`;
+  - their **black card → navy-black `#00112A`** (never pure black) with a faint blue radial lift; their **white card → `#F5F9FD`**
+    paper white with a 3 % blue tint and navy ink `#001C3C`;
+  - **slam words:** white on blue, blue `#005DC8` / light blue `#4D8ED9` on white/navy; the yellow highlighter → **light blue
+    `#7FB4F2` marker** (navy text over it); corner dots and frame borders in light blue `#7FB4F2`;
+  - **footage is graded into the blue family** (see D): cool, teal-blue shadows, blue duotones, blue-tinted B/W — never the references'
+    magenta/orange looks. Warm colour survives only in small natural highlights (skin, fire, gold).
+  - red only for a loss or failure word (the references' CRASHED/SHUT DOWN), never as a card colour, at most 2–3 times a film.
+- **The fonts:** Figtree for captions and sentence type (the references' tight grotesk — Figtree 700–800, tracking −2 %), **Anton for
+  slam words and numbers** (the references' heavy condensed caps), **Instrument Serif italic** for the occasional accent word.
+- Content (CONTENT.md, §4–5): fact-checked lines, dates never relative, no advice, no bias, respectful tone ("passed away"), figures only
+  from FACTCHECK.md, **no AI images or likenesses of real people**, every real photo/clip credited (on screen + SOURCES.md).
+- Process: the Worker app's script is the content (never write one yourself and make it); the ElevenLabs Jon take; the glitch-check rule
+  on every MP4; rule 21 (every Studio link with a swept preview); exports `<Client>_<piece>_<YYYY-MM-DD>_v<n>`; never hand in unless told.
+
+### B. THE GRAMMAR (copied from the references)
+1. **Narration-led documentary reel.** One deep, punchy narrator wall to wall (Jon, read faster and punchier than the 3-D films —
+   stability lower, style higher). Where a real, licensed clip of the real person speaking exists, drop a 2–5 s **sound bite** in
+   (R2 opens on one; R3/R5 cut to one mid-film), captioned like the voice.
+2. **Structure:** HOOK (0–5 s: the biggest number or the most surprising claim, on picture at frame 0 — "$600 billion." / "$100 MILLION
+   GONE" / "Everyone thinks … It isn't.") → the story in strict chronology, one sentence = one burst of pictures → **the turn** at
+   ~60–75 % ("But here's the part nobody tells you", "Then in 2012…") → the payoff/moral line on one strong image or a slam word →
+   BANKER$ close. No title card, no intro, no outro talk.
+3. **Pace: the picture changes every ~0.3–0.6 s** (target average ≤ 0.5 s incl. text changes): a new clip, a new card, a new word
+   size, a reframe. No shot of footage holds longer than ~1.5 s (a sound bite may hold its length); a static frame never holds over
+   ~0.7 s — everything is always pushing in, drifting or building.
+4. **Cuts land on words.** Every hard cut, card swap and slam word is keyed to a word onset of the take (±1 f); the cut frame is the
+   word's first frame.
+5. **Real footage is the backbone (≥ 50 % of the runtime).** In order of preference: footage/photos of the named person, company,
+   product or place → archival B-roll of the event (launches, factories, trading floors, mints, presses) → cinematic stock of the idea
+   (offices, crowds, hands, money, cities) → screen material (a document, a filing, a spreadsheet, a chart, a search result) →
+   public-domain art used as metaphor (R4's Creation of Adam). Product/object hero shots as **cut-outs** floating on cards.
+6. **Type is the second backbone.** Between and over the footage:
+   - **sentence builds** — the words of the line appear one by one, small (Figtree 700, ~44–52 px), centred, spaced across the frame,
+     sometimes with a white block cursor (R1, R2, R4);
+   - **mixed scale in one line** — one word HUGE (Figtree 800 at 160–260 px, tight), its neighbours small (40–60 px) beside or above
+     ("And **people** choose what", "the **revolution!**");
+   - **giant pale echo** of the hero word behind it, bleeding off the frame (~8–12 % opacity, 2–3× size, slow drift);
+   - **slam words** — ONE word, Anton, ~200–300 px, white on the blue card (CRASHED, IT ISN'T, WEAPONIZED), 4–12 f, often a 2-word
+     pair on consecutive cards;
+   - **number cards** — the figure huge in Anton ("$100 MILLION", "2012", "8 WEEKS"), rolling up when it is a quantity.
+7. **Captions over footage:** small bold UPPERCASE Figtree 800, ~46 px, tracking +2 %, white with a soft shadow, centred at y ≈ 1300
+   (lower middle, above the watermark), 1–4 words at a time, changing with the words (R3/R5). Over cards the sentence build replaces
+   the caption (never both). Never a pill, box or bar behind a caption.
+
+### C. THE VISUAL TOOLKIT (what each beat may be — every scene is one of these)
+- **FOOTAGE FULL FRAME** — cover-cropped to 9:16, always moving (push-in 4–10 % over the shot, or a slow pan), graded (D), small
+  caption on it. Landscape clips: crop to the subject, or place as a framed card (below).
+- **FRAMED CLIP ON A CARD** — the clip in a 16:9 or 4:5 frame ~80–90 % W with a 6–8 px white (or light-blue) border and a soft shadow, on
+  the blue / navy / white card; words of the sentence around it (R3 "Three [clip] rockets / Destroyed", R4's red frame → our blue).
+- **INLINE CLIP IN A SENTENCE** — a small framed clip or photo between two words on a white card (R1 "OpenAI is [clip] now looking").
+- **PHOTO BETWEEN TYPE LAYERS** — a cut-out (a $100 bill, a product, a document) sandwiched between two huge words ($600 / BILLION).
+- **COLLAGE** — 3–7 photos/clip tiles floating at slight angles over a blurred background clip, building one by one (R5 "DEMANDED HE
+  STOP", R2 "Boston to New York" with floating photos around the words).
+- **GRID OF CLIPS** — 2×2 / 2×3 tiles of different people/places at once (R1 the CEOs).
+- **LOGO / ICON CARD** — a logo or icon centred on navy with four small light-blue corner dots; logos swap per word; or logos popping
+  into the four corners of a white card around the sentence (R1).
+- **DOCUMENT / HEADLINE CARD** — a real document (filing, press release, letter, headline) set as a page, the key phrase **marked in
+  light blue**, a slow push-in, the page's emblem blurred huge behind. Text verbatim from FACTCHECK with its source credited; ⚠ never
+  imitate a news outlet's page, logo or masthead — set the real words in our own neutral document design and credit the source.
+- **COUNTER OVER FOOTAGE/SCREEN** — a big rolling figure over a screen or clip (R2 "42,400" on the spreadsheet).
+- **ICON TIMELINE** — a row of icons, some grey, one lit (R3's rockets 1-2-3: three grey, the fourth lit) for counts and attempts.
+- **SILHOUETTE / TREATED CARD** — the subject keyed to a black silhouette on a blue card, or thresholded B/W hands/eyes (R2, R4) — only
+  from footage we may use, never generated people.
+- **TEXTURE BACKGROUNDS** — macro money (a slow push along a $100 bill), green-to-BLUE "matrix" digits, a ticker tape, a starfield,
+  paper — behind a sentence build.
+
+### D. LOOK AND TREATMENTS
+- **Grades (one per shot, picked to keep the film blue):** "Bankers cool" (lift shadows to navy, teal-blue mids, slight desat), blue
+  duotone (navy → `#7FB4F2`/white), blue-tinted B/W, high-contrast B/W, inverted/thermal in blues for one or two "weird" beats.
+- **Film texture over everything:** fine animated grain (~4 %), a soft vignette, a faint chromatic fringe on the edges; cards are
+  never flat colour — a subtle radial gradient + grain + a slow drift.
+- **Glitch accents (sparingly, 3–6 a film, on turns):** RGB split, a 2–4 f datamosh/slice, a scan-line band, a 1–2 f flash frame.
+- **Motion:** every element enters fast and settles (a 4–8 f punch-in with a small overshoot, or a fast slide with motion blur); words
+  pop in with a 2–3 f scale 1.15 → 1; the camera on stills is a constant slow push; nothing ever sits fully still.
+
+### E. TRANSITIONS
+- **Mostly HARD CUTS on the word** (the references cut 2–5 times a second).
+- Accents between sections (1 per 5–8 s): **whip pan** (6–8 f directional blur + slide), **zoom punch** (3–4 f scale 1.0 → 1.3 with
+  blur into the next shot), **flash frame** (1–2 f white or light-blue), **text morph** (the slam word scales up through the lens
+  into the next card), **glitch cut**.
+- No cross-dissolves except a 4–6 f one into/out of a sound bite.
+
+### F. SOUND
+- Voice wall to wall, punchy; the bed under it at the Bankers level (~3.5 LU under the voice, audible on a phone). The song: the
+  previous film's (V41 v3 = Video 37's FOCUS bed) unless Timur names one.
+- **SFX are part of this style:** a short whoosh on whip pans and zoom punches, a soft impact/thud on slam words and number cards, a
+  click/tick on word builds (very quiet), a riser NEVER (§2.5.3), no ping (rule 17). Each synced to its frame (rule 18), subtle
+  (−16…−24 dB under voice + bed, rule 16).
+
+### G. SOURCING REAL FOOTAGE (the hard part — rules)
+- **Allowed:** public-domain US-government media (NASA, the White House, the Library of Congress, the National Archives, the Bureau of
+  Engraving and Printing, the SEC's own documents), Wikimedia Commons files under PD / CC0 / CC BY / CC BY-SA (credit the author and
+  licence on screen in small grey type at the bottom-left of the shot and in SOURCES.md), Internet Archive items marked public domain
+  or CC, public-domain art. Keep every file's page URL and licence in SOURCES.md.
+- **Not allowed:** clips ripped from news broadcasts, other creators' reels, stock sites we have no licence for; any AI-generated
+  image or video of a real person; working around a blocked host (pexels/pixabay/sec.gov are blocked here — use what is reachable).
+- Where no licensed footage of a moment exists, build it as a card (type, document, icon timeline, counter) or with licensed generic
+  footage of the idea — never invent footage of the real event.
+- Sound bites only from PD / CC-licensed recordings (e.g. White House / Congress video), credited.
+
+### H. THE ENGINE (to be built in the first film of this style; plain Remotion, no WebGL)
+- A new composition (1080×1920, 30 fps) in the video folder's `src/er/`: `Main.tsx` (a BEATS list keyed to words: `{at: word,
+  kind, src, text, grade, enter, exit}`), components `Footage` (OffthreadVideo/Img, cover crop, push/pan, grade via SVG filter),
+  `Card` (blue/navy/white + grain), `Build` (word-by-word sentence, cursor), `Slam`, `Echo`, `NumberCard` (rolling), `Framed`,
+  `Inline`, `Collage`, `Grid`, `LogoCard`, `DocCard` (marker highlight), `IconRow`, `Caption` (small bold caps), `Credit`,
+  `Watermark`, `Close` (the BANKER$ close from the kit), transitions `Whip`, `Punch`, `Flash`, `Glitch`; `take.ts` from the Scribe
+  words as before.
+- Checks: tsc; a beat timeline dump (every beat's start/end, nothing over 1.5 s of unmoving footage, the average picture change);
+  stills of every beat; the full MP4 sweep (flash.py will flag the designed hard cuts — list them from the BEATS table and look at
+  everything else), fresh stills vs MP4, audio levels; credits present for every sourced file.
+
+## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer
 > channel, "SizedUnderstood") and said: *"examine them with great detail, and copy their style … what visuals they use, what background …
