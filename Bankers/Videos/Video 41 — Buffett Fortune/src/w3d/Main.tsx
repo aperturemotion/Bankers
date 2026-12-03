@@ -33,12 +33,16 @@ export const CLOSE_AT = VO_END + 12;          // the close begins after the last
 // rev 3 (Timur, 2026-11-30: "we gotta change the song" → "use the one used in the previous apple video" = Video 28 "Apple Thousand X":
 // "Me And The Devil", public/music_devil.mp3 (the same file as Videos 13/14). Even level from its first second, so it plays from its top;
 // matched AS HEARD to the Radiohead bed it replaces: −10.6 vs −14.7 LUFS over the film's length → 0.30 × 10^(−4.1/20) = 0.19.
-const BED_FILE = "music_devil.mp3";
+// ★ rev 2 (Timur, 2026-12-03: "change the song to the one that used in the Theranos video … use the song right from the start of the video,
+//   from basically 0 seconds"): Video 37's bed = FOCUS as Video 37 played it (public/bed_theranos.mp3, a byte copy of V37's bed_focus.mp3:
+//   sub-bass shelved −24 dB, levelled to −25.3 LUFS, played at 1.0 from its top). Its first second at frame 0; at 1.0 it sits where the Devil
+//   bed sat (Devil at 0.19 ≈ −25 LUFS), so the mix is unchanged. (Devil settings were: "music_devil.mp3", BED_START 166, BED_VOL 0.19.)
+const BED_FILE = "bed_theranos.mp3";
 // rev 3b (Timur, 2026-12-01: "the song starts on the second … make it start right away from the very start"): the file opens with ~5.5 s of a
 // sparse riff broken by near-silent gaps (55 % of its 0.1 s windows under −40 dB); the full arrangement starts at 5.55 s. Start there (frame
 // 166 = 5.533 s) so the song is fully in from frame 0. Loudness over the film is the same from either point (−10.6 LUFS), so BED_VOL stays.
-const BED_START = 166;
-const BED_VOL = 0.19;
+const BED_START = 0;
+const BED_VOL = 1;
 // rev 4c: every station but the hook is authored in STORY time (real − S): its shots move by +S
 const real = (s) => (sh) => (s.id === HOOK_ID ? sh : { ...sh, a: sh.a + S, b: sh.b + S });
 const shotsAll = STATIONS.flatMap((s) => s.shots().map(real(s))).sort((p, q) => p.a - q.a);
