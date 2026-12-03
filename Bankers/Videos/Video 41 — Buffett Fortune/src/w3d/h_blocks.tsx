@@ -200,8 +200,9 @@ const nearRes = () => {
 };
 const NearBlock = ({ i, th }) => {
   const R = nearRes(), M = mats();
-  const m = useMemo(() => new THREE.Matrix4(), []);
-  m.fromArray(blockMatrix(i, th, new Float32Array(16)));
+  // ★ a NEW Matrix4 every render: R3F diffs props by reference, so a memoised matrix mutated in place was never re-applied — the near
+  //   blocks kept their mount-time pose in the sequential MP4 render (rev-1 sweep: frame 117 still ≠ MP4) while fresh stills were right.
+  const m = new THREE.Matrix4().fromArray(blockMatrix(i, th, new Float32Array(16)));
   return (
     <group matrixAutoUpdate={false} matrix={m}>
       <mesh geometry={R.body} material={M.body} castShadow receiveShadow />
