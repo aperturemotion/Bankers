@@ -2,7 +2,7 @@
 // THE BANKERS EDITORIAL REEL KIT (CLAUDE.md 2026-12-03 section C–E). Every beat of a film is one of these components, keyed to word frames.
 // All components take `f` = frames since the beat started (lf) and `len` = the beat's length, and draw into the 1080×1920 frame.
 import React from "react";
-import { AbsoluteFill, Img, OffthreadVideo, staticFile, interpolate, Easing, useCurrentFrame, random } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, interpolate, Easing, useCurrentFrame, random } from "remotion";
 import { C, W, H, CAP_Y } from "./theme";
 import { VOICE, SHOUT, ACCENT } from "../bnx/fonts";
 import { aud } from "../bnx/aud";
@@ -12,7 +12,7 @@ export const INOUT = Easing.bezier(0.65, 0, 0.35, 1);
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const ramp = (f, a, b, e = OUT) => interpolate(f, [a, b], [0, 1], { ...cl, easing: e });
 export const lin = (f, a, b) => interpolate(f, [a, b], [0, 1], cl);
-const src = (s) => (/^(https?:|data:)/.test(s) ? s : aud(s)); // aud(): the embedded data in the Studio bundle, staticFile() otherwise
+export const src = (s) => (/^(https?:|data:)/.test(s) ? s : aud(s)); // aud(): the embedded data in the Studio bundle, staticFile() otherwise
 
 // ── TEXTURE ────────────────────────────────────────────────────────────────────────────────────────
 /** Animated film grain: a pre-made noise tile shifted to a new random offset every frame (cheap), overlay blend. */
@@ -105,6 +105,7 @@ const GRADE = {
  * of the object-position; `focus` = object-position x%/y% for the crop. Video: `video` true, `startFrom` in frames of the source.
  */
 export const Media = ({ s, video = false, startFrom = 0, f, len, grade = "cool", push = [1.04, 1.12], pan = null, focus = [50, 50], style = {}, fit = "cover", playbackRate = 1, muted = true, volume = 0 }) => {
+  const g = useCurrentFrame();
   const t = lin(f, 0, Math.max(1, len));
   const sc = push[0] + (push[1] - push[0]) * t;
   const fx = pan ? pan[0][0] + (pan[1][0] - pan[0][0]) * t : focus[0];
@@ -114,7 +115,11 @@ export const Media = ({ s, video = false, startFrom = 0, f, len, grade = "cool",
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: C.navy, ...style }}>
       {video ? (
-        <OffthreadVideo src={src(s)} startFrom={startFrom} muted={muted} volume={volume} playbackRate={playbackRate} style={common} />
+        // OffthreadVideo reads the time of its nearest Sequence; the beats are not Sequences, so the clip is put on one that starts on
+        // the frame this shot starts (g − f). Without it every clip played at the film's absolute time — past its end, i.e. frozen.
+        <Sequence from={g - f} layout="none">
+          <OffthreadVideo src={src(s)} startFrom={startFrom} muted={muted} volume={volume} playbackRate={playbackRate} style={common} />
+        </Sequence>
       ) : (
         <Img src={src(s)} style={common} />
       )}
@@ -153,7 +158,7 @@ export const Build = ({ words, f, size = 52, y = 960, color = C.white, cursor = 
         const fam = w.font === "shout" ? SHOUT : w.font === "accent" ? ACCENT : VOICE;
         const st = pop(f, w.at);
         return (
-          <span key={i} style={{ fontFamily: fam, fontWeight: w.font === "voice" || !w.font ? (w.w ?? weight) : 400, fontStyle: w.font === "accent" ? "italic" : "normal", fontSize: `${w.s ?? 1}em`, letterSpacing: w.font === "shout" ? "0" : `${w.track ?? track}em`, color: w.color ?? color, textTransform: upper || w.font === "shout" ? "uppercase" : "none", display: "inline-block", whiteSpace: "nowrap", visibility: f >= w.at ? "visible" : "hidden", ...st, transformOrigin: "50% 60%" }}>
+          <span key={i} style={{ fontFamily: fam, fontWeight: w.font === "voice" || !w.font ? (w.w ?? weight) : 400, fontStyle: w.font === "accent" ? "italic" : "normal", fontSize: `${w.s ?? 1}em`, letterSpacing: w.font === "shout" ? `${w.track ?? 0.05}em` : `${w.track ?? track}em`, color: w.color ?? color, textTransform: upper || w.font === "shout" ? "uppercase" : "none", display: "inline-block", whiteSpace: "nowrap", visibility: f >= w.at ? "visible" : "hidden", ...st, transformOrigin: "50% 60%" }}>
             {w.mark ? <Marked on={ramp(f, w.at + 2, w.at + 10)}>{w.t}</Marked> : w.t}
             {cursor && i === cur - 1 && <span style={{ display: "inline-block", width: "0.42em", height: "0.9em", marginLeft: "0.12em", background: w.color ?? color, verticalAlign: "-0.08em" }} />}
           </span>
@@ -223,12 +228,12 @@ export const NumberCard = ({ value, from = 0, roll = 0, f, prefix = "", suffix =
 
 // ── FRAMES, COLLAGES, CUT-OUTS ────────────────────────────────────────────────────────────────────────
 /** A framed clip/photo (R3 "Three [clip] rockets", R4's framed interview): border, shadow, a punch-in on entry and a slow push inside. */
-export const Framed = ({ s, video = false, startFrom = 0, f, len, x = 540, y = 900, w = 900, h = 506, border = 8, bc = C.white, grade = "cool", push = [1.02, 1.1], rot = 0, focus = [50, 50], delay = 0 }) => {
+export const Framed = ({ s, video = false, startFrom = 0, rate = 1, f, len, x = 540, y = 900, w = 900, h = 506, border = 8, bc = C.white, grade = "cool", push = [1.02, 1.1], rot = 0, focus = [50, 50], delay = 0 }) => {
   const k = ramp(f, delay, delay + 6);
   if (f < delay) return null;
   return (
     <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, transform: `scale(${0.86 + 0.14 * k}) rotate(${rot}deg)`, opacity: k, boxShadow: "0 30px 70px rgba(0,8,30,0.55), 0 6px 16px rgba(0,8,30,0.4)", outline: `${border}px solid ${bc}`, background: C.navy, overflow: "hidden" }}>
-      <Media s={s} video={video} startFrom={startFrom} f={f - delay} len={len - delay} grade={grade} push={push} focus={focus} />
+      <Media s={s} video={video} startFrom={startFrom} playbackRate={rate} f={f - delay} len={len - delay} grade={grade} push={push} focus={focus} />
     </div>
   );
 };
