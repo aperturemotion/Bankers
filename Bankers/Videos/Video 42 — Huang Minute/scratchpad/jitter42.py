@@ -9,9 +9,9 @@ D = sys.argv[1]
 # [from, to] of the settled stretch of each type card: entrance (≤ 8 f) and every word landing inside it are part of the design,
 # so the window is the beat's last stretch after its final word lands (+8 f), up to 1 f before the next beat starts.
 CARDS = {  # id: (first settled frame, last frame) — from take.ts word onsets
-    "hook$1M": (77, 105), "minute": (126, 138), "month(grid)": (183, 192), "ai": (340, 355), "177": (482, 515), "dec1": (528, 558), "133": (632, 635),
+    "hook$1M": (80, 105), "minute": (126, 138), "month(grid)": (183, 192), "ai": (347, 355), "oct30cal": (380, 405), "177": (482, 515), "dec1": (528, 558), "133": (632, 635),
     "44/gone": (689, 692), "drop(chart)": (950, 962), "worst/2022": (1010, 1030), "126": (1112, 1119), "thing": (1180, 1187), "never": (1246, 1255),
-    "filing": (1300, 1329), "anywhere": (1366, 1373), "price": (1396, 1404), "top10": (1496, 1506), "question": (1666, 1679)}
+    "filing": (1300, 1329), "anywhere": (1366, 1373), "price": (1396, 1404), "top10": (1496, 1506), "133b": (1576, 1600), "question": (1666, 1679)}
 def load(n):
     a = np.asarray(Image.open(os.path.join(D, f"element-{n:04d}.jpeg")).convert("L"), dtype=np.float32)
     return a

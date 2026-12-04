@@ -346,6 +346,39 @@ times, no more … find a lot more footage to diversify the content"; "don't use
   the next sheet's shot frame-growing in on "lost", and a centred ledger stack (NOVEMBER 2026 tag, "one man", red LOST, "about a", the
   figure in navy Anton on a light-blue marker bar that wipes in).
 
+**5. ★★★★ REV 4 (Timur, 2026-12-04, V42 → v5): "too much visuals of only money bills … use some background videos of either Jensen Huang
+or the technology … futuristic technology … grab attention"; "more videos of Jensen Huang"; "make the video overall a bit more lighter …
+the blue is just too dark"; LOST and $1M "not the red … not a rectangle border, but something more original"; "when there's a date …
+a visual of the calendar … don't forget to use the background"; "if you use a video in one scene … wait for 2 more scenes in order to use it
+again"; "delete the dot … throughout the whole video"; "use the font that was used in the previous bankers videos … keep the capital
+letters"; R5's 44 s "9 boxes of visuals combined in one single scene".**
+- **SPACING: a file used in scene i is not used again before scene i + 3** (two other scenes in between), on top of the ≤ 2 uses rule.
+  `usecount42.py` checks both per beat (grid tiles and a beat's `uses: [...]` list count; the hook's clips sit outside BEATS, so the hook
+  beat lists them in `uses`).
+- **NO MONEY FOOTAGE AS WALLPAPER.** Bills/presses only where the line is literally about printed money (V42: the hook's press, nowhere
+  else). Figures sit over footage of the TOPIC — the person, the company's hardware, data centres, and eye-catching "futuristic" PD
+  simulations (NASA Ames' globe and ocean-flow visualisations) — not over cash.
+- **THE PERSON ON VIDEO, NOT ONLY PHOTOS.** Public-domain US Congress hearing video is the source for a CEO who testified (V42: the
+  Senate Banking Committee hearing of Dec 3, 2026 on Commons — 7 cut-checked medium shots, `sh_*`). Sample the long file every 300 s
+  (ffmpeg range reads), then 12-s windows at 1 fps, `cuts.py` on each (> 35 = a camera cut), and frame the face (cover crop of 720p:
+  focus-x ≈ (face_x·1280 − 202) × 0.1143 %). Keep type off the face (stack it below ~y 880). Vlog clips with burned-in subtitles stay out
+  (hv_b, hv_c).
+- **LIGHTER.** The kit's `cool`/`warmcool`/`bw`/`duo` grades were lifted (cool: brightness 1.1, a #2F74D0 soft-light tint at 0.32); scrims
+  ≈ 0.22–0.36, side shades ≈ 0.5–0.65, the footage foot gradient 0.4, vignette 0.32. Readability comes from text shadows, not from darkening
+  the whole frame.
+- **THE DISPLAY FACE IS FIGTREE BLACK CAPS** (`SHOUT` = Figtree 900, uppercase, tracking ≤ 0.02em; `SHOUT_K` 0.8 scales sizes written for
+  Anton; `Phrase` fits a big word inside the frame margins). Anton is no longer used in editorial films.
+- **NO "·" ANYWHERE ON SCREEN** (labels, sub-lines, charts, documents): write "ON OCT 30", "FORBES, DEC 1", "Direct (D)". grep `·` in the
+  video's `src/er/` before every render (comments excepted).
+- **DATES GET A CALENDAR PAGE** (`CalPage`, extra.tsx): the real 2026 month (correct first weekday), two binder rings, the month band in the
+  logo blue, the date ringed in blue on its word, over moving footage, still once landed.
+- **FOOTAGE UNDER EVERY BEAT, NO EXCEPTIONS** — even a logo card or a ranking: the card/panel sits over a moving clip (V42: the NVIDIA sign
+  over the server rows, the ranking on a paper panel over the ocean-flow simulation).
+- **R5's 3×3 GRID** (`ClipGrid` + `GRID` in Main): nine DIFFERENT clips of the topic, filling tile by tile from the top-right corner
+  (2 f apart), a small centred caps sentence over it, the centre tile growing to full frame on the payoff word. Budget its nine uses.
+- **Hook type without red or boxes:** V42 rev 4 = LOST in white-to-light-blue Figtree Black, letters dropping in one after another; the
+  figure in white, locked by four light-blue viewfinder corners that close in on it.
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer
