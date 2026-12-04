@@ -1,0 +1,22 @@
+embedded 48 files (sfx: ee_clock_clock_ticking_01,ee_paper_paper_tear_01,thud,whooshsoft), 14.1 MB
+18M	out/studio
+out/studio:
+total 17560
+drwxr-xr-x  3 root root     4096 Dec  4 20:03 .
+drwxr-xr-x 70 root root    12288 Dec  4 20:03 ..
+-rw-r--r--  1 root root   145367 Dec  4 20:03 108.bundle.js
+-rw-r--r--  1 root root     2290 Dec  4 20:03 489.bundle.js
+-rw-r--r--  1 root root  2004807 Dec  4 20:03 596.bundle.js
+-rw-r--r--  1 root root   518036 Dec  4 20:03 976.bundle.js
+-rw-r--r--  1 root root 15108176 Dec  4 20:03 bundle.js
+-rw-r--r--  1 root root   104640 Dec  4 20:03 favicon.ico
+-rw-r--r--  1 root root    12897 Dec  4 20:03 index.html
+drwxr-xr-x  2 root root     4096 Dec  4 20:03 public
+-rw-r--r--  1 root root    48693 Dec  4 20:03 source-map-helper.wasm
+
+out/studio/public:
+total 8
+drwxr-xr-x 2 root root 4096 Dec  4 20:03 .
+drwxr-xr-x 3 root root 4096 Dec  4 20:03 ..
+escaped U+FFFD in out/studio/976.bundle.js
+escaped U+FFFD in out/studio/596.bundle.js
