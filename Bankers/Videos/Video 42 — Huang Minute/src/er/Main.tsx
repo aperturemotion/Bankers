@@ -74,8 +74,9 @@ const HookBg = ({ f, len, at }) => {
     <AbsoluteFill style={{ isolation: "isolate", zIndex: 0 }}>
       <Clip k="q_super" start={95} f={f} len={len} grade="cool" push={[1.06, 1.14]} focus={[45, 50]} />
       {f >= at && <>
-        <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.35 * (1 - g)})` }} />
-        <div style={{ position: "absolute", left: (W - Wd) / 2, top: (H - Hd) / 2, width: Wd, height: Hd, overflow: "hidden", border: g < 1 ? `${6 * (1 - g)}px solid ${C.white}` : "none", boxShadow: g < 1 ? "0 30px 80px rgba(0,8,24,0.6)" : "none" }}>
+        {/* rev 5b: the wash and the card fade in LINEARLY over 10 f (the dark RTX card snapped on at full opacity: a −32-level one-frame jump at 27→28) */}
+        <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.35 * (1 - g) * Math.min(1, Math.max(0, (f - at) / 10))})` }} />
+        <div style={{ position: "absolute", left: (W - Wd) / 2, top: (H - Hd) / 2, width: Wd, height: Hd, overflow: "hidden", opacity: Math.min(1, Math.max(0, (f - at) / 10)), border: g < 1 ? `${6 * (1 - g)}px solid ${C.white}` : "none", boxShadow: g < 1 ? "0 30px 80px rgba(0,8,24,0.6)" : "none" }}>
           <Media s={M.rf_dark} video startFrom={85} playbackRate={rate("rf_dark", 85, len - at)} f={f - at} len={len - at} grade="cool" push={[1.04, 1.1]} focus={[60, 50]} />
         </div>
       </>}
