@@ -329,6 +329,23 @@ type of scene on second 23"; "the scene from second 3 to second 4, the transitio
 - **Blocked downloads (Commons 429) are never worked around:** search the clips already on disk first (`scratchpad/v42/dl/`), cut new
   passages from them, and keep a related on-disk clip as the stand-in.
 
+**4. ★★★★ REV 3 (Timur, 2026-12-04): "a real footage video … can be used only maximum of 2 times throughout the whole video. A maximum of 2
+times, no more … find a lot more footage to diversify the content"; "don't use this one with the red because it's really low quality";
+"fully change the hook scene, the caption and the background".**
+- **EVERY DOWNLOADED CLIP OR PHOTO APPEARS AT MOST TWICE IN A FILM** — counting every beat, every grid/collage tile and every `start`
+  offset into the same file (two keys pointing at one file count together). Aim for once; a second use only as a deliberate call-back.
+  Prove it before every render: `python3 scratchpad/usecount42.py` (V42) refuses on a third use or on a banned key. A 3×3 clip grid
+  spends nine uses at once — budget it, or leave it out (V42 rev 3 dropped it).
+- **More sources before more reuse:** when a film runs short, cut new passages (different shots, cut-checked) from PD libraries first —
+  NASA (images.nasa.gov B-roll: supercomputer aisles, cables, boards), the National Archives / BEP currency-printing film on the Internet
+  Archive (presses, sheets of notes, paper rolls; crop its pillarbox), VOA, Commons CC BY B-roll.
+- **V42's red interview (`hm_*`, Narendra Modi / Commons) is BANNED** — too low quality. Commons 429 and YouTube's bot sign-in check
+  blocked every other licensed Huang interview video on 2026-12-04 (not worked around); Huang is shown in his credited Commons photos (each
+  once, the portrait twice), until Timur supplies licensed clips.
+- **A new hook means a new background AND a new caption design**, not a re-colour: V42 rev 3 = BEP sheets of notes under the press with
+  the next sheet's shot frame-growing in on "lost", and a centred ledger stack (NOVEMBER 2026 tag, "one man", red LOST, "about a", the
+  figure in navy Anton on a light-blue marker bar that wipes in).
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer
