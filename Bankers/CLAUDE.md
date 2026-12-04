@@ -413,6 +413,9 @@ letters"; R5's 44 s "9 boxes of visuals combined in one single scene".**
   popping in over 4 f (scale 0.86 → 1 + fade) and then still — R5's one-frame WHITE boxes are flashes, never copied. Use it on a
   collective noun (shareholders, the whole company, everyone); the tiles show that collective. Nine uses at once (2 backgrounds + 7 tiles):
   budget them in usecount (the beat's `uses`).
+- **★★★ NO RENDER UNTIL TIMUR SAYS SO (2026-12-04: "Please also do not render anymore before I tell you to do so.").** No MP4 — full, partial
+  or preview — until he says "render". This suspends rule 21's automatic rendered preview with every Studio link: changes go back as the
+  updated Studio + fresh stills only. When he does say render, the full MP4 sweep still applies.
 - ⚠ **(rev 5 sweep) A FRAME-GROW OF A DARK CARD OVER A BRIGHT CLIP FLASHES.** The hook's dark RTX card appeared at full opacity over the
   bright superchip with its 35 % wash: a −32-level one-frame jump (27→28; the master is kept as out/huang_rev5a_hookflash28.mp4). The card
   and the wash now fade in LINEARLY over 10 f (a front-loaded `ramp` still dropped −22 in one frame); measure the mean step on fresh stills
