@@ -81,7 +81,7 @@ export const BEATS = [
   </>), credit: cr("hm_a") }),
   // the clock: "every MINUTE." over it, then the month grid lights over the same clock (one shot, no swap)
   B(w(9), w(15), { id: "clock", enter: "grow", cap: false, draw: (f, len) => (<>
-    <Clip k="rf_dark" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 45]} />
+    <Clip k="rf_dark" start={60} f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 45]} />
     <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.62)", opacity: ramp(f, w(11) - w(9) - 4, w(11) - w(9) + 6) }} />
     <Phrase f={f} align="center" y={1180} out={w(11) - w(9) - 4} lines={[{ t: "every", at: 0, size: 70, w: 700 }, { t: "MINUTE.", at: w(10) - w(9), font: "shout", size: 240, track: 0.06 }]} />
     {f >= w(11) - w(9) && <>
@@ -222,10 +222,10 @@ export const BEATS = [
   B(w(139), w(146), { id: "top10", bg: "white", light: true, enter: "slide", dir: -1, cap: false, draw: (f) => <RankList f={f} y={980} lineAt={w(140) - w(139)} litAt={w(145) - w(139)} photo={src(M.p_portrait)} />, credit: cr("p_portrait") }),
   B(w(146), w(151), { id: "still", enter: "slide", dir: 1, draw: (f, len) => <Clip k="hm_g" f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={MED} />, credit: cr("hm_g") }),
   B(w(151), w(156), { id: "133b", cap: false, hit: 0, draw: (f, len) => (<>
-    <Clip k="rf_dark" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[60, 45]} />
-    <Scrim k={0.3} />
+    <Clip k="voa_pile" f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={[40, 50]} />
+    <Scrim k={0.5} />
     <NumberCard value={133} from={100} roll={w(154) - w(151)} f={f} prefix="$" suffix="B" size={320} y={820} sub="STILL" subColor={C.marker} subSize={60} />
-  </>), credit: cr("rf_dark") }),
+  </>), credit: cr("voa_pile") }),
   // the question on the opening's GPU (a call-back to the first shot), R1 23 s layout
   B(w(156), 1680, { id: "question", enter: "grow", cap: false, draw: (f, len) => (<>
     <Clip k="rf_bench" start={40} f={f} len={len} grade="cool" push={[1.06, 1.12]} focus={[56, 60]} />
