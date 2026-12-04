@@ -6,7 +6,7 @@
 import React from "react";
 import { Film } from "./Film";
 import { Footage, Media, Build, Slam, Echo, NumberCard, Framed, CutOut, DocCard, IconRow, Vignette, ramp, src } from "./kit";
-import { DayGrid, PriceDrop, RankList, CalPage, RankPanel, FortuneBars } from "./extra";
+import { DayGrid, PriceDrop, RankList, CalPage, RankPanel, FortuneBars, SliceDown } from "./extra";
 import { Phrase, SideShade, ClipGrid } from "./r1";
 import { AbsoluteFill } from "remotion";
 import { W, H } from "./theme";
@@ -62,56 +62,139 @@ const SHAREF = "M20 6 H62 L82 26 V94 H20 Z M30 36 V44 H72 V36 Z M30 52 V60 H72 V
 /** A licensed still of Huang, always moving (a slow push), graded like the clips. */
 const Photo = ({ k, f, len, ...p }) => <Footage s={M[k]} f={f} len={len} grade="warmcool" push={[1.04, 1.12]} {...p} />;
 
-/** THE HOOK BACKGROUND (rev 5, Timur 2026-12-04: "don't use the visual … of [Huang] himself. Use some kind of other entertaining visual,
- *  eye-catching, and make sure that the quality of the video is high"): the Grace Hopper superchip by the NVIDIA sign (Charbax, 1080p, the
- *  sharpest source we hold) under "In November," — then on "one man" the dark RTX 5090 reveal (ZMASLO, 1080p) grows out of a framed card in
- *  the middle of the frame (R1's frame-grow, eased) and keeps playing under the line. The old 950×716 press film and the 720p hearing clip are gone. */
-const HookBg = ({ f, len, at }) => {
+/** THE HOOK, rev 6 (Timur, 2026-12-04: "there's no hook that brings up anticipation as we usually did" → his pick: THE MINUTE CLOCK).
+ *  One beat from "In November," to "straight." (0 → w(15)); the footage changes under a foreground that never cuts:
+ *   · the background: the Grace Hopper superchip (q_super) → on "one man" the dark RTX 5090 reveal (rf_dark) grows in (R1 frame-grow) →
+ *     on "Every minute." the NASA supercomputer aisle (a_aisle) dissolves in over 12 f; on "For thirty days" a navy wash comes up;
+ *   · a STOPWATCH at the top: its hand sweeps ONE lap from "In" to "dollars." while the figure under the line races $0 → $1,000,000 (an
+ *     odometer with dim leading zeros, fixed width, the corners closing on it as it lands); the hand keeps lapping, faster, and on "Every
+ *     minute." each lap throws off "+$1,000,000"; on "For thirty days" the watch shrinks into the corner of the November calendar, the 30
+ *     days light one after another and a counter runs to 43,200 MINUTES (30 × 1,440: the voice's "every minute for thirty days" — the $44B
+ *     waits for 24 s). Who it is stays hidden until "That's Jensen Huang". Hand speed ≤ 30°/f (no strobing). Type lands, then holds still. */
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const HookBg = ({ f, at }) => {
   const g = smooth((f - at) / 18);
   const fw = 0.46 + 0.54 * g;
   const Wd = W * fw, Hd = H * fw;
+  const dA = w(9), kA = clamp01((f - dA) / 12);
   return (
     <AbsoluteFill style={{ isolation: "isolate", zIndex: 0 }}>
-      <Clip k="q_super" start={95} f={f} len={len} grade="cool" push={[1.06, 1.14]} focus={[45, 50]} />
-      {f >= at && <>
-        {/* rev 5b: the wash and the card fade in LINEARLY over 10 f (the dark RTX card snapped on at full opacity: a −32-level one-frame jump at 27→28) */}
-        <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.35 * (1 - g) * Math.min(1, Math.max(0, (f - at) / 10))})` }} />
-        <div style={{ position: "absolute", left: (W - Wd) / 2, top: (H - Hd) / 2, width: Wd, height: Hd, overflow: "hidden", opacity: Math.min(1, Math.max(0, (f - at) / 10)), border: g < 1 ? `${6 * (1 - g)}px solid ${C.white}` : "none", boxShadow: g < 1 ? "0 30px 80px rgba(0,8,24,0.6)" : "none" }}>
-          <Media s={M.rf_dark} video startFrom={85} playbackRate={rate("rf_dark", 85, len - at)} f={f - at} len={len - at} grade="cool" push={[1.04, 1.1]} focus={[60, 50]} />
-        </div>
+      {f < dA + 12 && <>
+        <Clip k="q_super" start={95} f={f} len={60} grade="cool" push={[1.06, 1.14]} focus={[45, 50]} />
+        {f >= at && <>
+          {/* rev 5b: the wash and the card fade in LINEARLY over 10 f (the dark RTX card snapped on at full opacity: a −32-level one-frame jump at 27→28) */}
+          <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.35 * (1 - g) * clamp01((f - at) / 10)})` }} />
+          <div style={{ position: "absolute", left: (W - Wd) / 2, top: (H - Hd) / 2, width: Wd, height: Hd, overflow: "hidden", opacity: clamp01((f - at) / 10), border: g < 1 ? `${6 * (1 - g)}px solid ${C.white}` : "none", boxShadow: g < 1 ? "0 30px 80px rgba(0,8,24,0.6)" : "none" }}>
+            <Media s={M.rf_dark} video startFrom={85} playbackRate={1} f={f - at} len={95} grade="cool" push={[1.04, 1.1]} focus={[60, 50]} />
+          </div>
+        </>}
       </>}
+      {f >= dA && <div style={{ position: "absolute", inset: 0, opacity: kA }}><Clip k="a_aisle" f={f - dA} len={w(15) - dA} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} /></div>}
     </AbsoluteFill>
   );
 };
 
-/** THE HOOK CAPTION (rev 4): a centred stack under his face. "LOST" in Figtree Black caps, white fading to the light blue, its letters
- *  dropping in one after another; the figure in white Figtree Black, locked by four light-blue viewfinder corners that close in on it
- *  (no box, no bar, no red). Every word lands in ≤ 8 f and then holds perfectly still. */
+/** The stopwatch's hand angle (degrees) at hook frame f: lap 1 = "In" → "dollars." (75 f), lap 2 in 30 f, then a lap every 12 f (30°/f). */
+const L1 = w(0), L1E = w(8), L2E = w(8) + 30;
+const handDeg = (f) => f <= L1 ? 0 : f <= L1E ? 360 * (f - L1) / (L1E - L1) : f <= L2E ? 360 + 360 * (f - L1E) / (L2E - L1E) : 720 + 30 * (f - L2E);
+const Stopwatch = ({ f }) => {
+  const k = clamp01(f / 6);
+  const mv = smooth((f - w(11)) / 10);                         // on "For thirty days": into the calendar's corner
+  const cx = 540 + (925 - 540) * mv, cy = 450 + (602 - 450) * mv, r = 190 + (46 - 190) * mv;
+  const deg = handDeg(f);
+  const lap = ((deg % 360) + 360) % 360;
+  const sweep = deg >= 360 && lap < 1e-6 ? 0 : lap;
+  const ar = (a) => [Math.sin((a * Math.PI) / 180), -Math.cos((a * Math.PI) / 180)];
+  const R = 100;                                                 // drawn in a 240-unit box, scaled to r
+  const [ex, ey] = ar(sweep);
+  const sector = sweep > 0.5 ? `M0 0 L0 ${-R * 0.9} A${R * 0.9} ${R * 0.9} 0 ${sweep > 180 ? 1 : 0} 1 ${ex * R * 0.9} ${ey * R * 0.9} Z` : "";
+  const pulse = f >= L1E ? clamp01((f - L1E) / 12) : 0;
+  const [hx, hy] = ar(deg);
+  return (
+    <div style={{ position: "absolute", left: cx - r * 1.2, top: cy - r * 1.2, width: r * 2.4, height: r * 2.4, opacity: k, transform: k < 1 ? `scale(${0.9 + 0.1 * k})` : "none", filter: "drop-shadow(0 10px 30px rgba(0,8,24,0.6))" }}>
+      <svg viewBox="-120 -120 240 240" width="100%" height="100%">
+        <rect x={-9} y={-R - 22} width={18} height={14} rx={3} fill={C.white} />
+        <rect x={-14} y={-R - 30} width={28} height={9} rx={4} fill={C.white} />
+        <g transform="rotate(45)"><rect x={-6} y={-R - 14} width={12} height={10} rx={2} fill={C.white} /></g>
+        <circle r={R} fill="rgba(0,17,42,0.42)" stroke={C.white} strokeWidth={6} />
+        {sector && <path d={sector} fill="rgba(127,180,242,0.38)" />}
+        {Array.from({ length: 60 }, (_, i) => { const [sx, sy] = ar(i * 6); const long = i % 5 === 0; return (
+          <line key={i} x1={sx * R * 0.92} y1={sy * R * 0.92} x2={sx * R * (long ? 0.78 : 0.85)} y2={sy * R * (long ? 0.78 : 0.85)} stroke={C.white} strokeWidth={long ? 3.2 : 1.4} opacity={long ? 0.95 : 0.6} />); })}
+        <line x1={-hx * R * 0.16} y1={-hy * R * 0.16} x2={hx * R * 0.86} y2={hy * R * 0.86} stroke={C.marker} strokeWidth={5} strokeLinecap="round" />
+        <circle r={7} fill={C.white} stroke={C.marker} strokeWidth={3} />
+        {pulse > 0 && pulse < 1 && <circle r={R * (1 + 0.22 * pulse)} fill="none" stroke={C.marker} strokeWidth={4} opacity={0.8 * (1 - pulse)} />}
+      </svg>
+    </div>
+  );
+};
+/** "+$1,000,000" thrown off at the end of each lap on "Every minute." (rising 40 px and fading over 14 f, under the watch). */
+const LapChips = ({ f }) => {
+  const ends = [L2E, L2E + 12, L2E + 24].filter((e) => e + 14 <= w(11)); // gone before the calendar comes up
+  return <>{ends.map((e, i) => { if (f < e || f > e + 14) return null; const q = (f - e) / 14; return (
+    <div key={i} style={{ position: "absolute", left: 0, right: 0, top: 700 - 40 * smooth(q), textAlign: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 58, color: C.marker,
+      opacity: q < 0.3 ? q / 0.3 : 1 - (q - 0.3) / 0.7, textShadow: "0 4px 18px rgba(0,8,24,0.8)" }}>+$1,000,000</div>); })}</>;
+};
+/** A fixed-width odometer: dim leading zeros, so the figure never changes width (no jitter). */
+const Odo = ({ value, digits, size, color = C.white, dim = 0.28 }) => {
+  const raw = String(Math.max(0, Math.round(value))).padStart(digits, "0");
+  const grouped = raw.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const firstSig = grouped.search(/[1-9]/);
+  return (
+    <span style={{ fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: size, lineHeight: 1, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", color }}>
+      {grouped.split("").map((ch, i) => <span key={i} style={{ opacity: firstSig < 0 || i < firstSig ? dim : 1 }}>{ch}</span>)}
+    </span>
+  );
+};
+
+/** THE HOOK CAPTION (rev 4 → rev 6): the centred stack, now with the $1,000,000 as a racing odometer (ease-in, it lands on "dollars."), the
+ *  light-blue viewfinder corners closing on it as it lands. The stack fades out on "Every minute." (5 f, no move). */
 const land = (f, at) => { const k = ramp(f, at, at + 5); return { opacity: f < at ? 0 : k, transform: k < 1 ? `translateY(${(1 - k) * 14}px)` : "none", display: "inline-block" }; };
 const HSH = "0 4px 28px rgba(0,8,24,0.7), 0 1px 4px rgba(0,8,24,0.6)";
-const HookType = ({ f }) => (
-  <div style={{ position: "absolute", left: 0, right: 0, top: 800, textAlign: "center", color: C.white, textShadow: HSH }}>
-    <MonthTag f={f} at={w(0)} />
-    <div style={{ marginTop: 26, fontFamily: VOICE, fontWeight: 700, fontSize: 80, lineHeight: 1.05, whiteSpace: "nowrap" }}>
-      <span style={land(f, w(2))}>one</span>{" "}<span style={land(f, w(3))}>man</span>
+const HookType = ({ f }) => {
+  const out = w(9) - 4;
+  if (f >= out + 5) return null;
+  const o = 1 - clamp01((f - out) / 5);
+  const cs = w(2), ce = w(8);
+  const q = clamp01((f - cs) / (ce - cs));
+  const val = 1000000 * q * q * q;
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 800, textAlign: "center", color: C.white, textShadow: HSH, opacity: o }}>
+      <MonthTag f={f} at={w(0)} />
+      <div style={{ marginTop: 26, fontFamily: VOICE, fontWeight: 700, fontSize: 80, lineHeight: 1.05, whiteSpace: "nowrap" }}>
+        <span style={land(f, w(2))}>one</span>{" "}<span style={land(f, w(3))}>man</span>
+      </div>
+      <div style={{ marginTop: 4, fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 220, lineHeight: 1, letterSpacing: "0.03em", whiteSpace: "nowrap", filter: "drop-shadow(0 8px 26px rgba(0,8,24,0.65))", textShadow: "none" }}>
+        {"LOST".split("").map((ch, i) => {
+          const at = w(4) + i * 2;
+          const k = ramp(f, at, at + 6);
+          return <span key={i} style={{ display: "inline-block", opacity: f < at ? 0 : k, transform: k < 1 ? `translateY(${-(1 - k) * 60}px)` : "none",
+            backgroundImage: `linear-gradient(180deg, #FFFFFF 30%, ${C.marker} 100%)`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{ch}</span>;
+        })}
+      </div>
+      <div style={{ marginTop: 14, fontFamily: VOICE, fontWeight: 700, fontSize: 58, whiteSpace: "nowrap" }}>
+        <span style={land(f, w(5))}>about</span>{" "}<span style={land(f, w(6))}>a</span>
+      </div>
+      <div style={{ marginTop: 34, display: "inline-block", position: "relative", padding: "26px 40px 22px" }}>
+        <div style={{ position: "absolute", inset: 0 }}><CornersBox f={f} at={ce - 8} /></div>
+        <div style={{ position: "relative", opacity: clamp01((f - cs) / 5) }}>
+          <span style={{ fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 132, lineHeight: 1 }}>$</span><Odo value={val} digits={7} size={132} />
+        </div>
+      </div>
     </div>
-    <div style={{ marginTop: 4, fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 220, lineHeight: 1, letterSpacing: "0.03em", whiteSpace: "nowrap", filter: "drop-shadow(0 8px 26px rgba(0,8,24,0.65))", textShadow: "none" }}>
-      {"LOST".split("").map((ch, i) => {
-        const at = w(4) + i * 2;
-        const k = ramp(f, at, at + 6);
-        return <span key={i} style={{ display: "inline-block", opacity: f < at ? 0 : k, transform: k < 1 ? `translateY(${-(1 - k) * 60}px)` : "none",
-          backgroundImage: `linear-gradient(180deg, #FFFFFF 30%, ${C.marker} 100%)`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{ch}</span>;
-      })}
+  );
+};
+/** "For thirty days": 43,200 MINUTES under the calendar, counting with the days as they light (the DayGrid's own schedule). */
+const MinuteCount = ({ f, from, dur }) => {
+  if (f < from) return null;
+  const q = clamp01((f - from) / dur);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1420, textAlign: "center", opacity: clamp01((f - from) / 5), textShadow: "0 4px 22px rgba(0,8,24,0.75)" }}>
+      <Odo value={43200 * q} digits={5} size={120} />
+      <div style={{ marginTop: 6, fontFamily: VOICE, fontWeight: 800, fontSize: 38, letterSpacing: "0.14em", color: C.marker }}>MINUTES</div>
     </div>
-    <div style={{ marginTop: 14, fontFamily: VOICE, fontWeight: 700, fontSize: 58, whiteSpace: "nowrap" }}>
-      <span style={land(f, w(5))}>about</span>{" "}<span style={land(f, w(6))}>a</span>
-    </div>
-    <div style={{ marginTop: 34, display: "inline-block", position: "relative", padding: "26px 40px 22px" }}>
-      <div style={{ position: "absolute", inset: 0 }}><CornersBox f={f} at={w(7)} /></div>
-      <div style={{ position: "relative", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 132, lineHeight: 1, letterSpacing: "0.01em", color: C.white, ...land(f, w(7) + 2) }}>$1,000,000</div>
-    </div>
-  </div>
-);
+  );
+};
+
 /** NOVEMBER 2026, rev 5: big (Figtree Black 94 px) — NOVEMBER in solid white, 2026 as a light-blue outline — wiped in left to right over 8 f
  *  on "November," and then perfectly still; a short light-blue rule draws under it. No box, no dot. */
 const MonthTag = ({ f, at }) => {
@@ -206,23 +289,21 @@ const cal = { oct: { month: "OCTOBER", first: 4, days: 31 }, dec: { month: "DECE
 
 export const BEATS = [
   // ── HOOK (rev 4: the press, then Huang himself on "one man"; LOST and the figure redesigned) ──
-  B(0, w(9), { id: "hook", enter: "cut", cap: false, hit: w(7), uses: ["q_super", "rf_dark"], draw: (f, len) => (<>
-    <HookBg f={f} len={len} at={w(2) - 2} />
-    <SideShade side="bottom" k={0.55} from={760} />
+  B(0, w(15), { id: "hook", enter: "cut", cap: false, hit: w(8), uses: ["q_super", "rf_dark", "a_aisle"], draw: (f, len) => (<>
+    <HookBg f={f} at={w(2) - 2} />
+    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.45)", opacity: clamp01((f - (w(11) - 8)) / 14) }} /> {/* linear, 14 f: an eased ramp dipped −10 levels in one frame */}
+    <SideShade side="bottom" k={0.5} from={760} />
     <Vignette k={0.3} />
     <HookType f={f} />
-  </>), credit: `${cr("q_super")}; ${cr("rf_dark")}` }),
-  // the clock: "every MINUTE." over the supercomputer aisle (NASA), then the month grid lights over the same shot
-  B(w(9), w(15), { id: "clock", enter: "grow", cap: false, draw: (f, len) => (<>
-    <Clip k="a_aisle" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
-    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.45)", opacity: ramp(f, w(11) - w(9) - 4, w(11) - w(9) + 6) }} />
-    <SideShade side="bottom" k={0.45} from={900} />
-    <Phrase f={f} align="center" y={1180} out={w(11) - w(9) - 4} lines={[{ t: "every", at: 0, size: 70, w: 700 }, { t: "MINUTE.", at: w(10) - w(9), font: "shout", size: 240 }]} />
-    {f >= w(11) - w(9) && <>
-      <DayGrid f={f - (w(11) - w(9))} from={2} dur={we(14) - w(11) - 8} y={1010} />
-      <Build words={[{ t: "30", at: w(12) - w(9), font: "shout", color: C.white }, { t: "DAYS", at: w(13) - w(9), font: "shout", color: C.white }, { t: "STRAIGHT.", at: w(14) - w(9), font: "shout", color: C.marker }]} f={f} size={120} y={380} gap={0.22} maxW={1000} />
+    <Phrase f={f} align="center" y={1100} out={w(11) - 4} lines={[{ t: "every", at: w(9), size: 70, w: 700 }, { t: "MINUTE.", at: w(10), font: "shout", size: 240 }]} />
+    {f >= w(11) && <>
+      <DayGrid f={f - w(11)} from={2} dur={we(14) - w(11) - 8} y={1010} />
+      <Build words={[{ t: "30", at: w(12), font: "shout", color: C.white }, { t: "DAYS", at: w(13), font: "shout", color: C.white }, { t: "STRAIGHT.", at: w(14), font: "shout", color: C.marker }]} f={f} size={120} y={330} gap={0.22} maxW={1000} />
+      <MinuteCount f={f} from={w(11) + 2} dur={we(14) - w(11) - 8} />
     </>}
-  </>), credit: cr("a_aisle") }),
+    <Stopwatch f={f} />
+    <LapChips f={f} />
+  </>), credit: `${cr("q_super")}; ${cr("rf_dark")}; ${cr("a_aisle")}` }),
   // ── WHO ──
   B(w(15), w(22), { id: "who", enter: "grow", cap: false, draw: (f, len) => (<>
     <Photo k="p_portrait" f={f} len={len} focus={[42, 35]} />
@@ -278,26 +359,34 @@ export const BEATS = [
     <Echo text="BILLION" f={f} at={w(57) - w(54) + 4} color={C.white} size={170} y={600} />
     <FortuneBars f={f} stage={2} at={2} dur={we(57) - w(54) - 2} />
   </>), credit: "Video: NASA Ames Research Center (public domain)" }),
-  B(w(58), w(65), { id: "44", enter: "grow", cap: false, hit: w(59) - w(58), draw: (f, len) => (<>
-    <Photo k="nyse_floor" f={f} len={len} grade="cool" focus={[50, 50]} />
-    <Scrim k={0.3} />
-    <Phrase f={f} align="center" y={560} lines={[{ t: "That's", at: 0, size: 64, w: 700 }]} />
-    {f >= w(59) - w(58) && <NumberCard value={44} from={0} roll={10} f={f - (w(59) - w(58))} prefix="$" suffix="B" size={340} y={820} />}
-    <Echo text="GONE" f={f} at={w(61) - w(58)} color={C.marker} size={260} y={1110} />
-    <Phrase f={f} align="center" y={1330} lines={[{ words: [{ t: "in", at: w(62) - w(58) }, { t: "one", at: w(63) - w(58) }, { t: "month.", at: w(64) - w(58) }], size: 64, w: 700 }]} />
-  </>), credit: cr("nyse_floor") }),
-  B(w(65), w(73), { id: "perday", enter: "grow", cap: false, draw: (f, len) => (<>
-    <Clip k="q_sign" f={f} len={len} grade="cool" push={[1.06, 1.12]} focus={[40, 50]} />
-    <Scrim k={0.36} />
-    {f >= w(66) - w(65) && <NumberCard value={1.5} from={0} roll={12} fmt={(n) => n.toFixed(1)} f={f - (w(66) - w(65))} prefix="$" suffix="B" size={300} y={800} />}
-    <Build words={[{ t: "A DAY", at: w(72) - w(65), font: "shout", color: C.marker }]} f={f} size={130} y={1100} />
-  </>), credit: cr("q_sign") }),
-  B(w(73), w(78), { id: "perhour", enter: "slide", dir: -1, cap: false, draw: (f, len) => (<>
-    <Clip k="a_screen" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[62, 50]} />
-    <Scrim k={0.34} />
-    {f >= w(74) - w(73) && <NumberCard value={61} from={0} roll={14} f={f - (w(74) - w(73))} prefix="$" suffix="M" size={300} y={800} />}
-    <Build words={[{ t: "AN HOUR", at: w(77) - w(73), font: "shout", color: C.marker }]} f={f} size={130} y={1100} />
-  </>), credit: cr("a_screen") }),
+  // rev 6: "SLICE IT DOWN" — $44B in one month → $1.5B a day → $61M an hour, one chart in one place, the footage dissolving underneath.
+  B(w(58), w(78), { id: "slice", enter: "grow", cap: false, hit: w(59) - w(58), draw: (f, len) => {
+    const o = w(58), tB = w(65) - o, tC = w(73) - o;
+    const fadeOut = (t0) => 1 - clamp01((f - t0) / 5);
+    return (<>
+      <Photo k="nyse_floor" f={f} len={tB + 12} grade="cool" focus={[50, 50]} />
+      {f >= tB && <div style={{ position: "absolute", inset: 0, opacity: clamp01((f - tB) / 12) }}><Clip k="q_sign" f={f - tB} len={tC - tB + 12} grade="cool" push={[1.06, 1.12]} focus={[40, 50]} /></div>}
+      {f >= tC && <div style={{ position: "absolute", inset: 0, opacity: clamp01((f - tC) / 12) }}><Clip k="a_screen" f={f - tC} len={len - tC} grade="cool" push={[1.04, 1.1]} focus={[62, 50]} /></div>}
+      <Scrim k={0.36} />
+      <SideShade side="bottom" k={0.5} from={800} />
+      {/* a soft navy band behind the chart, so the pale signature footage never washes the light-blue blocks out */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 860, height: 560, background: "linear-gradient(180deg, rgba(0,17,42,0) 0%, rgba(0,17,42,0.55) 28%, rgba(0,17,42,0.55) 72%, rgba(0,17,42,0) 100%)", opacity: clamp01((f - (w(59) - o)) / 10) }} />
+      {f < tB + 5 && <div style={{ position: "absolute", inset: 0, opacity: fadeOut(tB) }}>
+        <Phrase f={f} align="center" y={330} lines={[{ t: "That's", at: 0, size: 64, w: 700 }]} />
+        {f >= w(59) - o && <NumberCard value={44} from={0} roll={10} f={f - (w(59) - o)} prefix="$" suffix="B" size={300} y={560} />}
+        <Echo text="GONE" f={f} at={w(61) - o} color={C.marker} size={200} y={790} />
+      </div>}
+      {f >= w(66) - o && f < tC + 5 && <div style={{ position: "absolute", inset: 0, opacity: fadeOut(tC) }}>
+        <NumberCard value={1.5} from={0} roll={12} fmt={(n) => n.toFixed(1)} f={f - (w(66) - o)} prefix="$" suffix="B" size={300} y={560} />
+        <Build words={[{ t: "A DAY", at: w(72) - o, font: "shout", color: C.marker }]} f={f} size={130} y={790} />
+      </div>}
+      {f >= w(74) - o && <>
+        <NumberCard value={61} from={0} roll={14} f={f - (w(74) - o)} prefix="$" suffix="M" size={300} y={560} />
+        <Build words={[{ t: "AN HOUR", at: w(77) - o, font: "shout", color: C.marker }]} f={f} size={130} y={790} />
+      </>}
+      <SliceDown f={f} t={{ aGrow: w(59) - o, aLabel: w(63) - o, bSplit: tB + 2, bLift: w(71) - o, cZoom: tC + 2, cSplit: tC + 20, cLift: w(77) - o }} />
+    </>);
+  }, credit: `${cr("nyse_floor")}; ${cr("q_sign")}; ${cr("a_screen")}` }),
   // ── THE SHARES ──
   B(w(78), w(80), { id: "shares", enter: "grow", draw: (f, len) => <Photo k="hq_endeavor" f={f} len={len} focus={[50, 50]} />, credit: cr("hq_endeavor") }),
   B(w(80), w(86), { id: "drop", cap: false, draw: (f, len) => (<>
@@ -400,7 +489,8 @@ BEATS.forEach((b) => {
 });
 SFX.push({ s: "thud", at: w(4), dur: 24, fade: 8, vol: 0.5 }); // LOST
 SFX.push({ s: "thud", at: w(61), dur: 24, fade: 8, vol: 0.45 }); // GONE
-SFX.push({ s: "ee_clock_clock_ticking_01", at: w(9), dur: w(15) - w(9), fade: 10, vol: 0.5 }); // the clock shot runs from "every minute" to "straight"
+SFX.push({ s: "ee_clock_clock_ticking_01", at: w(0), dur: w(15) - w(0), fade: 10, vol: 0.45 }); // rev 6: the stopwatch runs from "In" to "straight."
+SFX.push({ s: "whooshsoft", at: w(73) + 2, dur: 18, fade: 6, vol: 0.28 }); // rev 6: the zoom into the lit day (16 f)
 SFX.push({ s: "ee_paper_paper_tear_01", at: w(121) - 2, dur: 26, fade: 8, vol: 0.3 });
 
 export const CLOSE_AT = 1680;

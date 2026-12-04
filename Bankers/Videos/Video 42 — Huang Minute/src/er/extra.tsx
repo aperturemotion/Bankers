@@ -130,6 +130,77 @@ export const FortuneBars = ({ f, stage = 1, at = 2, dur = 30, top = 840, base = 
 };
 
 /**
+ * SLICE IT DOWN, rev 6 (Timur, 2026-12-04: "on second 24, and on 26 … 44 billion gone in 1 month, then 1.5 billion a day … connect them with
+ * like some kind of visuals … maybe some also charts"). One block in FortuneBars' ink, in ONE place across three lines of the voice:
+ *  stage A ("$44B gone in one month"): the block grows in from the left, "ONE MONTH" under it;
+ *  stage B ("$1.5B a day"): gaps open and it becomes 30 day slices ("30 DAYS"); one slice lifts and lights ("1 DAY"), the rest dim;
+ *  stage C ("$61M an hour"): the view zooms into that slice until it fills the block, which opens into 24 hour slices ("24 HOURS"); one lights.
+ * Equal slices are the AVERAGE (the voice says "about"); no daily data is drawn. Every part is still once its step lands.
+ * Times are beat frames: aGrow, aLabel, bSplit, bLift, cZoom, cSplit, cLift.
+ */
+export const SliceDown = ({ f, t, x0 = 120, bw = 840, top = 1010, h = 250 }) => {
+  const sm = (x) => { const q = Math.min(1, Math.max(0, x)); return q * q * q * (q * (q * 6 - 15) + 10); };
+  const fill = "linear-gradient(180deg, #FFFFFF 0%, #7FB4F2 24%, rgba(127,180,242,0.62) 100%)";
+  const glow = "0 0 40px rgba(127,180,242,0.45), 0 18px 40px rgba(0,10,30,0.35)";
+  const ND = 30, LD = 14, NH = 24, LH = 11;
+  const grow = sm((f - t.aGrow) / 12);
+  const gD = 6 * sm((f - t.bSplit) / 10);                 // the day gaps open from a solid block
+  const lift = sm((f - t.bLift) / 8);
+  const z = sm((f - t.cZoom) / 16);                       // the zoom into the lit day
+  const gH = 8 * sm((f - t.cSplit) / 8);                  // the hour gaps open
+  const liftH = sm((f - t.cLift) / 8);
+  const swD = (bw - (ND - 1) * gD) / ND;
+  const Send = bw / ((bw - (ND - 1) * 6) / ND);
+  const S = Math.exp(Math.log(Send) * z);
+  const pz = Send > 1 ? (S - 1) / (Send - 1) : 0;
+  const Li = x0 + LD * (swD + gD);
+  const A = Li + (x0 - Li) * pz;
+  const X = (x) => A + (x - Li) * S;
+  const label = (text, op, y = top + h + 26) => (
+    <div style={{ position: "absolute", left: 0, right: 0, top: y, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 44, letterSpacing: "0.1em", color: C.white, opacity: op, textShadow: "0 3px 14px rgba(0,8,24,0.8)" }}>{text}</div>
+  );
+  const tag = (text, cx, y, op) => (
+    <div style={{ position: "absolute", left: cx - 150, width: 300, top: y, textAlign: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 44, color: C.marker, opacity: op, textShadow: "0 3px 14px rgba(0,8,24,0.8)" }}>{text}</div>
+  );
+  const els = [];
+  if (f < t.cSplit) {
+    // the month block → 30 days → (zoom) one day
+    if (f < t.bSplit) {
+      els.push(<div key="m" style={{ position: "absolute", left: x0, top, width: bw * grow, height: h, background: fill, borderRadius: 10, boxShadow: glow, opacity: grow > 0 ? 1 : 0 }} />);
+    } else {
+      for (let i = 0; i < ND; i++) {
+        const xl = X(x0 + i * (swD + gD)), wd = swD * S;
+        if (xl > 1200 || xl + wd < -120) continue;
+        const lit = i === LD;
+        const dy = lit ? -40 * lift * (1 - z) : 0;
+        els.push(<div key={i} style={{ position: "absolute", left: xl, top: top + dy, width: wd, height: h, background: fill, borderRadius: Math.min(10, wd / 3),
+          opacity: lit ? 1 : 1 - 0.55 * lift, boxShadow: lit && lift > 0 ? `0 0 ${36 * lift}px rgba(127,180,242,0.7)` : "none" }} />);
+      }
+    }
+  } else {
+    // the day block → 24 hours
+    const swH = (bw - (NH - 1) * gH) / NH;
+    for (let i = 0; i < NH; i++) {
+      const lit = i === LH;
+      els.push(<div key={i} style={{ position: "absolute", left: x0 + i * (swH + gH), top: top + (lit ? -40 * liftH : 0), width: swH, height: h, background: fill, borderRadius: 8,
+        opacity: lit ? 1 : 1 - 0.55 * liftH, boxShadow: lit && liftH > 0 ? `0 0 ${36 * liftH}px rgba(127,180,242,0.7)` : "none" }} />);
+    }
+  }
+  const swH = (bw - (NH - 1) * 8) / NH;
+  const outB = 1 - sm((f - t.cZoom) / 6);
+  return (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+      {els}
+      {label("ONE MONTH", f < t.bSplit ? sm((f - t.aLabel) / 6) : 1 - sm((f - t.bSplit) / 5))}
+      {label("30 DAYS", f < t.cZoom ? sm((f - t.bSplit - 4) / 6) : outB)}
+      {f < t.cZoom + 6 && tag("1 DAY", x0 + LD * (swD + gD) + swD / 2, top - 40 - 62, sm((f - t.bLift - 4) / 6) * outB)}
+      {label("24 HOURS", sm((f - t.cSplit - 2) / 6))}
+      {tag("1 HOUR", x0 + LH * (swH + 8) + swH / 2, top - 40 - 62, sm((f - t.cLift - 4) / 6))}
+    </div>
+  );
+};
+
+/**
  * THE LIST, rev 1 (Timur, 2026-12-04: "make the scene on sec 48 more detailed"): a ladder of the 13 places of the Forbes real-time list
  * (Dec 3, 2026) — places 1–10 inside the TOP 10 bracket, the red cut-off line after 10, 11 and 12 outlined, 13 lit — and Huang's own
  * rank card under it (#13 · JENSEN HUANG · $131.9B · photo). No other names or figures are shown: only what FACTCHECK.md holds.
