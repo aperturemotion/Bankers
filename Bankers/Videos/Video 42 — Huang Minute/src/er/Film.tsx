@@ -74,7 +74,7 @@ export const Film = ({ beats, caps = [], closeAt, voice, bed, bedStart = 0, bedV
   const shown = [];
   beats.forEach((b, j) => {
     const next = beats[j + 1];
-    const ov = next ? OVERLAP[next.enter ?? "dissolve"] ?? 0 : 0;
+    const ov = next ? OVERLAP[next.enter ?? "dissolve"] ?? 0 : 18; // the last beat stays under the close's 18-f fade-in
     if (f >= b.from && f < b.to + ov) shown.push({ b, next, j });
   });
   // the incoming beat draws over the outgoing one, except a whip (both slide; order irrelevant)
@@ -90,7 +90,7 @@ export const Film = ({ beats, caps = [], closeAt, voice, bed, bedStart = 0, bedV
       ))}
       {cur && cur.cap !== false && cap && f < closeAt && <Caption key={cap.from} text={cap.text} f={f - cap.from} dark={cur.light} />}
       {f >= closeAt && (
-        <AbsoluteFill style={{ opacity: smooth((f - closeAt + 1) / 12) }}>{/* rev 1: the close fades in over 12 f (a hard white → navy cut read as a flash) */}
+        <AbsoluteFill style={{ opacity: smooth((f - closeAt + 1) / 18) }}>{/* rev 1: the close fades in over 18 f (≤ 22 levels a frame) (a hard white → navy cut read as a flash) */}
           <Card bg="navy" f={f - closeAt} />
           <BrandClose at={closeAt + 8} y={960} />
         </AbsoluteFill>
