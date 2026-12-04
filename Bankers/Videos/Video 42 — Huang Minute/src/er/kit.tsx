@@ -4,7 +4,7 @@
 import React from "react";
 import { AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, interpolate, Easing, useCurrentFrame, random } from "remotion";
 import { C, W, H, CAP_Y } from "./theme";
-import { VOICE, SHOUT, ACCENT } from "../bnx/fonts";
+import { VOICE, SHOUT, ACCENT, SHOUT_W, SHOUT_K, shoutTrack } from "../bnx/fonts";
 import { aud } from "../bnx/aud";
 
 export const OUT = Easing.bezier(0.17, 0.84, 0.28, 1);
@@ -52,9 +52,9 @@ export const GradeDefs = () => (
       <filter id="g-duo" colorInterpolationFilters="sRGB">
         <feColorMatrix type="matrix" values="0.30 0.59 0.11 0 0  0.30 0.59 0.11 0 0  0.30 0.59 0.11 0 0  0 0 0 1 0" />
         <feComponentTransfer>
-          <feFuncR type="table" tableValues="0.00 0.02 0.30 0.81" />
-          <feFuncG type="table" tableValues="0.07 0.20 0.55 0.89" />
-          <feFuncB type="table" tableValues="0.16 0.45 0.85 0.98" />
+          <feFuncR type="table" tableValues="0.03 0.10 0.42 0.90" />
+          <feFuncG type="table" tableValues="0.13 0.30 0.66 0.95" />
+          <feFuncB type="table" tableValues="0.27 0.56 0.92 1.00" />
         </feComponentTransfer>
       </filter>
       {/* deep duotone (darker, more contrast) */}
@@ -89,14 +89,14 @@ export const GradeDefs = () => (
 );
 const GRADE = {
   none: { filter: "none" },
-  cool: { filter: "saturate(0.72) contrast(1.1) brightness(0.96)", tint: ["#0B3E86", "soft-light", 0.55] },
+  cool: { filter: "saturate(0.82) contrast(1.05) brightness(1.1)", tint: ["#2F74D0", "soft-light", 0.32] }, // rev 4: lighter (Timur: "too dark")
   duo: { filter: "url(#g-duo)" },
   duo2: { filter: "url(#g-duo2)" },
-  bw: { filter: "grayscale(1) contrast(1.18) brightness(0.98)", tint: ["#1C5FB8", "color", 0.16] },
+  bw: { filter: "grayscale(1) contrast(1.1) brightness(1.08)", tint: ["#1C5FB8", "color", 0.16] },
   bwhard: { filter: "grayscale(1) contrast(1.55) brightness(0.92)" },
   thermal: { filter: "url(#g-thermal)" },
   thresh: { filter: "url(#g-thresh)" },
-  warmcool: { filter: "saturate(0.9) contrast(1.06)", tint: ["#0B3E86", "soft-light", 0.32] },
+  warmcool: { filter: "saturate(0.95) contrast(1.04) brightness(1.08)", tint: ["#2F74D0", "soft-light", 0.2] },
 };
 
 // ── FOOTAGE (section C: always moving, graded, cover-cropped) ─────────────────────────────────────────
@@ -132,8 +132,8 @@ export const Media = ({ s, video = false, startFrom = 0, f, len, grade = "cool",
 export const Footage = (p) => (
   <AbsoluteFill>
     <Media {...p} />
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 900, background: "linear-gradient(180deg, rgba(0,10,30,0) 0%, rgba(0,10,30,0.55) 100%)" }} />
-    <Vignette k={0.5} />
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 760, background: "linear-gradient(180deg, rgba(0,10,30,0) 0%, rgba(0,10,30,0.4) 100%)" }} />
+    <Vignette k={0.32} />
     <Grain amt={0.07} />
   </AbsoluteFill>
 );
@@ -158,7 +158,7 @@ export const Build = ({ words, f, size = 52, y = 960, color = C.white, cursor = 
         const fam = w.font === "shout" ? SHOUT : w.font === "accent" ? ACCENT : VOICE;
         const st = pop(f, w.at);
         return (
-          <span key={i} style={{ fontFamily: fam, fontWeight: w.font === "voice" || !w.font ? (w.w ?? weight) : 400, fontStyle: w.font === "accent" ? "italic" : "normal", fontSize: `${w.s ?? 1}em`, letterSpacing: w.font === "shout" ? `${w.track ?? 0.05}em` : `${w.track ?? track}em`, color: w.color ?? color, textTransform: upper || w.font === "shout" ? "uppercase" : "none", display: "inline-block", whiteSpace: "nowrap", visibility: f >= w.at ? "visible" : "hidden", ...st, transformOrigin: "50% 60%" }}>
+          <span key={i} style={{ fontFamily: fam, fontWeight: w.font === "voice" || !w.font ? (w.w ?? weight) : w.font === "shout" ? SHOUT_W : 400, fontStyle: w.font === "accent" ? "italic" : "normal", fontSize: `${(w.s ?? 1) * (w.font === "shout" ? SHOUT_K : 1)}em`, letterSpacing: w.font === "shout" ? `${shoutTrack(w.track)}em` : `${w.track ?? track}em`, color: w.color ?? color, textTransform: upper || w.font === "shout" ? "uppercase" : "none", display: "inline-block", whiteSpace: "nowrap", visibility: f >= w.at ? "visible" : "hidden", ...st, transformOrigin: "50% 60%" }}>
             {w.mark ? <Marked on={ramp(f, w.at + 2, w.at + 10)}>{w.t}</Marked> : w.t}
             {cursor && i === cur - 1 && <span style={{ display: "inline-block", width: "0.42em", height: "0.9em", marginLeft: "0.12em", background: w.color ?? color, verticalAlign: "-0.08em" }} />}
           </span>
@@ -183,7 +183,7 @@ export const Slam = ({ text, f, len, color = C.white, size = 250, y = 960, maxW 
   const k = ramp(f, 0, 6);
   const sc = 1.12 - 0.12 * k;
   return (
-    <div style={{ position: "absolute", left: (W - maxW) / 2, width: maxW, top: y, transform: k < 1 ? `translateY(-50%) scale(${sc})` : "translateY(-50%)", textAlign: "center", fontFamily: SHOUT, fontSize: size, lineHeight: 0.95, color, letterSpacing: `${track}em`, textTransform: "uppercase", opacity: k, textShadow: shadow ? "0 8px 40px rgba(0,10,40,0.35)" : "none" }}>
+    <div style={{ position: "absolute", left: (W - maxW) / 2, width: maxW, top: y, transform: k < 1 ? `translateY(-50%) scale(${sc})` : "translateY(-50%)", textAlign: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: size * SHOUT_K, lineHeight: 0.95, color, letterSpacing: `${shoutTrack(track)}em`, textTransform: "uppercase", opacity: k, textShadow: shadow ? "0 8px 40px rgba(0,10,40,0.35)" : "none" }}>
       {text}
     </div>
   );
@@ -197,9 +197,9 @@ export const Echo = ({ text, f, color = C.white, size = 520, y = 960, op = 1, fo
   if (f < at) return null;
   const k = ramp(f, at, at + 6);
   const n = String(text).length;
-  const fit = Math.min(size, maxW / (n * (font === "shout" ? 0.5 + track : 0.6 + track)));
+  const fit = Math.min(font === "shout" ? size * SHOUT_K : size, maxW / (n * (font === "shout" ? 0.74 + shoutTrack(track) : 0.6 + track)));
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: k < 1 ? `translateY(-50%) scale(${1.1 - 0.1 * k})` : "translateY(-50%)", textAlign: "center", fontFamily: font === "shout" ? SHOUT : VOICE, fontWeight: font === "shout" ? 400 : 800, fontSize: fit, letterSpacing: `${track}em`, lineHeight: 0.95, color, opacity: k * op, whiteSpace: "nowrap", textTransform: font === "shout" ? "uppercase" : "none", textShadow: shadow ? "0 6px 30px rgba(0,10,40,0.55), 0 2px 6px rgba(0,10,40,0.45)" : "none" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: k < 1 ? `translateY(-50%) scale(${1.1 - 0.1 * k})` : "translateY(-50%)", textAlign: "center", fontFamily: font === "shout" ? SHOUT : VOICE, fontWeight: font === "shout" ? SHOUT_W : 800, fontSize: fit, letterSpacing: `${font === "shout" ? shoutTrack(track) : track}em`, lineHeight: 0.95, color, opacity: k * op, whiteSpace: "nowrap", textTransform: font === "shout" ? "uppercase" : "none", textShadow: shadow ? "0 6px 30px rgba(0,10,40,0.55), 0 2px 6px rgba(0,10,40,0.45)" : "none" }}>
       {text}
     </div>
   );
@@ -212,13 +212,13 @@ export const NumberCard = ({ value, from = 0, roll = 0, f, prefix = "", suffix =
   const pk = ramp(f, 0, 5);
   return (
     <>
-      <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: `translateY(-50%) scale(${1.25 - 0.25 * pk})`, textAlign: "center", fontFamily: SHOUT, fontSize: size, lineHeight: 1, color, opacity: 0.2 + 0.8 * pk, fontVariantNumeric: "tabular-nums" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: `translateY(-50%) scale(${1.25 - 0.25 * pk})`, textAlign: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: size * SHOUT_K, lineHeight: 1, color, opacity: 0.2 + 0.8 * pk, fontVariantNumeric: "tabular-nums" }}>
         {prefix}
         {fmt(v)}
         {suffix}
       </div>
       {sub && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: y + size * 0.62, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: subSize, letterSpacing: "0.04em", color: subColor ?? color, textTransform: "uppercase", opacity: ramp(f, 3, 8) }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: y + size * SHOUT_K * 0.62, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: subSize, letterSpacing: "0.04em", color: subColor ?? color, textTransform: "uppercase", opacity: ramp(f, 3, 8) }}>
           {sub}
         </div>
       )}
@@ -325,7 +325,7 @@ export const DocCard = ({ f, len, form = "", title = "", filed = "", person = []
         <div style={{ display: "flex", alignItems: "stretch", border: `3px solid ${ink}`, marginBottom: 18 }}>
           <div style={{ width: 170, borderRight: `3px solid ${ink}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 0" }}>
             <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: "0.18em" }}>FORM</div>
-            <div style={{ fontFamily: SHOUT, fontSize: 92, lineHeight: 0.95 }}>{form}</div>
+            <div style={{ fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 80, lineHeight: 0.95 }}>{form}</div>
           </div>
           <div style={{ flex: 1, padding: "14px 20px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
             <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: "0.2em", color: "#44546C" }}>U.S. SECURITIES FILING</div>

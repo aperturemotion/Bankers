@@ -59,7 +59,23 @@ export const M = {
  "a_cables": "media/a_cables.mp4",
  "a_boards": "media/a_boards.mp4",
  "rf_hands": "media/rf_hands.mp4",
- "voa_burnt": "media/voa_burnt.mp4"
+ "voa_burnt": "media/voa_burnt.mp4",
+ "q_sign": "media/q_sign.mp4",
+ "q_riser": "media/q_riser.mp4",
+ "rf_install": "media/rf_install.mp4",
+ "rf_cable": "media/rf_cable.mp4",
+ "a_rows": "media/a_rows.mp4",
+ "a_screen": "media/a_screen.mp4",
+ "a_dimm": "media/a_dimm.mp4",
+ "n_globe": "media/n_globe.mp4",
+ "n_flow": "media/n_flow.mp4",
+ "sh_a": "media/sh_a.mp4",
+ "sh_b": "media/sh_b.mp4",
+ "sh_c": "media/sh_c.mp4",
+ "sh_d": "media/sh_d.mp4",
+ "sh_e": "media/sh_e.mp4",
+ "sh_f": "media/sh_f.mp4",
+ "sh_g": "media/sh_g.mp4"
 };
 export const CREDIT = {
  "p_portrait": "Photo: Anders Eidesvik / Wikimedia Commons, CC BY-SA 4.0",
@@ -119,7 +135,23 @@ export const CREDIT = {
  "a_cables": "Video: NASA Ames Research Center (public domain)",
  "a_boards": "Video: NASA Ames Research Center (public domain)",
  "rf_hands": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
- "voa_burnt": "Video: Voice of America (public domain)"
+ "voa_burnt": "Video: Voice of America (public domain)",
+ "q_sign": "Video: Charbax / Wikimedia Commons, CC BY 3.0",
+ "q_riser": "Video: Charbax / Wikimedia Commons, CC BY 3.0",
+ "rf_install": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
+ "rf_cable": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
+ "a_rows": "Video: NASA Ames Research Center (public domain)",
+ "a_screen": "Video: NASA Ames Research Center (public domain)",
+ "a_dimm": "Video: NASA Ames Research Center (public domain)",
+ "n_globe": "Video: NASA Ames Research Center (public domain)",
+ "n_flow": "Video: NASA Ames Research Center (public domain)",
+ "sh_a": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
+ "sh_b": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
+ "sh_c": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
+ "sh_d": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
+ "sh_e": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
+ "sh_f": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
+ "sh_g": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)"
 };
 
 // Frame counts of the clips (30 fps) — Main.tsx slows a clip a little when a beat would outrun it.
@@ -160,5 +192,21 @@ export const NF = {
  "a_cables": 198,
  "a_boards": 180,
  "rf_hands": 102,
- "voa_burnt": 138
+ "voa_burnt": 138,
+ "q_sign": 171,
+ "q_riser": 135,
+ "rf_install": 90,
+ "rf_cable": 81,
+ "a_rows": 147,
+ "a_screen": 198,
+ "a_dimm": 250,
+ "n_globe": 165,
+ "n_flow": 181,
+ "sh_a": 198,
+ "sh_b": 141,
+ "sh_c": 141,
+ "sh_d": 180,
+ "sh_e": 180,
+ "sh_f": 222,
+ "sh_g": 222
 };

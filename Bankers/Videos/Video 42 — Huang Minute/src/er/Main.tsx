@@ -6,11 +6,11 @@
 import React from "react";
 import { Film } from "./Film";
 import { Footage, Media, Build, Slam, Echo, NumberCard, Framed, CutOut, DocCard, IconRow, Vignette, ramp, src } from "./kit";
-import { DayGrid, PriceDrop, RankList } from "./extra";
-import { Phrase, SideShade } from "./r1";
+import { DayGrid, PriceDrop, RankList, CalPage, RankPanel } from "./extra";
+import { Phrase, SideShade, ClipGrid } from "./r1";
 import { AbsoluteFill } from "remotion";
 import { W, H } from "./theme";
-import { VOICE, SHOUT } from "../bnx/fonts";
+import { VOICE, SHOUT, SHOUT_W } from "../bnx/fonts";
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * t * (t * (t * 6 - 15) + 10); };
 import { C } from "./theme";
 import { wf, we } from "./take";
@@ -20,7 +20,7 @@ const w = wf;
 const B = (from, to, o) => ({ from, to, ...o });
 const cr = (k) => CREDIT[k];
 /** A navy wash so a figure over busy footage reads at a glance. */
-const Scrim = ({ k = 0.42 }) => <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse 80% 45% at 50% 45%, rgba(0,17,42,${k + 0.15}) 0%, rgba(0,17,42,${k}) 100%)` }} />;
+const Scrim = ({ k = 0.26 }) => <div style={{ position: "absolute", inset: 0, background: `radial-gradient(ellipse 80% 45% at 50% 45%, rgba(0,17,42,${k + 0.12}) 0%, rgba(0,17,42,${k * 0.7}) 100%)` }} />;
 
 /** A clip never runs out: if the beat (+ the longest overlap) is longer than what is left of the clip, it plays a little slower. */
 const rate = (k, start, len) => Math.min(1, (NF[k] - start - 2) / (len + 20));
@@ -34,7 +34,7 @@ const Dots = ({ f, x = 540, y, wd, h, at = 4, d = 18 }) => {
   return <>{pts.map(([px, py], i) => <div key={i} style={{ position: "absolute", left: px - d / 2, top: py - d / 2, width: d, height: d, background: C.marker, opacity: k }} />)}</>;
 };
 
-/** "ANYTHING?" (Timur: "the anything title is not vivid"): white Anton on a solid blue block that wipes in, then holds still. */
+/** "ANYTHING?" (Timur: "the anything title is not vivid"): white Figtree Black on a solid blue block that wipes in, then holds still. */
 const Stamp = ({ text, f, at, y = 1080, size = 190, bg = C.blue, color = C.white }) => {
   if (f < at) return null;
   const k = ramp(f, at, at + 7);
@@ -42,7 +42,7 @@ const Stamp = ({ text, f, at, y = 1080, size = 190, bg = C.blue, color = C.white
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: "translateY(-50%)", display: "flex", justifyContent: "center" }}>
       <div style={{ background: bg, padding: "18px 44px 8px", clipPath: `inset(0 ${(1 - k) * 100}% 0 0)`, boxShadow: "0 24px 60px rgba(0,28,60,0.35)" }}>
-        <div style={{ fontFamily: "Anton", fontSize: size, lineHeight: 1, letterSpacing: "0.05em", color, textTransform: "uppercase", opacity: t, whiteSpace: "nowrap" }}>{text}</div>
+        <div style={{ fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: size, lineHeight: 1, letterSpacing: "0.01em", color, textTransform: "uppercase", opacity: t, whiteSpace: "nowrap" }}>{text}</div>
       </div>
     </div>
   );
@@ -51,17 +51,19 @@ const Stamp = ({ text, f, at, y = 1080, size = 190, bg = C.blue, color = C.white
 // a share/document icon for the "didn't go anywhere" row (100×100 box)
 const SHAREF = "M20 6 H62 L82 26 V94 H20 Z M30 36 V44 H72 V36 Z M30 52 V60 H72 V52 Z M30 68 V76 H58 V68 Z";
 
-// ── REV 3 (Timur, 2026-12-04): "a real footage video … can be used only maximum of 2 times throughout the whole video … find a lot more
-// footage to diversify the content"; "don't use this one with the red because it's really low quality"; "fully change the hook scene, the
-// caption and the background". So: every clip/photo key appears at most twice (scratchpad/usecount42.py proves it), the red interview
-// (hm_*) and the clip grid are gone, Huang is shown in his licensed photos (each once, the portrait twice), and new PD footage came in —
-// the Bureau of Engraving and Printing's presses (NARA) and NASA Ames' supercomputer (aisles, cables, boards).
+// ── REV 4 (Timur, 2026-12-04): "too much visuals of only money bills … use background videos of either Jensen Huang or the technology";
+// "more videos of Jensen Huang"; "make the video overall a bit more lighter"; "change the style of the caption of Lost and 1 million … not use a
+// rectangle border, but something more original"; "on the scenes when there's a date … include some kind of calendar … don't forget to use the
+// background"; "if you use a video in one scene … wait for 2 more scenes in order to use it again" (+ max 2 uses); "delete the dot … throughout
+// the whole video"; "use the font that was used in the previous bankers videos … keep the capital letters"; the R5 44 s 3×3 grid of visuals.
+// So: no money footage after the hook; Huang on camera in 8 beats (Senate Banking Committee hearing, Dec 3 2026, public domain + the Computex
+// floor clip); NASA supercomputer simulations; calendar pages on OCT 30 / DEC 1; footage under every beat; Figtree Black caps for every display
+// word; lighter grades and shades; the R5 grid on "the company behind the chips that power AI." (scratchpad/usecount42.py checks uses + spacing).
 /** A licensed still of Huang, always moving (a slow push), graded like the clips. */
 const Photo = ({ k, f, len, ...p }) => <Footage s={M[k]} f={f} len={len} grade="warmcool" push={[1.04, 1.12]} {...p} />;
 
-/** THE NEW HOOK BACKGROUND: sheets of $1 notes under the press (BEP), then — on "lost" — a pile of burnt notes (VOA) grows out of a framed card
- *  in the middle of the frame (R1's frame-grow, eased) and keeps playing under the line. Rev 3b (Timur: "the first video and the second one
- *  are really similar … make sure they're different"): the second shot was another press sheet; now money made, then money lost. */
+/** THE HOOK BACKGROUND (rev 4): the BEP press under "In November," — then on "one man" Huang himself (the Senate hearing) grows out of a framed
+ *  card in the middle of the frame (R1's frame-grow, eased) and keeps playing under the line. No more burnt notes. */
 const HookBg = ({ f, len, at }) => {
   const g = smooth((f - at) / 18);
   const fw = 0.46 + 0.54 * g;
@@ -70,201 +72,250 @@ const HookBg = ({ f, len, at }) => {
     <AbsoluteFill style={{ isolation: "isolate", zIndex: 0 }}>
       <Clip k="b_press" start={0} f={f} len={len} grade="duo" push={[1.14, 1.24]} focus={[42, 62]} />
       {f >= at && <>
-        <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.45 * (1 - g)})` }} />
+        <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.35 * (1 - g)})` }} />
         <div style={{ position: "absolute", left: (W - Wd) / 2, top: (H - Hd) / 2, width: Wd, height: Hd, overflow: "hidden", border: g < 1 ? `${6 * (1 - g)}px solid ${C.white}` : "none", boxShadow: g < 1 ? "0 30px 80px rgba(0,8,24,0.6)" : "none" }}>
-          <Media s={M.voa_burnt} video startFrom={0} playbackRate={rate("voa_burnt", 0, len - at)} f={f - at} len={len - at} grade="cool" push={[1.06, 1.14]} focus={[38, 50]} />
+          <Media s={M.sh_f} video startFrom={0} playbackRate={rate("sh_f", 0, len - at)} f={f - at} len={len - at} grade="cool" push={[1.02, 1.08]} focus={[43, 30]} />
         </div>
       </>}
     </AbsoluteFill>
   );
 };
 
-/** THE NEW HOOK CAPTION — a ledger stack, centred: the line builds word by word, "LOST" lands in red, and the figure is printed in navy Anton
- *  on a light-blue marker bar that wipes in under it on "million". Every word lands in ≤ 5 f and then holds perfectly still. */
+/** THE HOOK CAPTION (rev 4): a centred stack under his face. "LOST" in Figtree Black caps, white fading to the light blue, its letters
+ *  dropping in one after another; the figure in white Figtree Black, locked by four light-blue viewfinder corners that close in on it
+ *  (no box, no bar, no red). Every word lands in ≤ 8 f and then holds perfectly still. */
 const land = (f, at) => { const k = ramp(f, at, at + 5); return { opacity: f < at ? 0 : k, transform: k < 1 ? `translateY(${(1 - k) * 14}px)` : "none", display: "inline-block" }; };
 const HSH = "0 4px 28px rgba(0,8,24,0.7), 0 1px 4px rgba(0,8,24,0.6)";
-const HookType = ({ f }) => {
-  const mk = smooth((f - w(7)) / 8);
+const HookType = ({ f }) => (
+  <div style={{ position: "absolute", left: 0, right: 0, top: 880, textAlign: "center", color: C.white, textShadow: HSH }}>
+    <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 40, letterSpacing: "0.32em", color: C.marker, ...land(f, w(0)) }}>NOVEMBER 2026</div>
+    <div style={{ marginTop: 26, fontFamily: VOICE, fontWeight: 700, fontSize: 80, lineHeight: 1.05, whiteSpace: "nowrap" }}>
+      <span style={land(f, w(2))}>one</span>{" "}<span style={land(f, w(3))}>man</span>
+    </div>
+    <div style={{ marginTop: 4, fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 220, lineHeight: 1, letterSpacing: "0.03em", whiteSpace: "nowrap", filter: "drop-shadow(0 8px 26px rgba(0,8,24,0.65))", textShadow: "none" }}>
+      {"LOST".split("").map((ch, i) => {
+        const at = w(4) + i * 2;
+        const k = ramp(f, at, at + 6);
+        return <span key={i} style={{ display: "inline-block", opacity: f < at ? 0 : k, transform: k < 1 ? `translateY(${-(1 - k) * 60}px)` : "none",
+          backgroundImage: `linear-gradient(180deg, #FFFFFF 30%, ${C.marker} 100%)`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{ch}</span>;
+      })}
+    </div>
+    <div style={{ marginTop: 14, fontFamily: VOICE, fontWeight: 700, fontSize: 58, whiteSpace: "nowrap" }}>
+      <span style={land(f, w(5))}>about</span>{" "}<span style={land(f, w(6))}>a</span>
+    </div>
+    <div style={{ marginTop: 34, display: "inline-block", position: "relative", padding: "26px 40px 22px" }}>
+      <div style={{ position: "absolute", inset: 0 }}><CornersBox f={f} at={w(7)} /></div>
+      <div style={{ position: "relative", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 132, lineHeight: 1, letterSpacing: "0.01em", color: C.white, ...land(f, w(7) + 2) }}>$1,000,000</div>
+    </div>
+  </div>
+);
+/** The four corners sized to their parent box. */
+const CornersBox = ({ f, at, arm = 54, th = 9 }) => {
+  if (f < at) return null;
+  const g = smooth((f - at) / 8);
+  const off = (1 - g) * 70;
+  const side = (sx, sy) => ({ position: "absolute", width: arm, height: arm, opacity: g,
+    left: sx < 0 ? -off : undefined, right: sx > 0 ? -off : undefined, top: sy < 0 ? -off : undefined, bottom: sy > 0 ? -off : undefined,
+    borderLeft: sx < 0 ? `${th}px solid ${C.marker}` : "none", borderRight: sx > 0 ? `${th}px solid ${C.marker}` : "none",
+    borderTop: sy < 0 ? `${th}px solid ${C.marker}` : "none", borderBottom: sy > 0 ? `${th}px solid ${C.marker}` : "none" });
+  return <>{[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y], i) => <div key={i} style={side(x, y)} />)}</>;
+};
+
+/** R5 44 s ("INFRASTRUCTURE / ALREADY BUILT"): a 3×3 wall of nine different hardware clips that fills tile by tile from the top-right corner, a
+ *  small caps sentence centred over it; on "AI." the centre tile (the Grace Hopper module) grows to the full frame. */
+const GRID = [
+  { k: "q_mgx", focus: [45, 50] }, { k: "rf_peg", focus: [62, 50] }, { k: "q_riser", focus: [45, 50] },
+  { k: "a_dimm", focus: [40, 50] }, { k: "v_chip", start: 40, focus: [50, 50] }, { k: "rf_cable", focus: [55, 45] },
+  { k: "rf_slant", start: 8, focus: [55, 50] }, { k: "v_board", start: 20, focus: [50, 50] }, { k: "a_cables", focus: [50, 50] },
+];
+const GRID_ORDER = [2, 1, 5, 0, 4, 8, 3, 7, 6]; // from the top-right corner, as R5
+const SentenceCaps = ({ f, words, y = 960, size = 50, out = 1e9 }) => {
+  if (f >= out + 5) return null;
+  const o = 1 - ramp(f, out, out + 5);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 560, textAlign: "center", color: C.white, textShadow: HSH }}>
-      <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 40, letterSpacing: "0.32em", color: C.marker, ...land(f, w(0)) }}>NOVEMBER 2026</div>
-      <div style={{ marginTop: 34, fontFamily: VOICE, fontWeight: 700, fontSize: 84, lineHeight: 1.05, whiteSpace: "nowrap" }}>
-        <span style={land(f, w(2))}>one</span>{" "}<span style={land(f, w(3))}>man</span>
-      </div>
-      <div style={{ marginTop: 10, fontFamily: SHOUT, fontSize: 250, lineHeight: 1, letterSpacing: "0.08em", color: C.red, ...land(f, w(4)) }}>LOST</div>
-      <div style={{ marginTop: 30, fontFamily: VOICE, fontWeight: 700, fontSize: 60, whiteSpace: "nowrap" }}>
-        <span style={land(f, w(5))}>about</span>{" "}<span style={land(f, w(6))}>a</span>
-      </div>
-      <div style={{ marginTop: 22, display: "inline-block", position: "relative", padding: "16px 30px 4px", opacity: f < w(7) ? 0 : 1 }}>
-        <div style={{ position: "absolute", inset: 0, background: C.marker, transformOrigin: "0 50%", transform: `scaleX(${mk})`, boxShadow: "0 24px 60px rgba(0,8,24,0.45)" }} />
-        <div style={{ position: "relative", fontFamily: SHOUT, fontSize: 170, lineHeight: 1, letterSpacing: "0.05em", color: C.ink, textShadow: "none", opacity: ramp(f, w(7) + 3, w(7) + 8) }}>$1,000,000</div>
-      </div>
+    <div style={{ position: "absolute", left: 60, right: 60, top: y, transform: "translateY(-50%)", textAlign: "center", opacity: o }}>
+      {words.map((wd, j) => { const k = ramp(f, wd.at, wd.at + 5); return (
+        <span key={j} style={{ display: "inline-block", marginRight: "0.32em", fontFamily: VOICE, fontWeight: 800, fontSize: size, letterSpacing: "0.03em", color: C.white, textTransform: "uppercase",
+          textShadow: "0 4px 22px rgba(0,8,24,0.9), 0 1px 4px rgba(0,8,24,0.8)", opacity: f < wd.at ? 0 : k, transform: k < 1 ? `translateY(${(1 - k) * 12}px)` : "none" }}>{wd.t}</span>); })}
     </div>
   );
 };
 
+const cal = { oct: { month: "OCTOBER", first: 4, days: 31 }, dec: { month: "DECEMBER", first: 2, days: 31 } };
+
 export const BEATS = [
-  // ── HOOK (rev 3: new background — the money presses; new caption — the ledger stack) ──
-  B(0, w(9), { id: "hook", enter: "cut", cap: false, hit: w(7), draw: (f, len) => (<>
-    <HookBg f={f} len={len} at={w(4) - 6} />
-    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 85% 48% at 50% 50%, rgba(0,12,32,0.5) 0%, rgba(0,12,32,0.22) 100%)" }} />
-    <Vignette k={0.5} />
+  // ── HOOK (rev 4: the press, then Huang himself on "one man"; LOST and the figure redesigned) ──
+  B(0, w(9), { id: "hook", enter: "cut", cap: false, hit: w(7), uses: ["b_press", "sh_f"], draw: (f, len) => (<>
+    <HookBg f={f} len={len} at={w(2) - 2} />
+    <SideShade side="bottom" k={0.55} from={760} />
+    <Vignette k={0.3} />
     <HookType f={f} />
-  </>), credit: "Video: U.S. National Archives / Bureau of Engraving and Printing; Voice of America (public domain)" }),
+  </>), credit: "Video: U.S. National Archives / Bureau of Engraving and Printing; U.S. Senate Committee on Banking (public domain)" }),
   // the clock: "every MINUTE." over the supercomputer aisle (NASA), then the month grid lights over the same shot
   B(w(9), w(15), { id: "clock", enter: "grow", cap: false, draw: (f, len) => (<>
     <Clip k="a_aisle" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
-    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.62)", opacity: ramp(f, w(11) - w(9) - 4, w(11) - w(9) + 6) }} />
-    <SideShade side="bottom" k={0.6} from={900} />
-    <Phrase f={f} align="center" y={1180} out={w(11) - w(9) - 4} lines={[{ t: "every", at: 0, size: 70, w: 700 }, { t: "MINUTE.", at: w(10) - w(9), font: "shout", size: 240, track: 0.06 }]} />
+    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.45)", opacity: ramp(f, w(11) - w(9) - 4, w(11) - w(9) + 6) }} />
+    <SideShade side="bottom" k={0.45} from={900} />
+    <Phrase f={f} align="center" y={1180} out={w(11) - w(9) - 4} lines={[{ t: "every", at: 0, size: 70, w: 700 }, { t: "MINUTE.", at: w(10) - w(9), font: "shout", size: 240 }]} />
     {f >= w(11) - w(9) && <>
       <DayGrid f={f - (w(11) - w(9))} from={2} dur={we(14) - w(11) - 8} y={1010} />
-      <Build words={[{ t: "30", at: w(12) - w(9), font: "shout", color: C.white }, { t: "DAYS", at: w(13) - w(9), font: "shout", color: C.white }, { t: "STRAIGHT.", at: w(14) - w(9), font: "shout", color: C.marker }]} f={f} size={120} y={380} gap={0.22} />
+      <Build words={[{ t: "30", at: w(12) - w(9), font: "shout", color: C.white }, { t: "DAYS", at: w(13) - w(9), font: "shout", color: C.white }, { t: "STRAIGHT.", at: w(14) - w(9), font: "shout", color: C.marker }]} f={f} size={120} y={380} gap={0.22} maxW={1000} />
     </>}
   </>), credit: cr("a_aisle") }),
   // ── WHO ──
   B(w(15), w(22), { id: "who", enter: "grow", cap: false, draw: (f, len) => (<>
     <Photo k="p_portrait" f={f} len={len} focus={[42, 35]} />
-    <SideShade side="bottom" k={0.7} from={1000} />
+    <SideShade side="bottom" k={0.55} from={1000} />
     <Build words={[{ t: "JENSEN", at: w(16) - w(15), font: "shout" }, { t: "HUANG", at: w(17) - w(15), font: "shout", color: C.marker }]} f={f} size={170} y={1380} gap={0.2} maxW={1000} lineH={0.98} />
   </>), credit: cr("p_portrait") }),
-  B(w(22), w(23), { id: "nvidia", bg: "navy", draw: (f, len) => (<>
+  // NVIDIA: the HQ sign, framed with R1's corner dots, now over the moving server rows (rev 4: no plain card)
+  B(w(22), w(23), { id: "nvidia", draw: (f, len) => (<>
+    <Clip k="a_rows" f={f} len={len} grade="cool" push={[1.06, 1.1]} focus={[50, 50]} />
+    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.38)" }} />
     <Framed s={M.hq_sign} f={f} len={len} y={840} w={960} h={760} border={6} grade="warmcool" push={[1.74, 1.8]} focus={[75, 60]} />
     <Dots f={f} y={840} wd={960} h={760} at={2} />
-  </>), credit: cr("hq_sign") }),
-  B(w(23), w(27), { id: "company", draw: (f, len) => <Clip k="q_mgx" f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={[42, 50]} />, credit: cr("q_mgx") }),
-  B(w(27), w(30), { id: "chips", enter: "grow", draw: (f, len) => <Clip k="rf_peg" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[62, 50]} />, credit: cr("rf_peg") }),
-  B(w(30), w(31), { id: "ai", cap: false, hit: 0, draw: (f, len) => (<>
-    <Clip k="v_chip" start={40} f={f} len={len} grade="duo" push={[1.1, 1.16]} focus={[50, 50]} />
-    <Scrim k={0.38} />
-    <Slam text="AI." f={f} len={len} size={420} />
-  </>), credit: cr("v_chip") }),
+  </>), credit: `${cr("hq_sign")}; ${cr("a_rows")}` }),
+  // ── R5 44 s: THE GRID — "the company behind the chips that power AI." ──
+  B(w(23), w(31), { id: "grid", cap: false, hit: w(30) - w(23), draw: (f, len) => (<>
+    <ClipGrid f={f} len={len} hero={4} growAt={w(30) - w(23) - 2} growLen={16}
+      items={GRID.map((g, i) => ({ s: M[g.k], start: g.start ?? 0, focus: g.focus, grade: "cool", rate: rate(g.k, g.start ?? 0, len), at: 2 * GRID_ORDER.indexOf(i) }))} />
+    <SentenceCaps f={f} y={960} out={w(30) - w(23) - 4} words={[{ t: "the", at: 0 }, { t: "company", at: w(24) - w(23) }, { t: "behind", at: w(25) - w(23) }, { t: "the", at: w(26) - w(23) }, { t: "chips", at: w(27) - w(23) },
+      { t: "that", at: w(28) - w(23) }, { t: "power", at: w(29) - w(23) }]} />
+    {f >= w(30) - w(23) && <Slam text="AI." f={f - (w(30) - w(23))} len={len} size={420} />}
+  </>), credit: "Video: Charbax, ZMASLO / Wikimedia Commons, CC BY 3.0; NASA Ames Research Center (public domain)" }),
   // ── THE NUMBERS ──
   B(w(31), w(36), { id: "oct30", enter: "grow", cap: false, draw: (f, len) => (<>
-    <Photo k="p_gesture" f={f} len={len} focus={[55, 35]} />
-    <SideShade side="bottom" k={0.75} from={800} />
-    <Phrase f={f} align="left" x={72} y={1260} lines={[{ words: [{ t: "On", at: 0 }, { t: "the", at: w(32) - w(31) }], size: 64, w: 700 },
-      { t: "OCT 30", at: w(33) - w(31), font: "shout", size: 230, track: 0.05, color: C.marker }]} />
-  </>), credit: cr("p_gesture") }),
-  B(w(36), w(40), { id: "fortune", enter: "grow", draw: (f, len) => <Clip k="b_feed" f={f} len={len} grade="duo" push={[1.04, 1.1]} focus={[55, 50]} />, credit: cr("b_feed") }),
+    <Clip k="sh_a" f={f} len={len} grade="cool" push={[1.02, 1.07]} focus={[46, 26]} />
+    <SideShade side="bottom" k={0.6} from={1100} />
+    <CalPage f={f} {...cal.oct} mark={30} y={1010} w={600} at={2} markAt={w(33) - w(31) - 2} />
+    <Phrase f={f} align="center" y={1520} lines={[{ words: [{ t: "On", at: 0 }, { t: "the", at: w(32) - w(31) }], size: 56, w: 700 },
+      { t: "OCT 30", at: w(33) - w(31), font: "shout", size: 200, color: C.marker }]} />
+  </>), credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
+  B(w(36), w(40), { id: "fortune", enter: "slide", dir: 1, draw: (f, len) => <Clip k="hv_a" f={f} len={len} grade="warmcool" push={[1.02, 1.08]} focus={[44, 35]} />, credit: cr("hv_a") }),
   B(w(40), w(45), { id: "177", enter: "grow", cap: false, hit: 0, draw: (f, len) => (<>
-    <Clip k="dl_wet" f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={[42, 55]} />
-    <Scrim k={0.5} />
+    <Clip k="n_globe" f={f} len={len} grade="none" push={[1.1, 1.18]} focus={[50, 50]} />
+    <Scrim k={0.22} />
     <NumberCard value={177} roll={we(42) - w(40)} f={f} prefix="$" size={340} y={760} />
-    <Echo text="BILLION" f={f} at={w(43) - w(40)} color={C.marker} size={230} y={1070} track={0.12} />
-    <Build words={[{ t: "ABOUT · OCT 30", at: w(43) - w(40) + 4, w: 800 }]} f={f} size={46} y={1270} color={C.hot} upper track={0.08} />
-  </>), credit: cr("dl_wet") }),
-  B(w(45), w(50), { id: "dec1", enter: "slide", dir: 1, cap: false, draw: (f, len) => (<>
-    <Clip k="rf_slant" start={8} f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[60, 50]} />
-    <SideShade side="right" k={0.75} />
-    <Phrase f={f} align="right" x={72} y={980} lines={[{ words: [{ t: "By", at: 0 }, { t: "the", at: w(46) - w(45) }], size: 64, w: 700 },
-      { t: "DEC 1", at: w(47) - w(45), font: "shout", size: 260, track: 0.05, color: C.marker }]} />
-  </>), credit: cr("rf_slant") }),
-  B(w(50), w(54), { id: "forbes", enter: "grow", draw: (f, len) => <Photo k="p_lecture" f={f} len={len} grade="bw" focus={[56, 40]} />, credit: cr("p_lecture") }),
+    <Echo text="BILLION" f={f} at={w(43) - w(40)} color={C.marker} size={230} y={1060} />
+    <Build words={[{ t: "ON OCT 30", at: w(43) - w(40) + 4, w: 800 }]} f={f} size={46} y={1260} color={C.hot} upper track={0.08} />
+  </>), credit: "Video: NASA Ames Research Center (public domain)" }),
+  B(w(45), w(50), { id: "dec1", enter: "slide", dir: -1, cap: false, draw: (f, len) => (<>
+    <Clip k="rf_install" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
+    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.22)" }} />
+    <SideShade side="bottom" k={0.55} from={1100} />
+    <CalPage f={f} {...cal.dec} mark={1} y={800} w={620} at={2} markAt={w(47) - w(45) - 2} />
+    <Phrase f={f} align="center" y={1420} lines={[{ words: [{ t: "By", at: 0 }, { t: "the", at: w(46) - w(45) }], size: 56, w: 700 },
+      { t: "DEC 1", at: w(47) - w(45), font: "shout", size: 220, color: C.marker }]} />
+  </>), credit: cr("rf_install") }),
+  B(w(50), w(54), { id: "forbes", enter: "grow", draw: (f, len) => <Clip k="sh_c" f={f} len={len} grade="cool" push={[1.02, 1.07]} focus={[53, 28]} />, credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
   B(w(54), w(58), { id: "133", cap: false, hit: 0, draw: (f, len) => (<>
-    <Clip k="dl_bricks" f={f} len={len} grade="warmcool" push={[1.04, 1.12]} focus={[32, 55]} />
-    <Scrim k={0.5} />
+    <Clip k="n_flow" f={f} len={len} grade="none" push={[1.06, 1.14]} focus={[45, 50]} />
+    <Scrim k={0.28} />
     <NumberCard value={133} from={177} roll={we(57) - w(54)} f={f} prefix="$" size={340} y={760} />
-    <Echo text="BILLION" f={f} at={w(57) - w(54) + 4} color={C.marker} size={230} y={1070} track={0.12} />
-    <Build words={[{ t: "FORBES · DEC 1", at: w(57) - w(54) + 8, w: 800 }]} f={f} size={46} y={1270} color={C.hot} upper track={0.08} />
-  </>), credit: cr("dl_bricks") }),
+    <Echo text="BILLION" f={f} at={w(57) - w(54) + 4} color={C.white} size={230} y={1060} />
+    <Build words={[{ t: "FORBES, DEC 1", at: w(57) - w(54) + 8, w: 800 }]} f={f} size={46} y={1260} color={C.white} upper track={0.08} />
+  </>), credit: "Video: NASA Ames Research Center (public domain)" }),
   B(w(58), w(65), { id: "44", enter: "grow", cap: false, hit: w(59) - w(58), draw: (f, len) => (<>
-    <Clip k="dl_count" f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={[45, 60]} />
-    <Scrim k={0.5} />
+    <Photo k="nyse_floor" f={f} len={len} grade="cool" focus={[50, 50]} />
+    <Scrim k={0.3} />
     <Phrase f={f} align="center" y={560} lines={[{ t: "That's", at: 0, size: 64, w: 700 }]} />
     {f >= w(59) - w(58) && <NumberCard value={44} from={0} roll={10} f={f - (w(59) - w(58))} prefix="$" suffix="B" size={340} y={820} />}
-    <Echo text="GONE" f={f} at={w(61) - w(58)} color={C.red} size={260} y={1140} track={0.1} />
-    <Phrase f={f} align="center" y={1350} lines={[{ words: [{ t: "in", at: w(62) - w(58) }, { t: "one", at: w(63) - w(58) }, { t: "month.", at: w(64) - w(58) }], size: 64, w: 700 }]} />
-  </>), credit: cr("dl_count") }),
+    <Echo text="GONE" f={f} at={w(61) - w(58)} color={C.marker} size={260} y={1110} />
+    <Phrase f={f} align="center" y={1330} lines={[{ words: [{ t: "in", at: w(62) - w(58) }, { t: "one", at: w(63) - w(58) }, { t: "month.", at: w(64) - w(58) }], size: 64, w: 700 }]} />
+  </>), credit: cr("nyse_floor") }),
   B(w(65), w(73), { id: "perday", enter: "grow", cap: false, draw: (f, len) => (<>
-    <Clip k="voa_cash" f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={[16, 55]} />
-    <Scrim />
+    <Clip k="q_sign" f={f} len={len} grade="cool" push={[1.06, 1.12]} focus={[40, 50]} />
+    <Scrim k={0.36} />
     {f >= w(66) - w(65) && <NumberCard value={1.5} from={0} roll={12} fmt={(n) => n.toFixed(1)} f={f - (w(66) - w(65))} prefix="$" suffix="B" size={300} y={800} />}
-    <Build words={[{ t: "A DAY", at: w(72) - w(65), font: "shout", color: C.marker }]} f={f} size={130} y={1110} />
-  </>), credit: cr("voa_cash") }),
+    <Build words={[{ t: "A DAY", at: w(72) - w(65), font: "shout", color: C.marker }]} f={f} size={130} y={1100} />
+  </>), credit: cr("q_sign") }),
   B(w(73), w(78), { id: "perhour", enter: "slide", dir: -1, cap: false, draw: (f, len) => (<>
-    <Clip k="voa_pile" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[30, 50]} />
-    <Scrim />
+    <Clip k="a_screen" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[62, 50]} />
+    <Scrim k={0.34} />
     {f >= w(74) - w(73) && <NumberCard value={61} from={0} roll={14} f={f - (w(74) - w(73))} prefix="$" suffix="M" size={300} y={800} />}
-    <Build words={[{ t: "AN HOUR", at: w(77) - w(73), font: "shout", color: C.marker }]} f={f} size={130} y={1110} />
-  </>), credit: cr("voa_pile") }),
+    <Build words={[{ t: "AN HOUR", at: w(77) - w(73), font: "shout", color: C.marker }]} f={f} size={130} y={1100} />
+  </>), credit: cr("a_screen") }),
   // ── THE SHARES ──
-  B(w(78), w(80), { id: "shares", enter: "grow", draw: (f, len) => <Clip k="q_super" f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={[45, 50]} />, credit: cr("q_super") }),
+  B(w(78), w(80), { id: "shares", enter: "grow", draw: (f, len) => <Photo k="hq_endeavor" f={f} len={len} focus={[50, 50]} />, credit: cr("hq_endeavor") }),
   B(w(80), w(86), { id: "drop", cap: false, draw: (f, len) => (<>
-    <Clip k="a_cables" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
-    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.72)" }} />
+    <Clip k="a_boards" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
+    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.6)" }} />
     <PriceDrop f={f} len={len} drawAt={2} drawLen={w(82) - w(80) - 2} y={960} />
-  </>), credit: cr("a_cables") }),
+  </>), credit: cr("a_boards") }),
   B(w(86), w(92), { id: "worst", enter: "grow", cap: false, draw: (f, len) => (<>
     <Clip k="q_board" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
-    <SideShade side="bottom" k={0.75} from={700} />
+    <SideShade side="bottom" k={0.6} from={700} />
     <Phrase f={f} align="left" x={72} y={1250} lines={[
       { words: [{ t: "their", at: 0 }, { t: "worst", at: w(87) - w(86) }, { t: "month", at: w(88) - w(86) }, { t: "since", at: w(89) - w(86) }], size: 64, w: 700 },
-      { t: "2022", at: w(90) - w(86), font: "shout", size: 300, track: 0.06, color: C.marker }]} />
+      { t: "2022", at: w(90) - w(86), font: "shout", size: 300, color: C.marker }]} />
   </>), credit: cr("q_board") }),
   B(w(92), w(97), { id: "whole", enter: "grow", draw: (f, len) => <Clip k="q_sled" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[55, 50]} />, credit: cr("q_sled") }),
   B(w(97), w(105), { id: "126", cap: false, hit: 0, draw: (f, len) => (<>
-    <Clip k="v_board" start={20} f={f} len={len} grade="duo" push={[1.1, 1.18]} focus={[50, 50]} />
-    <Scrim k={0.45} />
+    <Clip k="q_super" f={f} len={len} grade="cool" push={[1.06, 1.14]} focus={[45, 50]} />
+    <Scrim k={0.34} />
     <NumberCard value={1.26} from={0} roll={w(101) - w(97)} fmt={(n) => n.toFixed(2)} f={f} prefix="$" size={330} y={780} />
-    <Echo text="TRILLION" f={f} at={w(101) - w(97)} color={C.marker} size={220} y={1090} track={0.1} />
-    <Build words={[{ t: "IN VALUE · NOVEMBER", at: w(103) - w(97), w: 800 }]} f={f} size={46} y={1280} color={C.hot} upper track={0.08} />
-  </>), credit: cr("v_board") }),
+    <Echo text="TRILLION" f={f} at={w(101) - w(97)} color={C.marker} size={220} y={1080} />
+    <Build words={[{ t: "IN VALUE IN NOVEMBER", at: w(103) - w(97), w: 800 }]} f={f} size={46} y={1270} color={C.hot} upper track={0.08} />
+  </>), credit: cr("q_super") }),
   // ── THE TURN (R1 23 s: a moody shot, the line in its empty side) ──
   B(w(105), w(109), { id: "thing", enter: "grow", cap: false, draw: (f, len) => (<>
-    <Photo k="p_talkB" f={f} len={len} grade="bw" push={[1.06, 1.12]} focus={[50, 30]} />
-    <SideShade side="bottom" k={0.8} from={700} />
-    <Phrase f={f} align="right" x={72} y={1280} lines={[{ words: [{ t: "And", at: 0 }, { t: "here's", at: w(106) - w(105) }, { t: "the", at: w(107) - w(105) }], size: 64, w: 700 },
-      { t: "THING.", at: w(108) - w(105), font: "shout", size: 240, track: 0.06 }]} />
-  </>), credit: cr("p_talkB") }),
+    <Clip k="sh_d" f={f} len={len} grade="bw" push={[1.02, 1.07]} focus={[46, 26]} />
+    <SideShade side="bottom" k={0.65} from={900} />
+    <Phrase f={f} align="center" y={1420} lines={[{ words: [{ t: "And", at: 0 }, { t: "here's", at: w(106) - w(105) }, { t: "the", at: w(107) - w(105) }], size: 64, w: 700 },
+      { t: "THING.", at: w(108) - w(105), font: "shout", size: 240 }]} />
+  </>), credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
   B(w(109), w(118), { id: "never", enter: "slide", dir: 1, cap: false, draw: (f, len) => (<>
-    <Clip k="dl_stack" f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={[30, 50]} />
-    <SideShade side="left" k={0.8} />
+    <Clip k="rf_dark" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[70, 50]} />
+    <SideShade side="left" k={0.5} />
     <Phrase f={f} align="left" x={72} y={980} lines={[
       { words: [{ t: "That", at: 0 }, { t: "money", at: w(110) - w(109) }, { t: "was", at: w(111) - w(109) }], size: 60, w: 700 },
-      { t: "NEVER", at: w(112) - w(109), font: "shout", size: 250, track: 0.06, color: C.marker },
+      { t: "NEVER", at: w(112) - w(109), font: "shout", size: 250, color: C.marker },
       { words: [{ t: "sitting", at: w(113) - w(109) }, { t: "in", at: w(114) - w(109) }, { t: "a", at: w(115) - w(109) }], size: 60, w: 700 },
       { words: [{ t: "bank", at: w(116) - w(109) }, { t: "account.", at: w(117) - w(109) }], size: 104, w: 800 }]} />
-  </>), credit: cr("dl_stack") }),
-  B(w(118), w(121), { id: "holds", enter: "grow", draw: (f, len) => <Photo k="p_chairA" f={f} len={len} focus={[48, 50]} />, credit: cr("p_chairA") }),
+  </>), credit: cr("rf_dark") }),
+  B(w(118), w(121), { id: "holds", enter: "grow", draw: (f, len) => <Clip k="sh_e" f={f} len={len} grade="cool" push={[1.02, 1.07]} focus={[46, 26]} />, credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
   B(w(121), w(126), { id: "filing", cap: false, draw: (f, len) => (<>
-    <Clip k="b_rolls" f={f} len={len} grade="duo" push={[1.04, 1.1]} focus={[45, 50]} />
-    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.7)" }} />
+    <Clip k="n_globe" start={60} f={f} len={len} grade="none" push={[1.2, 1.3]} focus={[50, 50]} />
+    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.4)" }} />
     <div style={{ position: "absolute", inset: 0, transform: "scale(1.27)", transformOrigin: "540px 930px" }}><DocCard f={f} len={len} y={930} w={780} form="3" title="Initial Statement of Beneficial Ownership of Securities" filed="DEC 2, 2026" page="SEC FORM 3"
       person={[["Reporting person", "Jensen Huang"], ["Issuer", "NVIDIA Corp (NVDA)"]]}
       cols={["Title of security", "Amount owned", "Ownership"]}
-      rows={[{ a: "Common Stock", b: "69,754,918", c: "D · Direct", mark: true }, { a: "Common Stock", b: "see note", c: "I · Indirect" }]}
+      rows={[{ a: "Common Stock", b: "69,754,918", c: "Direct (D)", mark: true }, { a: "Common Stock", b: "see note", c: "Indirect (I)" }]}
       note="Indirect holdings through trusts and partnerships: unchanged since the Sept 18, 2026 Form 4 (70,100,666 held directly then)."
       source="Source: SEC Form 3 (Dec 2, 2026) and Form 4 (Sept 18, 2026)" /></div>
-  </>), credit: cr("b_rolls") }),
+  </>), credit: "Video: NASA Ames Research Center (public domain)" }),
   B(w(126), w(131), { id: "anywhere", enter: "grow", cap: false, draw: (f, len) => (<>
-    <Clip k="a_boards" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
-    <SideShade side="bottom" k={0.75} from={700} />
+    <Clip k="a_rows" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
+    <SideShade side="bottom" k={0.6} from={700} />
     <Phrase f={f} align="left" x={72} y={1260} lines={[
       { words: [{ t: "The", at: 0 }, { t: "shares", at: w(127) - w(126) }, { t: "didn't", at: w(128) - w(126) }, { t: "go", at: w(129) - w(126) }], size: 64, w: 700 },
-      { t: "ANYWHERE.", at: w(130) - w(126), font: "shout", size: 200, track: 0.05, color: C.marker }]} />
-  </>), credit: cr("a_boards") }),
+      { t: "ANYWHERE.", at: w(130) - w(126), font: "shout", size: 200, color: C.marker }]} />
+  </>), credit: cr("a_rows") }),
   B(w(131), w(134), { id: "price", enter: "slide", dir: -1, cap: false, hit: w(132) - w(131), draw: (f, len) => (<>
     <Clip k="rf_hands" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
-    <Scrim k={0.5} />
+    <Scrim k={0.36} />
     <Build words={[{ t: "Their", at: 0 }, { t: "PRICE", at: w(132) - w(131), font: "shout", s: 3, color: C.white }, { t: "did.", at: w(133) - w(131), font: "accent", s: 1.6, color: C.hot }]} f={f} size={70} y={760} gap={0.18} />
-    {f >= w(132) - w(131) && <NumberCard value={152.55} from={204.64} roll={16} fmt={(n) => n.toFixed(2)} f={f - (w(132) - w(131))} prefix="$" size={160} y={1180} sub="PER SHARE · OCT 30 → NOV 30" subSize={36} subColor={C.hot} />}
+    {f >= w(132) - w(131) && <NumberCard value={152.55} from={204.64} roll={16} fmt={(n) => n.toFixed(2)} f={f - (w(132) - w(131))} prefix="$" size={160} y={1180} sub="PER SHARE, OCT 30 → NOV 30" subSize={36} subColor={C.hot} />}
   </>), credit: cr("rf_hands") }),
   // ── THE LIST + THE QUESTION ──
-  B(w(134), w(139), { id: "fell", enter: "grow", draw: (f, len) => <Photo k="p_talkA" f={f} len={len} focus={[50, 30]} />, credit: cr("p_talkA") }),
-  B(w(139), w(146), { id: "top10", bg: "white", light: true, enter: "slide", dir: -1, cap: false, draw: (f) => <RankList f={f} y={980} lineAt={w(140) - w(139)} litAt={w(145) - w(139)} photo={src(M.p_portrait)} />, credit: cr("p_portrait") }),
+  B(w(134), w(139), { id: "fell", enter: "grow", draw: (f, len) => <Clip k="sh_g" f={f} len={len} grade="cool" push={[1.02, 1.07]} focus={[50, 26]} />, credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
+  B(w(139), w(146), { id: "top10", enter: "slide", dir: -1, cap: false, draw: (f, len) => (<>
+    <Clip k="n_flow" start={60} f={f} len={len} grade="none" push={[1.2, 1.28]} focus={[60, 50]} />
+    <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.3)" }} />
+    <RankPanel f={f} y={980} lineAt={w(140) - w(139)} litAt={w(145) - w(139)} photo={src(M.p_portrait)} />
+  </>), credit: `${cr("p_portrait")}; Video: NASA Ames Research Center (public domain)` }),
   B(w(146), w(151), { id: "still", enter: "slide", dir: 1, draw: (f, len) => <Photo k="p_gesture2" f={f} len={len} focus={[42, 35]} />, credit: cr("p_gesture2") }),
-  B(w(151), w(156), { id: "133b", cap: false, hit: 0, draw: (f, len) => (<>
-    <Clip k="b_stack" f={f} len={len} grade="duo" push={[1.04, 1.1]} focus={[50, 50]} />
-    <Scrim k={0.5} />
-    <NumberCard value={133} from={100} roll={w(154) - w(151)} f={f} prefix="$" suffix="B" size={320} y={820} sub="STILL" subColor={C.marker} subSize={60} />
-  </>), credit: cr("b_stack") }),
+  B(w(151), w(156), { id: "133b", enter: "slide", dir: -1, cap: false, hit: 0, draw: (f, len) => (<>
+    <Clip k="sh_b" f={f} len={len} grade="cool" push={[1.02, 1.07]} focus={[53, 26]} />
+    <SideShade side="bottom" k={0.6} from={900} />
+    <NumberCard value={133} from={100} roll={w(154) - w(151)} f={f} prefix="$" suffix="B" size={300} y={1260} sub="STILL" subColor={C.marker} subSize={60} />
+  </>), credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
   // the question on the moody RTX bench dolly, R1 23 s layout
   B(w(156), 1680, { id: "question", enter: "grow", cap: false, draw: (f, len) => (<>
     <Clip k="rf_bench" start={40} f={f} len={len} grade="cool" push={[1.06, 1.12]} focus={[56, 60]} />
-    <Scrim k={0.35} />
+    <Scrim k={0.28} />
     <Build words={[{ t: "So", at: 0 }, { t: "did", at: w(157) - w(156) }, { t: "he", at: w(158) - w(156) }, { t: "actually", at: w(159) - w(156) }, { t: "lose", at: w(160) - w(156), s: 1.5, w: 800 }]} f={f} size={70} y={780} color={C.white} maxW={900} />
-    <Stamp text="anything?" f={f} at={w(161) - w(156)} y={1060} size={180} />
+    <Stamp text="anything?" f={f} at={w(161) - w(156)} y={1060} size={150} />
   </>), credit: cr("rf_bench") }),
 ];
 

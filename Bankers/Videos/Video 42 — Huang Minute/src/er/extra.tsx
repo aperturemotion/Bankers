@@ -4,7 +4,7 @@
 import React from "react";
 import { C, W } from "./theme";
 import { ramp, lin, OUT } from "./kit";
-import { VOICE, SHOUT } from "../bnx/fonts";
+import { VOICE, SHOUT, SHOUT_W } from "../bnx/fonts";
 
 /** THE MONTH: 30 day cells (6 × 5) that light one after another from `from` over `dur` frames; `red` turns them to the loss colour at `redAt`. */
 export const DayGrid = ({ f, from = 0, dur = 24, y = 980, cell = 128, gapPx = 18, redAt = null, label = "NOVEMBER" }) => {
@@ -25,7 +25,7 @@ export const DayGrid = ({ f, from = 0, dur = 24, y = 980, cell = 128, gapPx = 18
             background: kr > 0 ? `rgba(215,38,61,${0.25 + 0.7 * kr * k})` : `rgba(127,180,242,${0.08 + 0.82 * k})`,
             border: `2px solid ${k > 0.5 ? "rgba(255,255,255,0.9)" : "rgba(127,180,242,0.35)"}`,
             transform: `scale(${1 + 0.12 * k * (1 - lin(f, at + 4, at + 10))})`, boxShadow: k > 0.5 ? `0 0 24px rgba(127,180,242,${0.5 * (1 - kr)})` : "none",
-            display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SHOUT, fontSize: 52, color: k > 0.5 ? C.navy : "rgba(255,255,255,0.45)" }}>
+            display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 42, color: k > 0.5 ? C.navy : "rgba(255,255,255,0.45)" }}>
             {i + 1}
           </div>
         );
@@ -48,7 +48,7 @@ export const PriceDrop = ({ f, len, drawAt = 4, drawLen = 22, y = 930, dark = fa
   // rev 1 (Timur: "on the 30s second on the graph the numbers and the caption shake a lot"): the chart no longer scales over the beat
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      <div style={{ position: "absolute", left: ax, top: top - 150, fontFamily: VOICE, fontWeight: 800, fontSize: 40, letterSpacing: "0.12em", color: C.marker }}>NVIDIA · SHARE PRICE</div>
+      <div style={{ position: "absolute", left: ax, top: top - 150, fontFamily: VOICE, fontWeight: 800, fontSize: 40, letterSpacing: "0.12em", color: C.marker }}>NVIDIA SHARE PRICE</div>
       <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
         {[0, 50, 100, 150, 200].map((v) => (
           <g key={v} opacity={0.35 * ramp(f, 0, 6)}>
@@ -61,12 +61,12 @@ export const PriceDrop = ({ f, len, drawAt = 4, drawLen = 22, y = 930, dark = fa
         <circle cx={p0.x} cy={p0.y} r={16 * ramp(f, 0, 5)} fill={C.white} stroke={C.blue} strokeWidth={6} />
         <circle cx={px} cy={py} r={(f >= drawAt ? 16 : 0) * (0.6 + 0.4 * k)} fill={C.white} stroke={C.blue} strokeWidth={6} />
       </svg>
-      <div style={{ position: "absolute", left: p0.x - 60, top: p0.y - 150, fontFamily: SHOUT, fontSize: 84, color: ink, opacity: ramp(f, 0, 5) }}>$204.64</div>
+      <div style={{ position: "absolute", left: p0.x - 60, top: p0.y - 150, fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 67, color: ink, opacity: ramp(f, 0, 5) }}>$204.64</div>
       <div style={{ position: "absolute", left: p0.x - 60, top: base + 26, fontFamily: VOICE, fontWeight: 800, fontSize: 34, letterSpacing: "0.08em", color: ink, opacity: 0.8 * ramp(f, 0, 5) }}>OCT 30</div>
-      <div style={{ position: "absolute", left: p1.x - 200, top: p1.y - 150, width: 260, textAlign: "right", fontFamily: SHOUT, fontSize: 84, color: ink, opacity: ramp(f, drawAt + drawLen - 6, drawAt + drawLen) }}>$152.55</div>
+      <div style={{ position: "absolute", left: p1.x - 200, top: p1.y - 150, width: 260, textAlign: "right", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 67, color: ink, opacity: ramp(f, drawAt + drawLen - 6, drawAt + drawLen) }}>$152.55</div>
       <div style={{ position: "absolute", left: p1.x - 200, top: base + 26, width: 260, textAlign: "right", fontFamily: VOICE, fontWeight: 800, fontSize: 34, letterSpacing: "0.08em", color: ink, opacity: 0.8 * ramp(f, drawAt + drawLen - 6, drawAt + drawLen) }}>NOV 30</div>
       {showPct && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: base + 120, textAlign: "center", fontFamily: SHOUT, fontSize: 150, color: C.white, opacity: ramp(f, drawAt + drawLen, drawAt + drawLen + 6), transform: f < drawAt + drawLen + 6 ? `scale(${1.12 - 0.12 * ramp(f, drawAt + drawLen, drawAt + drawLen + 6)})` : "none" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: base + 120, textAlign: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 120, color: C.white, opacity: ramp(f, drawAt + drawLen, drawAt + drawLen + 6), transform: f < drawAt + drawLen + 6 ? `scale(${1.12 - 0.12 * ramp(f, drawAt + drawLen, drawAt + drawLen + 6)})` : "none" }}>
           <span style={{ background: C.red, padding: "0 28px", borderRadius: 8 }}>−25%</span>
         </div>
       )}
@@ -88,13 +88,13 @@ export const RankList = ({ f, y = 960, lineAt = 10, litAt = 18, photo = null }) 
   return (
     <>
       <div style={{ position: "absolute", left: x0, top: py - 210, width: tot, display: "flex", justifyContent: "space-between", alignItems: "baseline", opacity: ramp(f, 0, 6) }}>
-        <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 34, letterSpacing: "0.14em", color: C.blue }}>RICHEST PEOPLE · FORBES</div>
+        <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 34, letterSpacing: "0.14em", color: C.blue }}>FORBES RICHEST PEOPLE</div>
         <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 30, letterSpacing: "0.1em", color: C.ink }}>DEC 3, 2026</div>
       </div>
       <div style={{ position: "absolute", left: x0, top: py - 150, width: tot, height: 3, background: C.ink, opacity: 0.85 * ramp(f, 0, 6) }} />
       {/* the TOP 10 bracket */}
       <div style={{ position: "absolute", left: x0, top: py - 92, width: (xi(9) + box - x0) * kl, height: 24, borderTop: `5px solid ${C.blue}`, borderLeft: `5px solid ${C.blue}`, borderRight: kl > 0.98 ? `5px solid ${C.blue}` : "none", boxSizing: "border-box" }} />
-      <div style={{ position: "absolute", left: x0, width: xi(9) + box - x0, top: py - 140, textAlign: "center", fontFamily: SHOUT, fontSize: 40, letterSpacing: "0.08em", color: C.blue, opacity: kl }}>TOP 10</div>
+      <div style={{ position: "absolute", left: x0, width: xi(9) + box - x0, top: py - 140, textAlign: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 32, letterSpacing: "0.08em", color: C.blue, opacity: kl }}>TOP 10</div>
       {Array.from({ length: n }, (_, i) => {
         const k = ramp(f, i * 1.2, i * 1.2 + 6);
         const top10 = i < 10, me = i === 12;
@@ -103,7 +103,7 @@ export const RankList = ({ f, y = 960, lineAt = 10, litAt = 18, photo = null }) 
             background: top10 ? C.ink : me ? `rgba(0,93,200,${0.12 + 0.88 * kh})` : "transparent",
             border: top10 ? "none" : `3px solid ${me && kh > 0.5 ? C.blue : "rgba(0,28,60,0.45)"}`,
             boxShadow: me && kh > 0 ? `0 0 ${30 * kh}px rgba(0,93,200,0.6)` : top10 ? "0 6px 14px rgba(0,20,50,0.25)" : "none",
-            display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SHOUT, fontSize: 36, color: top10 || (me && kh > 0.5) ? C.white : C.ink,
+            display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 29, color: top10 || (me && kh > 0.5) ? C.white : C.ink,
             opacity: k, transform: k < 1 ? `translateY(${(1 - k) * 30}px)` : "none" }}>{i + 1}</div>
         );
       })}
@@ -121,14 +121,75 @@ export const RankList = ({ f, y = 960, lineAt = 10, litAt = 18, photo = null }) 
         </div>}
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 22 }}>
-            <div style={{ fontFamily: SHOUT, fontSize: 150, lineHeight: 0.9, color: C.blue }}>#13</div>
+            <div style={{ fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 120, lineHeight: 0.9, color: C.blue }}>#13</div>
             <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 26, letterSpacing: "0.12em", color: C.red }}>OUT OF THE TOP 10</div>
           </div>
           <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 56, letterSpacing: "0.02em", color: C.ink, marginTop: 10 }}>JENSEN HUANG</div>
-          <div style={{ fontFamily: VOICE, fontWeight: 700, fontSize: 30, letterSpacing: "0.06em", color: "#3B4C66", marginTop: 6 }}>NET WORTH <span style={{ fontFamily: SHOUT, fontSize: 44, color: C.ink, letterSpacing: "0.02em" }}>$131.9B</span></div>
+          <div style={{ fontFamily: VOICE, fontWeight: 700, fontSize: 30, letterSpacing: "0.06em", color: "#3B4C66", marginTop: 6 }}>NET WORTH <span style={{ fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 35, color: C.ink, letterSpacing: "0.02em" }}>$131.9B</span></div>
         </div>
       </div>
       <div style={{ position: "absolute", left: x0, top: py + box + 104 + 350, fontFamily: VOICE, fontWeight: 700, fontSize: 19, letterSpacing: "0.08em", color: "rgba(0,28,60,0.55)", opacity: kh }}>SOURCE: FORBES REAL-TIME BILLIONAIRES LIST, DEC 3, 2026</div>
     </>
   );
 };
+
+/**
+ * REV 4 — THE CALENDAR PAGE (Timur, 2026-12-04: "on the scenes when there's a date … include some kind of calendar … don't forget to use the
+ * background also"). A real month page of 2026 (`first` = weekday of the 1st, 0 = Sunday): two binder rings, the month band in the logo blue,
+ * the weekday row, the dates; on `markAt` the named date is ringed in blue (the stroke draws in 8 f, then fills) and turns white. It lands in
+ * 8 f (a 40 px rise) and then HOLDS STILL over the moving footage behind it.
+ */
+export const CalPage = ({ f, month, year = 2026, first, days, mark, x = 540, y = 760, w = 620, at = 0, markAt = 10 }) => {
+  if (f < at) return null;
+  const t = Math.min(1, Math.max(0, (f - at) / 8));
+  const k = t * t * t * (t * (t * 6 - 15) + 10);
+  const pad = 30, cell = (w - 2 * pad) / 7;
+  const rows = Math.ceil((first + days) / 7);
+  const band = 128, wk = 52;
+  const hgt = band + wk + rows * cell + pad;
+  const md = ramp(f, at + markAt, at + markAt + 8);
+  const fill = ramp(f, at + markAt + 6, at + markAt + 10);
+  const r = cell * 0.42, circ = 2 * Math.PI * r;
+  const ink = "#14243C";
+  return (
+    <div style={{ position: "absolute", left: x - w / 2, top: y - hgt / 2, width: w, height: hgt, opacity: k, transform: k < 1 ? `translateY(${(1 - k) * 40}px)` : "none" }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 18, overflow: "hidden", background: "linear-gradient(180deg,#FFFFFF 0%, #F1F6FC 100%)",
+        boxShadow: "0 40px 90px rgba(0,10,30,0.45), 0 8px 20px rgba(0,10,30,0.3)" }}>
+        <div style={{ height: band, background: `linear-gradient(180deg, ${C.blue} 0%, #004AA2 100%)`, display: "flex", alignItems: "flex-end", justifyContent: "space-between", padding: "0 34px 22px", boxSizing: "border-box" }}>
+          <div style={{ fontFamily: VOICE, fontWeight: 900, fontSize: 56, letterSpacing: "0.04em", color: C.white, lineHeight: 1 }}>{month}</div>
+          <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 36, letterSpacing: "0.06em", color: C.hot, lineHeight: 1 }}>{year}</div>
+        </div>
+        <div style={{ display: "flex", padding: `0 ${pad}px`, height: wk, alignItems: "center", borderBottom: "2px solid rgba(20,36,60,0.12)" }}>
+          {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <div key={i} style={{ width: cell, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 22, letterSpacing: "0.1em", color: i === 0 ? C.blue : "#6B7A90" }}>{d}</div>)}
+        </div>
+        {Array.from({ length: days }, (_, i) => {
+          const n = i + 1, p = first + i, c = p % 7, rr = Math.floor(p / 7);
+          const me = n === mark;
+          return (
+            <div key={n} style={{ position: "absolute", left: pad + c * cell, top: band + wk + rr * cell + 4, width: cell, height: cell, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              {me && <svg width={cell} height={cell} style={{ position: "absolute", left: 0, top: 0 }}>
+                <circle cx={cell / 2} cy={cell / 2} r={r} fill={C.blue} opacity={fill} />
+                <circle cx={cell / 2} cy={cell / 2} r={r} fill="none" stroke={C.blue} strokeWidth={6} strokeDasharray={circ} strokeDashoffset={circ * (1 - md)} transform={`rotate(-90 ${cell / 2} ${cell / 2})`} />
+              </svg>}
+              <div style={{ position: "relative", fontFamily: VOICE, fontWeight: me ? 900 : 700, fontSize: 30, color: me && fill > 0.5 ? C.white : n > mark ? "rgba(20,36,60,0.42)" : ink }}>{n}</div>
+            </div>
+          );
+        })}
+      </div>
+      {/* the two binder rings over the top edge */}
+      {[0.25, 0.75].map((q, i) => (
+        <div key={i} style={{ position: "absolute", left: w * q - 13, top: -26, width: 26, height: 58, borderRadius: 13, border: "6px solid #C9D3E0", boxSizing: "border-box",
+          background: "linear-gradient(90deg, rgba(255,255,255,0.0), rgba(255,255,255,0.35))", boxShadow: "0 4px 8px rgba(0,10,30,0.35)" }} />
+      ))}
+    </div>
+  );
+};
+
+/** REV 4: the ranking on a paper panel OVER moving footage (Timur: "at some points you don't have the background at all"). */
+export const RankPanel = (p) => (
+  <>
+    <div style={{ position: "absolute", left: 66, width: 948, top: (p.y ?? 960) - 520, height: 770, borderRadius: 28, background: "linear-gradient(180deg,#F8FBFE 0%, #EAF1FA 100%)",
+      boxShadow: "0 50px 110px rgba(0,10,30,0.5), 0 10px 24px rgba(0,10,30,0.3)", opacity: ramp(p.f, 0, 6) }} />
+    <div style={{ position: "absolute", inset: 0, transform: "scale(0.88)", transformOrigin: `540px ${p.y ?? 960}px` }}><RankList {...p} /></div>
+  </>
+);

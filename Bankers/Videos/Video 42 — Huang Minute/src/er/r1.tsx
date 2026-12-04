@@ -11,7 +11,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { C, W, H } from "./theme";
-import { VOICE, SHOUT } from "../bnx/fonts";
+import { VOICE, SHOUT, SHOUT_W, SHOUT_K, shoutTrack } from "../bnx/fonts";
 import { Media, Vignette, Grain, ramp } from "./kit";
 
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * t * (t * (t * 6 - 15) + 10); };
@@ -32,9 +32,13 @@ export const Phrase = ({ f, lines, x = 80, y = 960, align = "left", out = 1e9 })
       {lines.map((l, i) => {
         const words = l.words ?? [{ t: l.t, at: l.at }];
         const shout = l.font === "shout";
+        // rev 4: the big word is Figtree Black caps, fitted inside the frame with its margins (est. 0.76 em per cap)
+        const nch = words.map((w) => w.t).join(" ").length;
+        const avail = W - 2 * (align === "center" ? 72 : x);
+        const sz = shout ? Math.min((l.size ?? 56) * SHOUT_K, avail / (nch * 0.76)) : (l.size ?? 56);
         return (
-          <div key={i} style={{ fontFamily: shout ? SHOUT : VOICE, fontWeight: shout ? 400 : (l.w ?? 700), fontSize: l.size ?? 56, lineHeight: shout ? 1.0 : 1.12,
-            letterSpacing: shout ? `${l.track ?? 0.05}em` : "-0.01em", color: l.color ?? C.white, textTransform: shout ? "uppercase" : "none", whiteSpace: "nowrap", textShadow: SH, marginTop: shout ? "0.04em" : 0 }}>
+          <div key={i} style={{ fontFamily: shout ? SHOUT : VOICE, fontWeight: shout ? SHOUT_W : (l.w ?? 700), fontSize: sz, lineHeight: shout ? 1.0 : 1.12,
+            letterSpacing: shout ? `${shoutTrack(l.track)}em` : "-0.01em", color: l.color ?? C.white, textTransform: shout ? "uppercase" : "none", whiteSpace: "nowrap", textShadow: SH, marginTop: shout ? "0.04em" : 0 }}>
             {words.map((w, j) => {
               const k = ramp(f, w.at, w.at + 5);
               return (

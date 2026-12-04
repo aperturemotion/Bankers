@@ -12,7 +12,12 @@ const _F = [loadFont(), Anton_loadFont(), ArchivoBlack_loadFont(), Archivo_loadF
 //   face loaded keeps the fallback font for the whole render in THAT tab, so tabs disagree and the print flickers frame to frame.
 export const FONTS_READY = Promise.all(_F.map((x) => x.waitUntilDone())).then(() => (typeof document !== "undefined" && document.fonts ? document.fonts.ready : undefined));
 export const VOICE = _F[0].fontFamily;
-export const SHOUT = _F[1].fontFamily;
+// ★ V42 rev 4 (Timur, 2026-12-04: "use the font that was used in the previous bankers videos … keep the capital letters"): the display
+//   words are the house face Figtree in Black (900) caps, not Anton. SHOUT_K scales sizes written for Anton (Figtree caps run ~1.45× wider).
+export const SHOUT = _F[0].fontFamily;
+export const SHOUT_W = 900;
+export const SHOUT_K = 0.8;
+export const shoutTrack = (t) => Math.min(t ?? 0.02, 0.02);
 const DISPLAY = _F[2].fontFamily;
 export const DISPLAY_TEXT = _F[3].fontFamily;
 const DATA = _F[4].fontFamily;
