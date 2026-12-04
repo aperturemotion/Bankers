@@ -440,6 +440,16 @@ then "go with the one that you recommend for both".**
 - Any wash or overlay that comes up over footage fades in LINEARLY (≥ 10 f) and is measured on consecutive fresh stills (≤ ~5 levels a
   frame); an eased ramp dipped −10 in one frame at the hook's calendar.
 
+- **rev 6b — A DEVICE HOOK CARRIES NO CAPTION STACK** (Timur, 2026-12-04: "delete the captions of November 2026, one man lost, about … instead
+  of the caption, put just the clock in the center and make it more larger … make it appear first, and then the $1 million also appear as it
+  appears right now"). When the hook is a device (V42's stopwatch), the device is the FIRST thing on screen (frame 0, a 10-f scale-in), big and
+  CENTRED (V42: r 290 at y 700, ~54 % of the frame wide), and the only type under it is the payoff figure (the $1,000,000 odometer with its
+  corners) — no date tag, no "one man LOST about a" stack; the voice says those words. A sound tied to a removed word goes with it (the LOST thud).
+- **rev 6b — THE BACKGROUND SHOWS THE LINE'S CONCRETE NOUN** (Timur, 2026-12-04: "for second 41, make some kind of background connected to bank
+  account … the line says the money was never sitting in a bank account, so make like a video that related to that"). When a line names a
+  concrete thing (a bank account, a filing, a calendar), its footage shows THAT thing (an ATM, a bank card, a banking screen, a branch) — not
+  generic topic footage (V42 had the RTX card under "bank account"). Licensed clips only (Commons CC BY / PD); Commons 429 is retried politely.
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer

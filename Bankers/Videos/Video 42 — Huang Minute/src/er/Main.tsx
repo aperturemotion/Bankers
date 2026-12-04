@@ -98,9 +98,9 @@ const HookBg = ({ f, at }) => {
 const L1 = w(0), L1E = w(8), L2E = w(8) + 30;
 const handDeg = (f) => f <= L1 ? 0 : f <= L1E ? 360 * (f - L1) / (L1E - L1) : f <= L2E ? 360 + 360 * (f - L1E) / (L2E - L1E) : 720 + 30 * (f - L2E);
 const Stopwatch = ({ f }) => {
-  const k = clamp01(f / 6);
-  const mv = smooth((f - w(11)) / 10);                         // on "For thirty days": into the calendar's corner
-  const cx = 540 + (925 - 540) * mv, cy = 450 + (602 - 450) * mv, r = 190 + (46 - 190) * mv;
+  const k = smooth(f / 10);                                     // rev 6b: the first thing on screen, big and centred
+  const mv = smooth((f - w(11)) / 12);                         // on "For thirty days": into the calendar's corner
+  const cx = 540 + (925 - 540) * mv, cy = 700 + (602 - 700) * mv, r = 290 + (46 - 290) * mv;
   const deg = handDeg(f);
   const lap = ((deg % 360) + 360) % 360;
   const sweep = deg >= 360 && lap < 1e-6 ? 0 : lap;
@@ -111,7 +111,7 @@ const Stopwatch = ({ f }) => {
   const pulse = f >= L1E ? clamp01((f - L1E) / 12) : 0;
   const [hx, hy] = ar(deg);
   return (
-    <div style={{ position: "absolute", left: cx - r * 1.2, top: cy - r * 1.2, width: r * 2.4, height: r * 2.4, opacity: k, transform: k < 1 ? `scale(${0.9 + 0.1 * k})` : "none", filter: "drop-shadow(0 10px 30px rgba(0,8,24,0.6))" }}>
+    <div style={{ position: "absolute", left: cx - r * 1.2, top: cy - r * 1.2, width: r * 2.4, height: r * 2.4, opacity: k, transform: k < 1 ? `scale(${0.8 + 0.2 * k})` : "none", filter: "drop-shadow(0 10px 30px rgba(0,8,24,0.6))" }}>
       <svg viewBox="-120 -120 240 240" width="100%" height="100%">
         <rect x={-9} y={-R - 22} width={18} height={14} rx={3} fill={C.white} />
         <rect x={-14} y={-R - 30} width={28} height={9} rx={4} fill={C.white} />
@@ -131,7 +131,7 @@ const Stopwatch = ({ f }) => {
 const LapChips = ({ f }) => {
   const ends = [L2E, L2E + 12, L2E + 24].filter((e) => e + 14 <= w(11)); // gone before the calendar comes up
   return <>{ends.map((e, i) => { if (f < e || f > e + 14) return null; const q = (f - e) / 14; return (
-    <div key={i} style={{ position: "absolute", left: 0, right: 0, top: 700 - 40 * smooth(q), textAlign: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 58, color: C.marker,
+    <div key={i} style={{ position: "absolute", left: 0, right: 0, top: 1050 - 40 * smooth(q), textAlign: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 58, color: C.marker,
       opacity: q < 0.3 ? q / 0.3 : 1 - (q - 0.3) / 0.7, textShadow: "0 4px 18px rgba(0,8,24,0.8)" }}>+$1,000,000</div>); })}</>;
 };
 /** A fixed-width odometer: dim leading zeros, so the figure never changes width (no jitter). */
@@ -151,6 +151,8 @@ const Odo = ({ value, digits, size, color = C.white, dim = 0.28 }) => {
 const land = (f, at) => { const k = ramp(f, at, at + 5); return { opacity: f < at ? 0 : k, transform: k < 1 ? `translateY(${(1 - k) * 14}px)` : "none", display: "inline-block" }; };
 const HSH = "0 4px 28px rgba(0,8,24,0.7), 0 1px 4px rgba(0,8,24,0.6)";
 const HookType = ({ f }) => {
+  // rev 6b (Timur, 2026-12-04: "delete the captions of November 2026, one man lost, about … instead of the caption, put just the clock in
+  // the center and make it more larger"): no type until 3.2 s but the $1,000,000 odometer, under the big centred stopwatch.
   const out = w(9) - 4;
   if (f >= out + 5) return null;
   const o = 1 - clamp01((f - out) / 5);
@@ -158,23 +160,8 @@ const HookType = ({ f }) => {
   const q = clamp01((f - cs) / (ce - cs));
   const val = 1000000 * q * q * q;
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 800, textAlign: "center", color: C.white, textShadow: HSH, opacity: o }}>
-      <MonthTag f={f} at={w(0)} />
-      <div style={{ marginTop: 26, fontFamily: VOICE, fontWeight: 700, fontSize: 80, lineHeight: 1.05, whiteSpace: "nowrap" }}>
-        <span style={land(f, w(2))}>one</span>{" "}<span style={land(f, w(3))}>man</span>
-      </div>
-      <div style={{ marginTop: 4, fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 220, lineHeight: 1, letterSpacing: "0.03em", whiteSpace: "nowrap", filter: "drop-shadow(0 8px 26px rgba(0,8,24,0.65))", textShadow: "none" }}>
-        {"LOST".split("").map((ch, i) => {
-          const at = w(4) + i * 2;
-          const k = ramp(f, at, at + 6);
-          return <span key={i} style={{ display: "inline-block", opacity: f < at ? 0 : k, transform: k < 1 ? `translateY(${-(1 - k) * 60}px)` : "none",
-            backgroundImage: `linear-gradient(180deg, #FFFFFF 30%, ${C.marker} 100%)`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{ch}</span>;
-        })}
-      </div>
-      <div style={{ marginTop: 14, fontFamily: VOICE, fontWeight: 700, fontSize: 58, whiteSpace: "nowrap" }}>
-        <span style={land(f, w(5))}>about</span>{" "}<span style={land(f, w(6))}>a</span>
-      </div>
-      <div style={{ marginTop: 34, display: "inline-block", position: "relative", padding: "26px 40px 22px" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1070, textAlign: "center", color: C.white, textShadow: HSH, opacity: o }}>
+      <div style={{ display: "inline-block", position: "relative", padding: "26px 40px 22px" }}>
         <div style={{ position: "absolute", inset: 0 }}><CornersBox f={f} at={ce - 8} /></div>
         <div style={{ position: "relative", opacity: clamp01((f - cs) / 5) }}>
           <span style={{ fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 132, lineHeight: 1 }}>$</span><Odo value={val} digits={7} size={132} />
@@ -295,7 +282,7 @@ export const BEATS = [
     <SideShade side="bottom" k={0.5} from={760} />
     <Vignette k={0.3} />
     <HookType f={f} />
-    <Phrase f={f} align="center" y={1100} out={w(11) - 4} lines={[{ t: "every", at: w(9), size: 70, w: 700 }, { t: "MINUTE.", at: w(10), font: "shout", size: 240 }]} />
+    <Phrase f={f} align="center" y={1370} out={w(11) - 4} lines={[{ t: "every", at: w(9), size: 70, w: 700 }, { t: "MINUTE.", at: w(10), font: "shout", size: 240 }]} />
     {f >= w(11) && <>
       <DayGrid f={f - w(11)} from={2} dur={we(14) - w(11) - 8} y={1010} />
       <Build words={[{ t: "30", at: w(12), font: "shout", color: C.white }, { t: "DAYS", at: w(13), font: "shout", color: C.white }, { t: "STRAIGHT.", at: w(14), font: "shout", color: C.marker }]} f={f} size={120} y={330} gap={0.22} maxW={1000} />
@@ -487,7 +474,7 @@ BEATS.forEach((b) => {
   if (b.enter === "slide") SFX.push({ s: "whooshsoft", at: b.from - 4, dur: 24, fade: 8, vol: 0.32 });
   if (typeof b.hit === "number") SFX.push({ s: "thud", at: b.from + b.hit, dur: 24, fade: 8, vol: 0.5 });
 });
-SFX.push({ s: "thud", at: w(4), dur: 24, fade: 8, vol: 0.5 }); // LOST
+// rev 6b: the LOST thud is gone with the word (no sound without a visual)
 SFX.push({ s: "thud", at: w(61), dur: 24, fade: 8, vol: 0.45 }); // GONE
 SFX.push({ s: "ee_clock_clock_ticking_01", at: w(0), dur: w(15) - w(0), fade: 10, vol: 0.45 }); // rev 6: the stopwatch runs from "In" to "straight."
 SFX.push({ s: "whooshsoft", at: w(73) + 2, dur: 18, fade: 6, vol: 0.28 }); // rev 6: the zoom into the lit day (16 f)
