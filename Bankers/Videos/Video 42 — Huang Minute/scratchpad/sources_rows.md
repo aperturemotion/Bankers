@@ -1,0 +1,21 @@
+| `public/media/p_portrait.jpg` | Jensen Huang Stanford 2026-04-30 010 (cropped).jpg | Anders Eidesvik | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Jensen_Huang_Stanford_2026-04-30_010_(cropped).jpg |
+| `public/media/p_lecture.jpg` | Jensen huang stanford 2026-04-30 035.jpg | Anders Eidesvik | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-30_035.jpg |
+| `public/media/p_talkA.jpg` | Jensen huang stanford 2026-04-30 009.jpg | Anders Eidesvik | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-30_009.jpg |
+| `public/media/p_talkB.jpg` | Jensen huang stanford 2026-04-30 011.jpg | Anders Eidesvik | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-30_011.jpg |
+| `public/media/p_gesture.jpg` | Jensen huang stanford 2026-04-30 005.jpg | Anders Eidesvik | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-30_005.jpg |
+| `public/media/p_gesture2.jpg` | Jensen huang stanford 2026-04-30 006.jpg | Anders Eidesvik | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-30_006.jpg |
+| `public/media/p_chairA.jpg` | Jensen huang stanford 2026-04-09 033.jpg | Anders Eidesvik | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-09_033.jpg |
+| `public/media/p_chairB.jpg` | Jensen huang stanford 2026-04-09 034.jpg | Anders Eidesvik | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-09_034.jpg |
+| `public/media/p_computexC.jpg` | Jensen Huang at Computex Taipei 20160531c.jpg | NVIDIA Taiwan | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Jensen_Huang_at_Computex_Taipei_20160531c.jpg |
+| `public/media/p_computexB.jpg` | Jensen Huang at Computex Taipei 20160531b.jpg | NVIDIA Taiwan | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Jensen_Huang_at_Computex_Taipei_20160531b.jpg |
+| `public/media/p_computexA.jpg` | Jensen Huang at Computex Taipei 20160531a.jpg | NVIDIA Taiwan | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Jensen_Huang_at_Computex_Taipei_20160531a.jpg |
+| `public/media/p_ces.jpg` | Jensen Huang Nvidia Keynote CES 2025.jpg | Joseph Zadeh | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Jensen_Huang_Nvidia_Keynote_CES_2025.jpg |
+| `public/media/p_seated.jpg` | Jensen huang stanford 2026-04-30 036.jpg | Anders Eidesvik | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Jensen_huang_stanford_2026-04-30_036.jpg |
+| `public/media/hq_endeavor.jpg` | NVIDIA Headquarters.jpg | Coolcaesar | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:NVIDIA_Headquarters.jpg |
+| `public/media/hq_sign.jpg` | Nvdia Endeavor Grand Signage wall Prostak.jpg | Daniel J. Prostak | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Nvdia_Endeavor_Grand_Signage_wall_Prostak.jpg |
+| `public/media/hq_aerial.jpg` | Nvidia campus aerial.jpg | Dicklyon | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Nvidia_campus_aerial.jpg |
+| `public/media/h100.jpg` | NVIDIA H100 (极客湾Geekerwan) 001.png | 极客湾Geekerwan | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:NVIDIA_H100_(%E6%9E%81%E5%AE%A2%E6%B9%BEGeekerwan)_001.png |
+| `public/media/dc_aisle.jpg` | Racks Amravati Data Center.jpg | PiDatacenters | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Racks_Amravati_Data_Center.jpg |
+| `public/media/nyse_bw.jpg` | NY stock exchange traders floor LC-U9-10548-6.jpg | Thomas J. O'Halloran | Public domain | https://commons.wikimedia.org/wiki/File:NY_stock_exchange_traders_floor_LC-U9-10548-6.jpg |
+| `public/media/nyse_floor.jpg` | No Known Restrictions Trading Floor, New York Stock Exchange (Highsmith LOC) (6718386525).jpg | Carol M. Highsmith | Public domain | https://commons.wikimedia.org/wiki/File:No_Known_Restrictions_Trading_Floor,_New_York_Stock_Exchange_(Highsmith_LOC)_(6718386525).jpg |
+| `public/media/nv_wall.jpg` | Best Choice Award of NVIDIA, Computex Taipei 20150603.jpg | NVIDIA Taiwan | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Best_Choice_Award_of_NVIDIA,_Computex_Taipei_20150603.jpg |

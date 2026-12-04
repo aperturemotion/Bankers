@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# V42 (from V41 studio41.sh) — the static Studio bundle for the Artifact handback. Every medium the film loads is EMBEDDED as a data: URI
+# (the artifact frame's media policy) through src/bnx/audiodata.gen.ts, restored to the empty stub on exit. kit.tsx src()/Grain and
+# Film's AudioLayer go through aud(), so the embedded data is used. Photos go in as WebP (≤1440 px), WAVs as MP3 192k, clips as MP4.
+set -e
+cd "$(dirname "$0")/.."
+OUT=out/studio
+STUB=scratchpad/audiodata.stub.ts
+GEN=src/bnx/audiodata.gen.ts
+restore() { cp "$STUB" "$GEN"; }
+trap restore EXIT
+node -e '
+const fs = require("fs"), cp = require("child_process");
+const src = ["src/er/Main.tsx", "src/er/Film.tsx", "src/bnx/close.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
+const fams = [...new Set([...src.matchAll(/"([a-z_0-9]+)"/g)].map((m) => m[1]).filter((n) => fs.existsSync("public/sfx/" + n + ".wav")))].sort();
+const media = fs.readdirSync("public/media").map((f) => "media/" + f);
+const files = ["vo_trimmed.wav", "bed_theranos.mp3", "fx/grain.png", ...fams.map((f) => `sfx/${f}.wav`), ...media, "brand/bankers-logo-black.svg", "brand/bankers-logo-blue.svg", "brand/bankers-logo-white.svg"];
+const map = {};
+const ff = "/home/user/ffbin/ffmpeg";
+for (const f of files) {
+  if (!fs.existsSync("public/" + f)) throw new Error("studio42: missing public/" + f);
+  const tmp = "out/st_" + f.replace(/[\/.]/g, "_");
+  if (f === "fx/grain.png") { map[f] = "data:image/png;base64," + fs.readFileSync("public/" + f).toString("base64"); continue; }
+  if (/\.(png|jpg)$/.test(f)) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-vf", "scale=w=min(1440\\,iw):h=min(1440\\,ih):force_original_aspect_ratio=decrease", "-c:v", "libwebp", "-quality", "84", tmp + ".webp"]); map[f] = "data:image/webp;base64," + fs.readFileSync(tmp + ".webp").toString("base64"); continue; }
+  if (f === "vo_trimmed.wav") { map[f] = "data:audio/mpeg;base64," + fs.readFileSync("public/vo_trimmed.mp3").toString("base64"); continue; }
+  if (f.endsWith(".wav")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-c:a", "libmp3lame", "-b:a", "192k", tmp + ".mp3"]); map[f] = "data:audio/mpeg;base64," + fs.readFileSync(tmp + ".mp3").toString("base64"); continue; }
+  if (f.endsWith(".mp4")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-an", "-vf", "scale=-2:720", "-c:v", "libx264", "-crf", "28", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp + ".mp4"]); map[f] = "data:video/mp4;base64," + fs.readFileSync(tmp + ".mp4").toString("base64"); continue; } // a lighter copy for the Studio only
+  map[f] = (f.endsWith(".mp3") ? "data:audio/mpeg" : "data:image/svg+xml") + ";base64," + fs.readFileSync("public/" + f).toString("base64");
+}
+fs.writeFileSync("src/bnx/audiodata.gen.ts", "// GENERATED for the Studio bundle by scratchpad/studio42.sh — restored to the empty stub after bundling\nexport const AUDIO_DATA: Record<string, string> = " + JSON.stringify(map) + ";\n");
+console.error("embedded", files.length, "files (sfx: " + fams.join(",") + "),", (Object.values(map).reduce((a, s) => a + s.length, 0) / 1e6).toFixed(1), "MB");
+'
+rm -rf "$OUT"
+node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir "$OUT" --public-path ./ >/dev/null
+restore
+rm -f "$OUT"/public/*.wav "$OUT"/public/*.mp3 "$OUT"/*.map; rm -rf "$OUT/public/sfx" "$OUT/public/media" "$OUT/public/fx" "$OUT/public/brand"
+sed -i 's#<title>[^<]*</title>#<title>Huang Minute Studio</title>#' "$OUT/index.html"
+du -sh "$OUT"; ls -la "$OUT" "$OUT/public" 2>/dev/null
+python3 -c "
+import glob
+for f in glob.glob('$OUT/*.js'):
+    s=open(f,encoding='utf-8').read()
+    if '�' in s: open(f,'w',encoding='utf-8').write(s.replace('�','\\\\uFFFD')); print('escaped U+FFFD in',f)
+"
