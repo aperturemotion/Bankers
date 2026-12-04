@@ -67,3 +67,10 @@ files are adapted under the same licence.
 - Voice: ElevenLabs "Jon – Calm Presence" (eleven_v4), generated from VO_SCRIPT.txt, 2026-12-04.
 - Bed: Video 37's FOCUS bed (`public/bed_theranos.mp3`), as Video 41 v3.
 - SFX: the Bankers kit (EarnEdits pack whooshes, click, paper tear, clock; thud, sub).
+
+### Rev 3 (2026-12-04) — new public-domain footage (each clip used at most twice; the red Narendra Modi interview hm_* is no longer used)
+| File | Source | Author | Licence | Page |
+|---|---|---|---|---|
+| `public/media/b_press.mp4` (435.2–440.2 s), `b_sheets.mp4` (510.0–516.3 s), `b_feed.mp4` (483.2–488.2 s), `b_rolls.mp4` (262.0–267.0 s), `b_stack.mp4` (462.0–468.0 s) | U.S. Bureau of Engraving and Printing currency-production film, National Archives (Record Group 318), Internet Archive item `yt_5vg9gaa-h70` (pillarbox cropped, 30 fps) | U.S. National Archives / Bureau of Engraving and Printing | Public domain (US government) | https://archive.org/details/yt_5vg9gaa-h70 |
+| `public/media/a_aisle.mp4` (76.0–81.0 s), `a_cables.mp4` (104.5–111.1 s), `a_boards.mp4` (186.0–192.0 s) | Modular Supercomputer B-Roll Resource (ARC-20190821-AAV3214), 59.94 → 30 fps | NASA Ames Research Center | Public domain (NASA) | https://images.nasa.gov/details/ARC-20190821-AAV3214-ModularSupercomputer-BRollResource-NASAWeb |
+| `public/media/rf_hands.mp4` (99.0–102.4 s) | B-Rolls NVIDIA GeForce RTX 5090 FE (by ZMASLO) 5nj1qLazPlk.webm | ZMASLO | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:B-Rolls_NVIDIA_GeForce_RTX_5090_FE_%28by_ZMASLO%29_5nj1qLazPlk.webm |
