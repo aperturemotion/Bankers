@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# rev 7 (2026-12-04, Timur: "some of the videos used are kind of low quality"): clips and photos are NO LONGER inlined at 480p/crf 33 — they
+# ship as separate full-quality files under m/ (the artifact viewer loads them; tested: VIDEO-OK-1920x1080) and are published with `files`.
 # V42 (from V41 studio41.sh; rev 3: clips 540p crf 32 to stay under 16 MB with 30 media files; rev 4: 480p crf 33 for 37 files) — the static Studio bundle for the Artifact handback. Every medium the film loads is EMBEDDED as a data: URI
 # (the artifact frame's media policy) through src/bnx/audiodata.gen.ts, restored to the empty stub on exit. kit.tsx src()/Grain and
 # Film's AudioLayer go through aud(), so the embedded data is used. Photos go in as WebP (≤1440 px), WAVs as MP3 192k, clips as MP4.
@@ -9,14 +11,15 @@ STUB=scratchpad/audiodata.stub.ts
 GEN=src/bnx/audiodata.gen.ts
 restore() { cp "$STUB" "$GEN"; }
 trap restore EXIT
+mkdir -p out/studio_m_new; [ -d out/studio_m ] && mv out/studio_m "out/studio_m_prev_$(date +%s)"; mv out/studio_m_new out/studio_m
 node -e '
 const fs = require("fs"), cp = require("child_process");
 const src = ["src/er/Main.tsx", "src/er/Film.tsx", "src/bnx/close.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
-const fams = [...new Set([...src.matchAll(/"([a-z_0-9]+)"/g)].map((m) => m[1]).filter((n) => fs.existsSync("public/sfx/" + n + ".wav")))].sort();
+const fams = [...new Set([...src.matchAll(/"([A-Za-z_0-9]+)"/g)].map((m) => m[1]).filter((n) => fs.existsSync("public/sfx/" + n + ".wav")))].sort();
 // only the media the film uses (rev 1: many clips; the bundle must stay under 16 MB)
 const mts = fs.readFileSync("src/er/media.ts", "utf8"), main = fs.readFileSync("src/er/Main.tsx", "utf8");
-const used = new Set([...main.matchAll(/k="([a-z_0-9]+)"/g), ...main.matchAll(/M\.([a-z_0-9]+)/g), ...main.matchAll(/k: "([a-z_0-9]+)"/g)].map((m) => m[1]));
-const media = [...mts.matchAll(/"([a-z_0-9]+)": "(media\/[^"]+)"/g)].filter((m) => used.has(m[1])).map((m) => m[2]);
+const used = new Set([...main.matchAll(/k="([A-Za-z_0-9]+)"/g), ...main.matchAll(/M\.([A-Za-z_0-9]+)/g), ...main.matchAll(/k: "([A-Za-z_0-9]+)"/g)].map((m) => m[1]));
+const media = [...mts.matchAll(/"([A-Za-z_0-9]+)": "(media\/[^"]+)"/g)].filter((m) => used.has(m[1])).map((m) => m[2]);
 const files = ["vo_trimmed.wav", "bed_theranos.mp3", "fx/grain.png", ...fams.map((f) => `sfx/${f}.wav`), ...media, "brand/bankers-logo-black.svg", "brand/bankers-logo-blue.svg", "brand/bankers-logo-white.svg"];
 const map = {};
 const ff = "/home/user/ffbin/ffmpeg";
@@ -24,10 +27,12 @@ for (const f of files) {
   if (!fs.existsSync("public/" + f)) throw new Error("studio42: missing public/" + f);
   const tmp = "out/st_" + f.replace(/[\/.]/g, "_");
   if (f === "fx/grain.png") { map[f] = "data:image/png;base64," + fs.readFileSync("public/" + f).toString("base64"); continue; }
-  if (/\.(png|jpg)$/.test(f)) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-vf", "scale=w=min(1440\\,iw):h=min(1440\\,ih):force_original_aspect_ratio=decrease", "-c:v", "libwebp", "-quality", "84", tmp + ".webp"]); map[f] = "data:image/webp;base64," + fs.readFileSync(tmp + ".webp").toString("base64"); continue; }
+  if (/\.(png|jpg)$/.test(f)) { const nm = f.replace(/[\/]/g, "_").replace(/\.(png|jpg)$/, ".webp"); cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-vf", "scale=w=min(1920\\,iw):h=min(1920\\,ih):force_original_aspect_ratio=decrease", "-c:v", "libwebp", "-quality", "92", "out/studio_m/" + nm]); map[f] = "m/" + nm; continue; }
   if (f === "vo_trimmed.wav") { map[f] = "data:audio/mpeg;base64," + fs.readFileSync("public/vo_trimmed.mp3").toString("base64"); continue; }
   if (f.endsWith(".wav")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-c:a", "libmp3lame", "-b:a", "192k", tmp + ".mp3"]); map[f] = "data:audio/mpeg;base64," + fs.readFileSync(tmp + ".mp3").toString("base64"); continue; }
-  if (f.endsWith(".mp4")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-an", "-vf", "scale=-2:480", "-c:v", "libx264", "-crf", "33", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp + ".mp4"]); map[f] = "data:video/mp4;base64," + fs.readFileSync(tmp + ".mp4").toString("base64"); continue; } // a lighter copy for the Studio only
+  if (f.endsWith(".mp4")) { const nm = f.replace(/[\/]/g, "_"); const sz = fs.statSync("public/" + f).size;
+    if (sz < 14e6) fs.copyFileSync("public/" + f, "out/studio_m/" + nm); else cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-an", "-c:v", "libx264", "-crf", "23", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "out/studio_m/" + nm]);
+    map[f] = "m/" + nm; continue; } // rev 7: the full-quality file, published beside the page
   map[f] = (f.endsWith(".mp3") ? "data:audio/mpeg" : "data:image/svg+xml") + ";base64," + fs.readFileSync("public/" + f).toString("base64");
 }
 fs.writeFileSync("src/bnx/audiodata.gen.ts", "// GENERATED for the Studio bundle by scratchpad/studio42.sh — restored to the empty stub after bundling\nexport const AUDIO_DATA: Record<string, string> = " + JSON.stringify(map) + ";\n");
@@ -37,6 +42,7 @@ TS=$(date +%s); [ -d "$OUT" ] && mv "$OUT" "out/studio_prev_$TS"   # never rm -r
 node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir "$OUT" --public-path ./ >/dev/null
 restore
 mkdir -p "out/studio_strip_$TS"; for x in "$OUT"/public/*.wav "$OUT"/public/*.mp3 "$OUT"/*.map "$OUT/public/sfx" "$OUT/public/media" "$OUT/public/fx" "$OUT/public/brand"; do [ -e "$x" ] && mv "$x" "out/studio_strip_$TS/"; done; true
+mv out/studio_m "$OUT/m"
 sed -i 's#<title>[^<]*</title>#<title>Huang Minute Studio</title>#' "$OUT/index.html"
 du -sh "$OUT"; ls -la "$OUT" "$OUT/public" 2>/dev/null
 python3 -c "

@@ -91,3 +91,15 @@ Rev 4 also re-uses, from earlier revisions: nyse_floor (Carol M. Highsmith / Lib
 - Hook: `q_super` (Charbax, from frame 95) and `rf_dark` (ZMASLO, from frame 85), both 1080p; the BEP press film (`b_press`, 950×716) and the hearing clip `sh_f` left the hook.
 - The R5 ring scene ("The whole company lost around …"): blurred `sh_f` → `sh_e` (Senate hearing, public domain) behind seven tiles: `nv_wall` (NVIDIA Taiwan, CC BY 2.0), `a_aisle`, `a_screen` (NASA Ames, PD), `h100` (Geekerwan, CC BY 3.0), `rf_install` (ZMASLO, CC BY 3.0), `dc_aisle` (PiDatacenters, CC BY-SA 4.0), `v_board` (Charbax, CC BY 3.0). `q_sled` is no longer used.
 - 42 s "He still holds": `hv_a` (눈쟁이, CC BY 3.0) from frame 45 (past the burned-in "젠슨~" at its start) instead of `sh_e`.
+
+## Rev 6e / 7 (2026-12-04, Studio v11) — 1080p NASA visualisations (all public domain, US government; no attribution needed)
+| File | Source | Author | Licence | Page |
+|---|---|---|---|---|
+| `public/media/n_plume.mp4` (31.75–37.2 s, the rotor vortex; the opener) | NHQ20201221ARMD "Our Aeronautics Research is a Thing of Beauty" (1920×1080) | NASA Ames Research Center / NASA Advanced Supercomputing | Public domain | https://images.nasa.gov/details/NHQ20201221ARMD |
+| `public/media/n_wing.mp4` (7.0–16.0 s, the wing-tip vortex; cropped 1778×1000 to drop the burned-in credit) | same file | NASA Ames / NAS | Public domain | (as above) |
+| `public/media/n_pulsar.mp4` (49.5–57.0 s), `n_pulsar2.mp4` (82.6–88.6 s) | GSFC_20181010_FERMI_m13058_Pulsar4K "Simulations Create New Insights Into Pulsars" (large rendition, 1920×1080) | NASA Goddard Space Flight Center | Public domain | https://images.nasa.gov/details/GSFC_20181010_FERMI_m13058_Pulsar4K |
+| `public/media/n_aero.mp4` (103.5–111.5 s; cropped 1778×1000 to drop the legend bar) | GSFC_20171113_Hurricanes_m12772_Aerosols "2017 Hurricanes and Aerosols Simulation" | NASA Goddard Space Flight Center | Public domain | https://images.nasa.gov/details/GSFC_20171113_Hurricanes_m12772_Aerosols |
+| `public/media/n_abort.mp4` (1.0–7.5 s) | ARC-20211118-AAV3384-SC21-LaunchAbortVisualization (1080p24) | NASA Ames / NAS | Public domain | https://images.nasa.gov/details/ARC-20211118-AAV3384-SC21-LaunchAbortVisualization-NASAWeb-1080p24 |
+
+Rev 7 retires from full-frame use the 720p NASA B-roll cuts (a_rows, a_boards, a_screen, n_globe, n_flow; the B-roll's own original is 1280×720) — a_aisle, a_screen, a_dimm and a_cables stay only as small grid/ring tiles. New uses of files already listed: q_sled, rf_bench (ZMASLO / Charbax, CC BY 3.0), and the photos hq_aerial (Dicklyon, CC BY-SA 4.0), p_computexA (NVIDIA Taiwan, CC BY 2.0), p_lecture (Anders Eidesvik, CC BY 4.0), h100 — their authors join the post caption's "Footage and photos" line.
+The bank-account clip (Commons "ATM not responding to keys, Voltino.webm", Mnalis, CC BY 4.0) is still unreachable (HTTP 429 on every polite retry); the never beat uses a drawn generic bank card instead.
