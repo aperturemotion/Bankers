@@ -15,7 +15,7 @@ const src = ["src/er/Main.tsx", "src/er/Film.tsx", "src/bnx/close.tsx"].map((f) 
 const fams = [...new Set([...src.matchAll(/"([a-z_0-9]+)"/g)].map((m) => m[1]).filter((n) => fs.existsSync("public/sfx/" + n + ".wav")))].sort();
 // only the media the film uses (rev 1: many clips; the bundle must stay under 16 MB)
 const mts = fs.readFileSync("src/er/media.ts", "utf8"), main = fs.readFileSync("src/er/Main.tsx", "utf8");
-const used = new Set([...main.matchAll(/k="([a-z_0-9]+)"/g), ...main.matchAll(/M\.([a-z_0-9]+)/g)].map((m) => m[1]));
+const used = new Set([...main.matchAll(/k="([a-z_0-9]+)"/g), ...main.matchAll(/M\.([a-z_0-9]+)/g), ...main.matchAll(/k: "([a-z_0-9]+)"/g)].map((m) => m[1]));
 const media = [...mts.matchAll(/"([a-z_0-9]+)": "(media\/[^"]+)"/g)].filter((m) => used.has(m[1])).map((m) => m[2]);
 const files = ["vo_trimmed.wav", "bed_theranos.mp3", "fx/grain.png", ...fams.map((f) => `sfx/${f}.wav`), ...media, "brand/bankers-logo-black.svg", "brand/bankers-logo-blue.svg", "brand/bankers-logo-white.svg"];
 const map = {};
