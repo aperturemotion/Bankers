@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# V42 (from V41 studio41.sh; rev 3: clips 540p crf 32 to stay under 16 MB with 30 media files) — the static Studio bundle for the Artifact handback. Every medium the film loads is EMBEDDED as a data: URI
+# V42 (from V41 studio41.sh; rev 3: clips 540p crf 32 to stay under 16 MB with 30 media files; rev 4: 480p crf 33 for 37 files) — the static Studio bundle for the Artifact handback. Every medium the film loads is EMBEDDED as a data: URI
 # (the artifact frame's media policy) through src/bnx/audiodata.gen.ts, restored to the empty stub on exit. kit.tsx src()/Grain and
 # Film's AudioLayer go through aud(), so the embedded data is used. Photos go in as WebP (≤1440 px), WAVs as MP3 192k, clips as MP4.
 set -e
@@ -27,7 +27,7 @@ for (const f of files) {
   if (/\.(png|jpg)$/.test(f)) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-vf", "scale=w=min(1440\\,iw):h=min(1440\\,ih):force_original_aspect_ratio=decrease", "-c:v", "libwebp", "-quality", "84", tmp + ".webp"]); map[f] = "data:image/webp;base64," + fs.readFileSync(tmp + ".webp").toString("base64"); continue; }
   if (f === "vo_trimmed.wav") { map[f] = "data:audio/mpeg;base64," + fs.readFileSync("public/vo_trimmed.mp3").toString("base64"); continue; }
   if (f.endsWith(".wav")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-c:a", "libmp3lame", "-b:a", "192k", tmp + ".mp3"]); map[f] = "data:audio/mpeg;base64," + fs.readFileSync(tmp + ".mp3").toString("base64"); continue; }
-  if (f.endsWith(".mp4")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-an", "-vf", "scale=-2:540", "-c:v", "libx264", "-crf", "32", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp + ".mp4"]); map[f] = "data:video/mp4;base64," + fs.readFileSync(tmp + ".mp4").toString("base64"); continue; } // a lighter copy for the Studio only
+  if (f.endsWith(".mp4")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-an", "-vf", "scale=-2:480", "-c:v", "libx264", "-crf", "33", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp + ".mp4"]); map[f] = "data:video/mp4;base64," + fs.readFileSync(tmp + ".mp4").toString("base64"); continue; } // a lighter copy for the Studio only
   map[f] = (f.endsWith(".mp3") ? "data:audio/mpeg" : "data:image/svg+xml") + ";base64," + fs.readFileSync("public/" + f).toString("base64");
 }
 fs.writeFileSync("src/bnx/audiodata.gen.ts", "// GENERATED for the Studio bundle by scratchpad/studio42.sh — restored to the empty stub after bundling\nexport const AUDIO_DATA: Record<string, string> = " + JSON.stringify(map) + ";\n");
