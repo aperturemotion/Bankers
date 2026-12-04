@@ -90,7 +90,7 @@ export const Film = ({ beats, caps = [], closeAt, voice, bed, bedStart = 0, bedV
       ))}
       {cur && cur.cap !== false && cap && f < closeAt && <Caption key={cap.from} text={cap.text} f={f - cap.from} dark={cur.light} />}
       {f >= closeAt && (
-        <AbsoluteFill>
+        <AbsoluteFill style={{ opacity: smooth((f - closeAt + 1) / 12) }}>{/* rev 1: the close fades in over 12 f (a hard white → navy cut read as a flash) */}
           <Card bg="navy" f={f - closeAt} />
           <BrandClose at={closeAt + 8} y={960} />
         </AbsoluteFill>

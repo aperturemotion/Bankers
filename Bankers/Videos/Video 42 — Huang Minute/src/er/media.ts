@@ -99,7 +99,7 @@ export const NF = {
  "hm_a": 120,
  "hm_b": 120,
  "hm_c": 120,
- "hm_d": 120,
+ "hm_d": 111,
  "hm_e": 121,
  "hm_f": 120,
  "hm_g": 120,
@@ -115,8 +115,8 @@ export const NF = {
  "q_mgx": 181,
  "q_sled": 150,
  "q_board": 151,
- "voa_cash": 61,
- "voa_pile": 120,
+ "voa_cash": 59,
+ "voa_pile": 112,
  "v_chip": 180,
  "v_board": 180
 };

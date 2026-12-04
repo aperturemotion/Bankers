@@ -164,7 +164,7 @@ export const BEATS = [
       note="Indirect holdings through trusts and partnerships: unchanged since the Sept 18, 2026 Form 4 (70,100,666 held directly then)."
       source="Source: SEC Form 3 (Dec 2, 2026) and Form 4 (Sept 18, 2026)" /></div>
   ) }),
-  B(w(126), w(131), { id: "anywhere", bg: "navy", enter: "cut", cap: false, draw: (f, len) => (<>
+  B(w(126), w(131), { id: "anywhere", bg: "navy", enter: "slide", dir: -1, cap: false, draw: (f, len) => (<>
     <Build words={[{ t: "The", at: 0 }, { t: "shares", at: w(127) - w(126) }, { t: "didn't", at: w(128) - w(126) }, { t: "go", at: w(129) - w(126) }, { t: "anywhere.", at: w(130) - w(126), font: "accent", s: 1.5, color: C.marker }]} f={f} size={64} y={640} />
     <IconRow n={6} f={f} path={SHAREF} size={120} gapPx={26} y={1060} lit={Array.from({ length: 6 }, (_, i) => ({ i, at: 3 + i * 2 }))} />
   </>) }),
@@ -173,7 +173,7 @@ export const BEATS = [
     {f >= w(132) - w(131) && <NumberCard value={152.55} from={204.64} roll={16} fmt={(n) => n.toFixed(2)} f={f - (w(132) - w(131))} prefix="$" size={160} y={1180} sub="PER SHARE · OCT 30 → NOV 30" subSize={36} subColor={C.hot} />}
   </>) }),
   // ── THE LIST + THE QUESTION ──
-  B(w(134), w(139), { id: "fell", enter: "grow", draw: (f, len) => <Clip k="hm_d" f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={[68, 34]} />, credit: cr("hm_d") }),
+  B(w(134), w(139), { id: "fell", enter: "grow", draw: (f, len) => <Clip k="hm_d" start={19} f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={[68, 34]} />, credit: cr("hm_d") }),
   B(w(139), w(146), { id: "top10", bg: "white", light: true, enter: "slide", dir: -1, cap: false, draw: (f) => <RankList f={f} y={980} lineAt={w(140) - w(139)} litAt={w(145) - w(139)} photo={src(M.p_portrait)} />, credit: cr("p_portrait") }),
   B(w(146), w(151), { id: "still", enter: "grow", draw: (f, len) => <Clip k="hm_g" f={f} len={len} grade="warmcool" push={[1.04, 1.1]} focus={MED} />, credit: cr("hm_g") }),
   B(w(151), w(156), { id: "133b", cap: false, hit: 0, draw: (f, len) => (<>
