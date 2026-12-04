@@ -13,7 +13,10 @@ node -e '
 const fs = require("fs"), cp = require("child_process");
 const src = ["src/er/Main.tsx", "src/er/Film.tsx", "src/bnx/close.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
 const fams = [...new Set([...src.matchAll(/"([a-z_0-9]+)"/g)].map((m) => m[1]).filter((n) => fs.existsSync("public/sfx/" + n + ".wav")))].sort();
-const media = fs.readdirSync("public/media").map((f) => "media/" + f);
+// only the media the film uses (rev 1: many clips; the bundle must stay under 16 MB)
+const mts = fs.readFileSync("src/er/media.ts", "utf8"), main = fs.readFileSync("src/er/Main.tsx", "utf8");
+const used = new Set([...main.matchAll(/k="([a-z_0-9]+)"/g), ...main.matchAll(/M\.([a-z_0-9]+)/g)].map((m) => m[1]));
+const media = [...mts.matchAll(/"([a-z_0-9]+)": "(media\/[^"]+)"/g)].filter((m) => used.has(m[1])).map((m) => m[2]);
 const files = ["vo_trimmed.wav", "bed_theranos.mp3", "fx/grain.png", ...fams.map((f) => `sfx/${f}.wav`), ...media, "brand/bankers-logo-black.svg", "brand/bankers-logo-blue.svg", "brand/bankers-logo-white.svg"];
 const map = {};
 const ff = "/home/user/ffbin/ffmpeg";
@@ -24,16 +27,16 @@ for (const f of files) {
   if (/\.(png|jpg)$/.test(f)) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-vf", "scale=w=min(1440\\,iw):h=min(1440\\,ih):force_original_aspect_ratio=decrease", "-c:v", "libwebp", "-quality", "84", tmp + ".webp"]); map[f] = "data:image/webp;base64," + fs.readFileSync(tmp + ".webp").toString("base64"); continue; }
   if (f === "vo_trimmed.wav") { map[f] = "data:audio/mpeg;base64," + fs.readFileSync("public/vo_trimmed.mp3").toString("base64"); continue; }
   if (f.endsWith(".wav")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-c:a", "libmp3lame", "-b:a", "192k", tmp + ".mp3"]); map[f] = "data:audio/mpeg;base64," + fs.readFileSync(tmp + ".mp3").toString("base64"); continue; }
-  if (f.endsWith(".mp4")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-an", "-vf", "scale=-2:720", "-c:v", "libx264", "-crf", "28", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp + ".mp4"]); map[f] = "data:video/mp4;base64," + fs.readFileSync(tmp + ".mp4").toString("base64"); continue; } // a lighter copy for the Studio only
+  if (f.endsWith(".mp4")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-an", "-vf", "scale=-2:600", "-c:v", "libx264", "-crf", "30", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", tmp + ".mp4"]); map[f] = "data:video/mp4;base64," + fs.readFileSync(tmp + ".mp4").toString("base64"); continue; } // a lighter copy for the Studio only
   map[f] = (f.endsWith(".mp3") ? "data:audio/mpeg" : "data:image/svg+xml") + ";base64," + fs.readFileSync("public/" + f).toString("base64");
 }
 fs.writeFileSync("src/bnx/audiodata.gen.ts", "// GENERATED for the Studio bundle by scratchpad/studio42.sh — restored to the empty stub after bundling\nexport const AUDIO_DATA: Record<string, string> = " + JSON.stringify(map) + ";\n");
 console.error("embedded", files.length, "files (sfx: " + fams.join(",") + "),", (Object.values(map).reduce((a, s) => a + s.length, 0) / 1e6).toFixed(1), "MB");
 '
-rm -rf "$OUT"
+TS=$(date +%s); [ -d "$OUT" ] && mv "$OUT" "out/studio_prev_$TS"   # never rm -rf under out/ (standing rule): rename
 node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir "$OUT" --public-path ./ >/dev/null
 restore
-rm -f "$OUT"/public/*.wav "$OUT"/public/*.mp3 "$OUT"/*.map; rm -rf "$OUT/public/sfx" "$OUT/public/media" "$OUT/public/fx" "$OUT/public/brand"
+mkdir -p "out/studio_strip_$TS"; for x in "$OUT"/public/*.wav "$OUT"/public/*.mp3 "$OUT"/*.map "$OUT/public/sfx" "$OUT/public/media" "$OUT/public/fx" "$OUT/public/brand"; do [ -e "$x" ] && mv "$x" "out/studio_strip_$TS/"; done; true
 sed -i 's#<title>[^<]*</title>#<title>Huang Minute Studio</title>#' "$OUT/index.html"
 du -sh "$OUT"; ls -la "$OUT" "$OUT/public" 2>/dev/null
 python3 -c "

@@ -290,6 +290,20 @@ the picture changes every **0.17–0.39 s** on average (scene detection, text ch
   form box, title, filed date, reporting-person block, a holdings table with column heads, the key cell marked, footnote, page
   number, paper stock, fold, lifted corner, clip; a ranking is a designed ladder with the cut-off, the date and the subject's own
   card — never grey placeholder bars, never an invented name or figure.
+- **★ TWO TYPE CARDS NEVER DISSOLVE INTO EACH OTHER (V42 rev 1 stills):** a cross-dissolve between two cards that both carry centred
+  type laid one sentence over the other for 12 f ("about a" over "one man", DOLLARS through MINUTE). Between two type cards use `slide`
+  (alternate the direction) or `cut` on the same ground; `dissolve` only where at most one side has type over its centre.
+- **★★ A CLIP MUST PLAY ON ITS OWN SEQUENCE (V42 rev 1):** `OffthreadVideo` takes its time from the nearest `<Sequence>`; the BEATS are
+  not Sequences, so every clip asked for the film's ABSOLUTE time — past its 3–6 s end — and showed its last frame: the "video" beats
+  were frozen stills (V42 v1's chip and board clips too). The kit's `Media` now wraps the clip in `<Sequence from={g − f}>` (g = the
+  composition frame, f = the shot's local frame). Check it on two stills ~20 f apart in the same shot: the picture must change.
+- **Clip passages:** pick them on a contact sheet at ≥ 2 fps of the SOURCE, then check the cut file's own frames — burned-in
+  subtitles ("ㅎㅎㅎㅎ"-style reaction captions in vlogs come and go), a shot change inside the passage, a foreground blur crossing the
+  lens, and the event board's lettering behind a speaker all hide between sparse thumbnails. `NF` (media.ts) holds each clip's usable
+  frames; Main's `rate()` slows a clip slightly rather than run it past its end.
+- ⚠ **Disk:** every `tools/stills.mjs` / render call leaves an ~84 MB `/tmp/remotion-webpack-bundle-*` (V42: 464 of them, 14 GB) — the
+  rev 1 render died with "Page crashed!" at 993 MB free. Before a full render, `df -h` and clear the stale `/tmp/remotion-webpack-bundle-*`
+  (Remotion's own temp copies, never anything under `out/`).
 
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
