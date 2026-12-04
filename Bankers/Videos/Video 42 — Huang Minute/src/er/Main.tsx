@@ -59,8 +59,9 @@ const SHAREF = "M20 6 H62 L82 26 V94 H20 Z M30 36 V44 H72 V36 Z M30 52 V60 H72 V
 /** A licensed still of Huang, always moving (a slow push), graded like the clips. */
 const Photo = ({ k, f, len, ...p }) => <Footage s={M[k]} f={f} len={len} grade="warmcool" push={[1.04, 1.12]} {...p} />;
 
-/** THE NEW HOOK BACKGROUND: sheets of $1 notes under the press (BEP), then the next sheet's shot grows out of a framed card in the middle of
- *  the frame (R1's frame-grow, eased) on "lost" and keeps playing under the line. */
+/** THE NEW HOOK BACKGROUND: sheets of $1 notes under the press (BEP), then — on "lost" — a pile of burnt notes (VOA) grows out of a framed card
+ *  in the middle of the frame (R1's frame-grow, eased) and keeps playing under the line. Rev 3b (Timur: "the first video and the second one
+ *  are really similar … make sure they're different"): the second shot was another press sheet; now money made, then money lost. */
 const HookBg = ({ f, len, at }) => {
   const g = smooth((f - at) / 18);
   const fw = 0.46 + 0.54 * g;
@@ -71,7 +72,7 @@ const HookBg = ({ f, len, at }) => {
       {f >= at && <>
         <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.45 * (1 - g)})` }} />
         <div style={{ position: "absolute", left: (W - Wd) / 2, top: (H - Hd) / 2, width: Wd, height: Hd, overflow: "hidden", border: g < 1 ? `${6 * (1 - g)}px solid ${C.white}` : "none", boxShadow: g < 1 ? "0 30px 80px rgba(0,8,24,0.6)" : "none" }}>
-          <Media s={M.b_sheets} video startFrom={0} playbackRate={rate("b_sheets", 0, len - at)} f={f - at} len={len - at} grade="duo" push={[1.06, 1.14]} focus={[50, 45]} />
+          <Media s={M.voa_burnt} video startFrom={0} playbackRate={rate("voa_burnt", 0, len - at)} f={f - at} len={len - at} grade="cool" push={[1.06, 1.14]} focus={[38, 50]} />
         </div>
       </>}
     </AbsoluteFill>
@@ -109,7 +110,7 @@ export const BEATS = [
     <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 85% 48% at 50% 50%, rgba(0,12,32,0.5) 0%, rgba(0,12,32,0.22) 100%)" }} />
     <Vignette k={0.5} />
     <HookType f={f} />
-  </>), credit: cr("b_press") }),
+  </>), credit: "Video: U.S. National Archives / Bureau of Engraving and Printing; Voice of America (public domain)" }),
   // the clock: "every MINUTE." over the supercomputer aisle (NASA), then the month grid lights over the same shot
   B(w(9), w(15), { id: "clock", enter: "grow", cap: false, draw: (f, len) => (<>
     <Clip k="a_aisle" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />

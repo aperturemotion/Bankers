@@ -58,7 +58,8 @@ export const M = {
  "a_aisle": "media/a_aisle.mp4",
  "a_cables": "media/a_cables.mp4",
  "a_boards": "media/a_boards.mp4",
- "rf_hands": "media/rf_hands.mp4"
+ "rf_hands": "media/rf_hands.mp4",
+ "voa_burnt": "media/voa_burnt.mp4"
 };
 export const CREDIT = {
  "p_portrait": "Photo: Anders Eidesvik / Wikimedia Commons, CC BY-SA 4.0",
@@ -117,7 +118,8 @@ export const CREDIT = {
  "a_aisle": "Video: NASA Ames Research Center (public domain)",
  "a_cables": "Video: NASA Ames Research Center (public domain)",
  "a_boards": "Video: NASA Ames Research Center (public domain)",
- "rf_hands": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0"
+ "rf_hands": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
+ "voa_burnt": "Video: Voice of America (public domain)"
 };
 
 // Frame counts of the clips (30 fps) — Main.tsx slows a clip a little when a beat would outrun it.
@@ -157,5 +159,6 @@ export const NF = {
  "a_aisle": 150,
  "a_cables": 198,
  "a_boards": 180,
- "rf_hands": 102
+ "rf_hands": 102,
+ "voa_burnt": 138
 };
