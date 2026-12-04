@@ -80,7 +80,11 @@ const HookBg = ({ f, at }) => {
   return (
     <AbsoluteFill style={{ isolation: "isolate", zIndex: 0 }}>
       {f < dA + 12 && <>
-        <Clip k="q_super" start={95} f={f} len={60} grade="cool" push={[1.06, 1.14]} focus={[45, 50]} />
+        {/* rev 6d (Timur: "change the really first video to something … really, really attention-grabbing"): the RTX 5090 coming out of the dark under
+            a sweeping light (ZMASLO, 1080p), from mid-reveal so frame 0 already shows the card, at 1.5×, brightened, with a quick eased pull-back */}
+        <AbsoluteFill style={{ filter: "brightness(1.35) contrast(1.06)", transform: `scale(${1.28 - 0.28 * smooth(f / 26)})` }}>
+          <Media s={M.rf_dark} video startFrom={40} playbackRate={1.5} f={f} len={at + 12} grade="cool" push={[1.0, 1.06]} focus={[58, 45]} />
+        </AbsoluteFill>
         {f >= at && <>
           {/* rev 5b: the wash and the card fade in LINEARLY over 10 f (the dark RTX card snapped on at full opacity: a −32-level one-frame jump at 27→28) */}
           <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.35 * (1 - g) * clamp01((f - at) / 10)})` }} />
@@ -276,7 +280,7 @@ const cal = { oct: { month: "OCTOBER", first: 4, days: 31 }, dec: { month: "DECE
 
 export const BEATS = [
   // ── HOOK (rev 4: the press, then Huang himself on "one man"; LOST and the figure redesigned) ──
-  B(0, w(15), { id: "hook", enter: "cut", cap: false, hit: w(8), uses: ["q_super", "b_press", "a_aisle"], draw: (f, len) => (<>
+  B(0, w(15), { id: "hook", enter: "cut", cap: false, hit: w(8), uses: ["rf_dark", "b_press", "a_aisle"], draw: (f, len) => (<>
     <HookBg f={f} at={w(2) - 2} />
     <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.45)", opacity: clamp01((f - (w(11) - 8)) / 14) }} /> {/* linear, 14 f: an eased ramp dipped −10 levels in one frame */}
     <SideShade side="bottom" k={0.5} from={760} />
@@ -290,7 +294,7 @@ export const BEATS = [
     </>}
     <Stopwatch f={f} />
     <LapChips f={f} />
-  </>), credit: `${cr("q_super")}; ${cr("b_press")}; ${cr("a_aisle")}` }),
+  </>), credit: `${cr("rf_dark")}; ${cr("b_press")}; ${cr("a_aisle")}` }),
   // ── WHO ──
   B(w(15), w(22), { id: "who", enter: "grow", cap: false, draw: (f, len) => (<>
     <Photo k="p_portrait" f={f} len={len} focus={[42, 35]} />
@@ -451,11 +455,16 @@ export const BEATS = [
   </>), credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
   // the question on the moody RTX bench dolly, R1 23 s layout
   B(w(156), 1680, { id: "question", enter: "grow", cap: false, draw: (f, len) => (<>
-    <Clip k="rf_bench" start={40} f={f} len={len} grade="cool" push={[1.06, 1.12]} focus={[56, 60]} />
-    <Scrim k={0.28} />
-    <Build words={[{ t: "So", at: 0 }, { t: "did", at: w(157) - w(156) }, { t: "he", at: w(158) - w(156) }, { t: "actually", at: w(159) - w(156) }, { t: "lose", at: w(160) - w(156), s: 1.5, w: 800 }]} f={f} size={70} y={780} color={C.white} maxW={900} />
-    <Stamp text="anything?" f={f} at={w(161) - w(156)} y={1060} size={150} />
-  </>), credit: cr("rf_bench") }),
+    {/* rev 6d (Timur: "the really last video … more aesthetic … right now it's like too zoomed into something black"): the WHOLE card — the clean
+        studio shot as a framed 16:9 clip (R1's framed clip) over the blurred pegboard shot of the same card; no crop into black */}
+    <AbsoluteFill style={{ filter: "blur(28px) brightness(0.78)", transform: "scale(1.15)" }}><Clip k="rf_peg" f={f} len={len} grade="cool" push={[1.0, 1.04]} focus={[55, 50]} /></AbsoluteFill>
+    <div style={{ position: "absolute", left: 50, width: 980, top: 1000 - 276, height: 552, overflow: "hidden", borderRadius: 14, border: "4px solid rgba(255,255,255,0.85)",
+      boxShadow: "0 30px 80px rgba(0,8,24,0.55)" }}>
+      <Media s={M.rf_slant} video startFrom={40} playbackRate={rate("rf_slant", 40, len)} f={f} len={len} grade="cool" push={[1.0, 1.05]} focus={[50, 50]} />
+    </div>
+    <Build words={[{ t: "So", at: 0 }, { t: "did", at: w(157) - w(156) }, { t: "he", at: w(158) - w(156) }, { t: "actually", at: w(159) - w(156) }, { t: "lose", at: w(160) - w(156), s: 1.5, w: 800 }]} f={f} size={70} y={560} color={C.white} maxW={900} />
+    <Stamp text="anything?" f={f} at={w(161) - w(156)} y={1390} size={150} />
+  </>), credit: cr("rf_slant") }),
 ];
 
 // ── CAPTIONS (footage beats only): [first word, text] — numerals as on screen. The name has its own title, so no caption repeats it. ──
