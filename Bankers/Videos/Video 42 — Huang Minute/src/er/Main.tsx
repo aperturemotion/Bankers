@@ -85,7 +85,7 @@ const HookBg = ({ f, at }) => {
           {/* rev 5b: the wash and the card fade in LINEARLY over 10 f (the dark RTX card snapped on at full opacity: a −32-level one-frame jump at 27→28) */}
           <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.35 * (1 - g) * clamp01((f - at) / 10)})` }} />
           <div style={{ position: "absolute", left: (W - Wd) / 2, top: (H - Hd) / 2, width: Wd, height: Hd, overflow: "hidden", opacity: clamp01((f - at) / 10), border: g < 1 ? `${6 * (1 - g)}px solid ${C.white}` : "none", boxShadow: g < 1 ? "0 30px 80px rgba(0,8,24,0.6)" : "none" }}>
-            <Media s={M.rf_dark} video startFrom={85} playbackRate={1} f={f - at} len={95} grade="cool" push={[1.04, 1.1]} focus={[60, 50]} />
+            <Media s={M.b_press} video startFrom={0} playbackRate={1} f={f - at} len={100} grade="duo" push={[1.08, 1.16]} focus={[42, 62]} /> {/* rev 6c (Timur: "use the money bills … of the previous version of the hook"): the BEP press, rev 4's hook shot */}
           </div>
         </>}
       </>}
@@ -276,7 +276,7 @@ const cal = { oct: { month: "OCTOBER", first: 4, days: 31 }, dec: { month: "DECE
 
 export const BEATS = [
   // ── HOOK (rev 4: the press, then Huang himself on "one man"; LOST and the figure redesigned) ──
-  B(0, w(15), { id: "hook", enter: "cut", cap: false, hit: w(8), uses: ["q_super", "rf_dark", "a_aisle"], draw: (f, len) => (<>
+  B(0, w(15), { id: "hook", enter: "cut", cap: false, hit: w(8), uses: ["q_super", "b_press", "a_aisle"], draw: (f, len) => (<>
     <HookBg f={f} at={w(2) - 2} />
     <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.45)", opacity: clamp01((f - (w(11) - 8)) / 14) }} /> {/* linear, 14 f: an eased ramp dipped −10 levels in one frame */}
     <SideShade side="bottom" k={0.5} from={760} />
@@ -290,7 +290,7 @@ export const BEATS = [
     </>}
     <Stopwatch f={f} />
     <LapChips f={f} />
-  </>), credit: `${cr("q_super")}; ${cr("rf_dark")}; ${cr("a_aisle")}` }),
+  </>), credit: `${cr("q_super")}; ${cr("b_press")}; ${cr("a_aisle")}` }),
   // ── WHO ──
   B(w(15), w(22), { id: "who", enter: "grow", cap: false, draw: (f, len) => (<>
     <Photo k="p_portrait" f={f} len={len} focus={[42, 35]} />
