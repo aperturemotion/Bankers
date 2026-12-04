@@ -54,9 +54,9 @@ const MED = [62, 34]; // hm_c, hm_e, hm_f, hm_g, hm_h medium shots
 export const BEATS = [
   // ── HOOK ──
   B(0, w(2), { id: "hook", enter: "cut", draw: (f, len) => (<>
-    <Clip k="hm_a" f={f} len={len} grade="bwhard" push={[1.06, 1.12]} focus={CLOSE} />
+    <Clip k="rf_bench" start={4} f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[56, 60]} />{/* rev 1c: the moody RTX bench dolly (Timur: "a more aesthetic video for the first scene"); frames 0–3 are another shot */}
     <Echo text="NOVEMBER" f={f} color={C.marker} size={300} y={470} track={0.08} />
-  </>), credit: cr("hm_a") }),
+  </>), credit: cr("rf_bench") }),
   B(w(2), w(5), { id: "oneman", bg: "blue", enter: "grow", cap: false, draw: (f, len) => (<>
     <Build words={[{ t: "one", at: 0 }, { t: "man", at: w(3) - w(2) }]} f={f} size={96} y={420} />
     <FramedClip k="hv_a" f={f} len={len} y={880} w={860} h={640} grade="warmcool" focus={[40, 40]} push={[1.02, 1.06]} />
