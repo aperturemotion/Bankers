@@ -239,6 +239,58 @@ the picture changes every **0.17–0.39 s** on average (scene detection, text ch
   stills of every beat; the full MP4 sweep (flash.py will flag the designed hard cuts — list them from the BEATS table and look at
   everything else), fresh stills vs MP4, audio levels; credits present for every sourced file.
 
+### I. ★★★★★★ REVISION RULES FROM VIDEO 42 (Timur, 2026-12-04) — R1 IS THE MODEL; THEY OVERRIDE B, D AND E ABOVE WHERE THEY DIFFER
+> Timur on the first editorial film (V42 Huang Minute): *"make the transition between each photo a lot more smooth. Right now, it's just
+> too fast … it's just flashing between the photos that looks really bad … without like the flashes"*; captions *"not seen because it
+> kind of coincides with the background"*, *"the letters are like on each other … divide the letters"*, *"make them more vivid"*; *"the
+> numbers and the caption shake a lot … scan the whole video for these kind of shakes"*. Then, with R1 attached again: *"relate more to
+> this reference video, in which the transitions are smooth between the visuals of chips … instead of using so much photos, use a lot
+> more videos of the topic … really thoughtfully analyse this reference, and fully implement its style, the type of footage, the
+> structure of scenes, and the type of transitions … write down the rules"*.
+
+**1. R1, measured frame by frame (`Videos/Video 42 — Huang Minute/scratchpad/` R1 sheets; 58.1 s, 1741 f):** 150 picture changes
+(one every 0.39 s), 79 one-frame changes and 71 SPREAD over 3–23 f. What makes it read smooth although it is fast:
+- **Moving footage, not stills.** Almost every picture is a clip whose own camera is moving (a hand sweeping over a glowing screen, a
+  globe spinning, a server aisle dolly, code scrolling, a bill sliding under the lens, a sneaker turning, a phone camera orbiting).
+  The cut happens INSIDE the motion, so the eye carries the movement across it. A still photo with a slow push cut to another still is
+  exactly what read as "flashing between the photos".
+- **The type stays put while the pictures change under it.** One small sentence sits centred (y ≈ 50 %) and builds word by word across
+  3–5 clips (12.7–14.5 s "everyone's training on same data / chasing the same benchmarks"; 17.5–20 s). The anchor never jumps.
+- **The frame-grow (R1's signature, 1.87 s, 13.33 s, 53.8–56.3 s):** the next shot arrives as a small FRAMED card in the middle of
+  the frame (≈ 45 % wide, a thin white border, a soft shadow) over the outgoing shot and grows, eased, to fill the frame in ~15–25 f;
+  or a new frame grows INSIDE the current framed clip (clip-in-clip).
+- **Matched composition:** consecutive shots keep the subject in the same place (the logo centred on black with four corner dots,
+  5.0–6.5 s; the headline screenshots stacked and sliding sideways, 10.4–11.7 s; the bill centred, then pushed full-frame).
+- **Grids and collages build tile by tile** (2.0–2.8 s): nothing swaps the whole frame at once.
+- **Big type cards are BLACK or WHITE with one sentence;** the slam word lands and then holds still.
+- R1 also uses 1–2 f inverted/negative frames and white boxes — **Timur rejected flashes, so we never copy those.**
+
+**2. THE RULES FOR EVERY EDITORIAL FILM FROM NOW ON:**
+- **VIDEO FIRST.** ≥ 60 % of the footage runtime is moving video of the topic (the person speaking or at an event, the company's
+  products and hardware in motion, its places, the market); photos only where no licensed clip exists (and then with a real move).
+  Search Wikimedia Commons with `filetype:video` first (CC BY / CC BY-SA / PD; e.g. Charbax and Geekerwan/ZMASLO B-roll of NVIDIA
+  hardware, interview clips of the person), credit each one (SOURCES.md + on screen). Pick passages where the clip's own camera moves.
+- **TRANSITIONS ARE SMOOTH, NEVER A FLASH.** Film.tsx `enter`: `grow` (R1's frame-grow, 18 f, eased; the outgoing shot dims under it)
+  between footage beats and into a new section; `dissolve` (12 f, eased, the outgoing shot stays opaque and keeps moving — no
+  brightness dip) between a card and footage or white ↔ dark; `slide` (16 f, both pictures travel together, no blur) for a sideways
+  continuation; `cut` ONLY between two cards of the same ground where the sentence carries on. **No flash frame, no glitch, no
+  blur-whip, no punch, no inverted frame.** No two different photos inside 0.7 s; no hard cut between two photos at all.
+- **Fewer, longer shots:** a footage shot holds ≥ ~0.7 s (≥ 20 f) and usually 1–1.5 s; merge any beat under ~15 f into its neighbour.
+- **EVERY WORD ON SCREEN IS READABLE AT A GLANCE.** No pale "echo" words: the old 6–16 % opacity, −0.05em giant echo is banned. A
+  title word is solid (opacity 1), Anton with **positive letter-spacing (+0.04–0.08em) so no letters touch**, fitted inside the frame
+  with margin, in white / light blue `#7FB4F2` on dark or the logo blue `#005DC8` / ink on white, with a dark shadow over footage.
+  Check every word on its settled frame at full size against what is behind it (a light word on a light photo is a defect).
+- **NOTHING SHAKES: type never scales or drifts after it lands.** Text enters in ≤ 8 f and then holds perfectly still; only the
+  pictures behind it move. A slow continuous scale on a chart, a page or a slam word re-rasterises the glyphs every frame and reads as
+  a shake (V42: the PriceDrop chart's 5 % push, the DocCard's 10 % push, the Slam word's 4 % creep). Charts, documents, lists, number
+  cards and slam words are static after their entrance; push the background, never the type.
+- **The person is seen.** A shot of "him" shows his face/upper body (not a hand or a crowd) — crop and focus on the person.
+- **A named place/thing is the accent of its shot** (V42 9 s: focus and push on the NVIDIA sign, not the building around it).
+- **Documents and lists are detailed** (rule 22's paper standard applies to editorial cards too): a filing is a real form page —
+  form box, title, filed date, reporting-person block, a holdings table with column heads, the key cell marked, footnote, page
+  number, paper stock, fold, lifted corner, clip; a ranking is a designed ladder with the cut-off, the date and the subject's own
+  card — never grey placeholder bars, never an invented name or figure.
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer

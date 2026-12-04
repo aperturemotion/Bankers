@@ -45,9 +45,9 @@ export const PriceDrop = ({ f, len, drawAt = 4, drawLen = 22, y = 930, dark = fa
   const k = ramp(f, drawAt, drawAt + drawLen, OUT);
   const px = p0.x + (p1.x - p0.x) * k, py = p0.y + (p1.y - p0.y) * k;
   const ink = dark ? C.ink : C.white;
-  const push = 1 + 0.05 * lin(f, 0, len);
+  // rev 1 (Timur: "on the 30s second on the graph the numbers and the caption shake a lot"): the chart no longer scales over the beat
   return (
-    <div style={{ position: "absolute", inset: 0, transform: `scale(${push})`, transformOrigin: "50% 50%" }}>
+    <div style={{ position: "absolute", inset: 0 }}>
       <div style={{ position: "absolute", left: ax, top: top - 150, fontFamily: VOICE, fontWeight: 800, fontSize: 40, letterSpacing: "0.12em", color: C.marker }}>NVIDIA · SHARE PRICE</div>
       <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
         {[0, 50, 100, 150, 200].map((v) => (
@@ -66,7 +66,7 @@ export const PriceDrop = ({ f, len, drawAt = 4, drawLen = 22, y = 930, dark = fa
       <div style={{ position: "absolute", left: p1.x - 200, top: p1.y - 150, width: 260, textAlign: "right", fontFamily: SHOUT, fontSize: 84, color: ink, opacity: ramp(f, drawAt + drawLen - 6, drawAt + drawLen) }}>$152.55</div>
       <div style={{ position: "absolute", left: p1.x - 200, top: base + 26, width: 260, textAlign: "right", fontFamily: VOICE, fontWeight: 800, fontSize: 34, letterSpacing: "0.08em", color: ink, opacity: 0.8 * ramp(f, drawAt + drawLen - 6, drawAt + drawLen) }}>NOV 30</div>
       {showPct && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: base + 120, textAlign: "center", fontFamily: SHOUT, fontSize: 150, color: C.white, opacity: ramp(f, drawAt + drawLen, drawAt + drawLen + 5), transform: `scale(${1.25 - 0.25 * ramp(f, drawAt + drawLen, drawAt + drawLen + 5)})` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: base + 120, textAlign: "center", fontFamily: SHOUT, fontSize: 150, color: C.white, opacity: ramp(f, drawAt + drawLen, drawAt + drawLen + 6), transform: f < drawAt + drawLen + 6 ? `scale(${1.12 - 0.12 * ramp(f, drawAt + drawLen, drawAt + drawLen + 6)})` : "none" }}>
           <span style={{ background: C.red, padding: "0 28px", borderRadius: 8 }}>−25%</span>
         </div>
       )}
@@ -74,31 +74,61 @@ export const PriceDrop = ({ f, len, drawAt = 4, drawLen = 22, y = 930, dark = fa
   );
 };
 
-/** THE LIST: ranks 8–13 drop in one by one; the line under 10 draws; rank 13 lights as Huang's (Forbes real-time, Dec 3, 2026). */
-export const RankList = ({ f, y = 960, rowH = 128, lineAt = 10, litAt = 18 }) => {
-  const ranks = [8, 9, 10, 11, 12, 13];
-  const y0 = y - (ranks.length * rowH) / 2;
-  const kl = ramp(f, lineAt, lineAt + 6);
-  const kh = ramp(f, litAt, litAt + 6);
+/**
+ * THE LIST, rev 1 (Timur, 2026-12-04: "make the scene on sec 48 more detailed"): a ladder of the 13 places of the Forbes real-time list
+ * (Dec 3, 2026) — places 1–10 inside the TOP 10 bracket, the red cut-off line after 10, 11 and 12 outlined, 13 lit — and Huang's own
+ * rank card under it (#13 · JENSEN HUANG · $131.9B · photo). No other names or figures are shown: only what FACTCHECK.md holds.
+ */
+export const RankList = ({ f, y = 960, lineAt = 10, litAt = 18, photo = null }) => {
+  const n = 13, box = 64, gap = 10, tot = n * box + (n - 1) * gap + 26;
+  const x0 = (W - tot) / 2, py = y - 330;
+  const kl = ramp(f, lineAt, lineAt + 8);
+  const kh = ramp(f, litAt, litAt + 8);
+  const xi = (i) => x0 + i * (box + gap) + (i >= 10 ? 26 : 0);
   return (
     <>
-      <div style={{ position: "absolute", left: 140, top: y0 - 110, fontFamily: VOICE, fontWeight: 800, fontSize: 40, letterSpacing: "0.14em", color: C.blue, opacity: ramp(f, 0, 5) }}>FORBES · RICHEST PEOPLE</div>
-      {ranks.map((r, i) => {
-        const at = i * 1.6;
-        const k = ramp(f, at, at + 5);
-        const me = r === 13;
-        const yy = y0 + i * rowH + (r > 10 ? 40 : 0);
+      <div style={{ position: "absolute", left: x0, top: py - 210, width: tot, display: "flex", justifyContent: "space-between", alignItems: "baseline", opacity: ramp(f, 0, 6) }}>
+        <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 34, letterSpacing: "0.14em", color: C.blue }}>RICHEST PEOPLE · FORBES</div>
+        <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 30, letterSpacing: "0.1em", color: C.ink }}>DEC 3, 2026</div>
+      </div>
+      <div style={{ position: "absolute", left: x0, top: py - 150, width: tot, height: 3, background: C.ink, opacity: 0.85 * ramp(f, 0, 6) }} />
+      {/* the TOP 10 bracket */}
+      <div style={{ position: "absolute", left: x0, top: py - 92, width: (xi(9) + box - x0) * kl, height: 24, borderTop: `5px solid ${C.blue}`, borderLeft: `5px solid ${C.blue}`, borderRight: kl > 0.98 ? `5px solid ${C.blue}` : "none", boxSizing: "border-box" }} />
+      <div style={{ position: "absolute", left: x0, width: xi(9) + box - x0, top: py - 140, textAlign: "center", fontFamily: SHOUT, fontSize: 40, letterSpacing: "0.08em", color: C.blue, opacity: kl }}>TOP 10</div>
+      {Array.from({ length: n }, (_, i) => {
+        const k = ramp(f, i * 1.2, i * 1.2 + 6);
+        const top10 = i < 10, me = i === 12;
         return (
-          <div key={r} style={{ position: "absolute", left: 140, width: 800, top: yy, height: rowH - 18, display: "flex", alignItems: "center", gap: 36, opacity: k * (r > 10 && !me ? 0.55 : 1), transform: `translateX(${(1 - k) * 80}px)` }}>
-            <div style={{ fontFamily: SHOUT, fontSize: 96, width: 140, color: me && kh > 0 ? C.blue : C.ink, textAlign: "right" }}>{r}</div>
-            <div style={{ flex: 1, height: 64, borderRadius: 8, background: me ? `rgba(0,93,200,${0.15 + 0.85 * kh})` : "rgba(0,28,60,0.12)", display: "flex", alignItems: "center", paddingLeft: 28, fontFamily: VOICE, fontWeight: 800, fontSize: 40, letterSpacing: "0.04em", color: C.white }}>
-              {me && <span style={{ opacity: kh }}>JENSEN HUANG</span>}
-            </div>
-          </div>
+          <div key={i} style={{ position: "absolute", left: xi(i), top: py, width: box, height: box, borderRadius: 10, boxSizing: "border-box",
+            background: top10 ? C.ink : me ? `rgba(0,93,200,${0.12 + 0.88 * kh})` : "transparent",
+            border: top10 ? "none" : `3px solid ${me && kh > 0.5 ? C.blue : "rgba(0,28,60,0.45)"}`,
+            boxShadow: me && kh > 0 ? `0 0 ${30 * kh}px rgba(0,93,200,0.6)` : top10 ? "0 6px 14px rgba(0,20,50,0.25)" : "none",
+            display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SHOUT, fontSize: 36, color: top10 || (me && kh > 0.5) ? C.white : C.ink,
+            opacity: k, transform: k < 1 ? `translateY(${(1 - k) * 30}px)` : "none" }}>{i + 1}</div>
         );
       })}
-      <div style={{ position: "absolute", left: 120, top: y0 + 3 * rowH + 2, width: 840 * kl, height: 6, background: C.red }} />
-      <div style={{ position: "absolute", right: 130, top: y0 + 3 * rowH - 52, fontFamily: VOICE, fontWeight: 800, fontSize: 32, letterSpacing: "0.12em", color: C.red, opacity: kl }}>TOP 10</div>
+      {/* the cut-off line between 10 and 11 */}
+      <div style={{ position: "absolute", left: xi(10) - 18, top: py - 36, width: 6, height: (box + 72) * kl, background: C.red, borderRadius: 3 }} />
+      <div style={{ position: "absolute", left: xi(10) - 70, top: py + box + 44, width: 110, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 20, letterSpacing: "0.1em", color: C.red, opacity: kl }}>CUT-OFF</div>
+      {/* the pointer from 13 down to his card */}
+      <div style={{ position: "absolute", left: xi(12) + box / 2 - 2, top: py + box + 8, width: 4, height: 96 * kh, background: C.blue }} />
+      {/* Huang's rank card */}
+      <div style={{ position: "absolute", left: x0, width: tot, top: py + box + 104, height: 330, borderRadius: 18, background: "linear-gradient(180deg,#FFFFFF 0%, #EEF4FC 100%)",
+        boxShadow: "0 30px 70px rgba(0,28,60,0.28), 0 6px 14px rgba(0,28,60,0.18)", borderLeft: `14px solid ${C.blue}`, boxSizing: "border-box",
+        opacity: kh, transform: kh < 1 ? `translateY(${(1 - kh) * 50}px)` : "none", display: "flex", alignItems: "center", gap: 34, padding: "0 40px" }}>
+        {photo && <div style={{ width: 210, height: 250, borderRadius: 12, overflow: "hidden", flexShrink: 0, boxShadow: "0 10px 24px rgba(0,28,60,0.35)", outline: `5px solid ${C.white}` }}>
+          <img src={photo} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 25%", filter: "grayscale(1) contrast(1.15)" }} />
+        </div>}
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 22 }}>
+            <div style={{ fontFamily: SHOUT, fontSize: 150, lineHeight: 0.9, color: C.blue }}>#13</div>
+            <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 26, letterSpacing: "0.12em", color: C.red }}>OUT OF THE TOP 10</div>
+          </div>
+          <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 56, letterSpacing: "0.02em", color: C.ink, marginTop: 10 }}>JENSEN HUANG</div>
+          <div style={{ fontFamily: VOICE, fontWeight: 700, fontSize: 30, letterSpacing: "0.06em", color: "#3B4C66", marginTop: 6 }}>NET WORTH <span style={{ fontFamily: SHOUT, fontSize: 44, color: C.ink, letterSpacing: "0.02em" }}>$131.9B</span></div>
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: x0, top: py + box + 104 + 350, fontFamily: VOICE, fontWeight: 700, fontSize: 19, letterSpacing: "0.08em", color: "rgba(0,28,60,0.55)", opacity: kh }}>SOURCE: FORBES REAL-TIME BILLIONAIRES LIST, DEC 3, 2026</div>
     </>
   );
 };

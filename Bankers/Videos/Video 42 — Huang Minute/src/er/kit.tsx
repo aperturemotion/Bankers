@@ -171,24 +171,34 @@ export const Marked = ({ on, children, color = C.marker }) => (
   </span>
 );
 
-/** SLAM WORD (R3 CRASHED, R5 IT ISN'T / WEAPONIZED): one word, Anton, punches in from 1.35× with a tiny shake, then creeps 1 → 1.04. */
-export const Slam = ({ text, f, len, color = C.white, size = 250, y = 960, maxW = 960, track = 0.01 }) => {
-  const k = ramp(f, 0, 5);
-  const sc = 1.35 - 0.35 * k + 0.04 * lin(f, 5, len);
-  const sh = f < 5 ? (random(`sh${f}`) - 0.5) * 10 * (1 - k) : 0;
+/** SLAM WORD (R3 CRASHED, R5 IT ISN'T): one word, Anton, settles from 1.12× in 6 f and then HOLDS STILL.
+ *  Rev 1 (Timur, 2026-12-04: "the 2022 caption also shakes a lot … scan the whole video for these kind of shakes"): type never scales
+ *  or drifts after it has landed — a slow continuous scale on text re-rasterises it every frame and reads as a shake. */
+export const Slam = ({ text, f, len, color = C.white, size = 250, y = 960, maxW = 960, track = 0.02, shadow = true }) => {
+  const k = ramp(f, 0, 6);
+  const sc = 1.12 - 0.12 * k;
   return (
-    <div style={{ position: "absolute", left: (W - maxW) / 2, width: maxW, top: y, transform: `translate(${sh}px,-50%) scale(${sc})`, textAlign: "center", fontFamily: SHOUT, fontSize: size, lineHeight: 0.95, color, letterSpacing: `${track}em`, textTransform: "uppercase", opacity: 0.2 + 0.8 * k, textShadow: "0 8px 40px rgba(0,10,40,0.35)" }}>
+    <div style={{ position: "absolute", left: (W - maxW) / 2, width: maxW, top: y, transform: k < 1 ? `translateY(-50%) scale(${sc})` : "translateY(-50%)", textAlign: "center", fontFamily: SHOUT, fontSize: size, lineHeight: 0.95, color, letterSpacing: `${track}em`, textTransform: "uppercase", opacity: k, textShadow: shadow ? "0 8px 40px rgba(0,10,40,0.35)" : "none" }}>
       {text}
     </div>
   );
 };
 
-/** GIANT PALE ECHO behind a hero word (R2 "Frustrated!", R4 "replaceable"): 2–3× size, ~10 % opacity, bleeding off the frame, drifting. */
-export const Echo = ({ text, f, color = C.white, size = 520, y = 960, op = 0.1, drift = 60, font = "voice" }) => (
-  <div style={{ position: "absolute", left: -400, right: -400, top: y, transform: `translate(${-drift * lin(f, 0, 90)}px,-50%)`, textAlign: "center", fontFamily: font === "shout" ? SHOUT : VOICE, fontWeight: 800, fontSize: size, letterSpacing: "-0.05em", lineHeight: 0.9, color, opacity: op, whiteSpace: "nowrap", textTransform: font === "shout" ? "uppercase" : "none" }}>
-    {text}
-  </div>
-);
+/** TITLE WORD (was the pale "echo"). Rev 1 (Timur: "November … is not seen because it coincides with the background", "the billion is
+ *  just the letters are like on each other … make it more vivid, and divide the letters", "the never caption … is not seen at all"):
+ *  a solid, readable word — full opacity, letters spaced apart (+0.06em), fitted inside the frame, a dark shadow on photos — that lands
+ *  in 6 f and then holds still. `op` < 1 is no longer used anywhere. */
+export const Echo = ({ text, f, color = C.white, size = 520, y = 960, op = 1, font = "shout", track = 0.06, maxW = 980, shadow = true, at = 0 }) => {
+  if (f < at) return null;
+  const k = ramp(f, at, at + 6);
+  const n = String(text).length;
+  const fit = Math.min(size, maxW / (n * (font === "shout" ? 0.5 + track : 0.6 + track)));
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: k < 1 ? `translateY(-50%) scale(${1.1 - 0.1 * k})` : "translateY(-50%)", textAlign: "center", fontFamily: font === "shout" ? SHOUT : VOICE, fontWeight: font === "shout" ? 400 : 800, fontSize: fit, letterSpacing: `${track}em`, lineHeight: 0.95, color, opacity: k * op, whiteSpace: "nowrap", textTransform: font === "shout" ? "uppercase" : "none", textShadow: shadow ? "0 6px 30px rgba(0,10,40,0.55), 0 2px 6px rgba(0,10,40,0.45)" : "none" }}>
+      {text}
+    </div>
+  );
+};
 
 /** NUMBER CARD (R3 "$100 MILLION", "8 WEEKS"): the figure huge in Anton; `roll` frames to count up from `from`; `fmt` formats. */
 export const NumberCard = ({ value, from = 0, roll = 0, f, prefix = "", suffix = "", fmt = (n) => Math.round(n).toLocaleString("en-US"), size = 300, y = 900, color = C.white, sub = null, subColor = null, subSize = 70 }) => {
@@ -284,38 +294,81 @@ export const LogoCard = ({ marks, f, y = 900, box = 360, dot = C.marker }) => {
 };
 
 /**
- * DOCUMENT / HEADLINE CARD (R1 10.5 s): a real document page (OUR neutral design — never a news outlet's look), the key phrase marked in
- * light blue, a slow push-in. `head` (small caps source line), `title`, `lines` (body), `mark` = {line, a, b} (character range on that
- * line or title "t"), `source` credit. The page tilts slightly and pushes in over the beat.
+ * DOCUMENT / FILING CARD (R1 10.5 s), rev 1 (Timur, 2026-12-04: "on sec 44 the words on the paper also shake, and make this card more
+ * detailed"): OUR neutral design of a real filing page (never a copy of an agency's or outlet's layout): a form header box (form no.,
+ * statement title, filed date), the reporting person block, a holdings TABLE with column heads and rows, the key cell marked in light
+ * blue, footnote, page number, on a warm paper stock with fibre texture, a fold crease, a lifted corner with its shadow and a binder clip.
+ * It lands (6 f) and then HOLDS STILL: only the background moves. Every figure from FACTCHECK.md.
+ * `form`, `title`, `filed`, `person`, `rows` [{a, b, c, mark}], `note`, `source`.
  */
-export const DocCard = ({ f, len, head = "", title = "", lines = [], mark = null, source = "", y = 920, w = 900, emblem = null, tilt = -2.5, titleSize = 64 }) => {
-  const k = ramp(f, 0, 7);
-  const push = 1 + 0.1 * lin(f, 0, len);
-  const mk = ramp(f, 6, 16);
-  const seg = (text, li) => {
-    if (!mark || mark.line !== li) return text;
-    return (
-      <>
-        {text.slice(0, mark.a)}
-        <Marked on={mk}>{text.slice(mark.a, mark.b)}</Marked>
-        {text.slice(mark.b)}
-      </>
-    );
-  };
+export const DocCard = ({ f, len, form = "", title = "", filed = "", person = [], cols = ["", "", ""], rows = [], note = "", source = "", y = 930, w = 940, tilt = -1.6, page = "Page 1 of 2" }) => {
+  const k = ramp(f, 0, 8);
+  const mk = ramp(f, 8, 18);
+  const ink = "#14243C";
+  const rule = (h, o = 1) => <div style={{ height: h, background: ink, opacity: o }} />;
   return (
-    <>
-      {emblem && <Img src={src(emblem)} style={{ position: "absolute", left: 540 - 600, top: 300, width: 1200, opacity: 0.12, filter: "blur(18px)" }} />}
-      <div style={{ position: "absolute", left: 540 - w / 2, top: y, width: w, transform: `translateY(-50%) perspective(1600px) rotateX(${(1 - k) * 18}deg) rotateZ(${tilt}deg) scale(${push * (0.92 + 0.08 * k)})`, opacity: k, boxSizing: "border-box", background: "linear-gradient(180deg,#FFFFFF 0%, #F4F7FB 100%)", padding: "54px 60px 50px", boxShadow: "0 40px 90px rgba(0,8,30,0.55), 0 8px 20px rgba(0,8,30,0.35)", color: C.ink, fontFamily: VOICE }}>
-        {head && <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: "0.14em", textTransform: "uppercase", color: C.blue, marginBottom: 18 }}>{head}</div>}
-        {title && <div style={{ fontSize: titleSize, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-0.02em", marginBottom: 22 }}>{seg(title, "t")}</div>}
-        <div style={{ height: 3, background: C.ink, opacity: 0.85, marginBottom: 4 }} />
-        <div style={{ height: 1, background: C.ink, opacity: 0.5, marginBottom: 22 }} />
-        {lines.map((l, i) => (
-          <div key={i} style={{ fontSize: 34, lineHeight: 1.38, fontWeight: 500, color: "#1B2C44", marginBottom: 4 }}>{seg(l, i)}</div>
+    <div style={{ position: "absolute", left: 540 - w / 2, top: y, width: w, transform: k < 1 ? `translateY(calc(-50% + ${(1 - k) * 60}px)) rotateZ(${tilt}deg) scale(${1.04 - 0.04 * k})` : `translateY(-50%) rotateZ(${tilt}deg)`, opacity: k }}>
+      {/* the sheet */}
+      <div style={{ position: "relative", boxSizing: "border-box", padding: "46px 50px 40px", color: ink, fontFamily: VOICE,
+        background: "linear-gradient(176deg,#FFFEFA 0%, #F7F4EC 55%, #EFEBE0 100%)",
+        boxShadow: "0 50px 100px rgba(0,8,30,0.6), 0 10px 24px rgba(0,8,30,0.4), inset 0 0 0 1px rgba(120,110,90,0.18)",
+        clipPath: "polygon(0 0, 100% 0, 100% calc(100% - 46px), calc(100% - 46px) 100%, 0 100%)" }}>
+        {/* paper fibre + a soft horizontal fold */}
+        <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${aud("fx/grain.png")})`, opacity: 0.09, mixBlendMode: "multiply" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: "52%", height: 26, background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(90,80,60,0.10) 48%, rgba(255,255,255,0.5) 52%, rgba(0,0,0,0) 100%)" }} />
+        {/* header: form box | title | filed */}
+        <div style={{ display: "flex", alignItems: "stretch", border: `3px solid ${ink}`, marginBottom: 18 }}>
+          <div style={{ width: 170, borderRight: `3px solid ${ink}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 0" }}>
+            <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: "0.18em" }}>FORM</div>
+            <div style={{ fontFamily: SHOUT, fontSize: 92, lineHeight: 0.95 }}>{form}</div>
+          </div>
+          <div style={{ flex: 1, padding: "14px 20px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <div style={{ fontSize: 19, fontWeight: 800, letterSpacing: "0.2em", color: "#44546C" }}>U.S. SECURITIES FILING</div>
+            <div style={{ fontSize: 31, fontWeight: 800, lineHeight: 1.12, marginTop: 6 }}>{title}</div>
+          </div>
+          <div style={{ width: 190, borderLeft: `3px solid ${ink}`, padding: "12px 14px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <div style={{ fontSize: 17, fontWeight: 800, letterSpacing: "0.16em", color: "#44546C" }}>FILED</div>
+            <div style={{ fontSize: 30, fontWeight: 800, marginTop: 4 }}>{filed}</div>
+          </div>
+        </div>
+        {/* reporting person */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0, border: `2px solid ${ink}`, marginBottom: 18 }}>
+          {person.map(([lab, val], i) => (
+            <div key={i} style={{ padding: "10px 16px", borderRight: i % 2 === 0 ? `2px solid ${ink}` : "none", borderTop: i > 1 ? `2px solid ${ink}` : "none" }}>
+              <div style={{ fontSize: 15, fontWeight: 800, letterSpacing: "0.16em", color: "#5B6A80" }}>{lab}</div>
+              <div style={{ fontSize: 28, fontWeight: 800, marginTop: 2 }}>{val}</div>
+            </div>
+          ))}
+        </div>
+        {/* holdings table */}
+        <div style={{ fontSize: 17, fontWeight: 800, letterSpacing: "0.16em", marginBottom: 6 }}>TABLE I — SHARES BENEFICIALLY OWNED</div>
+        {rule(3)}
+        <div style={{ display: "grid", gridTemplateColumns: "1.25fr 1fr 0.9fr", padding: "8px 0", fontSize: 16, fontWeight: 800, letterSpacing: "0.12em", color: "#5B6A80" }}>
+          {cols.map((c, i) => <div key={i} style={{ textAlign: i === 0 ? "left" : "right", paddingRight: i === 2 ? 4 : 0 }}>{c}</div>)}
+        </div>
+        {rule(1, 0.6)}
+        {rows.map((r, i) => (
+          <div key={i}>
+            <div style={{ display: "grid", gridTemplateColumns: "1.25fr 1fr 0.9fr", padding: "13px 0", fontSize: 29, alignItems: "baseline" }}>
+              <div style={{ fontWeight: 700 }}>{r.a}</div>
+              <div style={{ textAlign: "right", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{r.mark ? <Marked on={mk}>{r.b}</Marked> : r.b}</div>
+              <div style={{ textAlign: "right", fontWeight: 600, color: "#33445E", paddingRight: 4 }}>{r.c}</div>
+            </div>
+            {rule(1, 0.35)}
+          </div>
         ))}
-        {source && <div style={{ marginTop: 22, fontSize: 21, fontWeight: 600, letterSpacing: "0.06em", color: "#5A6B84", textTransform: "uppercase" }}>{source}</div>}
+        {note && <div style={{ marginTop: 14, fontSize: 21, lineHeight: 1.35, fontWeight: 600, color: "#2A3A52" }}>{note}</div>}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginTop: 20 }}>
+          <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: "0.08em", color: "#6A7890", textTransform: "uppercase", maxWidth: 600 }}>{source}</div>
+          <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: "0.08em", color: "#6A7890", marginRight: 40 }}>{page}</div>
+        </div>
       </div>
-    </>
+      {/* the lifted corner and its shadow */}
+      <div style={{ position: "absolute", right: 0, bottom: 0, width: 46, height: 46, background: "linear-gradient(315deg, rgba(0,0,0,0) 48%, #E4DFD2 50%, #FBF9F3 100%)", filter: "drop-shadow(-4px -4px 6px rgba(0,8,30,0.28))" }} />
+      {/* binder clip on the top edge */}
+      <div style={{ position: "absolute", left: w / 2 - 70, top: -34, width: 140, height: 58, borderRadius: "10px 10px 6px 6px", background: "linear-gradient(180deg,#2A3548 0%, #10161F 70%, #273142 100%)", boxShadow: "0 8px 14px rgba(0,8,30,0.5), inset 0 2px 0 rgba(255,255,255,0.25)" }} />
+      <div style={{ position: "absolute", left: w / 2 - 54, top: -72, width: 108, height: 46, borderRadius: "40px 40px 0 0", border: "6px solid #C9D1DC", borderBottom: "none", boxShadow: "0 -1px 0 rgba(0,0,0,0.3)" }} />
+    </div>
   );
 };
 

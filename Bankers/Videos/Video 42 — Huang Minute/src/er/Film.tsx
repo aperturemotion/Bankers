@@ -1,54 +1,64 @@
 // @ts-nocheck
-// The editorial reel runner: a list of BEATS (each keyed to word frames) → hard cuts / whips / punches / flashes / glitches, the caption
+// The editorial reel runner: a list of BEATS (each keyed to word frames) → smooth grows / dissolves / slides (rev 1: no flashes), the caption
 // layer, credits, the Bankers watermark (white on dark, black on the paper cards), the BANKER$ close, and the audio.
 import React from "react";
 import { aud } from "../bnx/aud";
 import { AbsoluteFill, Audio, Sequence, useCurrentFrame, staticFile, interpolate, delayRender, continueRender } from "remotion";
 import { C, W } from "./theme";
-import { Card, GradeDefs, Caption, Credit, Flash, GlitchWrap, ramp, lin } from "./kit";
+import { Card, GradeDefs, Caption, Credit, ramp, lin } from "./kit";
 import { BrandClose, Watermark } from "../bnx/close";
 import { SfxLayer } from "../bnx/SfxLayer";
 import { FONTS_READY } from "../bnx/fonts";
 
-// How long the OUTGOING beat stays on screen under the incoming one, by the incoming beat's entrance.
-export const OVERLAP = { cut: 0, flash: 0, glitch: 0, whip: 7, punch: 5 };
+// How long the OUTGOING beat stays on screen under the incoming one, by the incoming beat's entrance (rev 1, Timur 2026-12-04:
+// "make the transitions a lot more smoother … without the flashes"; R1's chip section). No flash, no glitch, no blur-whip.
+//  - "grow"     R1's signature: the next shot arrives as a framed card in the middle of the frame and grows (eased) to fill it,
+//               while the outgoing shot keeps moving underneath and dims a little;
+//  - "dissolve" an eased cross-dissolve; the outgoing shot stays opaque and keeps moving under it (no brightness dip);
+//  - "slide"    both pictures travel together one frame-width sideways (eased in-out, no blur);
+//  - "cut"      only between two cards of the same ground where only the type changes (the sentence carries on).
+export const OVERLAP = { cut: 0, dissolve: 12, grow: 18, slide: 16 };
+const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * t * (t * (t * 6 - 15) + 10); };
 
 /**
- * A beat: { id, from, to, enter: "cut"|"flash"|"glitch"|"whip"|"punch", dir (whip: 1 = from the right), bg ("blue"|"navy"|"white"|null),
+ * A beat: { id, from, to, enter: "cut"|"dissolve"|"grow"|"slide", dir (slide: 1 = from the right), bg ("blue"|"navy"|"white"|null),
  *          light (true on paper cards: black watermark, dark caption), cap (false hides the caption layer), credit, draw: (f, len) => JSX }
  */
 const BeatView = ({ b, next, f }) => {
   const len = b.to - b.from;
   const lf = f - b.from;
-  const ov = next ? OVERLAP[next.enter ?? "cut"] ?? 0 : 0;
+  const e = b.enter ?? "dissolve";
+  const ovIn = OVERLAP[e] ?? 0;
   let style = {};
+  let frame = null;
   // entrance
-  const e = b.enter ?? "cut";
-  if (e === "whip" && lf < 7) {
-    const k = ramp(lf, 0, 7);
-    const dir = b.dir ?? 1;
-    style = { transform: `translateX(${dir * (1 - k) * W}px)`, filter: `blur(${(1 - k) * 18}px)` };
-  } else if (e === "punch" && lf < 5) {
-    const k = ramp(lf, 0, 5);
-    style = { transform: `scale(${1.3 - 0.3 * k})`, filter: `blur(${(1 - k) * 14}px)`, opacity: 0.35 + 0.65 * ramp(lf, 0, 3) };
+  if (lf < ovIn) {
+    const k = smooth(lf / ovIn);
+    if (e === "dissolve") style = { opacity: k };
+    if (e === "slide") style = { transform: `translateX(${(b.dir ?? 1) * (1 - k) * W}px)` };
+    if (e === "grow") {
+      const sc = 0.46 + 0.54 * k;
+      style = { transform: `scale(${sc})`, opacity: smooth(lf / 4), borderRadius: 18 * (1 - k), overflow: "hidden", boxShadow: `0 40px 120px rgba(0,8,30,${0.7 * (1 - k)})` };
+      frame = (1 - k) > 0.02 ? <AbsoluteFill style={{ border: `${Math.round(14 * (1 - k))}px solid rgba(255,255,255,${0.95 * (1 - k)})`, borderRadius: 18 * (1 - k), pointerEvents: "none" }} /> : null;
+    }
   }
-  // exit (during the next beat's overlap)
+  // exit (while the next beat comes in over it)
+  let dim = 0;
   if (lf >= len && next) {
-    const k = lin(lf - len, 0, ov);
-    if (next.enter === "whip") style = { transform: `translateX(${-(next.dir ?? 1) * k * W}px)`, filter: `blur(${k * 18}px)` };
-    if (next.enter === "punch") style = { transform: `scale(${1 + 0.35 * k})`, filter: `blur(${k * 12}px)` };
+    const ov = OVERLAP[next.enter ?? "dissolve"] ?? 0;
+    const k = smooth((lf - len) / Math.max(1, ov));
+    if (next.enter === "slide") style = { transform: `translateX(${-(next.dir ?? 1) * k * W}px)` };
+    if (next.enter === "grow") dim = 0.45 * k;
   }
-  const inner = (
-    <AbsoluteFill style={{ overflow: "hidden" }}>
-      {b.bg && <Card bg={b.bg} f={lf} />}
-      {b.draw(lf, len)}
-      {(b.creditFn ? b.creditFn(lf) : b.credit) && <Credit text={b.creditFn ? b.creditFn(lf) : b.credit} dark={b.light} />}
-    </AbsoluteFill>
-  );
   return (
     <AbsoluteFill style={style}>
-      {e === "glitch" ? <GlitchWrap f={lf}>{inner}</GlitchWrap> : inner}
-      {e === "flash" && <Flash f={lf} color={b.flashColor ?? "#FFFFFF"} />}
+      <AbsoluteFill style={{ overflow: "hidden" }}>
+        {b.bg && <Card bg={b.bg} f={lf} />}
+        {b.draw(lf, len)}
+        {(b.creditFn ? b.creditFn(lf) : b.credit) && <Credit text={b.creditFn ? b.creditFn(lf) : b.credit} dark={b.light} />}
+      </AbsoluteFill>
+      {dim > 0 && <AbsoluteFill style={{ background: `rgba(0,10,30,${dim})` }} />}
+      {frame}
     </AbsoluteFill>
   );
 };
@@ -64,7 +74,7 @@ export const Film = ({ beats, caps = [], closeAt, voice, bed, bedStart = 0, bedV
   const shown = [];
   beats.forEach((b, j) => {
     const next = beats[j + 1];
-    const ov = next ? OVERLAP[next.enter ?? "cut"] ?? 0 : 0;
+    const ov = next ? OVERLAP[next.enter ?? "dissolve"] ?? 0 : 0;
     if (f >= b.from && f < b.to + ov) shown.push({ b, next, j });
   });
   // the incoming beat draws over the outgoing one, except a whip (both slide; order irrelevant)
