@@ -306,6 +306,29 @@ the picture changes every **0.17–0.39 s** on average (scene detection, text ch
   rev 1 render died with "Page crashed!" at 993 MB free. Before a full render, `df -h` and clear the stale `/tmp/remotion-webpack-bundle-*`
   (Remotion's own temp copies, never anything under `out/`).
 
+**3. ★★★★ REV 2 (Timur, 2026-12-04): "make this bankers video as similar as possible to [R1] … there is too much scenes with just
+captions and blank background … most of the scenes have a background real footage video that is related to the topic"; "especially the
+type of scene on second 23"; "the scene from second 3 to second 4, the transition of the chips".** Rules (V42 `src/er/r1.tsx`):
+- **FOOTAGE UNDER EVERY SENTENCE.** A plain card (type on navy/blue/white with nothing moving behind it) is the exception: at most 1–2
+  a film (V42 rev 2 keeps only the NVIDIA logo card and the white top-10 ladder). Number cards, slam words, charts, documents and
+  phrases all sit OVER moving footage of the topic, darkened where the type sits (`Scrim`, a 0.6–0.75 navy overlay, or `SideShade`).
+  Money lines get money footage (V42: four Voice of America damaged-dollar passages, PD); a person line gets the person; a company/chip
+  line gets its hardware. A clip of something unrelated to the sentence is not "footage of the topic".
+- **THE R1 23 s PHRASE (`Phrase`):** full-frame moody footage; the sentence set in the EMPTY side of the shot (left or right margin 72–80
+  px, or low centre), a small Figtree 700 line (56–64 px) then ONE big Anton word under it (200–300 px, +0.06em, white or light blue
+  `#7FB4F2`), sometimes a closing line at ~100 px; no box; a soft dark text shadow plus a `SideShade` gradient on that side. Words land on
+  their onsets (5 f fade + 16 px rise) and then hold perfectly still; the next phrase replaces it (`out`, 5-f fade).
+- **THE R1 3 s CLIP GRID (`ClipGrid`):** the hook's second sentence on a 3×3 wall of MOVING clips of the topic (8 px navy gaps), the
+  tiles appearing one by one every 2 f, the sentence over it; then the centre tile (the person) grows, eased (smootherstep, 18 f), to
+  the full frame and keeps playing while the sentence carries on. The grid must make its own stacking context (`isolation: isolate;
+  z-index: 0`), or its tiles' z-index paints over the type drawn after it (V42: "one man" was hidden under the tiles).
+- **Two beats that both carry type never dissolve into each other** — `slide` (alternate `dir`) or a `grow` whose frame covers the
+  outgoing type (V42 rev 2: thing → never laid "THING." under "That money was" for 12 f; dec1, perhour, never and price now slide).
+- **Burned-in source bugs are cropped off:** VOA clips are cut `crop=1920:820:0:0` (no subtitles) and framed with focus x ≤ ~45 % so
+  the VOA corner bug stays outside the 9:16 crop.
+- **Blocked downloads (Commons 429) are never worked around:** search the clips already on disk first (`scratchpad/v42/dl/`), cut new
+  passages from them, and keep a related on-disk clip as the stand-in.
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer

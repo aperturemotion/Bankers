@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# V42 rev 1 — "NOTHING SHAKES" check on the decoded MP4 (CLAUDE.md editorial section I): over the settled part of every TYPE card
+# V42 rev 1/2 — "NOTHING SHAKES" check on the decoded MP4 (CLAUDE.md editorial section I): over the settled part of every TYPE card
 # (no footage behind it), count strong-edge pixels (glyph edges) that change between consecutive frames. Type that has landed and
 # holds still gives ~0; a slow scale/creep on a word, chart or page re-rasterises the glyph edges every frame and scores high.
 # usage: jitter42.py <frames dir (element-%04d.jpeg, 0-based, from ffmpeg -start_number 0)> ; prints each card's worst consecutive-frame score.
@@ -9,8 +9,8 @@ D = sys.argv[1]
 # [from, to] of the settled stretch of each type card: entrance (≤ 8 f) and every word landing inside it are part of the design,
 # so the window is the beat's last stretch after its final word lands (+8 f), up to 1 f before the next beat starts.
 CARDS = {  # id: (first settled frame, last frame) — from take.ts word onsets
-    "minute": (126, 138), "month(grid)": (183, 192), "ai": (340, 355), "177": (497, 515), "dec1": (545, 558), "133": (632, 635),
-    "44/gone": (689, 692), "drop(chart)": (950, 962), "worst/2022": (1010, 1030), "126": (1112, 1119), "never": (1246, 1255),
+    "grid$1M": (87, 105), "minute": (126, 138), "month(grid)": (183, 192), "ai": (340, 355), "177": (482, 515), "dec1": (528, 558), "133": (632, 635),
+    "44/gone": (689, 692), "drop(chart)": (950, 962), "worst/2022": (1010, 1030), "126": (1112, 1119), "thing": (1180, 1187), "never": (1246, 1255),
     "filing": (1300, 1329), "anywhere": (1366, 1373), "price": (1396, 1404), "top10": (1496, 1506), "question": (1666, 1679)}
 def load(n):
     a = np.asarray(Image.open(os.path.join(D, f"element-{n:04d}.jpeg")).convert("L"), dtype=np.float32)
