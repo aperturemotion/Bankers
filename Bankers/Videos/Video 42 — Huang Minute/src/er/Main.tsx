@@ -6,7 +6,7 @@
 import React from "react";
 import { Film } from "./Film";
 import { Footage, Media, Build, Slam, Echo, NumberCard, Framed, CutOut, DocCard, IconRow, Vignette, ramp, src } from "./kit";
-import { DayGrid, PriceDrop, RankList, CalPage, RankPanel } from "./extra";
+import { DayGrid, PriceDrop, RankList, CalPage, RankPanel, FortuneBars } from "./extra";
 import { Phrase, SideShade, ClipGrid } from "./r1";
 import { AbsoluteFill } from "remotion";
 import { W, H } from "./theme";
@@ -62,19 +62,21 @@ const SHAREF = "M20 6 H62 L82 26 V94 H20 Z M30 36 V44 H72 V36 Z M30 52 V60 H72 V
 /** A licensed still of Huang, always moving (a slow push), graded like the clips. */
 const Photo = ({ k, f, len, ...p }) => <Footage s={M[k]} f={f} len={len} grade="warmcool" push={[1.04, 1.12]} {...p} />;
 
-/** THE HOOK BACKGROUND (rev 4): the BEP press under "In November," — then on "one man" Huang himself (the Senate hearing) grows out of a framed
- *  card in the middle of the frame (R1's frame-grow, eased) and keeps playing under the line. No more burnt notes. */
+/** THE HOOK BACKGROUND (rev 5, Timur 2026-12-04: "don't use the visual … of [Huang] himself. Use some kind of other entertaining visual,
+ *  eye-catching, and make sure that the quality of the video is high"): the Grace Hopper superchip by the NVIDIA sign (Charbax, 1080p, the
+ *  sharpest source we hold) under "In November," — then on "one man" the dark RTX 5090 reveal (ZMASLO, 1080p) grows out of a framed card in
+ *  the middle of the frame (R1's frame-grow, eased) and keeps playing under the line. The old 950×716 press film and the 720p hearing clip are gone. */
 const HookBg = ({ f, len, at }) => {
   const g = smooth((f - at) / 18);
   const fw = 0.46 + 0.54 * g;
   const Wd = W * fw, Hd = H * fw;
   return (
     <AbsoluteFill style={{ isolation: "isolate", zIndex: 0 }}>
-      <Clip k="b_press" start={0} f={f} len={len} grade="duo" push={[1.14, 1.24]} focus={[42, 62]} />
+      <Clip k="q_super" start={95} f={f} len={len} grade="cool" push={[1.06, 1.14]} focus={[45, 50]} />
       {f >= at && <>
         <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.35 * (1 - g)})` }} />
         <div style={{ position: "absolute", left: (W - Wd) / 2, top: (H - Hd) / 2, width: Wd, height: Hd, overflow: "hidden", border: g < 1 ? `${6 * (1 - g)}px solid ${C.white}` : "none", boxShadow: g < 1 ? "0 30px 80px rgba(0,8,24,0.6)" : "none" }}>
-          <Media s={M.sh_f} video startFrom={0} playbackRate={rate("sh_f", 0, len - at)} f={f - at} len={len - at} grade="cool" push={[1.02, 1.08]} focus={[43, 30]} />
+          <Media s={M.rf_dark} video startFrom={85} playbackRate={rate("rf_dark", 85, len - at)} f={f - at} len={len - at} grade="cool" push={[1.04, 1.1]} focus={[60, 50]} />
         </div>
       </>}
     </AbsoluteFill>
@@ -87,8 +89,8 @@ const HookBg = ({ f, len, at }) => {
 const land = (f, at) => { const k = ramp(f, at, at + 5); return { opacity: f < at ? 0 : k, transform: k < 1 ? `translateY(${(1 - k) * 14}px)` : "none", display: "inline-block" }; };
 const HSH = "0 4px 28px rgba(0,8,24,0.7), 0 1px 4px rgba(0,8,24,0.6)";
 const HookType = ({ f }) => (
-  <div style={{ position: "absolute", left: 0, right: 0, top: 880, textAlign: "center", color: C.white, textShadow: HSH }}>
-    <div style={{ fontFamily: VOICE, fontWeight: 800, fontSize: 40, letterSpacing: "0.32em", color: C.marker, ...land(f, w(0)) }}>NOVEMBER 2026</div>
+  <div style={{ position: "absolute", left: 0, right: 0, top: 800, textAlign: "center", color: C.white, textShadow: HSH }}>
+    <MonthTag f={f} at={w(0)} />
     <div style={{ marginTop: 26, fontFamily: VOICE, fontWeight: 700, fontSize: 80, lineHeight: 1.05, whiteSpace: "nowrap" }}>
       <span style={land(f, w(2))}>one</span>{" "}<span style={land(f, w(3))}>man</span>
     </div>
@@ -109,6 +111,21 @@ const HookType = ({ f }) => (
     </div>
   </div>
 );
+/** NOVEMBER 2026, rev 5: big (Figtree Black 94 px) — NOVEMBER in solid white, 2026 as a light-blue outline — wiped in left to right over 8 f
+ *  on "November," and then perfectly still; a short light-blue rule draws under it. No box, no dot. */
+const MonthTag = ({ f, at }) => {
+  if (f < at) return null;
+  const k = smooth((f - at) / 8), k2 = smooth((f - at - 4) / 8), kr = smooth((f - at - 6) / 8);
+  return (
+    <div style={{ display: "inline-block", position: "relative", paddingBottom: 18 }}>
+      <div style={{ fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 94, lineHeight: 1, letterSpacing: "0.02em", whiteSpace: "nowrap", textShadow: "none", filter: "drop-shadow(0 6px 22px rgba(0,8,24,0.65))" }}>
+        <span style={{ display: "inline-block", color: C.white, clipPath: `inset(-20% ${(1 - k) * 100}% -20% 0)` }}>NOVEMBER</span>{" "}
+        <span style={{ display: "inline-block", color: "transparent", WebkitTextStroke: `4px ${C.marker}`, clipPath: `inset(-20% ${(1 - k2) * 100}% -20% 0)` }}>2026</span>
+      </div>
+      <div style={{ position: "absolute", left: "50%", bottom: 0, width: 220 * kr, height: 8, marginLeft: -110, background: C.marker, borderRadius: 4 }} />
+    </div>
+  );
+};
 /** The four corners sized to their parent box. */
 const CornersBox = ({ f, at, arm = 54, th = 9 }) => {
   if (f < at) return null;
@@ -141,16 +158,59 @@ const SentenceCaps = ({ f, words, y = 960, size = 50, out = 1e9 }) => {
   );
 };
 
+/** R5 22.2–23.6 s ("SHAREHOLDERS / DEMANDED HE STOP"), measured at 24 fps: a full-frame talking clip, heavily BLURRED and darkened, keeps playing
+ *  behind (it swaps to a second blurred clip halfway, the tiles staying put); SEVEN small flat 16:9 tiles (~1/3 of the frame wide, no border, no
+ *  tilt) arrive one at a time every 3–4 f in a loose RING around the centre (top-left, left, top-right, bottom-left, right, top-centre,
+ *  bottom-centre), overlapping a little, the subject showing through the middle; the small caps caption runs low over everything; out on a cut.
+ *  Ours (rev 5): Huang at the hearing blurred behind (sh_f → sh_e), seven pictures of THE COMPANY around him — the NVIDIA wall, data centres, the H100, a card
+ *  going in, a board, a screen — each popping in over 4 f (scale 0.86 → 1 + fade; R5's one-frame white boxes are flashes, which Timur rejected),
+ *  then still. Every tile counts as a use (beat `uses`). */
+const RING = [
+  { k: "nv_wall", x: 270, y: 520, focus: [62, 28] },
+  { k: "a_aisle", x: 240, y: 820, video: true },
+  { k: "h100", x: 815, y: 560, focus: [50, 50] },
+  { k: "rf_install", x: 330, y: 1100, video: true, focus: [50, 50] },
+  { k: "dc_aisle", x: 845, y: 860, focus: [50, 50] },
+  { k: "v_board", x: 545, y: 380, video: true, start: 60 },
+  { k: "a_screen", x: 700, y: 1130, video: true, focus: [60, 50] },
+];
+const RingScene = ({ f, len, every = 4, first = 2, swapAt = 20 }) => {
+  const tw = 440, th = 248;
+  const bgA = f < swapAt + 6;
+  const kx = smooth((f - swapAt) / 6);
+  return (
+    <AbsoluteFill style={{ isolation: "isolate", zIndex: 0, background: C.navy }}>
+      <AbsoluteFill style={{ filter: "blur(26px) brightness(0.82)", transform: "scale(1.12)" }}>
+        {bgA && <Clip k="sh_f" f={f} len={len} grade="cool" push={[1.02, 1.05]} focus={[43, 30]} />}
+        {f >= swapAt && <div style={{ position: "absolute", inset: 0, opacity: kx }}><Clip k="sh_e" f={f - swapAt} len={len - swapAt} grade="cool" push={[1.02, 1.05]} focus={[46, 26]} /></div>}
+      </AbsoluteFill>
+      {RING.map((t, i) => {
+        const at = first + i * every;
+        if (f < at) return null;
+        const k = smooth((f - at) / 4);
+        return (
+          <div key={i} style={{ position: "absolute", left: t.x - tw / 2, top: t.y - th / 2, width: tw, height: th, overflow: "hidden", opacity: k,
+            transform: k < 1 ? `scale(${0.86 + 0.14 * k})` : "none", boxShadow: "0 14px 36px rgba(0,8,24,0.5)" }}>
+            {t.video
+              ? <Clip k={t.k} start={t.start ?? 0} f={f - at} len={len - at} grade="cool" push={[1.03, 1.08]} focus={t.focus ?? [50, 50]} />
+              : <Footage s={M[t.k]} f={f - at} len={len - at} grade="cool" push={[1.03, 1.08]} focus={t.focus ?? [50, 50]} />}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
 const cal = { oct: { month: "OCTOBER", first: 4, days: 31 }, dec: { month: "DECEMBER", first: 2, days: 31 } };
 
 export const BEATS = [
   // ── HOOK (rev 4: the press, then Huang himself on "one man"; LOST and the figure redesigned) ──
-  B(0, w(9), { id: "hook", enter: "cut", cap: false, hit: w(7), uses: ["b_press", "sh_f"], draw: (f, len) => (<>
+  B(0, w(9), { id: "hook", enter: "cut", cap: false, hit: w(7), uses: ["q_super", "rf_dark"], draw: (f, len) => (<>
     <HookBg f={f} len={len} at={w(2) - 2} />
     <SideShade side="bottom" k={0.55} from={760} />
     <Vignette k={0.3} />
     <HookType f={f} />
-  </>), credit: "Video: U.S. National Archives / Bureau of Engraving and Printing; U.S. Senate Committee on Banking (public domain)" }),
+  </>), credit: `${cr("q_super")}; ${cr("rf_dark")}` }),
   // the clock: "every MINUTE." over the supercomputer aisle (NASA), then the month grid lights over the same shot
   B(w(9), w(15), { id: "clock", enter: "grow", cap: false, draw: (f, len) => (<>
     <Clip k="a_aisle" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
@@ -194,10 +254,11 @@ export const BEATS = [
   B(w(36), w(40), { id: "fortune", enter: "slide", dir: 1, draw: (f, len) => <Clip k="hv_a" f={f} len={len} grade="warmcool" push={[1.02, 1.08]} focus={[44, 35]} />, credit: cr("hv_a") }),
   B(w(40), w(45), { id: "177", enter: "grow", cap: false, hit: 0, draw: (f, len) => (<>
     <Clip k="n_globe" f={f} len={len} grade="none" push={[1.1, 1.18]} focus={[50, 50]} />
-    <Scrim k={0.22} />
-    <NumberCard value={177} roll={we(42) - w(40)} f={f} prefix="$" size={340} y={760} />
-    <Echo text="BILLION" f={f} at={w(43) - w(40)} color={C.marker} size={230} y={1060} />
-    <Build words={[{ t: "ON OCT 30", at: w(43) - w(40) + 4, w: 800 }]} f={f} size={46} y={1260} color={C.hot} upper track={0.08} />
+    <Scrim k={0.3} />
+    <SideShade side="bottom" k={0.5} from={700} />
+    <NumberCard value={177} roll={we(42) - w(40)} f={f} prefix="$" size={280} y={400} />
+    <Echo text="BILLION" f={f} at={w(43) - w(40)} color={C.marker} size={170} y={600} />
+    <FortuneBars f={f} stage={1} at={2} dur={we(42) - w(40) - 2} />
   </>), credit: "Video: NASA Ames Research Center (public domain)" }),
   B(w(45), w(50), { id: "dec1", enter: "slide", dir: -1, cap: false, draw: (f, len) => (<>
     <Clip k="rf_install" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
@@ -210,10 +271,11 @@ export const BEATS = [
   B(w(50), w(54), { id: "forbes", enter: "grow", draw: (f, len) => <Clip k="sh_c" f={f} len={len} grade="cool" push={[1.02, 1.07]} focus={[53, 28]} />, credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
   B(w(54), w(58), { id: "133", cap: false, hit: 0, draw: (f, len) => (<>
     <Clip k="n_flow" f={f} len={len} grade="none" push={[1.06, 1.14]} focus={[45, 50]} />
-    <Scrim k={0.28} />
-    <NumberCard value={133} from={177} roll={we(57) - w(54)} f={f} prefix="$" size={340} y={760} />
-    <Echo text="BILLION" f={f} at={w(57) - w(54) + 4} color={C.white} size={230} y={1060} />
-    <Build words={[{ t: "FORBES, DEC 1", at: w(57) - w(54) + 8, w: 800 }]} f={f} size={46} y={1260} color={C.white} upper track={0.08} />
+    <Scrim k={0.3} />
+    <SideShade side="bottom" k={0.5} from={700} />
+    <NumberCard value={133} from={177} roll={we(57) - w(54)} f={f} prefix="$" size={280} y={400} />
+    <Echo text="BILLION" f={f} at={w(57) - w(54) + 4} color={C.white} size={170} y={600} />
+    <FortuneBars f={f} stage={2} at={2} dur={we(57) - w(54) - 2} />
   </>), credit: "Video: NASA Ames Research Center (public domain)" }),
   B(w(58), w(65), { id: "44", enter: "grow", cap: false, hit: w(59) - w(58), draw: (f, len) => (<>
     <Photo k="nyse_floor" f={f} len={len} grade="cool" focus={[50, 50]} />
@@ -249,7 +311,7 @@ export const BEATS = [
       { words: [{ t: "their", at: 0 }, { t: "worst", at: w(87) - w(86) }, { t: "month", at: w(88) - w(86) }, { t: "since", at: w(89) - w(86) }], size: 64, w: 700 },
       { t: "2022", at: w(90) - w(86), font: "shout", size: 300, color: C.marker }]} />
   </>), credit: cr("q_board") }),
-  B(w(92), w(97), { id: "whole", enter: "grow", draw: (f, len) => <Clip k="q_sled" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[55, 50]} />, credit: cr("q_sled") }),
+  B(w(92), w(97), { id: "whole", enter: "grow", uses: ["sh_f", "sh_e", "nv_wall", "a_aisle", "h100", "rf_install", "dc_aisle", "v_board", "a_screen"], draw: (f, len) => <RingScene f={f} len={len} />, credit: "" }),
   B(w(97), w(105), { id: "126", cap: false, hit: 0, draw: (f, len) => (<>
     <Clip k="q_super" f={f} len={len} grade="cool" push={[1.06, 1.14]} focus={[45, 50]} />
     <Scrim k={0.34} />
@@ -273,7 +335,7 @@ export const BEATS = [
       { words: [{ t: "sitting", at: w(113) - w(109) }, { t: "in", at: w(114) - w(109) }, { t: "a", at: w(115) - w(109) }], size: 60, w: 700 },
       { words: [{ t: "bank", at: w(116) - w(109) }, { t: "account.", at: w(117) - w(109) }], size: 104, w: 800 }]} />
   </>), credit: cr("rf_dark") }),
-  B(w(118), w(121), { id: "holds", enter: "grow", draw: (f, len) => <Clip k="sh_e" f={f} len={len} grade="cool" push={[1.02, 1.07]} focus={[46, 26]} />, credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
+  B(w(118), w(121), { id: "holds", enter: "grow", draw: (f, len) => <Clip k="hv_a" start={45} f={f} len={len} grade="warmcool" push={[1.02, 1.08]} focus={[42, 35]} />, credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
   B(w(121), w(126), { id: "filing", cap: false, draw: (f, len) => (<>
     <Clip k="n_globe" start={60} f={f} len={len} grade="none" push={[1.2, 1.3]} focus={[50, 50]} />
     <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.4)" }} />

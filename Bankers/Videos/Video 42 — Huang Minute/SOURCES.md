@@ -85,3 +85,9 @@ files are adapted under the same licence.
 | `public/media/voa_burnt.mp4` (0.1–4.7 s; rev 3b only, unused from rev 4) | What happens with damaged U.S. dollars- - VOA Connect.webm | Voice of America | Public domain (US government) | https://commons.wikimedia.org/wiki/File:What_happens_with_damaged_U.S._dollars-_-_VOA_Connect.webm |
 
 Rev 4 also re-uses, from earlier revisions: nyse_floor (Carol M. Highsmith / Library of Congress, PD) and hq_endeavor (Coolcaesar / Commons, CC BY-SA 4.0).
+
+## Rev 5 (2026-12-04, v6)
+- No on-screen credits any more (Timur's note); every file stays listed above, and the CC BY / CC BY-SA authors are named in the post caption (`delivered/…_v6_caption.txt`, "Footage and photos" line).
+- Hook: `q_super` (Charbax, from frame 95) and `rf_dark` (ZMASLO, from frame 85), both 1080p; the BEP press film (`b_press`, 950×716) and the hearing clip `sh_f` left the hook.
+- The R5 ring scene ("The whole company lost around …"): blurred `sh_f` → `sh_e` (Senate hearing, public domain) behind seven tiles: `nv_wall` (NVIDIA Taiwan, CC BY 2.0), `a_aisle`, `a_screen` (NASA Ames, PD), `h100` (Geekerwan, CC BY 3.0), `rf_install` (ZMASLO, CC BY 3.0), `dc_aisle` (PiDatacenters, CC BY-SA 4.0), `v_board` (Charbax, CC BY 3.0). `q_sled` is no longer used.
+- 42 s "He still holds": `hv_a` (눈쟁이, CC BY 3.0) from frame 45 (past the burned-in "젠슨~" at its start) instead of `sh_e`.

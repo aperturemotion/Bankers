@@ -75,6 +75,61 @@ export const PriceDrop = ({ f, len, drawAt = 4, drawLen = 22, y = 930, dark = fa
 };
 
 /**
+ * THE FORTUNE BARS, rev 5 (Timur, 2026-12-04: "for 16 seconds … a bar chart in there in the front, with the same style as the line chart";
+ * "on the second 21 … the same bar chart decreasing to $133 billion"). The PriceDrop chart's look (the marker-blue label, dashed $ grid, the
+ * light-blue ink) as two bars on a $0-based axis: OCT 30 ($177B) and DEC 1 ($133B), the only two figures in FACTCHECK.md. The same chart sits in
+ * the same place in both beats: `stage` 1 grows the OCT 30 bar (DEC 1 waits as a dim slot); `stage` 2 shows OCT 30 settled and lowers the DEC 1
+ * bar from $177B to $133B, the lost part left as a dashed outline. Bars move only while they grow or fall, then everything holds still.
+ */
+export const FortuneBars = ({ f, stage = 1, at = 2, dur = 30, top = 840, base = 1430 }) => {
+  const ax = 190, aw = 740, vmax = 200;
+  const yv = (v) => base - (v / vmax) * (base - top);
+  const bw = 230, cx = [ax + aw * 0.3, ax + aw * 0.72];
+  const k = ramp(f, at, at + dur, OUT);
+  const a0 = ramp(f, 0, 6);
+  const v0 = stage === 1 ? 177 * k : 177;
+  const v1 = stage === 1 ? 0 : 177 - 44 * k;
+  const ink = C.white;
+  const fill = "linear-gradient(180deg, #FFFFFF 0%, #7FB4F2 22%, rgba(127,180,242,0.62) 100%)";
+  const bar = (x, v, op = 1) => (
+    <div style={{ position: "absolute", left: x - bw / 2, top: yv(v), width: bw, height: base - yv(v), background: fill, borderRadius: "10px 10px 0 0", opacity: op,
+      boxShadow: "0 0 44px rgba(127,180,242,0.45), 0 18px 40px rgba(0,10,30,0.35)" }} />
+  );
+  const val = (x, y, text, op) => (
+    <div style={{ position: "absolute", left: x - 200, top: y, width: 400, textAlign: "center", fontFamily: SHOUT, fontWeight: SHOUT_W, fontSize: 64, color: ink, opacity: op,
+      textShadow: "0 4px 20px rgba(0,8,24,0.75)" }}>{text}</div>
+  );
+  const date = (x, text, op) => (
+    <div style={{ position: "absolute", left: x - 160, width: 320, top: base + 22, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 36, letterSpacing: "0.08em", color: ink, opacity: op,
+      textShadow: "0 3px 14px rgba(0,8,24,0.8)" }}>{text}</div>
+  );
+  const land0 = stage === 1 ? ramp(f, at + dur - 6, at + dur) : a0;
+  const land1 = stage === 1 ? 0 : ramp(f, at + dur - 6, at + dur);
+  return (
+    <div style={{ position: "absolute", inset: 0 }}>
+      <div style={{ position: "absolute", left: ax, top: top - 112, fontFamily: VOICE, fontWeight: 800, fontSize: 40, letterSpacing: "0.12em", color: C.marker, opacity: a0, textShadow: "0 3px 14px rgba(0,8,24,0.8)" }}>JENSEN HUANG'S FORTUNE</div>
+      <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
+        {[0, 50, 100, 150, 200].map((v) => (
+          <g key={v} opacity={0.4 * a0}>
+            <line x1={ax} x2={ax + aw} y1={yv(v)} y2={yv(v)} stroke={ink} strokeWidth={v === 0 ? 3 : 1} strokeDasharray={v === 0 ? "" : "6 10"} />
+            <text x={ax - 16} y={yv(v) + 10} fill={ink} textAnchor="end" fontFamily={VOICE} fontWeight={700} fontSize={28}>{v === 0 ? "$0" : `$${v}B`}</text>
+          </g>
+        ))}
+        {stage === 2 && (
+          <rect x={cx[1] - bw / 2} y={yv(177)} width={bw} height={Math.max(0, yv(v1) - yv(177))} rx={10} fill="rgba(127,180,242,0.10)" stroke={C.marker} strokeWidth={4} strokeDasharray="12 10" opacity={ramp(f, at, at + 6)} />
+        )}
+      </svg>
+      {v0 > 0.5 && bar(cx[0], v0, stage === 2 ? 0.6 : 1)}
+      {stage === 2 && bar(cx[1], v1)}
+      {val(cx[0], yv(177) - 82, "$177B", land0)}
+      {stage === 2 && val(cx[1], yv(133) - 82, "$133B", land1)}
+      {date(cx[0], "OCT 30", 0.9 * a0)}
+      {date(cx[1], "DEC 1", stage === 1 ? 0.45 * a0 : 0.9 * a0)}
+    </div>
+  );
+};
+
+/**
  * THE LIST, rev 1 (Timur, 2026-12-04: "make the scene on sec 48 more detailed"): a ladder of the 13 places of the Forbes real-time list
  * (Dec 3, 2026) — places 1–10 inside the TOP 10 bracket, the red cut-off line after 10, 11 and 12 outlined, 13 lit — and Huang's own
  * rank card under it (#13 · JENSEN HUANG · $131.9B · photo). No other names or figures are shown: only what FACTCHECK.md holds.

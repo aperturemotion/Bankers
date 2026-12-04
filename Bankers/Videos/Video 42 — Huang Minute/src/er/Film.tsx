@@ -5,7 +5,7 @@ import React from "react";
 import { aud } from "../bnx/aud";
 import { AbsoluteFill, Audio, Sequence, useCurrentFrame, staticFile, interpolate, delayRender, continueRender } from "remotion";
 import { C, W } from "./theme";
-import { Card, GradeDefs, Caption, Credit, ramp, lin } from "./kit";
+import { Card, GradeDefs, Caption, ramp, lin } from "./kit";
 import { BrandClose, Watermark } from "../bnx/close";
 import { SfxLayer } from "../bnx/SfxLayer";
 import { FONTS_READY } from "../bnx/fonts";
@@ -55,7 +55,7 @@ const BeatView = ({ b, next, f }) => {
       <AbsoluteFill style={{ overflow: "hidden" }}>
         {b.bg && <Card bg={b.bg} f={lf} />}
         {b.draw(lf, len)}
-        {(b.creditFn ? b.creditFn(lf) : b.credit) && <Credit text={b.creditFn ? b.creditFn(lf) : b.credit} dark={b.light} />}
+        {/* V42 rev 5 (Timur, 2026-12-04: "delete … the small caption on the bottom left corner"): no on-screen source credits; they live in SOURCES.md and the post caption. */}
       </AbsoluteFill>
       {dim > 0 && <AbsoluteFill style={{ background: `rgba(0,10,30,${dim})` }} />}
       {frame}

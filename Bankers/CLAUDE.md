@@ -379,6 +379,41 @@ letters"; R5's 44 s "9 boxes of visuals combined in one single scene".**
 - **Hook type without red or boxes:** V42 rev 4 = LOST in white-to-light-blue Figtree Black, letters dropping in one after another; the
   figure in white, locked by four light-blue viewfinder corners that close in on it.
 
+**6. ★★★★ REV 5 (Timur, 2026-12-04, V42 → v6). His notes, each a standing rule for every editorial film:**
+- **★ EVERY RULE TIMUR GIVES GOES INTO THIS FILE, THE SAME SESSION** ("don't forget to add every single rule that I say into Claude Md"): each
+  note is written here as a rule (with his words) before the work is handed back — not only the big ones.
+- **NO ON-SCREEN SOURCE CREDITS** ("delete … the small caption on the bottom left corner … I don't think that's useful here like at all"). This
+  overrides A, C and G above ("credited on screen"): Film.tsx no longer draws `Credit`. Every file stays recorded in SOURCES.md (page URL,
+  author, licence), and the CC BY / CC BY-SA authors go in the POST CAPTION (a "Footage and photos:" line) — the licence still asks for
+  attribution, the caption is where it lives now. Public-domain sources need none.
+- **THE HOOK IS NOT A SHOT OF THE PERSON, AND IT IS HIGH QUALITY** ("Don't use the visual … of [Huang] himself. Use some kind of other
+  entertaining visual, eye-catching, and make sure that the quality of the video is high"). The first scene ("one man lost about a $1,000,000")
+  runs on eye-catching topic footage (V42: the Grace Hopper superchip by the NVIDIA sign → the dark RTX 5090 reveal grows in), never the
+  person's face. `ffprobe` every hook clip: 1080p sources only (V42 dropped the 950×716 BEP press film and the 720p hearing clip). Prefer the
+  highest-bitrate source of the set.
+- **THE DATE TAG IN THE HOOK IS BIG AND STYLED** ("change the November 2026 caption style. Make it also larger so it grabs the attention"):
+  V42 `MonthTag` — Figtree Black 94 px (was 40 px tracked caps), the month in solid white, the year as a 4 px light-blue OUTLINE, wiped in
+  left to right over 8 f on its word, a short light-blue rule drawing under it, then still; it keeps ≥ ~40 px of margin to the frame edges.
+- **A FIGURE THAT CHANGES BETWEEN TWO DATES GETS A BAR CHART IN THE LINE CHART'S STYLE** ("for 16 seconds … a bar chart in there in the front,
+  with the same style as the line chart"; "on the second 21 … the same bar chart decreasing to $133 billion"). V42 `FortuneBars` (extra.tsx):
+  PriceDrop's look (the marker-blue caps label, the dashed $ grid, light-blue ink, white value labels, the date under each bar), $0-based,
+  the real figures only. The FIRST figure's scene grows its bar; the SECOND figure's scene shows the SAME chart in the SAME place and lowers
+  (or raises) its bar from the old value to the new one, the difference left as a dashed outline. The headline number sits above the chart
+  (NumberCard y ≈ 400, the word under it), the chart in the front, footage behind. Bars move only while they grow or fall.
+- **VARY THE PERSON'S FOOTAGE** ("for the 42 sec at he still holds use some kind of other video of Huang"): not every person shot from the
+  same source/setting (V42 had five hearing clips in a row of person beats) — mix the sources (the Computex floor clip `hv_a`, at a different
+  passage, at 42 s). Check a vlog clip's whole passage for burned-in subtitles (hv_a's first frames carry "젠슨~"; start ≥ 40).
+- **★ R5's 22 s RING SCENE (`RingScene`, V42 on "The whole company lost around …")** ("one main … video on the background and blurred, and then
+  there's 7 videos appearing in the front in the circle … analyze how it works, and also implement"). Measured on R5 at 24 fps (22.2–23.6 s,
+  "SHAREHOLDERS / DEMANDED HE STOP", ≈ 1.4 s): a full-frame talking clip, heavily BLURRED and a little darkened, keeps playing behind and swaps
+  to a second blurred clip halfway while the tiles stay; SEVEN small flat 16:9 tiles (~1/3 of the frame wide, no border, no tilt) arrive one
+  at a time every 3–4 f in a loose RING around the centre — top-left, left, top-right, bottom-left, right, top-centre, bottom-centre —
+  overlapping a little, the subject showing through the middle; the small caps caption runs low over it all; it leaves on a cut. Ours: blur
+  26 px + brightness 0.82 on the background (the person, here Huang at the hearing sh_f → sh_e), tiles 440×248 with a soft shadow, each
+  popping in over 4 f (scale 0.86 → 1 + fade) and then still — R5's one-frame WHITE boxes are flashes, never copied. Use it on a
+  collective noun (shareholders, the whole company, everyone); the tiles show that collective. Nine uses at once (2 backgrounds + 7 tiles):
+  budget them in usecount (the beat's `uses`).
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer
