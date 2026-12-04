@@ -45,7 +45,11 @@ export const M = {
  "q_sled": "media/q_sled.mp4",
  "q_board": "media/q_board.mp4",
  "voa_cash": "media/voa_cash.mp4",
- "voa_pile": "media/voa_pile.mp4"
+ "voa_pile": "media/voa_pile.mp4",
+ "dl_count": "media/dl_count.mp4",
+ "dl_bricks": "media/dl_bricks.mp4",
+ "dl_wet": "media/dl_wet.mp4",
+ "dl_stack": "media/dl_stack.mp4"
 };
 export const CREDIT = {
  "p_portrait": "Photo: Anders Eidesvik / Wikimedia Commons, CC BY-SA 4.0",
@@ -91,7 +95,11 @@ export const CREDIT = {
  "q_sled": "Video: Charbax / Wikimedia Commons, CC BY 3.0",
  "q_board": "Video: Charbax / Wikimedia Commons, CC BY 3.0",
  "voa_cash": "Video: Voice of America (public domain)",
- "voa_pile": "Video: Voice of America (public domain)"
+ "voa_pile": "Video: Voice of America (public domain)",
+ "dl_count": "Video: Voice of America (public domain)",
+ "dl_bricks": "Video: Voice of America (public domain)",
+ "dl_wet": "Video: Voice of America (public domain)",
+ "dl_stack": "Video: Voice of America (public domain)"
 };
 
 // Frame counts of the clips (30 fps) — Main.tsx slows a clip a little when a beat would outrun it.
@@ -117,6 +125,10 @@ export const NF = {
  "q_board": 151,
  "voa_cash": 59,
  "voa_pile": 112,
+ "dl_count": 136,
+ "dl_bricks": 139,
+ "dl_wet": 150,
+ "dl_stack": 84,
  "v_chip": 180,
  "v_board": 180
 };

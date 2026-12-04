@@ -55,6 +55,10 @@
 | `public/media/hv_a.mp4` (67.8 s, 88 f used; top 540 px of the 720p transcode, burned-in subtitles cropped out) | 젠슨황이랑 하이파이브하고 왔습니다. (2025-06-07).webm | 눈쟁이 | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:%EC%A0%A0%EC%8A%A8%ED%99%A9%EC%9D%B4%EB%9E%91_%ED%95%98%EC%9D%B4%ED%8C%8C%EC%9D%B4%EB%B8%8C%ED%95%98%EA%B3%A0_%EC%99%94%EC%8A%B5%EB%8B%88%EB%8B%A4._%282025-06-07%29.webm |
 | `public/media/voa_cash.mp4` (41.95–43.95 s) | What happens with damaged U.S. dollars- - VOA Connect.webm | Voice of America | Public domain (US government) | https://commons.wikimedia.org/wiki/File:What_happens_with_damaged_U.S._dollars-_-_VOA_Connect.webm |
 | `public/media/voa_pile.mp4` (15–19 s) | What happens with damaged U.S. dollars- - VOA Connect.webm | Voice of America | Public domain (US government) | https://commons.wikimedia.org/wiki/File:What_happens_with_damaged_U.S._dollars-_-_VOA_Connect.webm |
+| `public/media/dl_count.mp4` (120.0–124.5 s) | What happens with damaged U.S. dollars- - VOA Connect.webm | Voice of America | Public domain (US government) | https://commons.wikimedia.org/wiki/File:What_happens_with_damaged_U.S._dollars-_-_VOA_Connect.webm |
+| `public/media/dl_bricks.mp4` (46.3–50.9 s) | What happens with damaged U.S. dollars- - VOA Connect.webm | Voice of America | Public domain (US government) | https://commons.wikimedia.org/wiki/File:What_happens_with_damaged_U.S._dollars-_-_VOA_Connect.webm |
+| `public/media/dl_wet.mp4` (130.4–135.4 s) | What happens with damaged U.S. dollars- - VOA Connect.webm | Voice of America | Public domain (US government) | https://commons.wikimedia.org/wiki/File:What_happens_with_damaged_U.S._dollars-_-_VOA_Connect.webm |
+| `public/media/dl_stack.mp4` (65.0–67.8 s) | What happens with damaged U.S. dollars- - VOA Connect.webm | Voice of America | Public domain (US government) | https://commons.wikimedia.org/wiki/File:What_happens_with_damaged_U.S._dollars-_-_VOA_Connect.webm |
 
 Changes to licensed media: cropped to 9:16, graded into the Bankers blues (duotone / blue B/W), scaled, overlaid with type. CC BY-SA
 files are adapted under the same licence.
