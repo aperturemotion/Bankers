@@ -97,14 +97,16 @@ const Big = ({ f, at, text, y, size, color = INK, weight = 800, track = -0.055, 
 
 /** A real photo or clip as a rounded card: it comes up from a little below, growing from 0.86 and sharpening (R1's logos and clip cards
  *  arrive with motion blur), then drifts slowly. */
-const Card = ({ f, at, k, x = 540, y = 960, w = 600, h = 380, r = 22, rot = 0, look = "clean", start = 0, len = 150, push = [1.02, 1.08], focus = [50, 50], n = 18, shadow = true, drift = [0, 0], gray = 0 }) => {
+const Card = ({ f, at, k, x = 540, y = 960, w = 600, h = 380, r = 22, rot = 0, look = "clean", start = 0, len = 150, push = [1.02, 1.08], focus = [50, 50], n = 18, shadow = true, drift = [0, 0], gray = 0, feather = false }) => {
   if (f < at) return null;
   const t = f - at;
   const e = eo(t / n);
   const dk = c01(t / Math.max(1, len));
   const blur = (1 - e) * 14;
+  const fm = feather ? { WebkitMaskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, rgba(0,0,0,0) 100%)", maskImage: "radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, rgba(0,0,0,0) 100%)" } : {};
+  if (feather) { shadow = false; r = 0; }
   return (
-    <div style={{ position: "absolute", left: x - w / 2 + drift[0] * dk, top: y - h / 2 + drift[1] * dk, width: w, height: h, borderRadius: r, overflow: "hidden", transform: `translateY(${(1 - e) * 70}px) scale(${0.86 + 0.14 * e}) rotate(${rot}deg)`, filter: [blur > 0.3 ? `blur(${blur.toFixed(2)}px)` : "", gray > 0 ? `grayscale(${gray})` : ""].join(" ").trim() || undefined, boxShadow: shadow ? "0 28px 70px rgba(0,0,0,0.26)" : undefined, background: "#111" }}>
+    <div style={{ ...fm, position: "absolute", left: x - w / 2 + drift[0] * dk, top: y - h / 2 + drift[1] * dk, width: w, height: h, borderRadius: r, overflow: "hidden", transform: `translateY(${(1 - e) * 70}px) scale(${0.86 + 0.14 * e}) rotate(${rot}deg)`, filter: [blur > 0.3 ? `blur(${blur.toFixed(2)}px)` : "", gray > 0 ? `grayscale(${gray})` : ""].join(" ").trim() || undefined, boxShadow: shadow ? "0 28px 70px rgba(0,0,0,0.26)" : undefined, background: feather ? undefined : "#111" }}>
       <Pic k={k} f={t} start={start} len={len} look={look} push={push} focus={focus} />
     </div>
   );
@@ -210,29 +212,26 @@ const S2 = ({ f }) => (
 );
 
 const S3 = ({ f }) => {
-  // "That's Jensen Huang, the man who runs Nvidia," — R1 9.5 s + 5.1 s: the word left, the thing in the middle in its red-dotted box,
-  // the word right. The middle swaps from Huang (a moving clip) to the Nvidia mark on "Nvidia".
+  // "That's Jensen Huang, the man who runs Nvidia," — rev 15b (Timur: "remove the red dots, change up the scenery a little bit so it doesn't
+  // look identical to the other video"): our own layout — the small line above, one big moving card, the name BIG under it (Inter Tight
+  // 800). rev 15b: no box round him (the clip feathers into the ground); on "Nvidia" the clip wipes away upward and the green NVIDIA
+  // wordmark rises in its place, on the ground itself (no tile), while the big word becomes "Nvidia,".
   const swap = w(22) - 3;
-  const e2 = eo((f - swap) / 14);
+  const wp = eo((f - swap) / 14);
   return (
     <AbsoluteFill style={FLAT}>
-      <Dots f={f} at={w(15) + 2} w={440} h={300} />
-      {f < swap + 14 && (
-        <div style={{ position: "absolute", inset: 0, transform: f >= swap ? `scale(${1 - 0.12 * e2})` : undefined, filter: f >= swap ? `blur(${(e2 * 12).toFixed(2)}px)` : undefined }}>
-          <Card f={f} at={w(15)} k="sh_b" w={440} h={300} r={10} len={swap - w(15)} push={[1.15, 1.22]} focus={[50, 30]} shadow={false} />
-        </div>
-      )}
+      <div style={{ position: "absolute", inset: 0, clipPath: f >= swap ? `inset(0 0 ${(wp * 100).toFixed(2)}% 0)` : undefined }}>
+        <Card f={f} at={w(15)} k="sh_b" y={930} w={860} h={560} feather len={w(23) - w(15)} push={[1.12, 1.2]} focus={[50, 30]} />
+      </div>
       {f >= swap && (
-        <div style={{ position: "absolute", left: 540 - 220, top: 960 - 150, width: 440, height: 300, borderRadius: 10, background: "#76B900", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${0.86 + 0.14 * e2})`, filter: e2 < 0.98 ? `blur(${((1 - e2) * 12).toFixed(2)}px)` : undefined }}>
-          <NvMark width={300} color="#000" />
+        <div style={{ position: "absolute", left: 0, width: 1080, top: 930 - 90, height: 180, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ transform: `translateY(${(1 - wp) * 180}px)` }}><NvMark width={560} color="#76B900" /></div>
         </div>
       )}
-      <Sent f={f} align="right" x={262} y={960} words={[["that's", w(15)]]} out={w(18) - 2} />
-      <Sent f={f} align="left" x={818} y={928} weight={700} words={[["Jensen", w(16)]]} out={w(18) - 2} />
-      <Sent f={f} align="left" x={818} y={992} weight={700} words={[["Huang,", w(17)]]} out={w(18) - 2} />
-      <Sent f={f} align="right" x={262} y={928} words={[["the", w(18)], ["man", w(19)]]} />
-      <Sent f={f} align="right" x={262} y={992} words={[["who", w(20)], ["runs", w(21)]]} />
-      <Sent f={f} align="left" x={818} y={960} weight={700} words={[["Nvidia,", w(22)]]} />
+      <Sent f={f} align="left" x={130} y={600} size={58} words={[["that's", w(15)]]} out={w(18) - 2} />
+      <Sent f={f} align="left" x={130} y={1270} size={124} weight={800} track={-0.05} words={[["Jensen", w(16)], ["Huang,", w(17)]]} out={w(18) - 2} />
+      <Sent f={f} align="left" x={130} y={600} size={58} words={[["the", w(18)], ["man", w(19)], ["who", w(20)], ["runs", w(21)]]} />
+      <Sent f={f} align="left" x={130} y={1270} size={124} weight={800} track={-0.05} words={[["Nvidia,", w(22)]]} />
     </AbsoluteFill>
   );
 };
@@ -249,58 +248,95 @@ const S4 = ({ f, from, to }) => (
   </AbsoluteFill>
 );
 
-const Fortune = ({ f }) => {
-  // "On the thirtieth of October, his fortune was about $177 billion. By the first of December, Forbes had him at $133 billion."
-  // One sandwich that STAYS: $177 / Huang / BILLION, then the figure rolls down to $133 while the photo drains to grey.
-  const r0 = w(54), r1 = w(57) + 6;
-  const v = Math.round(177 - 44 * sm((f - r0) / (r1 - r0)));
+const Fortune = ({ f }) => (
+  // "On the thirtieth of October, his fortune was about $177 billion." — the type sandwich; rev 15b (Timur: "don't have him in a box"):
+  // his photo has no frame — its edges feather into the ground.
+  <AbsoluteFill style={VIG}>
+    <Big f={f} at={w(41)} text="$177" y={680} size={330} />
+    <Card f={f} at={w(37)} k="p_portrait" w={760} h={560} feather len={w(45) - w(37)} push={[1.0, 1.06]} focus={[50, 30]} />
+    <Big f={f} at={w(43)} text="BILLION" y={1235} size={232} />
+    <Sent f={f} y={1560} words={[["on", w(31)], ["the", w(32)], ["30th", w(33)], ["of", w(34)], ["October,", w(35)]]} />
+    <Sent f={f} y={1630} words={[["his", w(36)], ["fortune", w(37)], ["was", w(38)], ["about", w(39)]]} />
+  </AbsoluteFill>
+);
+
+const Strike = ({ f, at, x, y, w, th = 14, color = INK, n = 14 }) => {
+  if (f < at) return null;
+  const e = eo((f - at) / n);
+  return <div style={{ position: "absolute", left: x, top: y - th / 2, width: w * e, height: th, background: color, borderRadius: th / 2 }} />;
+};
+const Dec1 = ({ f }) => {
+  // "By the first of December, Forbes had him at $133 billion." — rev 15b (Timur: "the same scene with 2 different numbers. Just make sure to
+  // change it"): its own layout, type only — the old figure in grey is struck through, the new one rises under it in black.
+  const g = 1 - 0.55 * eo((f - w(54)) / 14);
   return (
-    <AbsoluteFill style={VIG}>
-      <Big f={f} at={w(41)} text={`$${v}`} y={690} size={330} />
-      <Card f={f} at={w(37)} k="p_portrait" w={560} h={390} r={14} rot={-2} len={w(58) - w(37)} push={[1.0, 1.06]} focus={[50, 28]} gray={c01((f - r0) / (r1 - r0)) * 0.85} />
-      <Big f={f} at={w(43)} text="BILLION" y={1235} size={232} />
-      <Sent f={f} y={1560} words={[["on", w(31)], ["the", w(32)], ["30th", w(33)], ["of", w(34)], ["October,", w(35)]]} out={w(45) - 2} />
-      <Sent f={f} y={1630} words={[["his", w(36)], ["fortune", w(37)], ["was", w(38)], ["about", w(39)]]} out={w(45) - 2} />
-      <Sent f={f} y={1560} words={[["by", w(45)], ["the", w(46)], ["first", w(47)], ["of", w(48)], ["December,", w(49)]]} />
-      <Sent f={f} y={1630} words={[["Forbes", w(50)], ["had", w(51)], ["him", w(52)], ["at", w(53)]]} />
+    <AbsoluteFill style={FLAT}>
+      <Sent f={f} align="left" x={130} y={470} size={68} weight={700} words={[["by", w(45)], ["the", w(46)], ["first", w(47)], ["of", w(48)], ["December,", w(49)]]} />
+      <Sent f={f} align="left" x={130} y={548} size={68} weight={700} words={[["Forbes", w(50)], ["had", w(51)], ["him", w(52)], ["at", w(53)]]} />
+      <AbsoluteFill style={{ opacity: g }}><Big f={f} at={w(45) + 4} text="$177B" y={860} size={210} color="#9a9a9a" x={540} /></AbsoluteFill>
+      <Strike f={f} at={w(54)} x={250} y={868} w={580} th={16} color="#0e0e0e" />
+      <Big f={f} at={w(55)} text="$133" y={1150} size={330} />
+      <Big f={f} at={w(57)} text="billion" y={1370} size={150} weight={700} />
     </AbsoluteFill>
   );
 };
 
-const Bar = ({ f, at, x, base, w = 150, h, color, label, value }) => {
-  const e = eo((f - at) / 20);
+// ── rev 15b: transparent charts (Timur: "don't use that generic AI looking vector art of graphs … these colors are awful. Just use a
+//    neutral black or white or like a transparent type graph"): no panel, no colour — black ink on the ground, a hairline grid, dashed and
+//    hatched outlines for what was lost, Inter Tight labels.
+const HATCH = "repeating-linear-gradient(135deg, rgba(14,14,14,0.55) 0 2px, rgba(0,0,0,0) 2px 12px)";
+const Grid = ({ f, at, x0, x1, base, k, steps, fmt }) => {
+  const e = eo((f - at) / 18);
   if (f < at) return null;
   return (
     <>
-      <div style={{ position: "absolute", left: x - w / 2, top: base - h * e, width: w, height: h * e, borderRadius: "10px 10px 0 0", background: color }} />
-      <div style={{ position: "absolute", left: x - 120, width: 240, top: base + 16, textAlign: "center", ...small(30) }}>{label}</div>
-      <div style={{ position: "absolute", left: x - 120, width: 240, top: base - h * e - 54, textAlign: "center", ...small(36, INK, 700) }}>{value}</div>
+      {steps.map((v, i) => (
+        <React.Fragment key={i}>
+          <div style={{ position: "absolute", left: x0, top: base - v * k, width: (x1 - x0) * e, borderTop: "2px dashed rgba(14,14,14,0.18)" }} />
+          <div style={{ position: "absolute", left: x0, top: base - v * k - 36, ...small(26, "rgba(14,14,14,0.45)") }}>{fmt(v)}</div>
+        </React.Fragment>
+      ))}
+      <div style={{ position: "absolute", left: x0, top: base - 1.5, width: (x1 - x0) * e, height: 3, background: INK }} />
+    </>
+  );
+};
+const Bar = ({ f, at, x, base, w = 210, h, label, value }) => {
+  if (f < at) return null;
+  const e = eo((f - at) / 20);
+  return (
+    <>
+      <div style={{ position: "absolute", left: x - w / 2, top: base - h * e, width: w, height: h * e, background: INK }} />
+      <div style={{ position: "absolute", left: x - 140, width: 280, top: base + 18, textAlign: "center", ...small(32, "rgba(14,14,14,0.55)") }}>{label}</div>
+      <div style={{ position: "absolute", left: x - 140, width: 280, top: base - h * e - 60, textAlign: "center", ...small(42, INK, 800) }}>{value}</div>
     </>
   );
 };
 const S6 = ({ f }) => {
-  // "That's forty-four billion gone in one month. About one and a half billion a day." — R1 39.6 s: stacked words, a soft chart
-  const PX = 2.0, base = 1180;
+  // "That's forty-four billion gone in one month. About one and a half billion a day."
+  const K = 3.3, base = 1340, x0 = 130, x1 = 950;
   const g = eo((f - w(61)) / 16);
+  const top = base - 177 * K, gap = 44 * K;
+  const sl = (i) => eo((f - (w(66) + i * 1.2)) / 6); // the lost block splits into 30 days on "one and a half billion"
+  const lb = eo((f - w(70)) / 12);
   return (
     <AbsoluteFill style={FLAT}>
-      <Sent f={f} align="left" x={160} y={420} size={70} weight={700} words={[["that's", w(58)], ["$44", w(59)], ["billion", w(60)]]} out={w(65) - 2} />
-      <Sent f={f} align="left" x={160} y={500} size={70} weight={700} words={[["gone", w(61)], ["in", w(62)], ["one", w(63)], ["month.", w(64)]]} out={w(65) - 2} />
-      <Sent f={f} align="left" x={160} y={420} size={70} weight={700} words={[["about", w(65)], ["$1.5", w(66)], ["billion", w(70)]]} />
-      <Sent f={f} align="left" x={160} y={500} size={70} weight={700} words={[["a", w(71)], ["day.", w(72)]]} />
-      <Panel f={f} at={w(58) + 2} y={1010} w={760} h={600}>
-        <div style={{ position: "absolute", right: 36, top: 30, ...small(28) }}>Jensen Huang's fortune</div>
-      </Panel>
-      <Bar f={f} at={w(58) + 10} x={400} base={base} h={177 * PX} color="#5a4fe0" label="Oct 30" value="$177B" />
-      <Bar f={f} at={w(58) + 18} x={680} base={base} h={133 * PX} color="#17b3a3" label="Dec 1" value="$133B" />
+      <Sent f={f} align="left" x={130} y={420} size={70} weight={700} words={[["that's", w(58)], ["$44", w(59)], ["billion", w(60)]]} out={w(65) - 2} />
+      <Sent f={f} align="left" x={130} y={500} size={70} weight={700} words={[["gone", w(61)], ["in", w(62)], ["one", w(63)], ["month.", w(64)]]} out={w(65) - 2} />
+      <Sent f={f} align="left" x={130} y={420} size={70} weight={700} words={[["about", w(65)], ["$1.5", w(66)], ["billion", w(70)]]} />
+      <Sent f={f} align="left" x={130} y={500} size={70} weight={700} words={[["a", w(71)], ["day.", w(72)]]} />
+      <Grid f={f} at={w(58) + 2} x0={x0} x1={x1} base={base} k={K} steps={[50, 100, 150]} fmt={(v) => `$${v}B`} />
+      <Bar f={f} at={w(58) + 10} x={400} base={base} h={177 * K} label="Oct 30" value="$177B" />
+      <Bar f={f} at={w(58) + 18} x={720} base={base} h={133 * K} label="Dec 1" value={f >= w(61) ? "" : "$133B"} />
       {f >= w(61) && (
         <>
-          <div style={{ position: "absolute", left: 680 - 75, top: base - 177 * PX, width: 150, height: 44 * PX * g, border: "3px dashed #f07a2a", borderBottom: "none", boxSizing: "border-box", borderRadius: "10px 10px 0 0" }} />
-          <div style={{ position: "absolute", left: 680 + 92, top: base - 177 * PX + 22, transform: `translateX(${(1 - g) * -20}px)`, clipPath: `inset(0 ${(1 - g) * 100}% 0 0)`, ...small(40, "#f07a2a", 800) }}>−$44B</div>
+          <div style={{ position: "absolute", left: 720 - 105, top: top + gap * (1 - g), width: 210, height: gap * g, border: "3px dashed #0e0e0e", borderBottom: "none", boxSizing: "border-box", background: HATCH }} />
+          {Array.from({ length: 29 }, (_, i) => (sl(i) > 0 ? <div key={i} style={{ position: "absolute", left: 720 - 105, top: top + (gap * (i + 1)) / 30, width: 210 * sl(i), height: 1.5, background: "rgba(14,14,14,0.75)" }} /> : null))}
+          <div style={{ position: "absolute", left: 720 - 140, width: 280, top: top + gap - 2, textAlign: "center", transform: `translateY(${(1 - g) * 14}px)`, ...small(34, INK, 800), background: "#f4f4f4" }}>$133B</div>
+          <div style={{ position: "absolute", left: 720 - 140, width: 280, top: top - 60, textAlign: "center", clipPath: `inset(0 ${(1 - g) * 100}% 0 0)`, ...small(42, INK, 800) }}>−$44B</div>
         </>
       )}
       {f >= w(70) && (
-        <div style={{ position: "absolute", left: 540 - 200, width: 400, top: 1352, height: 66, borderRadius: 33, background: "#fff", boxShadow: "0 10px 30px rgba(20,24,60,0.10)", display: "flex", alignItems: "center", justifyContent: "center", transform: `translateY(${(1 - eo((f - w(70)) / 14)) * 30}px) scale(${0.9 + 0.1 * eo((f - w(70)) / 14)})`, ...small(32, INK, 700) }}>about $1.5B a day</div>
+        <div style={{ position: "absolute", left: 0, width: 1080, top: base + 80, textAlign: "center", transform: `translateY(${(1 - lb) * 30}px)`, clipPath: `inset(0 0 ${(1 - lb) * 100}% 0)`, ...small(38, INK, 700) }}>$44B ÷ 30 days ≈ $1.5B a day</div>
       )}
     </AbsoluteFill>
   );
@@ -324,28 +360,33 @@ const S7 = ({ f, from, to }) => (
 );
 
 const S8 = ({ f }) => {
-  // "Nvidia's shares fell about twenty-five percent in November, their worst month since twenty twenty-two."
-  const a = w(80), b = w(83) + 6;
-  const k = sm((f - a) / (b - a));
-  const TW = 620, x0 = 540 - TW / 2, ty = 940;
+  // "Nvidia's shares fell about twenty-five percent in November, their worst month since twenty twenty-two." — a transparent line chart of
+  // the two real closes (FACTCHECK: $204.64 on Oct 30, $152.55 on Nov 30), drawn on "fell"; the −25% in black type under it.
+  const K = 2.9, base = 1340, x0 = 130, x1 = 950;
+  const ax = 300, bx = 800, ay = base - 204.64 * K, by = base - 152.55 * K;
+  const d = sm((f - w(80)) / 22);
+  const show = f >= w(78) + 12;
+  const L = Math.hypot(bx - ax, by - ay);
   return (
     <AbsoluteFill style={FLAT}>
-      <Sent f={f} align="left" x={160} y={420} size={70} weight={700} words={[["Nvidia's", w(78)], ["shares", w(79)], ["fell", w(80)]]} out={w(86) - 2} />
-      <Sent f={f} align="left" x={160} y={500} size={70} weight={700} words={[["about", w(81)], ["25%", w(82)], ["in", w(84)], ["November,", w(85)]]} out={w(86) - 2} />
-      <Sent f={f} align="left" x={160} y={420} size={70} weight={700} words={[["their", w(86)], ["worst", w(87)], ["month", w(88)]]} />
-      <Sent f={f} align="left" x={160} y={500} size={70} weight={700} words={[["since", w(89)], ["2022.", w(90)]]} />
-      <Panel f={f} at={w(78) + 2} y={1010} w={760} h={560}>
-        <div style={{ position: "absolute", left: 36, top: 34 }}><NvMark width={170} color="#1a1a1a" /></div>
-        <div style={{ position: "absolute", right: 36, top: 30, ...small(28) }}>share price, November</div>
-      </Panel>
-      {f >= w(78) + 10 && (
+      <Sent f={f} align="left" x={130} y={420} size={70} weight={700} words={[["Nvidia's", w(78)], ["shares", w(79)], ["fell", w(80)]]} out={w(86) - 2} />
+      <Sent f={f} align="left" x={130} y={500} size={70} weight={700} words={[["about", w(81)], ["25%", w(82)], ["in", w(84)], ["November,", w(85)]]} out={w(86) - 2} />
+      <Sent f={f} align="left" x={130} y={420} size={70} weight={700} words={[["their", w(86)], ["worst", w(87)], ["month", w(88)]]} />
+      <Sent f={f} align="left" x={130} y={500} size={70} weight={700} words={[["since", w(89)], ["2022.", w(90)]]} />
+      <Grid f={f} at={w(78) + 2} x0={x0} x1={x1} base={base} k={K} steps={[50, 100, 150, 200]} fmt={(v) => `$${v}`} />
+      {show && (
         <>
-          <div style={{ position: "absolute", left: x0, top: ty, width: TW, height: 64, borderRadius: 14, background: "#dfe2ec" }} />
-          <div style={{ position: "absolute", left: x0, top: ty, width: TW * (1 - 0.25 * k) * eo((f - w(78) - 10) / 18), height: 64, borderRadius: 14, background: "#17b3a3" }} />
-          {k > 0 && <div style={{ position: "absolute", left: x0 + TW * (1 - 0.25 * k), top: ty, width: TW * 0.25 * k, height: 64, borderRadius: 14, border: "3px dashed #f07a2a", boxSizing: "border-box" }} />}
+          <div style={{ position: "absolute", left: ax - 12, top: ay - 12, width: 24, height: 24, borderRadius: 12, background: INK, transform: `scale(${eo((f - w(78) - 12) / 10)})` }} />
+          <div style={{ position: "absolute", left: ax - 150, width: 300, top: ay - 70, textAlign: "center", ...small(38, INK, 800) }}>$204.64</div>
+          <div style={{ position: "absolute", left: ax - 150, width: 300, top: base + 18, textAlign: "center", ...small(32, "rgba(14,14,14,0.55)") }}>Oct 30</div>
+          <div style={{ position: "absolute", left: bx - 150, width: 300, top: base + 18, textAlign: "center", ...small(32, "rgba(14,14,14,0.55)") }}>Nov 30</div>
+          <div style={{ position: "absolute", left: ax, top: ay - 1, width: (bx - ax + 60) * eo((f - w(80)) / 18), borderTop: "2px dashed rgba(14,14,14,0.5)" }} />
+          <div style={{ position: "absolute", left: ax, top: ay - 3, width: L * d, height: 6, background: INK, borderRadius: 3, transformOrigin: "0 50%", transform: `rotate(${Math.atan2(by - ay, bx - ax)}rad)` }} />
+          {d >= 1 && <div style={{ position: "absolute", left: bx - 12, top: by - 12, width: 24, height: 24, borderRadius: 12, background: INK }} />}
+          {d >= 1 && <div style={{ position: "absolute", left: bx - 150, width: 300, top: by + 24, textAlign: "center", ...small(38, INK, 800) }}>$152.55</div>}
         </>
       )}
-      <Big f={f} at={w(82)} text="−25%" y={1150} size={150} color="#f07a2a" weight={800} />
+      <Big f={f} at={w(82)} text="−25%" y={1150} size={170} />
     </AbsoluteFill>
   );
 };
@@ -362,14 +403,13 @@ const S9 = ({ f, to }) => (
 );
 
 const S10 = ({ f, to }) => (
-  // "And here's the thing. That money was never sitting in a bank account." — black; then the word above, the vault in its dotted box,
-  // the words below
+  // "And here's the thing. That money was never sitting in a bank account." — rev 15b (Timur: "remove the red dots, make it look a little bit
+  // different"): black; the typed line; then the vault as one big card, the words left-aligned above and below it.
   <AbsoluteFill style={DARK}>
     <Sent f={f} cursor color="#fff" size={66} y={960} words={[["and", w(105)], ["here's", w(106)], ["the", w(107)], ["thing.", w(108)]]} out={w(109) - 1} />
-    <Sent f={f} color="#fff" size={58} y={650} words={[["that", w(109)], ["money", w(110)], ["was", w(111)], ["never", w(112)]]} />
-    <Dots f={f} at={w(110)} w={460} h={340} />
-    <Card f={f} at={w(110)} k="art_money_vault" w={460} h={340} r={10} len={to - w(110)} push={[1.0, 1.08]} shadow={false} />
-    <Sent f={f} color="#fff" size={58} y={1270} words={[["sitting", w(113)], ["in", w(114)], ["a", w(115)], ["bank", w(116)], ["account.", w(117)]]} />
+    <Sent f={f} align="left" x={130} color="#fff" size={64} weight={700} y={560} words={[["that", w(109)], ["money", w(110)], ["was", w(111)], ["never", w(112)]]} />
+    <Card f={f} at={w(110)} k="art_money_vault" y={960} w={820} h={600} r={18} len={to - w(110)} push={[1.0, 1.1]} />
+    <Sent f={f} align="left" x={130} color="#fff" size={64} weight={700} y={1360} words={[["sitting", w(113)], ["in", w(114)], ["a", w(115)], ["bank", w(116)], ["account.", w(117)]]} />
   </AbsoluteFill>
 );
 
@@ -396,37 +436,50 @@ const S12 = ({ f, from, to }) => (
 );
 
 const S13 = ({ f }) => {
-  // "He fell out of Forbes' top ten richest people in the world." — R1 45.8 s spaced words; in the panel "top 10" and his round photo beside it;
-  // on "ten" the photo drops out of the panel and comes to rest below it (no invented names, ranks or placeholder rows)
-  const d = eo((f - w(140)) / 26); // the photo drops out on "ten", once "top 10" and his photo have been seen together
-  const pe = eo((f - (w(134) + 8)) / 16);
-  const PY = 1000 + 450 * d, PX = 800 - 40 * d;
+  // "He fell out of Forbes' top ten richest people in the world." — rev 15b (Timur: "the spacing of the text is a little bit too far … remove
+  // the … AI looking box … Forbes, the world's richest, remove that … remove … his little head"): the sentence at normal spacing, a huge
+  // "top 10" in black, struck through on "out".
   return (
     <AbsoluteFill style={FLAT}>
-      <Sent f={f} y={410} size={56} gap={0.55} words={[["he", w(134)], ["fell", w(135)], ["out", w(136)], ["of", w(137)]]} />
-      <Sent f={f} y={485} size={56} words={[["Forbes'", w(138)], ["top", w(139)], ["ten", w(140)]]} />
-      <Sent f={f} y={560} size={56} words={[["richest", w(141)], ["people", w(142)], ["in", w(143)], ["the", w(144)], ["world.", w(145)]]} />
-      <Panel f={f} at={w(134) + 2} y={1000} w={760} h={480}>
-        <div style={{ position: "absolute", left: 36, top: 30, ...small(28) }}>Forbes, the world's richest</div>
-      </Panel>
-      <Big f={f} at={w(134) + 4} text="top 10" x={410} y={1010} size={170} />
-      {f >= w(134) + 8 && (
-        <div style={{ position: "absolute", left: PX - 110, top: PY - 110, width: 220, height: 220, borderRadius: 110, overflow: "hidden", border: "6px solid #fff", boxSizing: "border-box", boxShadow: "0 20px 50px rgba(0,0,0,0.25)", transform: `translateY(${(1 - pe) * 50}px) scale(${0.85 + 0.15 * pe}) rotate(${8 * d}deg)`, filter: pe < 0.98 ? `blur(${((1 - pe) * 10).toFixed(2)}px)` : undefined, background: "#222" }}>
-          <Pic k="p_portrait" f={f - w(134)} len={100} look="clean" push={[1.45, 1.5]} focus={[50, 26]} />
-        </div>
-      )}
+      <Sent f={f} y={470} size={60} weight={700} words={[["he", w(134)], ["fell", w(135)], ["out", w(136)], ["of", w(137)]]} />
+      <Sent f={f} y={548} size={60} weight={700} words={[["Forbes'", w(138)], ["top", w(139)], ["ten", w(140)]]} />
+      <Sent f={f} y={626} size={60} weight={700} words={[["richest", w(141)], ["people", w(142)], ["in", w(143)], ["the", w(144)], ["world.", w(145)]]} />
+      <AbsoluteFill style={{ opacity: 1 - 0.6 * eo((f - w(136)) / 14) }}><Big f={f} at={w(134) + 4} text="top 10" y={1040} size={300} /></AbsoluteFill>
+      <Strike f={f} at={w(136)} x={150} y={1052} w={780} th={22} />
     </AbsoluteFill>
   );
 };
 
-const S14 = ({ f }) => (
-  // "And he's still worth about one hundred thirty-three billion dollars." — back to the opening sandwich
-  <AbsoluteFill style={VIG}>
-    <Big f={f} at={w(151)} text="$133" y={690} size={330} />
-    <Bills f={f} at={w(149)} y={960} len={100} />
-    <Big f={f} at={w(154)} text="BILLION" y={1215} size={232} />
-    <Sent f={f} y={1560} words={[["and", w(146)], ["he's", w(147)], ["still", w(148)], ["worth", w(149)]]} />
-    <Sent f={f} y={1630} words={[["about", w(150)], ["$133", w(151)], ["billion", w(154)], ["dollars.", w(155)]]} />
+const ClipType = ({ f, at, k, text, y, size, id, start = 0, len = 100, look = "brightness(1.15) contrast(1.1)", n = 16 }) => {
+  // a word filled with moving footage (an SVG clipPath of the type over the clip), rising out of its mask like the other big type
+  if (f < at) return null;
+  const e = eo((f - at) / n);
+  const h = size * 1.12;
+  return (
+    <div style={{ position: "absolute", left: 0, top: y - h / 2, width: 1080, height: h, overflow: "hidden" }}>
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - e) * 106}%)` }}>
+        <svg width={1080} height={h} style={{ position: "absolute" }}>
+          <defs>
+            <clipPath id={id}>
+              <text x={540} y={h * 0.5 + size * 0.36} textAnchor="middle" fontFamily={FAM} fontWeight={800} fontSize={size} letterSpacing="-0.055em">{text}</text>
+            </clipPath>
+          </defs>
+        </svg>
+        <div style={{ position: "absolute", inset: 0, clipPath: `url(#${id})` }}>
+          <Pic k={k} f={f - at} start={start} len={len} look={look} push={[1.05, 1.12]} />
+        </div>
+      </div>
+    </div>
+  );
+};
+const S14 = ({ f, to }) => (
+  // "And he's still worth about one hundred thirty-three billion dollars." — rev 15b (Timur: "don't re-copy that same style … Don't copy the
+  // same one that you used before"): not the hook's sandwich — "$133" filled with the moving RTX card footage, "billion" under it.
+  <AbsoluteFill style={FLAT}>
+    <Sent f={f} y={600} size={64} weight={700} words={[["and", w(146)], ["he's", w(147)], ["still", w(148)], ["worth", w(149)], ["about", w(150)]]} />
+    <ClipType f={f} at={w(151)} k="rtx_hero" text="$133" y={960} size={400} id="ct133" len={to - w(151)} />
+    <Big f={f} at={w(154)} text="billion" y={1225} size={180} weight={800} />
+    <Sent f={f} y={1380} size={64} weight={700} words={[["dollars.", w(155)]]} />
   </AbsoluteFill>
 );
 
@@ -448,6 +501,7 @@ const SCENES = [
   { from: w(15) - 2, C: S3, light: 1 },
   { from: w(23) - 2, C: S4, light: 1 },
   { from: w(31) - 2, C: Fortune, light: 1 },
+  { from: w(45) - 2, C: Dec1, light: 1 },
   { from: w(58) - 2, C: S6, light: 1 },
   { from: w(73) - 2, C: S7, light: 0 },
   { from: w(78) - 2, C: S8, light: 1 },
