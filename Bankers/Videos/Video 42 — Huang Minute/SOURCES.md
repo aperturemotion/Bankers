@@ -132,3 +132,15 @@ Dicklyon, the fireproof-banknote authors; VOA, BEP/NARA, LOC and the Senate hear
 - 0:30 "twenty-five percent": `nyse_bw` now a steady blue print (`thrblue`) with one camera flash; the negative strobe and the flip to black are gone.
 - 0:36 "$1.26 trillion": `hq_sign` (Nvdia Endeavor Grand Signage wall, Daniel J. Prostak, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nvdia_Endeavor_Grand_Signage_wall_Prostak.jpg) in place of `q_sled` (Charbax; it read as a repeat of the other QCT booth shots).
 - 0:49 "in the world": `art_world_bluemarble` (Apollo 17 Blue Marble AS17-148-22727, NASA, public domain, https://images.nasa.gov/details/as17-148-22727), the whole globe on black, in place of `art_space_pillars` (no longer used, so its ESA/Webb credit left the caption).
+
+### Rev 12 (2026-12-05, Studio v25) — the reference-gap pass (editorial I.14)
+Every file is already listed above; rev 12 only changes where they appear (each still ≤ 2 uses, ≥ 90 f apart, guarded in Main11):
+- **Newly on screen:** `bill` (`public/media/bill100.png`, the $100 note, PD) as the hook's cut-out between "$1" and "MILLION"; `art_fall_ticker`
+  (Edison stock ticker, NMAH, photo Jaclyn Nash, public domain) on the WORST card; `art_eye_aperture2` (lens aperture, D-Kuru, CC BY-SA 4.0) under
+  "and here's the thing."; `dc_aisle` (PiDatacenters, CC BY-SA 4.0) under $1.5 BILLION; `p_ces` (Joseph Zadeh, CC BY-SA 4.0) under $1.26T; the
+  Huang photos `p_chairA`, `p_portrait`, `p_talkB`, `p_gesture`, `p_seated`, `p_computexA/B` (Anders Eidesvik, CC BY / CC BY-SA 4.0) as B/W cuts under the
+  name, under "he still holds" and as prints on TOP 10; floating prints `h100`, `nyse_floor`, `hq_aerial`, `sh_a` on "anywhere"; `q_sled`, `rtx_hero`,
+  `rf_cable`, `rf_bench`, `q_sign` as the 2–3 cuts under held figures.
+- **No longer used:** `fp_burn`, `fp_whole` (the fireproof €5 note — Bankers is US dollars; its authors left CAPTION.txt), `dl_count`, `voa_cash`, `voa_pile`,
+  `b_sheets`, `b_feed`, `dl_stack` (money wallpaper), `rtx_geforce` (its lettering sat behind the type).
+- CAPTION.txt's "Footage, photos and art" line now adds PiDatacenters, Joseph Zadeh, 눈쟁이 and Smithsonian NMAH (Jaclyn Nash).

@@ -186,7 +186,7 @@ const ShotView = ({ s, f }) => {
 };
 
 // ── TYPE (Inter Tight + Anton, as the references) ─────────────────────────────────────────────────
-const shadowDark = "0 2px 14px rgba(0,0,0,0.55), 0 0 2px rgba(0,0,0,0.6)";
+const shadowDark = "0 0 2px rgba(0,0,0,0.9), 0 2px 16px rgba(0,0,0,0.75), 0 0 42px rgba(0,8,24,0.55)"; // rev 12: readable on any picture (white clock faces, pale eyes)
 const glowW = "0 0 3px rgba(0,8,24,0.55), 0 2px 18px rgba(0,8,24,0.6), 0 0 26px rgba(255,255,255,0.35)"; // R1 glow + a dark halo so a white word reads on a white picture
 /** R3/R5 caption: small bold UPPERCASE grotesk, centred; changes every 1–3 words (one Cap per chunk). */
 export const Cap = ({ text, y = 1270, size = 50, color = K.white, shadow = true, track = -0.012 }) => (
@@ -258,11 +258,37 @@ export const ClipWord = ({ text, lf, k, start = 0, len, y = 960, size = 520, loo
   </AbsoluteFill>
 );
 /** R1 "OpenAI is [clip] now": a real clip framed in the middle of a flat card (no border, no box around type). */
-export const Inset = ({ k, start = 0, lf, len, x = 540, y = 960, w = 640, h = 400, look = "clean", push = [1.02, 1.08], focus }) => (
-  <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, overflow: "hidden" }}>
-    <Pic k={k} start={start} f={lf} len={len} look={look} push={push} focus={focus} />
+export const Inset = ({ k, start = 0, lf, len, x = 540, y = 960, w = 640, h = 400, look = "clean", push = [1.02, 1.08], focus, fit, shadow = false, blend }) => (
+  <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, overflow: "hidden", boxShadow: shadow ? "0 20px 50px rgba(0,10,30,0.35)" : undefined, mixBlendMode: blend }}>
+    <Pic k={k} start={start} f={lf} len={len} look={look} push={push} focus={focus} fit={fit ?? "cover"} />
   </div>
 );
+
+/** R1 "$600 / [bill] / BILLION": a real cut-out photo sandwiched between two type layers. The photo slides in (4 f, motion blur)
+ *  and then holds still; it sits OVER the back word and UNDER the front word. k = a media key of a cut-out (PNG/WebP with alpha). */
+export const CutOut = ({ k, lf, at = 0, x = 540, y = 960, w = 900, rot = -4, from = 1, shadow = true }) => {
+  if (lf < at) return null;
+  const t = lf - at;
+  const dx = [from * 520, from * 160, from * 40, 0][Math.min(3, t)];
+  const blur = ["url(#r-hb1)", "url(#r-hb2)", "url(#r-hb3)", undefined][Math.min(3, t)];
+  return (
+    <div style={{ position: "absolute", left: x - w / 2, top: y, transform: `translate(${dx}px, -50%) rotate(${rot}deg)`, width: w, filter: blur }}>
+      <Img src={src(M[k])} style={{ width: "100%", display: "block", filter: shadow ? "drop-shadow(0 18px 40px rgba(0,0,0,0.55))" : undefined }} />
+    </div>
+  );
+};
+/** R2/R5: a real photo or clip landing as a small floating print (slight tilt, soft shadow, thin white edge) on its word: 4-f pop
+ *  (scale 0.82 → 1 + fade), then still while the footage behind it moves. */
+export const Float = ({ k, lf, at = 0, x, y, w = 400, h = 280, rot = 0, start = 0, len = 60, look = "clean", edge = 6 }) => {
+  if (lf < at) return null;
+  const t = lf - at;
+  const k4 = Math.min(1, t / 4);
+  return (
+    <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, transform: `rotate(${rot}deg) scale(${0.82 + 0.18 * k4})`, opacity: k4, boxShadow: "0 16px 40px rgba(0,0,0,0.5)", border: `${edge}px solid #FFFFFF`, boxSizing: "border-box", overflow: "hidden", background: "#000" }}>
+      <Pic k={k} start={start} f={t} len={len} look={look} push={[1.02, 1.08]} />
+    </div>
+  );
+};
 
 // ── FX (word-synced reference effects) ─────────────────────────────────────────────────────────────
 //  inv     negative frames for d f (R1 19.0 s, R5 f36)
@@ -289,12 +315,14 @@ const Noise = ({ f, op = 1 }) => (
   </AbsoluteFill>
 );
 export const fxState = (fx, f) => {
-  let inv = false, bright = 1, over = [], shake = null;
+  let inv = false, pinv = false, bright = 1, over = [], shake = null;
   for (const e of fx) {
     const lf = f - e.at;
     if (lf < 0 || lf >= (e.d ?? 1)) continue;
     if (e.kind === "inv") inv = !inv;
     if (e.kind === "strobe" && lf % 2 === (e.odd ? 1 : 0)) inv = !inv;
+    if (e.kind === "pinv") pinv = !pinv; // rev 12: the picture goes negative, the type keeps its colour (no teal FELL / cream DID.)
+    if (e.kind === "pstrobe" && lf % 2 === (e.odd ? 1 : 0)) pinv = !pinv;
     if (e.kind === "flash") {
       bright = Math.max(bright, [2.2, 1.6, 1.25][lf] ?? 1);
       over.push(<AbsoluteFill key={`fl${e.at}`} style={{ background: "#FFFFFF", opacity: [0.92, 0.42, 0.15][lf] ?? 0 }} />);
@@ -309,7 +337,7 @@ export const fxState = (fx, f) => {
       );
     if (e.kind === "shake") shake = [[18, -12], [-10, 8], [4, -3]][lf] ?? null;
   }
-  return { inv, bright, over, shake };
+  return { inv, pinv, bright, over, shake };
 };
 
 // ── THE RUNNER ─────────────────────────────────────────────────────────────────────────────────────
@@ -331,14 +359,14 @@ export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 
   if (solo === "audio") return <>{audio}</>;
   const shot = shots.find((s) => f >= s.from && f < s.to);
   const st = fxState(fx, f);
-  const lightNow = shot && shot.card && isLightCard(shot.card) && !st.inv;
+  const lightNow = shot && shot.card && isLightCard(shot.card) && !st.inv && !st.pinv;
   const closeK = f >= closeAt ? Math.min(1, (f - closeAt + 1) / 10) : 0;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <GradeDefs />
       <Defs11 />
       <AbsoluteFill style={{ filter: [st.inv ? "invert(1)" : "", st.bright !== 1 ? `brightness(${st.bright})` : ""].join(" ").trim() || undefined, transform: st.shake ? `translate(${st.shake[0]}px, ${st.shake[1]}px) scale(1.03)` : undefined }}>
-        {shot && <ShotView s={shot} f={f} />}
+        {shot && (st.pinv ? <AbsoluteFill style={{ filter: "invert(1)" }}><ShotView s={shot} f={f} /></AbsoluteFill> : <ShotView s={shot} f={f} />)}
         {shot && !shot.card && <Grain amt={0.07} />}
         {texts.filter((t) => f >= t.from && f < t.to).map((t, i) => (
           <AbsoluteFill key={`${t.from}-${i}`}>{t.draw(f - t.from)}</AbsoluteFill>
