@@ -74,7 +74,7 @@ const Photo = ({ k, f, len, ...p }) => <Footage s={M[k]} f={f} len={len} grade="
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const HookBg = ({ f, at }) => {
   const g = smooth((f - at) / 18);
-  const fw = 0.46 + 0.54 * g;
+  const fw = Math.min(1, 0.46 + 0.56 * g); // rev 8: full frame from g ≈ 0.96 on (no sliver of the opener round the edges)
   const Wd = W * fw, Hd = H * fw;
   const dA = w(9), kA = clamp01((f - dA) / 12);
   return (
@@ -87,9 +87,11 @@ const HookBg = ({ f, at }) => {
           <Clip k="n_plume" start={8} f={f} len={at + 12} grade="cool" push={[1.0, 1.06]} focus={[43, 42]} />
         </AbsoluteFill>
         {f >= at && <>
+          {/* rev 8 (Timur: "there is a small space in the bottom of the video which is lighter, please fix this glitch"): the border is drawn INSIDE the
+              card (border-box) and stops once it is under half a pixel — a content-box sub-pixel border left a 1-px white line on the bottom and right edges, f38–45 */}
           {/* rev 5b: the wash and the card fade in LINEARLY over 10 f (the dark RTX card snapped on at full opacity: a −32-level one-frame jump at 27→28) */}
           <div style={{ position: "absolute", inset: 0, background: `rgba(0,10,28,${0.35 * (1 - g) * clamp01((f - at) / 10)})` }} />
-          <div style={{ position: "absolute", left: (W - Wd) / 2, top: (H - Hd) / 2, width: Wd, height: Hd, overflow: "hidden", opacity: clamp01((f - at) / 10), border: g < 1 ? `${6 * (1 - g)}px solid ${C.white}` : "none", boxShadow: g < 1 ? "0 30px 80px rgba(0,8,24,0.6)" : "none" }}>
+          <div style={{ position: "absolute", left: (W - Wd) / 2, top: (H - Hd) / 2, width: Wd, height: Hd, overflow: "hidden", opacity: clamp01((f - at) / 10), boxSizing: "border-box", border: fw < 1 && 6 * (1 - g) >= 0.5 ? `${Math.round(6 * (1 - g))}px solid ${C.white}` : "none", boxShadow: fw < 1 ? "0 30px 80px rgba(0,8,24,0.6)" : "none" }}>
             <Media s={M.b_press} video startFrom={0} playbackRate={1} f={f - at} len={100} grade="duo" push={[1.08, 1.16]} focus={[42, 62]} /> {/* rev 6c (Timur: "use the money bills … of the previous version of the hook"): the BEP press, rev 4's hook shot */}
           </div>
         </>}

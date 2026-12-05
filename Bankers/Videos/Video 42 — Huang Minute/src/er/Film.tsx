@@ -37,9 +37,13 @@ const BeatView = ({ b, next, f }) => {
     if (e === "dissolve") style = { opacity: k };
     if (e === "slide") style = { transform: `translateX(${(b.dir ?? 1) * (1 - k) * W}px)` };
     if (e === "grow") {
-      const sc = 0.46 + 0.54 * k;
-      style = { transform: `scale(${sc})`, opacity: smooth(lf / 4), borderRadius: 18 * (1 - k), overflow: "hidden", boxShadow: `0 40px 120px rgba(0,8,30,${0.7 * (1 - k)})` };
-      frame = (1 - k) > 0.02 ? <AbsoluteFill style={{ border: `${Math.round(14 * (1 - k))}px solid rgba(255,255,255,${0.95 * (1 - k)})`, borderRadius: 18 * (1 - k), pointerEvents: "none" }} /> : null;
+      // V42 rev 8 (Timur: "there is a small space in the botom of the video which is lighter, please fix this glitch"): at 0.46 + 0.54·k the
+      // growing shot stayed a few px short of the frame for its last 2–3 frames, so a thin band of the outgoing shot showed round the edges.
+      // It now covers the frame (sc = 1, square corners, no keyline) from k ≈ 0.96 on.
+      const sc = Math.min(1, 0.46 + 0.56 * k);
+      const open = sc < 1 ? 1 - k : 0;
+      style = sc < 1 ? { transform: `scale(${sc})`, opacity: smooth(lf / 4), borderRadius: 18 * open, overflow: "hidden", boxShadow: `0 40px 120px rgba(0,8,30,${0.7 * open})` } : {};
+      frame = sc < 1 && open > 0.02 ? <AbsoluteFill style={{ border: `${Math.round(14 * (1 - k))}px solid rgba(255,255,255,${0.95 * (1 - k)})`, borderRadius: 18 * (1 - k), pointerEvents: "none" }} /> : null;
     }
   }
   // exit (while the next beat comes in over it)

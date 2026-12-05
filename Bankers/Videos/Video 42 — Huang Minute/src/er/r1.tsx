@@ -64,7 +64,7 @@ export const SideShade = ({ side = "left", k = 0.55, from = 0, to = 1920 }) => {
  */
 export const ClipGrid = ({ items, f, len, cols = 3, rows = 3, gap = 8, hero = 4, growAt = 1e9, growLen = 16 }) => {
   const cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (rows - 1)) / rows;
-  const g = smooth((f - growAt) / growLen);
+  const g = Math.min(1, 1.04 * smooth((f - growAt) / growLen)); // V42 rev 8: full frame a frame early (no sliver of the grid round the edges)
   return (
     <AbsoluteFill style={{ background: C.navy, isolation: "isolate", zIndex: 0 }}>{/* its own stacking context: the tiles' z-index must not lift them over the type drawn after the grid */}
       {items.map((it, i) => {
