@@ -543,7 +543,7 @@ export const BEATS = [
       { t: "2022", at: w(90) - w(86), font: "shout", size: 300, color: C.marker }]} />
   </>), credit: cr("q_board") }),
   B(w(92), w(97), { id: "whole", enter: "grow", uses: ["sh_f", "sh_e", "nv_wall", "a_aisle", "h100", "rf_install", "dc_aisle", "v_board", "a_screen"], draw: (f, len) => <RingScene f={f} len={len} />, credit: "" }),
-  B(w(97), w(105), { id: "126", cap: false, hit: 0, draw: (f, len) => (<>
+  B(w(97), w(105), { id: "126", uses: ["q_super", "qct_nic"], cap: false, hit: 0, draw: (f, len) => (<>
     <ClipCuts f={f} len={len} segs={[{ k: "q_super", at: 0, focus: [45, 50], push: [1.06, 1.12] }, { k: "qct_nic", at: w(101) - w(97), start: 20, focus: [50, 50], push: [1.04, 1.1] }]} />
     <Scrim k={0.36} />
     <NumberCard value={1.26} from={0} roll={w(101) - w(97)} fmt={(n) => n.toFixed(2)} f={f} prefix="$" size={280} y={380} />

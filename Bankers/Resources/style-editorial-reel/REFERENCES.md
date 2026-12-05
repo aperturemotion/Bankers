@@ -107,3 +107,18 @@ EBU R128 and a local whisper transcript.
 - 15–20 s the CEO's own keynote sound bite, captioned word by word, a magenta stage.
 - Later: collage of boardroom photos floating over a blurred face ("DEMANDED HE STOP"), "TECHNICALLY", "THEN", the AlexNet
   paper, a data-centre push-in.
+
+## Rev 8 deep read (2026-12-05, for V42 rev 8; measurements in the session scratchpad `refdeep/cuts/*.json`)
+Timur: "analyze the reference really, really detailed and implement it as much as possible". What the five reels do, measured:
+- **Transitions:** about 85–90 % of their picture changes are HARD CUTS ON A WORD between MOVING clips. One small sentence (or a device)
+  stays put over them while the clips change underneath. Soft moves (frame-grow, slide) are accents into a new section, roughly one every
+  6–8 s. A cut usually falls inside the clip's own camera motion, so the eye carries the movement across it (R1 12.75–14.7 s, R5 10.3–15.0 s).
+- **White paper cards:** 11–17 % of each reel's time is on a WHITE card, and the card always carries an object. That object is a framed
+  moving clip inline with the words (R1 9.4 s, R4 17.0 s, R5 45.6 s), a chart or a document. The sentence's first words sit above, the clip
+  sits in the middle (~80–85 % W, a thin keyline, a soft shadow) and the last word sits below, big.
+- **Footage choice:** the footage shows the noun being said: the product, the person, the place, the document. Abstract or
+  decorative footage almost never appears. A question is answered in picture (the object acting out the line).
+- **Combinations:** a held device or sentence over a run of 2–4 cuts; a white card with an inline clip; a chart over the topic's footage;
+  a framed clip over a blurred other clip; grids and rings for collective nouns (already in rules I.4–I.6).
+Implemented in V42 rev 8 as `src/er/rev8.tsx` (`Cuts`, `PaperLine`) and Main's `ClipCuts`. The rules are in Bankers/CLAUDE.md, editorial
+section I.9.

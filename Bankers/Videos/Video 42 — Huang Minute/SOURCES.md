@@ -103,3 +103,12 @@ Rev 4 also re-uses, from earlier revisions: nyse_floor (Carol M. Highsmith / Lib
 
 Rev 7 retires from full-frame use the 720p NASA B-roll cuts (a_rows, a_boards, a_screen, n_globe, n_flow; the B-roll's own original is 1280×720) — a_aisle, a_screen, a_dimm and a_cables stay only as small grid/ring tiles. New uses of files already listed: q_sled, rf_bench (ZMASLO / Charbax, CC BY 3.0), and the photos hq_aerial (Dicklyon, CC BY-SA 4.0), p_computexA (NVIDIA Taiwan, CC BY 2.0), p_lecture (Anders Eidesvik, CC BY 4.0), h100 — their authors join the post caption's "Footage and photos" line.
 The bank-account clip (Commons "ATM not responding to keys, Voltino.webm", Mnalis, CC BY 4.0) is still unreachable (HTTP 429 on every polite retry); the never beat uses a drawn generic bank card instead.
+
+## Rev 8 (2026-12-05, Studio v14) — topic footage in place of the NASA simulations
+| File | Source | Author | Licence | Page |
+|---|---|---|---|---|
+| `public/media/rtx_hero.mp4` (203.35–205.75 s; the hook opener), `rtx_front.mp4` (0.2–3.9 s), `rtx_fan.mp4` (4.2–6.25 s), `rtx_geforce.mp4` (210.6–218.6 s; $177B and the $133B call-back), `rtx_die.mp4` (178.5–181.4 s; $133B) | B-Rolls der NVIDIA GeForce RTX 5080 (by Geekerwan).webm (3840×2160 source, 1080p rendition used) | 极客湾Geekerwan | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:B-Rolls_der_NVIDIA_GeForce_RTX_5080_(by_Geekerwan).webm |
+| `public/media/fp_burn.mp4` (32.2–39.8 s), `fp_whole.mp4` (43.0–46.85 s; both cropped to the centre-lower 90 % to drop the burned-in DOI label, then scaled to 1080p) — 0:55 "So did he actually lose anything?": a banknote burns and comes out whole | Fireproof banknote 2.webm (doi:10.1021/acs.jchemed.9b00474) | Taweetham Limpanuparb, Dulyarat Sathainthammanee, Pooh Pakwilaikiat, Chatchapong Kaewpichit, Warangkana Yimkosol, Athikhun Suwannakhan | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fireproof_banknote_2.webm |
+| `public/media/qct_rack.mp4`, `qct_dimm.mp4`, `qct_nic.mp4` (NVIDIA server racks, memory, network cards) | the QCT booth video already used for q_super / q_mgx | Charbax | CC BY 3.0 | (as q_super above) |
+
+Rev 8 retires the NASA visualisations (n_plume, n_wing, n_pulsar, n_pulsar2, n_aero, n_abort) from the film: Timur, "the first video is not connected at all … the background on the 6th second is also just like some random lines". voa_burnt (VOA, PD) returns blurred behind the 0:55 framed card. The ATM clip (Mnalis, CC BY 4.0) and burn_money are still blocked by Commons HTTP 429 on every polite retry.
