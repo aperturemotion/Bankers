@@ -36,7 +36,7 @@ const mont = (from, items) => {
 // (6) ONE caption style over footage (caps) + lowercase builds on cards; (7) the name giant over B/W cuts of him; (8) R2/R5 floating prints.
 
 // HOOK — "In November, one man lost about a million dollars. Every minute. For thirty days straight."
-at(0, "rf_dark", { start: 40, look: "glow", push: [1.3, 1.04], focus: [52, 50] }); // the RTX card out of the dark, under the $1 / bill / MILLION stack
+at(0, "rf_dark", { start: 40, look: "glow", push: [1.3, 1.04], focus: [52, 50] }); // the RTX card out of the dark (the $1 / bill / MILLION stack waits for "about")
 at(w(2), "art_eye_macro", { look: "bw", enter: "punch", push: [1.12, 1.32] }); // "one man" — an eye, no face yet
 at(w(4), "rf_install", { start: 0, look: "red", enter: "cut", push: [1.08, 1.16] }); // "lost" (rev 12: the €5 fireproof-note lab shot out)
 at(w(5), "q_sled", { start: 40, look: "cool", enter: "whip", push: [1.06, 1.14] }); // "about a million" (rev 12: no money wallpaper; no big product lettering behind the type)
@@ -184,16 +184,20 @@ const cap = (from, to, text, p = {}) => tx(from, to, () => <Cap text={text} {...
 const capw = (from, to, words, p = {}) => tx(from, to, (lf) => <Cap text={words.filter(([, a]) => lf >= a - from).map(([t]) => t).join(" ")} {...p} />); // grows word by word
 const ink = K.ink;
 
-// HOOK: R1's sandwich from frame 0 — "$1" behind, the real $100 note sliding in over it, "MILLION" in front; the pictures cut under it.
-tx(0, w(9), (lf) => (
-  <>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 640, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 470, lineHeight: 1, letterSpacing: "-0.07em", color: K.white, textShadow: "0 14px 60px rgba(0,0,0,0.5)" }}>$1</div>
-    <CutOut k="bill" lf={lf} at={3} y={930} w={840} rot={-5} />
-    {lf >= 7 && (
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1110, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 196, lineHeight: 1, letterSpacing: "-0.05em", color: K.white, textShadow: "0 10px 40px rgba(0,0,0,0.6)" }}>MILLION</div>
-    )}
-  </>
-));
+// HOOK: R1's sandwich — ONLY on "about a million" (rev 12b, Timur: "When the voiceover says about $1 million, only add it at that point"):
+// "$1" lands on "about", the real $100 note slides in over it on "a", "MILLION" in front on "million"; held to the end of "dollars.".
+tx(w(5), w(9), (lf) => {
+  const k = Math.min(1, lf / 3);
+  return (
+    <>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 640, transform: `translateY(-50%) scale(${1.12 - 0.12 * k})`, opacity: k, textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 470, lineHeight: 1, letterSpacing: "-0.07em", color: K.white, textShadow: "0 14px 60px rgba(0,0,0,0.5)" }}>$1</div>
+      <CutOut k="bill" lf={lf} at={w(6) - w(5)} y={930} w={840} rot={-5} />
+      {lf >= w(7) - w(5) && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1110, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 196, lineHeight: 1, letterSpacing: "-0.05em", color: K.white, textShadow: "0 10px 40px rgba(0,0,0,0.6)" }}>MILLION</div>
+      )}
+    </>
+  );
+});
 cap(4, w(2), "IN NOVEMBER,", { y: 1330 });
 tx(w(2), w(4), () => <Cap text="ONE MAN" y={1330} />);
 tx(w(4), w(5), () => <Cap text="LOST" y={1330} size={64} />);
@@ -406,7 +410,7 @@ FX.forEach((e) => {
   if (e.kind === "strobe" || e.kind === "pstrobe") SFX.push({ s: "flick", at: e.at, dur: 8, fade: 3, vol: 0.4 });
 });
 [w(14), w(30), w(80), w(87), w(112), w(133), w(139)].forEach((t) => SFX.push({ s: "thud", at: t, dur: 22, fade: 8, vol: 0.45 }));
-SFX.push({ s: "ee_whoosh_fast_small_whoosh_01", at: 1, dur: 12, fade: 4, vol: 0.3 }); // the $100 note sliding in under "$1"
+SFX.push({ s: "ee_whoosh_fast_small_whoosh_01", at: w(6) - 2, dur: 12, fade: 4, vol: 0.3 }); // the $100 note sliding in under "$1" on "a"
 [w(127), w(128), w(129), w(130), w(140), w(141)].forEach((t) => SFX.push({ s: "ee_click_click_01", at: t, dur: 8, fade: 3, vol: 0.18 })); // the prints landing
 SFX.push({ s: "ee_impact_dramatic_bass_hit", at: w(61) + 1, dur: 40, fade: 12, vol: 0.5 }); // GONE
 SFX.push({ s: "sub", at: w(161), dur: 40, fade: 14, vol: 0.4 }); // the black hole
@@ -417,7 +421,7 @@ SFX.push({ s: "typing", at: w(45) + 1, dur: 20, fade: 5, vol: 0.3 });
 // Timur's rev 3/4 rule: a downloaded file at most TWICE in the film, the two uses ≥ 3 s apart. Consecutive shots of one key count once;
 // clips inside type components (Inset, ClipWord) are listed here.
 const INNER = [
-  ["bill", 3], // the hook's $100 note (between "$1" and "MILLION")
+  ["bill", w(6)], // the hook's $100 note (between "$1" and "MILLION")
   ["qct_nic", w(14)], // STRAIGHT. (footage inside the letters)
   ["qct_dimm", w(31)], // on october 30, [clip]
   ["hv_a", w(45)], // by december 1, [clip]
