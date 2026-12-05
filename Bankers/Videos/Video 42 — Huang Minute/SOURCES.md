@@ -112,3 +112,18 @@ The bank-account clip (Commons "ATM not responding to keys, Voltino.webm", Mnali
 | `public/media/qct_rack.mp4`, `qct_dimm.mp4`, `qct_nic.mp4` (NVIDIA server racks, memory, network cards) | the QCT booth video already used for q_super / q_mgx | Charbax | CC BY 3.0 | (as q_super above) |
 
 Rev 8 retires the NASA visualisations (n_plume, n_wing, n_pulsar, n_pulsar2, n_aero, n_abort) from the film: Timur, "the first video is not connected at all … the background on the 6th second is also just like some random lines". voa_burnt (VOA, PD) returns blurred behind the 0:55 framed card. The ATM clip (Mnalis, CC BY 4.0) and burn_money are still blocked by Commons HTTP 429 on every polite retry.
+
+## Rev 11 (2026-12-05, Studio v21–22) — the artistic image chains and the overlays
+Every art still and overlay clip is listed with its subject, author, licence, page URL, pixel size and crop in
+`public/media/art/ART_SOURCES.md` (the table is the record; files there that the film does not use are kept for later chains).
+Used in the film (Main11.tsx): eye_ aperture, blackhole, eclipse, engraving, macro, macro2, macro3, section, sgra, silicondisc;
+fall_ crash1929, giants, icarus2, ixion, phaeton; money_ banknote, coin, deposit, goldbars, goldpour, vault; power_ adam, galvani,
+gpudie, lightning, neurons; space_pillars; time_ clockblack, clockmacro, dial, hourglass, melencolia, movement, sandglass; overlays
+ovl_dust, ovl_filmburn1, ovl_filmburn2, ovl_leakblue, ovl_leakwarm (Mixkit Stock Video Free License, no attribution required).
+Attribution required (in the post caption's "Footage, photos and art" line): eye_macro (Osmo Lundell, CC BY-SA 4.0), eye_macro2
+(Matt Ming, CC BY 2.0), eye_macro3 (Mcorrens, CC BY-SA 3.0), eye_aperture (D-Kuru, CC BY-SA 4.0), money_deposit (Joe Mabel,
+CC BY-SA 4.0; a bystander cropped out), eye_blackhole + eye_sgra (EHT Collaboration / ESO, CC BY 4.0), space_pillars (NASA, ESA, CSA,
+STScI; J. DePasquale, A. Koekemoer, A. Pagan, CC BY 4.0). The rest are public domain, CC0 or museum open access (Met, AIC, Wellcome,
+LOC "no known restrictions", NASA) or Mixkit stills. No image is AI-generated; no living person is identifiable in any art still.
+Clips used in rev 11 and their authors are as listed above (Charbax, ZMASLO, Geekerwan, Anders Eidesvik, NVIDIA Taiwan, Coolcaesar,
+Dicklyon, the fireproof-banknote authors; VOA, BEP/NARA, LOC and the Senate hearing are public domain).

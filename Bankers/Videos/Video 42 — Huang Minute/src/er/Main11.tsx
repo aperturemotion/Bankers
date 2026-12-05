@@ -60,9 +60,9 @@ at(w(27), "q_board", { start: 10, look: "cool", enter: "cut", push: [1.06, 1.14]
 // "that power" — the POWER/AI chain
 mont(w(28), [
   ["art_power_lightning", 3, "blue"],
-  ["art_power_adam", 4, "thr"],
+  ["art_power_adam", 4, "thrneg"],
   ["art_power_neurons", 3, "neg"],
-  ["art_power_die", 3, "glow"],
+  ["art_power_gpudie", 3, "blue"],
   ["art_power_galvani", 3, "cyan"],
 ]);
 at(w(30), "blue"); // "AI." on the Bankers-blue card
@@ -148,7 +148,7 @@ at(w(151), "rf_bench", { start: 10, look: "blue", enter: "punch", push: [1.06, 1
 // "So did he actually lose anything?"
 at(w(156), "fp_whole", { start: 0, look: "clean", dim: 0.3, enter: "cut", push: [1.04, 1.12] });
 mont(w(160), [
-  ["art_eye_macro", 3, "neg"],
+  ["art_eye_macro3", 3, "neg"],
   ["art_eye_section", 3, "red"],
   ["art_eye_engraving", 2, "thr"],
   ["art_eye_eclipse", 3, "cyan"],
