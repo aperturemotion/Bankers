@@ -9,7 +9,8 @@ import { Footage, Media, Build, Slam, Echo, NumberCard, Framed, Collage, CutOut,
 import { DayGrid, PriceDrop, RankList, CalPage, RankPanel, FortuneBars, SliceDown } from "./extra";
 import { Phrase, SideShade, ClipGrid } from "./r1";
 import { PaperLine } from "./rev8";
-import { FortunePanel, RevealName, schedule } from "./rev9";
+import { FortunePanel, FortuneReveal, RevealName, schedule } from "./rev9";
+import { FootageWord } from "./rev10";
 import { AbsoluteFill } from "remotion";
 import { W, H } from "./theme";
 import { VOICE, SHOUT, SHOUT_W } from "../bnx/fonts";
@@ -439,7 +440,7 @@ export const BEATS = [
     <RevealName f={f} words={[{ t: "JENSEN", at: w(16) - w(15) }, { t: "HUANG", at: w(17) - w(15), color: C.marker }]} y={1300} size={170} /> {/* rev 9: the hook's black bars wipe off his name */}
   </>), credit: cr("p_portrait") }),
   // NVIDIA: the HQ sign, framed with R1's corner dots, now over the moving server rows (rev 4: no plain card)
-  B(w(22), w(23), { id: "nvidia", draw: (f, len) => (<>
+  B(w(22), w(23), { id: "nvidia", enter: "cut" /* rev 10: a dissolve laid this sign over "JENSEN HUANG" */, draw: (f, len) => (<>
     <Clip k="q_sled" f={f} len={len} grade="cool" push={[1.06, 1.1]} focus={[50, 50]} />
     <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.38)" }} />
     <Framed s={M.hq_sign} f={f} len={len} y={840} w={960} h={760} border={6} grade="warmcool" push={[1.74, 1.8]} focus={[75, 60]} />
@@ -458,7 +459,8 @@ export const BEATS = [
     <Clip k="q_sign" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[45, 50]} />
     <SideShade side="bottom" k={0.6} from={1100} />
     <CalPage f={f} {...cal.oct} mark={30} y={1010} w={600} at={2} markAt={w(33) - w(31) - 2} />
-    <Phrase f={f} align="center" y={1520} lines={[{ words: [{ t: "On", at: 0 }, { t: "the", at: w(32) - w(31) }], size: 56, w: 700 },
+    <Phrase f={f} align="center" y={1520} lines={[{ words: [{ t: "On", at: 0 }], size: 56, w: 700 }, // rev 10: "On the OCT 30" read wrong
+
       { t: "OCT 30", at: w(33) - w(31), font: "shout", size: 200, color: C.marker }]} />
   </>), credit: cr("q_sign") }),
   // rev 8 — THE PAPER LINE (R1 9.4 s, R4 17.0 s, R5 45.6 s: 11–17 % of the references' time is a white card that carries the sentence with a
@@ -482,14 +484,18 @@ export const BEATS = [
     <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.22)" }} />
     <SideShade side="bottom" k={0.55} from={1100} />
     <CalPage f={f} {...cal.dec} mark={1} y={800} w={620} at={2} markAt={w(47) - w(45) - 2} />
-    <Phrase f={f} align="center" y={1420} lines={[{ words: [{ t: "By", at: 0 }, { t: "the", at: w(46) - w(45) }], size: 56, w: 700 },
+    <Phrase f={f} align="center" y={1420} lines={[{ words: [{ t: "By", at: 0 }], size: 56, w: 700 },
+
       { t: "DEC 1", at: w(47) - w(45), font: "shout", size: 220, color: C.marker }]} />
   </>), credit: cr("rf_install") }),
-  B(w(50), w(54), { id: "forbes", enter: "cut" /* rev 8: hard cut on the word (the references) */, draw: (f, len) => (<>
-    <BlurBg k="q_super" f={f} len={len} />
-    <CardClip k="sh_c" f={f} len={len} y={860} enter="grow" focus={[50, 40]} />
-  </>), credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
-  B(w(54), w(58), { id: "133", cap: false, hit: 0, draw: (f, len) => (<>
+  // rev 10: the second PAPER LINE (R1/R4/R5's white card with a framed moving clip): "FORBES [Huang at the hearing] had him at"
+  B(w(50), w(54), { id: "forbes", enter: "cut", bg: "white", light: true, cap: false, draw: (f, len) => (
+    <PaperLine f={f} len={len} topY={600} clipY={980} bottomY={1340}
+      top={[{ t: "FORBES", at: 0, big: true, size: 220 }]}
+      clip={{ s: M.sh_c, at: 2, start: 0, ar: 16 / 9, w: 900, grade: "cool", focus: [50, 40] }}
+      bottom={[{ t: "had", at: w(51) - w(50) }, { t: "him", at: w(52) - w(50) }, { t: "at", at: w(53) - w(50) }]} />
+  ), credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
+  B(w(54), w(58), { id: "133", enter: "cut" /* rev 10: never dissolve type into type */, cap: false, hit: 0, draw: (f, len) => (<>
     <Clip k="rtx_die" f={f} len={len} grade="cool" push={[1.06, 1.14]} focus={[50, 50]} /> {/* rev 8: the GPU die itself */}
     <Scrim k={0.45} />
     <SideShade side="bottom" k={0.5} from={700} />
@@ -512,7 +518,7 @@ export const BEATS = [
       {f < tB + 5 && <div style={{ position: "absolute", inset: 0, opacity: fadeOut(tB) }}>
         <Phrase f={f} align="center" y={330} lines={[{ t: "That's", at: 0, size: 64, w: 700 }]} />
         {f >= w(59) - o && <NumberCard value={44} from={0} roll={10} f={f - (w(59) - o)} prefix="$" suffix="B" size={300} y={560} />}
-        <Echo text="GONE" f={f} at={w(61) - o} color={C.marker} size={200} y={790} />
+        <FootageWord f={f} at={w(61) - o} text="GONE" y={900} size={330} id="gone"><Clip k="voa_burnt" start={40} f={f} len={len} grade="cool" push={[1.06, 1.12]} focus={[40, 50]} /></FootageWord> {/* rev 10: R3's GONE with footage inside */}
       </div>}
       {f >= w(66) - o && f < tC + 5 && <div style={{ position: "absolute", inset: 0, opacity: fadeOut(tC) }}>
         <NumberCard value={1.5} from={0} roll={12} fmt={(n) => n.toFixed(1)} f={f - (w(66) - o)} prefix="$" suffix="B" size={300} y={560} />
@@ -600,21 +606,29 @@ export const BEATS = [
   B(w(131), w(134), { id: "price", enter: "cut" /* rev 8: hard cut on the word (the references) */, cap: false, hit: w(132) - w(131), draw: (f, len) => (<>
     <Clip k="rf_hands" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 50]} />
     <Scrim k={0.4} />
-    <Build words={[{ t: "Their", at: 0 }, { t: "PRICE", at: w(132) - w(131), font: "shout", s: 3, color: C.white }, { t: "did.", at: w(133) - w(131), font: "accent", s: 1.6, color: C.hot }]} f={f} size={70} y={430} gap={0.18} />
+    <Build words={[{ t: "Their", at: 0 }, { t: "PRICE", at: w(132) - w(131), font: "shout", s: 3, color: C.white }, { t: "DID.", at: w(133) - w(131), font: "shout", s: 2.2, color: C.marker } /* rev 10: the faint serif "did." was unreadable */]} f={f} size={70} y={430} gap={0.18} />
     <FallLine f={f} at={w(132) - w(131)} y0={720} y1={1010} />
     {f >= w(132) - w(131) && <NumberCard value={152.55} from={204.64} roll={16} fmt={(n) => n.toFixed(2)} f={f - (w(132) - w(131))} prefix="$" size={160} y={1240} sub="PER SHARE, OCT 30 → NOV 30" subSize={36} subColor={C.hot} />}
   </>), credit: cr("rf_hands") }),
   // ── THE LIST + THE QUESTION ──
-  B(w(134), w(139), { id: "fell", enter: "cut" /* rev 8: hard cut on the word (the references) */, draw: (f, len) => (<>
-    <BlurBg k="q_board" f={f} len={len} />
-    <CardClip k="sh_g" f={f} len={len} y={760} enter="drop" focus={[50, 40]} />
-  </>), credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
+  // rev 10: the third PAPER LINE — "He FELL [the hearing clip] out of Forbes'"
+  B(w(134), w(139), { id: "fell", enter: "cut", bg: "white", light: true, cap: false, draw: (f, len) => (
+    <PaperLine f={f} len={len} topY={600} clipY={980} bottomY={1340}
+      top={[{ t: "He", at: 0 }, { t: "FELL", at: w(135) - w(134), big: true, size: 220 }]}
+      clip={{ s: M.sh_g, at: 2, start: 0, ar: 16 / 9, w: 900, grade: "cool", focus: [50, 40] }}
+      bottom={[{ t: "out", at: w(136) - w(134) }, { t: "of", at: w(137) - w(134) }, { t: "Forbes'", at: w(138) - w(134) }]} />
+  ), credit: "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)" }),
   B(w(139), w(146), { id: "top10", enter: "cut" /* rev 8: hard cut on the word (the references) */, cap: false, draw: (f, len) => (<>
     <Clip k="qct_dimm" f={f} len={len} grade="cool" push={[1.04, 1.1]} focus={[50, 60]} />
     <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.3)" }} />
     <RankPanel f={f} y={980} lineAt={w(140) - w(139)} litAt={w(145) - w(139)} photo={src(M.p_portrait)} />
   </>), credit: `${cr("p_portrait")}; ${cr("qct_dimm")}` }),
-  B(w(146), w(151), { id: "still", enter: "cut" /* rev 8: hard cut on the word (the references) */, draw: (f, len) => <Photo k="p_gesture2" f={f} len={len} focus={[42, 35]} />, credit: cr("p_gesture2") }),
+  // rev 10: the HOOK'S PANEL COMES BACK with the name revealed (R1's matched-composition call-back): the drums roll down to $133,000,000,000
+  B(w(146), w(151), { id: "still", enter: "cut", cap: false, draw: (f, len) => (<>
+    <Photo k="p_gesture2" f={f} len={len} focus={[42, 35]} />
+    <SideShade side="bottom" k={0.6} from={700} />
+    <FortuneReveal f={f} photo={src(M.p_seated)} y={900} value={133000 + 44000 * Math.pow(1 - Math.min(1, Math.max(0, (f - 4) / 18)), 2.2)} rankAt={w(149) - w(146)} />
+  </>), credit: cr("p_gesture2") }),
   B(w(151), w(156), { id: "133b", enter: "cut" /* rev 8: hard cut on the word (the references) */, cap: false, hit: 0, draw: (f, len) => (<>
     {/* the call-back: the same fortune chart in the same place, over the same footage as $177B (R1's matched composition) */}
     <Clip k="rtx_geforce" start={110} f={f} len={len} grade="cool" push={[1.42, 1.48]} focus={[45, 0]} />
@@ -638,7 +652,6 @@ export const BEATS = [
         : <Media s={M.fp_whole} video startFrom={40} playbackRate={1} f={f - (w(161) - w(156) - 1)} len={len} grade="warmcool" push={[1.04, 1.08]} focus={[50, 50]} />}
     </div>
     <Build words={[{ t: "So", at: 0 }, { t: "did", at: w(157) - w(156) }, { t: "he", at: w(158) - w(156) }, { t: "actually", at: w(159) - w(156) }, { t: "lose", at: w(160) - w(156), s: 1.5, w: 800 }]} f={f} size={70} y={560} color={C.white} maxW={900} />
-    <MiniWatch f={f} stopAt={w(161) - w(156)} />
     <Stamp text="anything?" f={f} at={w(161) - w(156)} y={1390} size={150} />
   </>), credit: `${cr("fp_burn")}; ${cr("voa_burnt")}` }),
 ];
@@ -670,7 +683,6 @@ SFX.push({ s: "ee_paper_paper_tear_01", at: w(121) - 2, dur: 26, fade: 8, vol: 0
 SFX.push({ s: "ee_whoosh_fast_small_whoosh_01", at: w(109) + 2, dur: 16, fade: 6, vol: 0.22 }); // the bank card rises in
 SFX.push({ s: "thud", at: w(112) + 2, dur: 20, fade: 6, vol: 0.3 }); // the X on "NEVER"
 SFX.push({ s: "ee_click_click_01", at: w(118) + 4, dur: 18, fade: 4, vol: 0.2 }); // the share odometer
-SFX.push({ s: "ee_clock_clock_ticking_01", at: w(156), dur: w(161) - w(156), fade: 6, vol: 0.32 }); // the stopwatch's call-back, stops on "anything?"
 
 export const CLOSE_AT = 1680;
 export const TOTAL = CLOSE_AT + 90;
