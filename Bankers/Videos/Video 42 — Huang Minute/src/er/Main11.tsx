@@ -7,7 +7,7 @@
 // holds while the pictures cut under it, an FX track of word-synced reference effects). Every frame keyed to a word onset (take.ts).
 // Figures only from FACTCHECK.md; every file in SOURCES.md (CC BY authors in the post caption).
 import React from "react";
-import { Film11, Cap, Line, Big, Slam, Num, Typed, ClipWord, Inset, CutOut, Float, K, flick, settle } from "./r11";
+import { Film11, Cap, Line, Big, Slam, Num, Typed, ClipWord, Inset, CutOut, Float, K, flick, settle, Rise } from "./r11";
 import { SLAM } from "../bnx/fonts";
 import { wh as w } from "./holds"; // rev 13: word onsets on the held timeline (pauses before the cuts of text scenes)
 import { M } from "./media";
@@ -21,7 +21,12 @@ const at = (from, k, p = {}) => {
 };
 /** An artistic montage (R4 29.5–36.5 s): rhyming real images, 2–5 f each, each with its own treatment; a missing file is skipped (its
  *  frames go to the previous link). items: [key, frames, look, extra?]. Returns the frame after the last link. */
+// ★ REV 14 (Timur, 2026-12-05: "There's too much flashing and different scenes in the video … it shouldn't be that fast … a little bit
+// slower"): the rapid image chains are OFF — the shot before a chain simply keeps playing. mont() is kept as a no-op so the chains stay
+// readable as history.
+const MONT_ON = false;
 const mont = (from, items) => {
+  if (!MONT_ON) return from;
   let t = from;
   for (const [k, d, look, extra] of items) {
     if (M[k]) SH.push({ from: t, k, look, enter: "cut", push: [1.06, 1.16], ...(extra ?? {}) });
@@ -121,7 +126,7 @@ at(w(103), "rf_cable", { start: 10, look: "cool", enter: "cut", push: [1.32, 1.4
 // "And here's the thing. That money was never sitting in a bank account."
 at(w(105), "navy"); // the sentence + a framed lens aperture (rev 13: navy, not black)
 at(w(109), "b_stack", { start: 20, look: "bw", enter: "cut", push: [1.05, 1.12] });
-at(w(112), "blue"); // NEVER
+// rev 14: NEVER lands over the bills (no blue card between), then the vault holds — the money chain is off
 mont(w(113), [
   ["art_money_goldpour", 5, "clean"],
   ["art_money_banknote", 4, "thr"],
@@ -130,6 +135,7 @@ mont(w(113), [
   ["art_money_coin", 3, "bw"],
   ["art_money_vault", 40, "bw", { push: [1.02, 1.14] }],
 ]);
+at(w(113), "art_money_vault", { look: "bw", enter: "fade", push: [1.02, 1.14] }); // rev 14: "sitting in a bank account" — the vault, held
 
 // "He still holds almost all of his shares. The shares didn't go anywhere. Their price did."
 at(w(118), "p_talkA", { look: "clean", enter: "blur", push: [1.04, 1.1], focus: [50, 35] });
@@ -162,15 +168,37 @@ at(w(161), "art_eye_blackhole", { look: "blue", enter: "punch", push: [1.0, 1.24
 
 export const CLOSE_AT = w(161) + 52; // rev 13: ANYTHING? holds 1.7 s before the close
 export const TOTAL = CLOSE_AT + 90;
-const SHOTS = SH.filter(Boolean)
-  .sort((a, b) => a.from - b.from)
-  .map((s, i, arr) => ({ ...s, to: i + 1 < arr.length ? arr[i + 1].from : TOTAL }));
+// ★ REV 14: fewer, longer scenes and smooth changes. A footage shot shorter than MIN_SHOT is dropped (the one before it plays on), unless
+// it is the slow grow or the shot after a card (a card's ground carries type; the picture after it must arrive); every change is a 14-f
+// cross-fade (FADE_F) — no hard cut, no punch, no blur entrance. The grow stays (it is already a slow, smooth move).
+const MIN_SHOT = 45;
+const merged = (() => {
+  let a = SH.filter(Boolean).sort((x, y) => x.from - y.from);
+  for (let pass = 0; pass < 6; pass++) {
+    const out = [];
+    for (let i = 0; i < a.length; i++) {
+      const s = a[i], next = a[i + 1], prev = out[out.length - 1];
+      const len = (next ? next.from : TOTAL) - s.from;
+      const droppable = !s.card && s.enter !== "grow" && prev && !prev.card && len < MIN_SHOT;
+      // a short shot right after a card hands its start to the footage after it (that shot arrives earlier and plays longer)
+      const handOn = !s.card && s.enter !== "grow" && prev && prev.card && next && !next.card && next.enter !== "grow" && len < MIN_SHOT;
+      if (handOn) { a[i + 1] = { ...next, from: s.from }; continue; }
+      if (!droppable) out.push(s);
+    }
+    if (out.length === a.length) break;
+    a = out;
+  }
+  return a;
+})();
+const SHOTS = merged
+  .map((s, i, arr) => ({ ...s, enter: s.enter === "grow" ? "grow" : i === 0 ? "cut" : "fade", to: i + 1 < arr.length ? arr[i + 1].from : TOTAL }))
+  .filter((s, i, arr) => !(i > 0 && s.card && arr[i - 1].card === s.card)); // the same card twice in a row is one card
 
 // ── THE TYPE TRACK (holds still while the pictures cut under it) ──────────────────────────────────
 // rev 12: over FOOTAGE every caption is the R3/R5 small bold caps (Cap, or the big Num/Slam figures); the lowercase Inter Tight builds
 // live on the CARDS (typed lines, sentences around a framed clip) plus the one designed mixed-scale line ("the shares didn't go ANYWHERE").
 const T = [];
-const tx = (from, to, draw) => T.push({ from, to, draw });
+const tx = (from, to, draw, opt = {}) => T.push({ from, to, draw, ...opt }); // rev 14 opt: carry (hands its words to the next layout: no fade-out), noIn (has its own entrance)
 const cap = (from, to, text, p = {}) => tx(from, to, () => <Cap text={text} {...p} />);
 const capw = (from, to, words, p = {}) => tx(from, to, (lf) => <Cap text={words.filter(([, a]) => lf >= a - from).map(([t]) => t).join(" ")} {...p} />); // grows word by word
 const ink = K.ink;
@@ -180,25 +208,27 @@ const ink = K.ink;
 // sentence continues into carries the earlier words with it (e.g. "for thirty days" above STRAIGHT.), so no text flashes by.
 /** cumulative caption: [word, frame] pairs, each word shown from its frame — the line only grows, never swaps mid-clause */
 const grow = (words, lf, from) => words.filter(([, a]) => lf >= a - from).map(([t]) => t).join(" ");
-const capg = (from, to, words, p = {}) => tx(from, to, (lf) => <Cap text={grow(words, lf, from)} {...p} />);
+const capg = (from, to, words, p = {}, opt = {}) => tx(from, to, (lf) => <Cap text={grow(words, lf, from)} {...p} />, opt);
 // the card family (rev 13, note 8): white ground, the clip at 880 × 496 centred at y 960, the first words at y 600, the last at y 1320
 const CARD_CLIP = { y: 960, w: 880, h: 496 };
 
 // HOOK: "$1" on "about", the real $100 note on "a", "MILLION" on "million" (rev 12b) — each lands IN PLACE with a subtle flicker and a
 // small settle (rev 13, note 5), then holds still to the end of the sentence.
-const hookWord = (t, size, top) => ({ position: "absolute", left: 0, right: 0, top, transform: `translateY(-50%) scale(${settle(t)})`, textAlign: "center", fontFamily: SLAM, fontSize: size, lineHeight: 1, letterSpacing: "0.01em", color: K.white, textShadow: "0 14px 60px rgba(0,0,0,0.5)", ...flick(t) });
+// rev 14b (Timur: "Animation needs to be smoother for the million … and especially for the $1 … never do a fade in"): "$1" and "MILLION" rise
+// up out of their own line (Rise: masked, ease-out over 16 f), no flicker, no fade, no scale; the note keeps its landing.
+const hookWord = (size) => ({ position: "absolute", left: 0, right: 0, top: "50%", transform: "translateY(-50%)", textAlign: "center", fontFamily: SLAM, fontSize: size, lineHeight: 1, letterSpacing: "0.01em", color: K.white, textShadow: "0 14px 60px rgba(0,0,0,0.5)" });
 tx(w(5), w(9), (lf) => (
   <>
-    <div style={hookWord(lf, 440, 650)}>$1</div>
+    <Rise t={lf} n={16} top={650} h={530}><div style={hookWord(440)}>$1</div></Rise>
     <CutOut k="bill" lf={lf} at={w(6) - w(5)} y={930} w={820} rot={-3} />
-    {lf >= w(7) - w(5) && <div style={hookWord(lf - (w(7) - w(5)), 200, 1120)}>MILLION</div>}
+    <Rise t={lf - (w(7) - w(5))} n={16} top={1120} h={250}><div style={hookWord(200)}>MILLION</div></Rise>
   </>
-));
+), { noIn: true });
 // two set lines (rev 13): no word left alone on a wrapped second line
 capg(4, w(9), [["IN NOVEMBER,", 4], ["ONE", w(2)], ["MAN", w(3)], ["LOST", w(4)]], { y: 1340, size: 50 });
 capg(w(5), w(9), [["ABOUT", w(5)], ["A", w(6)], ["MILLION", w(7)], ["DOLLARS.", w(8)]], { y: 1405, size: 50 });
 capg(w(9), w(11), [["EVERY", w(9)], ["MINUTE.", w(10)]], { size: 72, y: 1300 });
-capg(w(11), w(14), [["FOR", w(11)], ["THIRTY", w(12)], ["DAYS", w(13)]], { size: 60, y: 1300 });
+capg(w(11), w(14), [["FOR", w(11)], ["THIRTY", w(12)], ["DAYS", w(13)]], { size: 60, y: 1300 }, { carry: true });
 tx(w(14), w(15), (lf) => (
   <>
     <Cap text="FOR THIRTY DAYS" y={700} color={K.ink} shadow={false} size={56} />
@@ -226,7 +256,7 @@ tx(w(23), w(30), (lf) => (
     <Cap text={grow([["THE", w(23)], ["COMPANY", w(24)], ["BEHIND", w(25)]], lf, w(23))} y={1220} size={60} />
     {lf >= w(26) - w(23) && <Cap text={grow([["THE", w(26)], ["CHIPS", w(27)], ["THAT", w(28)], ["POWER", w(29)]], lf, w(23))} y={1310} size={72} />}
   </>
-));
+), { carry: true });
 tx(w(30), w(31), () => (
   <>
     <Cap text="THE CHIPS THAT POWER" y={520} size={60} />
@@ -325,7 +355,9 @@ tx(w(109), w(118), (lf) => (
   </>
 ));
 
-capg(w(118), w(126), [["HE", w(118)], ["STILL", w(119)], ["HOLDS", w(120)], ["ALMOST", w(121)], ["ALL", w(122)], ["OF", w(123)], ["HIS", w(124)], ["SHARES.", w(125)]], { y: 1330, size: 56 });
+// rev 14: two set lines, no lone word
+capg(w(118), w(126), [["HE", w(118)], ["STILL", w(119)], ["HOLDS", w(120)]], { y: 1300, size: 56 });
+capg(w(121), w(126), [["ALMOST", w(121)], ["ALL", w(122)], ["OF", w(123)], ["HIS", w(124)], ["SHARES.", w(125)]], { y: 1370, size: 56 }, { noIn: false });
 tx(w(126), w(131), (lf) => (
   <>
     <Float k="h100" lf={lf} at={w(127) - w(126)} x={265} y={470} w={420} h={280} rot={-6} look="cool" />
@@ -336,7 +368,7 @@ tx(w(126), w(131), (lf) => (
     {lf >= w(130) - w(126) && <Big text="anywhere." size={160} y={990} glow />}
   </>
 ));
-capg(w(131), w(133), [["THEIR", w(131)], ["PRICE", w(132)]], { y: 1300, size: 64 });
+capg(w(131), w(133), [["THEIR", w(131)], ["PRICE", w(132)]], { y: 1300, size: 64 }, { carry: true });
 tx(w(133), w(134), () => (
   <>
     <Cap text="THEIR PRICE" y={560} size={64} />
@@ -382,16 +414,15 @@ tx(w(156), CLOSE_AT, (lf) => (
 // the flat cards never go negative (a negative Bankers blue is orange). Only R3's GONE triplet inverts the whole frame.
 // rev 13 (notes 1, 6, 7): no black frames, no negative frames, no white camera flashes, no TV noise, no shakes. The invert is kept for TWO
 // deliberate moments only, both on a loss word and on the picture alone (the type keeps its colour): FELL and LOSE.
-const FX = [
-  { at: w(80), kind: "pstrobe", d: 6 }, // FELL — the picture flickers negative/positive, the word stays red
-  { at: w(160), kind: "pstrobe", d: 6 }, // LOSE — the eye flickers
-];
+// ★ REV 14: "too much flashing" — the last two negative strobes (FELL, LOSE) and the light-leak overlays are gone too. No FX at all.
+const FX = [];
+const FX_OVL_ON = false;
 // real film-burn / light-leak / flash overlays (screened) on section turns, when the files are in
 const OVL = [
   [w(36), "ovl_leakblue", 14], // rev 13: only the soft blue light leaks stay (the film burns flashed white/orange)
   [w(146), "ovl_leakblue", 12],
 ];
-OVL.forEach(([t, k, d]) => M[k] && FX.push({ at: t, kind: "ovl", k, d, op: 0.85 }));
+OVL.forEach(([t, k, d]) => FX_OVL_ON && M[k] && FX.push({ at: t, kind: "ovl", k, d, op: 0.85 }));
 
 // ── SOUND (the Bankers bed + the voice; effects on the cuts and hits, quiet) ──────────────────────
 const SFX = [];

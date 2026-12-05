@@ -10,9 +10,9 @@ import { AbsoluteFill, Img, OffthreadVideo, Sequence, useCurrentFrame, delayRend
 import { aud } from "../bnx/aud";
 // ★ REV 13 (feedback note 4: "Use the brand's fonts throughout. The current fonts aren't ours."): the Bankers faces from STYLE.md —
 //   Figtree for every caption, sentence and name (SANS below), Anton for figures and slam words (SLAM). Inter Tight is retired.
-import { FONTS_READY, VOICE as SANS, SLAM } from "../bnx/fonts";
+import { FONTS_READY, SANS, SLAM } from "../bnx/fonts"; // ★ REV 14 (Timur: "Use interbold for the font for like Jensen Huang at 222 frames"): Inter Tight Bold again for every sentence, caption and name; Anton stays on the figures
 /** Figtree runs wider than Inter Tight: tracking never tighter than −0.02em, so no letters touch. */
-const tk = (t) => Math.max(t ?? 0, -0.02);
+const tk = (t) => Math.max(t ?? 0, -0.04); // rev 14: Inter Tight Bold set tight as in v10, letters still apart
 import { BrandClose, Watermark } from "../bnx/close";
 import { SfxLayer } from "../bnx/SfxLayer";
 import { GradeDefs, Grain } from "./kit";
@@ -155,7 +155,7 @@ export const isLightCard = (c) => c === "white" || c === "light";
 //  drop  — slides down with a vertical motion blur (3 f).
 //  blur  — arrives out of focus and snaps sharp over 6 f (the "different blurs").
 export const GROW_F = 28;
-export const FADE_F = 8;
+export const FADE_F = 20; // rev 14b: 20 f, smoothstep-eased (was 14 f linear); rev 14: "the transitions should also be smoother, not so choppy" — every picture change is a 14-f cross-fade
 const ShotView = ({ s, f }) => {
   const lf = f - s.from, len = s.to - s.from;
   const e = s.enter ?? "cut";
@@ -192,8 +192,9 @@ const ShotView = ({ s, f }) => {
 const shadowDark = "0 0 2px rgba(0,0,0,0.9), 0 2px 16px rgba(0,0,0,0.75), 0 0 42px rgba(0,8,24,0.55)"; // rev 12: readable on any picture (white clock faces, pale eyes)
 const glowW = "0 0 3px rgba(0,8,24,0.55), 0 2px 18px rgba(0,8,24,0.6), 0 0 26px rgba(255,255,255,0.35)"; // R1 glow + a dark halo so a white word reads on a white picture
 /** R3/R5 caption: small bold UPPERCASE grotesk, centred; changes every 1–3 words (one Cap per chunk). */
-export const Cap = ({ text, y = 1270, size = 50, color = K.white, shadow = true, track = 0.01 }) => (
-  <div style={{ position: "absolute", left: 60, right: 60, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: size, lineHeight: 1.12, letterSpacing: `${tk(track)}em`, textTransform: "uppercase", color, textShadow: shadow ? shadowDark : "none" }}>{text}</div>
+// rev 14b (Timur: "Change the captions … instead of being all caps, just to lowercase"): captions are lowercase Inter Tight Bold, a size up
+export const Cap = ({ text, y = 1270, size = 50, color = K.white, shadow = true, track = -0.01 }) => (
+  <div style={{ position: "absolute", left: 60, right: 60, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: Math.round(size * 1.12), lineHeight: 1.12, letterSpacing: `${tk(track)}em`, color, textShadow: shadow ? shadowDark : "none" }}>{String(text).toLowerCase()}</div>
 );
 /** R1: lowercase words of one sentence spread across the frame, each landing on its own word frame, soft glow; still once landed. */
 export const Spread = ({ words, lf, size = 74, color = K.white, glow = true, weight = 500 }) => (
@@ -214,7 +215,7 @@ export const Line = ({ words, lf, y = 960, size = 80, color = K.white, glow = tr
   </div>
 );
 /** R1 big lowercase line ("it's already happened", "Distribution"). */
-export const Big = ({ text, y = 960, size = 160, color = K.white, glow = false, weight = 700, track = -0.02 }) => (
+export const Big = ({ text, y = 960, size = 160, color = K.white, glow = false, weight = 800, track = -0.04 }) => (
   <div style={{ position: "absolute", left: 30, right: 30, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 0.98, letterSpacing: `${tk(track)}em`, color, textShadow: glow ? glowW : "none" }}>{text}</div>
 );
 /** R3 slam: Anton caps ("TECHNICALLY", "SHUT DOWN"). */
@@ -222,13 +223,26 @@ export const Slam = ({ text, y = 960, size = 300, color = K.white, track = 0.0, 
   <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SLAM, fontSize: size, lineHeight: 0.92, letterSpacing: `${track}em`, color, textTransform: "uppercase", whiteSpace: "nowrap", textShadow: shadow ? "0 10px 40px rgba(0,0,0,0.45)" : "none" }}>{text}</div>
 );
 /** R3 "$100 MILLION": the figure as a big tight grotesk, the unit word in caps under it. Type only, never in a box. */
+/** rev 14b: a masked rise — the content slides up into place out of its own line box (overflow hidden), eased, over n frames; no opacity
+ *  change, no flicker, no scale. top = the line's centre y; h = the line box height. */
+export const Rise = ({ t, n = 14, top, h, children }) => {
+  if (t < 0) return null;
+  const k = 1 - Math.pow(1 - Math.min(1, t / n), 3);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: top - h / 2, height: h, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: h, transform: `translateY(${(1 - k) * 100}%)` }}>{children}</div>
+    </div>
+  );
+};
 export const Num = ({ lf, num, unit, numAt = 0, unitAt = 0, y = 900, size = 330, color = K.white, unitColor = K.white, unitSize = 104, shadow = true }) => (
   <>
     {lf >= numAt && (
-      <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SLAM, fontSize: size, lineHeight: 1, letterSpacing: "0.01em", color, textShadow: shadow ? "0 12px 50px rgba(0,0,0,0.45)" : "none" }}>{num}</div>
+      <Rise t={lf - numAt} top={y} h={size * 1.25}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: "50%", transform: "translateY(-50%)", textAlign: "center", fontFamily: SLAM, fontSize: size, lineHeight: 1, letterSpacing: "0.01em", color, textShadow: shadow ? "0 12px 50px rgba(0,0,0,0.45)" : "none" }}>{num}</div>
+      </Rise>
     )}
     {unit && lf >= unitAt && (
-      <div style={{ position: "absolute", left: 0, right: 0, top: y + size * 0.62, textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: unitSize, lineHeight: 1, letterSpacing: "0.01em", color: unitColor, textTransform: "uppercase", textShadow: shadow ? "0 8px 30px rgba(0,0,0,0.45)" : "none" }}>{unit}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: y + size * 0.62, textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: unitSize, lineHeight: 1, letterSpacing: "-0.01em", color: unitColor, textShadow: shadow ? "0 8px 30px rgba(0,0,0,0.45)" : "none" }}>{String(unit).toLowerCase()}</div>
     )}
   </>
 );
@@ -341,7 +355,7 @@ export const fxState = (fx, f) => {
           <Pic k={e.k} start={e.start ?? 0} f={lf} len={e.d} look={e.look ?? "none"} push={[1, 1]} />
         </AbsoluteFill>
       );
-    if (e.kind === "shake") shake = [[18, -12], [-10, 8], [4, -3]][lf] ?? null;
+    // rev 14b (Timur: "when it says lost, these screen shakes … Make sure that never happens again"): the shake effect is REMOVED from the engine
   }
   return { inv, pinv, bright, over, shake };
 };
@@ -349,6 +363,15 @@ export const fxState = (fx, f) => {
 // ── THE RUNNER ─────────────────────────────────────────────────────────────────────────────────────
 /** shots: [{ from, to, k | card, start, look, push, focus, enter }] contiguous; texts: [{ from, to, draw: (lf) => JSX }];
  *  fx: [{ at, kind, d }]. The Bankers watermark rides on every frame (black over white/light cards), the BANKER$ close at closeAt. */
+// rev 14: every text layout fades in over TXT_IN frames and out over its last TXT_OUT (never a pop or a hard swap); a layout that hands its
+// words on to the next one (t.carry) does not fade out. Smoothstep ease.
+const TXT_IN = 7, TXT_OUT = 6;
+const sm = (x) => x * x * (3 - 2 * x);
+// ★ rev 14b (Timur: "never do a fade in animation"): text never fades. A layout arrives with a short eased rise (no opacity change);
+// the figures and the hook's words use Rise (a masked rise: the word slides up out of its own line) — see below.
+const RISE_F = 12;
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const textRise = (t, f) => (t.noIn ? 0 : 22 * (1 - easeOut(Math.min(1, Math.max(0, (f - t.from) / RISE_F)))));
 export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 1, sfx = [], solo }) => {
   const f = useCurrentFrame();
   const [h] = React.useState(() => delayRender("fonts"));
@@ -374,16 +397,16 @@ export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 
     <AbsoluteFill style={{ background: "#000" }}>
       <GradeDefs />
       <Defs11 />
-      <AbsoluteFill style={{ filter: [st.inv ? "invert(1)" : "", st.bright !== 1 ? `brightness(${st.bright})` : ""].join(" ").trim() || undefined, transform: st.shake ? `translate(${st.shake[0]}px, ${st.shake[1]}px) scale(1.03)` : undefined }}>
+      <AbsoluteFill style={{ filter: [st.inv ? "invert(1)" : "", st.bright !== 1 ? `brightness(${st.bright})` : ""].join(" ").trim() || undefined }}>
         {fading && <ShotView s={prev} f={f} />}
         {shot && (
-          <AbsoluteFill style={{ filter: st.pinv ? "invert(1)" : undefined, opacity: fading ? interpolate(f - shot.from + 1, [0, FADE_F], [0, 1], cl) : 1 }}>
+          <AbsoluteFill style={{ filter: st.pinv ? "invert(1)" : undefined, opacity: fading ? sm(interpolate(f - shot.from + 1, [0, FADE_F], [0, 1], cl)) : 1 }}>
             <ShotView s={{ ...shot, enter: fading ? "cut" : shot.enter }} f={f} />
           </AbsoluteFill>
         )}
         {shot && !shot.card && <Grain amt={0.07} />}
         {texts.filter((t) => f >= t.from && f < t.to).map((t, i) => (
-          <AbsoluteFill key={`${t.from}-${i}`}>{t.draw(f - t.from)}</AbsoluteFill>
+          <AbsoluteFill key={`${t.from}-${i}`} style={{ transform: `translateY(${textRise(t, f)}px)` }}>{t.draw(f - t.from)}</AbsoluteFill>
         ))}
         {st.over}
       </AbsoluteFill>

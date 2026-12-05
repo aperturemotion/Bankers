@@ -728,6 +728,27 @@ nine notes is a standing rule for every editorial film:
 - Also from the stills: white type over a pale picture is re-graded (`bluedeep`, the blue print at brightness 0.5), and a long caption is
   set as two fixed lines rather than wrapping one word onto a second line.
 
+**16. ★★★★★ REV 14 (Timur, 2026-12-05, V42 → low-quality preview, NOT submitted; it OVERRIDES I.12's pace and effects and I.15's fonts).**
+- **SLOWER, FEWER SCENES, NO FLASHING** (*"There's too much flashing and different scenes in the video … it shouldn't be that fast … a little
+  bit slower"*). No rapid image chains (`MONT_ON = false`), no negative strobes, no light-leak overlays, no FX at all. A footage shot holds
+  ≥ `MIN_SHOT` 45 f (1.5 s); a shorter one is dropped (the shot before plays on) or, right after a card, hands its start to the next shot.
+  V42 went from 81 shots to 28 (about 4–5 picture changes per 10 s).
+- **EVERY PICTURE CHANGE IS A SMOOTH CROSS-FADE** (*"the transitions should also be smoother, not so choppy … they should all have a smooth
+  animation. Smooth."*; again: *"smoothing out the transitions"*): `FADE_F` 20 f, smoothstep-eased, the outgoing shot playing underneath. No
+  hard cut, punch, blur, whip or drop entrance (the slow grow stays).
+- **THE FONT FOR NAMES, BIG WORDS AND CAPTIONS IS INTER TIGHT BOLD** (*"Use interbold for the font for like Jensen Huang at 222 frames …
+  big text like NVIDIA … the company behind the chips that power … the same font"*) — the face of v10's "JENSEN HUANG," (Inter Tight 800,
+  tight). Anton stays on the figures and slam words. This replaces I.15 note 4's Figtree.
+- **CAPTIONS ARE LOWERCASE** (*"Change the captions … instead of being all caps, just to lowercase font"*): `Cap` sets its text in lowercase
+  Inter Tight Bold, a size up; the figure units too ("billion"). Names (JENSEN HUANG) and slam words stay caps.
+- **NOTHING EVER SHAKES** (*"when it says lost, these screen shakes … Make sure that never happens again"*): the `shake` effect is removed
+  from the engine (r11 `fxState`), not only from the film's FX list. No screen shake, no jolt, no wobble, ever.
+- **NO FADE-IN ANIMATIONS; FIGURES RISE IN SMOOTHLY** (*"Animation needs to be smoother for the million, not for the dollar bill, and
+  especially for the $1 … never do a fade in animation"*): type never fades or flickers in. A figure or a hook word rises up out of its own
+  line (`Rise`: masked, ease-out, 14–16 f; no opacity, no scale); a text layout arrives with a short eased 22-px rise (`textRise`). The real
+  $100 note keeps its landing.
+- **A LOW-QUALITY RENDER TO LOOK AT** = one render at half size (`--scale=0.5 --crf=30`), no sweep, sent at once; never handed in.
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer
