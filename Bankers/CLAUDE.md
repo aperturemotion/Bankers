@@ -689,6 +689,45 @@ check every editorial film for each of them before it goes back:
 - ⚠ Big lettering inside a clip (GEFORCE RTX) never sits under the type — pick another passage or clip (V42 moved two shots).
 - ⚠ Disk: each still/render bundle copies `public/` (~320 MB) to `/tmp/remotion-webpack-bundle-*`; clear them after a stills pass.
 
+**15. ★★★★★ REV 13 (Timur, 2026-12-05, "Feedback on the Oligarchs Nvidia video. Please fix all of these", V42 → render v11, NOT submitted).
+THIS WITHDRAWS REV 11's FLASH / INVERT / BLACK-FRAME GRAMMAR (I.12) — the references' effects are kept only where listed here.** Each of his
+nine notes is a standing rule for every editorial film:
+1. **NO BLACK FRAMES, NO BLACK FLASHES** (*"Remove every black flash and blank black frame. They show up between scenes"*). No black FX
+   frame, no black box behind a grow, no TV-noise frame, no white camera flash; a dark card is navy and is a designed scene, never a 1–2-f
+   flash. Scenes change by a hard cut on the word, a short cross-fade (`FADE_F` 8 f, the outgoing shot stays underneath) or the slow grow.
+   Check the decoded MP4 for any frame whose mean luma drops > 40 levels below both neighbours.
+2. **NO SLIDING WIPES** (*"Remove the black sliding transition … No sliding black wipes anywhere in the video"*): `whip` and `drop` are gone
+   from the engine (r11 ShotView); any old `enter: "whip"/"drop"` is played as the 8-f cross-fade.
+3. **THE FRAME-GROW IS SLOW AND SMOOTH** (*"the animation is too fast and choppy. Replace it with a slower, smooth move"*): `GROW_F` 28 f
+   (was ~10), scale 0.52 → 1 on an ease-in-out (`bezier(0.45,0,0.25,1)`), on the paper-white ground (no black box), a soft shadow until it
+   fills; nothing may cut over it while it grows (V42 dropped the second portrait cut inside it).
+4. **THE BRAND FONTS, ALWAYS** (*"Use the brand's fonts throughout. The current fonts aren't ours"*): STYLE.md's faces — **Figtree** (700–800)
+   for captions, sentences and names, **Anton** for figures and slam words, Instrument Serif italic for an accent. Rev 11's Inter Tight is
+   retired; import `VOICE` / `SLAM` from `src/bnx/fonts.ts`, never a font name typed by hand.
+5. **A FIGURE THAT LANDS FLICKERS IN, SUBTLY, THEN HOLDS** (*"looks off. Redo it with a subtle flicker as it lands so it feels polished"*):
+   `flick` (opacity 0 → .85 → .35 → 1 → .8 → 1 over 5 f) + `settle` (scale 1.04 → 1 over 8 f), no motion blur, no slide — V42's hook "$1",
+   the $100 note and "MILLION", each on its own word. Use it on the hook's figure only, not on every number.
+6. **THE INVERT IS FOR ONE OR TWO DELIBERATE MOMENTS** (*"Cut back the invert filter. It's overused … Only use it for one or two"*): V42 keeps
+   two picture-only negative strobes (FELL, LOSE; 6 f each, the type keeps its colour); no `pinv`/`inv` FX, no negative or threshold-negative
+   looks, and no hue-rotated grade that reads as an invert (the old `cool` turned faces cyan — it is now a plain blue tint, `r-cool`).
+7. **NO FLASH FRAMES AROUND A FIGURE** (*"'$177 billion' … a white frame and a black frame flash in. Remove both"*): a number lands on its own
+   footage by itself; no white/black frame, no shake, no film-burn overlay near it (only the two soft blue light leaks stay).
+8. **CARDS OF ONE FAMILY MATCH** (*"make them match … Same border size and same background colour across both"*): consecutive cards that
+   carry a sentence + a framed clip share ONE ground (white `#F5F9FD`) and ONE frame (V42 `CARD_CLIP`: 880 × 496 at y 960, the line at
+   y 600, the figure at ~y 1330) — Oct 30, Dec 1, Forbes and "he fell out of".
+9. **EVERY TEXT SCENE FINISHES AND STAYS READABLE** (*"'By December 1' is on screen for under half a second … must finish animating and stay
+   readable before the cut … at least 1.5–2 seconds once the text has fully landed"*): one layout per sentence (or clause) that builds
+   word by word and holds to its end (`capg`/`grow`, never a caption that swaps every word); every layout holds ≥ 45 f (1.5 s) after its
+   last element lands. Where the voice runs on too fast, a PAUSE is cut into the voice at the quietest 10 ms between two words
+   (`src/er/holds.ts` HOLD + `scratchpad/vo_holds.py` → `public/vo_r13.wav`; `wh(i)` gives the held onsets; V42 grew 59 → 77.5 s). The SRT reads
+   the held timings (`scratchpad/fw_words_r13.json`).
+- **"Change the song to the Yeat track"** (Timur, 2026-12-05, same session: *"change the song to the Yeet song that was used in the previous
+  video. I mean the yeet track."*) = `music_yeat.mp3` (Videos 20/21's song; the source is in `Videos/Video 21 — Tesla Flying Roadster/public/`),
+  copied as `public/bed_yeat.mp3`, played from its start at ONE volume matched as heard to the bed it replaced (−9.6 LUFS file → 0.165, its
+  8-s windows within ~1.5 dB of the FOCUS bed after its quiet first 10 s). ⚠ It is a commercial track (V21's note): flag the rights.
+- Also from the stills: white type over a pale picture is re-graded (`bluedeep`, the blue print at brightness 0.5), and a long caption is
+  set as two fixed lines rather than wrapping one word onto a second line.
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer

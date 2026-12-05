@@ -8,7 +8,11 @@
 import React from "react";
 import { AbsoluteFill, Img, OffthreadVideo, Sequence, useCurrentFrame, delayRender, continueRender, random, interpolate, Easing } from "remotion";
 import { aud } from "../bnx/aud";
-import { FONTS_READY, SANS, SLAM } from "../bnx/fonts";
+// ★ REV 13 (feedback note 4: "Use the brand's fonts throughout. The current fonts aren't ours."): the Bankers faces from STYLE.md —
+//   Figtree for every caption, sentence and name (SANS below), Anton for figures and slam words (SLAM). Inter Tight is retired.
+import { FONTS_READY, VOICE as SANS, SLAM } from "../bnx/fonts";
+/** Figtree runs wider than Inter Tight: tracking never tighter than −0.02em, so no letters touch. */
+const tk = (t) => Math.max(t ?? 0, -0.02);
 import { BrandClose, Watermark } from "../bnx/close";
 import { SfxLayer } from "../bnx/SfxLayer";
 import { GradeDefs, Grain } from "./kit";
@@ -42,6 +46,10 @@ export const Defs11 = () => (
           <feFuncG type="table" tableValues="0.06 0.22 0.52 0.86 1.00" />
           <feFuncB type="table" tableValues="0.16 0.55 0.86 0.98 1.00" />
         </feComponentTransfer>
+      </filter>
+      {/* rev 13 cool: 55 % of the real colour + 45 % of its luminance tinted Bankers-blue — never a hue rotation */}
+      <filter id="r-cool" colorInterpolationFilters="sRGB">
+        <feColorMatrix type="matrix" values="0.6505 0.1991 0.0371 0 0  0.1215 0.7889 0.0446 0 0  0.1553 0.3054 0.6069 0 0.03  0 0 0 1 0" />
       </filter>
       {/* negative cyan (R3's one inverted frame before GONE) */}
       <filter id="r-cyan" colorInterpolationFilters="sRGB">
@@ -91,9 +99,10 @@ export const Defs11 = () => (
 const LOOK = {
   none: "none",
   clean: "saturate(1.04) contrast(1.06)",
-  cool: "sepia(0.32) hue-rotate(172deg) saturate(1.15) contrast(1.08) brightness(1.04)", // pulls any footage into the blues
+  cool: "url(#r-cool) contrast(1.05) brightness(1.03)", // rev 13: a blue tint over the real colours — no hue flip (it read as an invert on faces)
   hot: "url(#r-red) brightness(1.7) contrast(1.15)", // the slam word's footage fill (R3 GONE: red letters, the clip inside)
   blue: "url(#r-blue)",
+  bluedeep: "url(#r-blue) brightness(0.5) contrast(1.15)", // rev 13: the blue print, darker, so white type over a pale picture reads
   cyan: "url(#r-cyan)",
   red: "url(#r-red)",
   thr: "url(#r-thr)",
@@ -145,6 +154,8 @@ export const isLightCard = (c) => c === "white" || c === "light";
 //  whip  — slides in 240 px with a horizontal motion blur (3 f).
 //  drop  — slides down with a vertical motion blur (3 f).
 //  blur  — arrives out of focus and snaps sharp over 6 f (the "different blurs").
+export const GROW_F = 28;
+export const FADE_F = 8;
 const ShotView = ({ s, f }) => {
   const lf = f - s.from, len = s.to - s.from;
   const e = s.enter ?? "cut";
@@ -161,24 +172,16 @@ const ShotView = ({ s, f }) => {
     const k = ease(lf, 0, 5);
     wrap = { transform: `scale(${1.18 - 0.18 * k})`, filter: lf === 0 ? "blur(6px)" : lf === 1 ? "blur(2.5px)" : undefined };
   }
-  if (e === "whip" && lf < 4) {
-    const d = s.dir ?? 1;
-    wrap = { transform: `translateX(${d * [240, 90, 25, 0][lf]}px)`, filter: ["url(#r-hb1)", "url(#r-hb2)", "url(#r-hb3)", undefined][lf] };
-  }
-  if (e === "drop" && lf < 3) wrap = { transform: `translateY(${[-260, -70, 0][lf]}px)`, filter: ["url(#r-vb1)", "url(#r-vb2)", undefined][lf] };
-  if (e === "blur" && lf < 6) wrap = { filter: `blur(${(6 - lf) * 3.2}px) brightness(${1 + (6 - lf) * 0.05})`, transform: `scale(${1.06 - 0.01 * lf})` };
-  if (e === "grow" && lf < 11) {
-    if (lf === 0)
-      return (
-        <AbsoluteFill style={{ background: "#FFFFFF" }}>
-          <div style={{ position: "absolute", left: 540 - 250, top: 960 - 445, width: 500, height: 890, background: "#000" }} />
-        </AbsoluteFill>
-      );
-    const k = ease(lf, 1, 11);
-    const sc = 0.463 + 0.537 * k;
+  // rev 13 (feedback note 2: "No sliding black wipes anywhere"): whip and drop are gone — the Film runner cross-fades them (FADE_F).
+  if (e === "blur" && lf < 6) wrap = { filter: `blur(${(6 - lf) * 3.2}px)`, transform: `scale(${1.06 - 0.01 * lf})` }; // no brightness kick
+  // rev 13 (feedback note 3: the grow at ~196 "too fast and choppy … a slower, smooth move"): the picture is there from its first frame as
+  // a framed print on white (no black box, no negative frame) and grows to full frame over GROW_F frames on an ease-in-out curve.
+  if (e === "grow" && lf < GROW_F) {
+    const k = interpolate(lf, [0, GROW_F], [0, 1], { ...cl, easing: Easing.bezier(0.45, 0, 0.25, 1) });
+    const sc = 0.52 + 0.48 * k;
     return (
-      <AbsoluteFill style={{ background: "#FFFFFF" }}>
-        <AbsoluteFill style={{ transform: `scale(${sc})`, overflow: "hidden" }}>{body}</AbsoluteFill>
+      <AbsoluteFill style={{ background: K.paper }}>
+        <AbsoluteFill style={{ transform: `scale(${sc})`, overflow: "hidden", boxShadow: k < 0.98 ? "0 24px 60px rgba(0,10,30,0.28)" : undefined }}>{body}</AbsoluteFill>
       </AbsoluteFill>
     );
   }
@@ -189,30 +192,30 @@ const ShotView = ({ s, f }) => {
 const shadowDark = "0 0 2px rgba(0,0,0,0.9), 0 2px 16px rgba(0,0,0,0.75), 0 0 42px rgba(0,8,24,0.55)"; // rev 12: readable on any picture (white clock faces, pale eyes)
 const glowW = "0 0 3px rgba(0,8,24,0.55), 0 2px 18px rgba(0,8,24,0.6), 0 0 26px rgba(255,255,255,0.35)"; // R1 glow + a dark halo so a white word reads on a white picture
 /** R3/R5 caption: small bold UPPERCASE grotesk, centred; changes every 1–3 words (one Cap per chunk). */
-export const Cap = ({ text, y = 1270, size = 50, color = K.white, shadow = true, track = -0.012 }) => (
-  <div style={{ position: "absolute", left: 60, right: 60, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: size, lineHeight: 1.08, letterSpacing: `${track}em`, textTransform: "uppercase", color, textShadow: shadow ? shadowDark : "none" }}>{text}</div>
+export const Cap = ({ text, y = 1270, size = 50, color = K.white, shadow = true, track = 0.01 }) => (
+  <div style={{ position: "absolute", left: 60, right: 60, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: size, lineHeight: 1.12, letterSpacing: `${tk(track)}em`, textTransform: "uppercase", color, textShadow: shadow ? shadowDark : "none" }}>{text}</div>
 );
 /** R1: lowercase words of one sentence spread across the frame, each landing on its own word frame, soft glow; still once landed. */
 export const Spread = ({ words, lf, size = 74, color = K.white, glow = true, weight = 500 }) => (
   <>
     {words.map(([t, at, x, y, sz], i) =>
       lf >= at ? (
-        <div key={i} style={{ position: "absolute", left: x, top: y, transform: "translate(-50%,-50%)", whiteSpace: "nowrap", fontFamily: SANS, fontWeight: weight, fontSize: sz ?? size, letterSpacing: "-0.05em", color, textShadow: glow ? glowW : "none" }}>{t}</div>
+        <div key={i} style={{ position: "absolute", left: x, top: y, transform: "translate(-50%,-50%)", whiteSpace: "nowrap", fontFamily: SANS, fontWeight: weight, fontSize: sz ?? size, letterSpacing: "-0.02em", color, textShadow: glow ? glowW : "none" }}>{t}</div>
       ) : null
     )}
   </>
 );
 /** R1's sentence build on ONE centred line: every word keeps its place from the start (hidden until its frame), so nothing shifts. */
-export const Line = ({ words, lf, y = 960, size = 80, color = K.white, glow = true, weight = 500, track = -0.05 }) => (
-  <div style={{ position: "absolute", left: 30, right: 30, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 1.05, letterSpacing: `${track}em`, color, textShadow: glow ? glowW : "0 2px 14px rgba(0,0,0,0.35)", whiteSpace: "nowrap" }}>
+export const Line = ({ words, lf, y = 960, size = 80, color = K.white, glow = true, weight = 600, track = -0.02 }) => (
+  <div style={{ position: "absolute", left: 30, right: 30, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 1.05, letterSpacing: `${tk(track)}em`, color, textShadow: glow ? glowW : "0 2px 14px rgba(0,0,0,0.35)", whiteSpace: "nowrap" }}>
     {words.map(([t, at], i) => (
       <span key={i} style={{ visibility: lf >= at ? "visible" : "hidden" }}>{(i ? " " : "") + t}</span>
     ))}
   </div>
 );
 /** R1 big lowercase line ("it's already happened", "Distribution"). */
-export const Big = ({ text, y = 960, size = 160, color = K.white, glow = false, weight = 600, track = -0.06 }) => (
-  <div style={{ position: "absolute", left: 30, right: 30, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 0.98, letterSpacing: `${track}em`, color, textShadow: glow ? glowW : "none" }}>{text}</div>
+export const Big = ({ text, y = 960, size = 160, color = K.white, glow = false, weight = 700, track = -0.02 }) => (
+  <div style={{ position: "absolute", left: 30, right: 30, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 0.98, letterSpacing: `${tk(track)}em`, color, textShadow: glow ? glowW : "none" }}>{text}</div>
 );
 /** R3 slam: Anton caps ("TECHNICALLY", "SHUT DOWN"). */
 export const Slam = ({ text, y = 960, size = 300, color = K.white, track = 0.0, shadow = false }) => (
@@ -222,21 +225,21 @@ export const Slam = ({ text, y = 960, size = 300, color = K.white, track = 0.0, 
 export const Num = ({ lf, num, unit, numAt = 0, unitAt = 0, y = 900, size = 330, color = K.white, unitColor = K.white, unitSize = 104, shadow = true }) => (
   <>
     {lf >= numAt && (
-      <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: size, lineHeight: 1, letterSpacing: "-0.065em", color, textShadow: shadow ? "0 12px 50px rgba(0,0,0,0.45)" : "none" }}>{num}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SLAM, fontSize: size, lineHeight: 1, letterSpacing: "0.01em", color, textShadow: shadow ? "0 12px 50px rgba(0,0,0,0.45)" : "none" }}>{num}</div>
     )}
     {unit && lf >= unitAt && (
-      <div style={{ position: "absolute", left: 0, right: 0, top: y + size * 0.62, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: unitSize, lineHeight: 1, letterSpacing: "-0.02em", color: unitColor, textTransform: "uppercase", textShadow: shadow ? "0 8px 30px rgba(0,0,0,0.45)" : "none" }}>{unit}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: y + size * 0.62, textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: unitSize, lineHeight: 1, letterSpacing: "0.01em", color: unitColor, textTransform: "uppercase", textShadow: shadow ? "0 8px 30px rgba(0,0,0,0.45)" : "none" }}>{unit}</div>
     )}
   </>
 );
 /** R1 "The models ■": lowercase typing with a white block cursor (solid while typing, blinking 8 f on / 8 off after). */
-export const Typed = ({ text, lf, at = 0, cpf = 1.4, y = 960, size = 92, color = K.white, cursor = K.white, weight = 500 }) => {
+export const Typed = ({ text, lf, at = 0, cpf = 1.4, y = 960, size = 92, color = K.white, cursor = K.white, weight = 600 }) => {
   if (lf < at) return null;
   const n = Math.min(text.length, Math.floor((lf - at) * cpf) + 1);
   const done = n >= text.length;
   const on = !done || Math.floor((lf - at - text.length / cpf) / 8) % 2 === 0;
   return (
-    <div style={{ position: "absolute", left: 40, right: 40, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, letterSpacing: "-0.05em", color, whiteSpace: "nowrap" }}>
+    <div style={{ position: "absolute", left: 40, right: 40, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, letterSpacing: "-0.02em", color, whiteSpace: "nowrap" }}>
       {text.slice(0, n)}
       <span style={{ display: "inline-block", width: size * 0.5, height: size * 0.78, marginLeft: size * 0.08, verticalAlign: "-0.08em", background: cursor, opacity: on ? 1 : 0 }} />
     </div>
@@ -264,15 +267,18 @@ export const Inset = ({ k, start = 0, lf, len, x = 540, y = 960, w = 640, h = 40
   </div>
 );
 
-/** R1 "$600 / [bill] / BILLION": a real cut-out photo sandwiched between two type layers. The photo slides in (4 f, motion blur)
- *  and then holds still; it sits OVER the back word and UNDER the front word. k = a media key of a cut-out (PNG/WebP with alpha). */
-export const CutOut = ({ k, lf, at = 0, x = 540, y = 960, w = 900, rot = -4, from = 1, shadow = true }) => {
+/** rev 13 (feedback note 5: the $1 / $1 million bill "looks off. Redo it with a subtle flicker as it lands so it feels polished"):
+ *  a landing that flickers like a light catching — opacity 0 → .85 → .35 → 1 → .8 → 1 over 6 f — with a gentle 1.04 → 1 settle; then still. */
+const FLK = [0, 0.85, 0.35, 1, 0.8, 1];
+export const flick = (t) => (t < 0 ? { opacity: 0 } : t >= FLK.length ? {} : { opacity: FLK[t] });
+export const settle = (t, n = 8) => (t >= n ? 1 : 1.04 - 0.04 * Easing.bezier(0.2, 0.7, 0.3, 1)(Math.max(0, t) / n));
+/** R1 "$600 / [bill] / BILLION": a real cut-out photo sandwiched between two type layers. It lands IN PLACE with the flicker and a
+ *  small settle (no slide, no motion blur), then holds still. k = a media key of a cut-out (PNG/WebP with alpha). */
+export const CutOut = ({ k, lf, at = 0, x = 540, y = 960, w = 900, rot = -4, shadow = true }) => {
   if (lf < at) return null;
   const t = lf - at;
-  const dx = [from * 520, from * 160, from * 40, 0][Math.min(3, t)];
-  const blur = ["url(#r-hb1)", "url(#r-hb2)", "url(#r-hb3)", undefined][Math.min(3, t)];
   return (
-    <div style={{ position: "absolute", left: x - w / 2, top: y, transform: `translate(${dx}px, -50%) rotate(${rot}deg)`, width: w, filter: blur }}>
+    <div style={{ position: "absolute", left: x - w / 2, top: y, transform: `translateY(-50%) rotate(${rot}deg) scale(${settle(t)})`, width: w, ...flick(t) }}>
       <Img src={src(M[k])} style={{ width: "100%", display: "block", filter: shadow ? "drop-shadow(0 18px 40px rgba(0,0,0,0.55))" : undefined }} />
     </div>
   );
@@ -357,7 +363,10 @@ export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 
     </>
   );
   if (solo === "audio") return <>{audio}</>;
-  const shot = shots.find((s) => f >= s.from && f < s.to);
+  const si = shots.findIndex((s) => f >= s.from && f < s.to);
+  const shot = shots[si];
+  const prev = si > 0 ? shots[si - 1] : null;
+  const fading = shot && prev && ["fade", "whip", "drop"].includes(shot.enter) && f - shot.from < FADE_F;
   const st = fxState(fx, f);
   const lightNow = shot && shot.card && isLightCard(shot.card) && !st.inv && !st.pinv;
   const closeK = f >= closeAt ? Math.min(1, (f - closeAt + 1) / 10) : 0;
@@ -366,7 +375,12 @@ export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 
       <GradeDefs />
       <Defs11 />
       <AbsoluteFill style={{ filter: [st.inv ? "invert(1)" : "", st.bright !== 1 ? `brightness(${st.bright})` : ""].join(" ").trim() || undefined, transform: st.shake ? `translate(${st.shake[0]}px, ${st.shake[1]}px) scale(1.03)` : undefined }}>
-        {shot && (st.pinv ? <AbsoluteFill style={{ filter: "invert(1)" }}><ShotView s={shot} f={f} /></AbsoluteFill> : <ShotView s={shot} f={f} />)}
+        {fading && <ShotView s={prev} f={f} />}
+        {shot && (
+          <AbsoluteFill style={{ filter: st.pinv ? "invert(1)" : undefined, opacity: fading ? interpolate(f - shot.from + 1, [0, FADE_F], [0, 1], cl) : 1 }}>
+            <ShotView s={{ ...shot, enter: fading ? "cut" : shot.enter }} f={f} />
+          </AbsoluteFill>
+        )}
         {shot && !shot.card && <Grain amt={0.07} />}
         {texts.filter((t) => f >= t.from && f < t.to).map((t, i) => (
           <AbsoluteFill key={`${t.from}-${i}`}>{t.draw(f - t.from)}</AbsoluteFill>
