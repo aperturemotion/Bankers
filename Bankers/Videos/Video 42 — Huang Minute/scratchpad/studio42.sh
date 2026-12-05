@@ -14,10 +14,10 @@ trap restore EXIT
 mkdir -p out/studio_m_new; [ -d out/studio_m ] && mv out/studio_m "out/studio_m_prev_$(date +%s)"; mv out/studio_m_new out/studio_m
 node -e '
 const fs = require("fs"), cp = require("child_process");
-const src = ["src/er/Main15.tsx", "src/er/r11.tsx", "src/bnx/close.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
+const src = ["src/er/Main11.tsx", "src/er/r11.tsx", "src/bnx/close.tsx"].map((f) => fs.readFileSync(f, "utf8")).join("\n");
 const fams = [...new Set([...src.matchAll(/"([A-Za-z_0-9]+)"/g)].map((m) => m[1]).filter((n) => fs.existsSync("public/sfx/" + n + ".wav")))].sort();
 // only the media the film uses (rev 1: many clips; the bundle must stay under 16 MB)
-const mts = fs.readFileSync("src/er/media.ts", "utf8"), main = fs.readFileSync("src/er/Main15.tsx", "utf8"); // rev 15: the film is Main15 — every quoted media key in it is shipped
+const mts = fs.readFileSync("src/er/media.ts", "utf8"), main = fs.readFileSync("src/er/Main11.tsx", "utf8"); // rev 16: the film is Main11 again (rev 15 was Main15) — every quoted media key in it is shipped
 const used = new Set([...main.matchAll(/"([A-Za-z_0-9]+)"/g)].map((m) => m[1]));
 const media = [...mts.matchAll(/"([A-Za-z_0-9]+)": "(media\/[^"]+)"/g)].filter((m) => used.has(m[1])).map((m) => m[2]);
 const lit = [...new Set([...main.matchAll(/"(media\/[^"]+\.(?:png|jpg|mp4))"/g)].map((m) => m[1]))]; // rev 15: literal paths (aud("media/bill100.png"))

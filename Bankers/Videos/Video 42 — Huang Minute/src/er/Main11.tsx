@@ -9,7 +9,10 @@
 import React from "react";
 import { Film11, Cap, Line, Big, Slam, Num, Typed, ClipWord, Inset, CutOut, Float, K, flick, settle, Rise } from "./r11";
 import { SLAM } from "../bnx/fonts";
-import { wh as w } from "./holds"; // rev 13: word onsets on the held timeline (pauses before the cuts of text scenes)
+import { WORDS } from "./take";
+// rev 16 (2026-12-05, Timur: "let's go back to the old style" after rev 15): the rev 14 film again, on the voice AS RECORDED —
+// rule I.17 "never cut pauses into the voiceover" stands, so the onsets are the take's own (no HOLD), and the voice is vo_trimmed.wav.
+const w = (i) => WORDS[i][1];
 import { M } from "./media";
 
 // ── THE PICTURE TRACK ─────────────────────────────────────────────────────────────────────────────
@@ -484,5 +487,5 @@ export const FXLIST = FX; // (for the MP4 sweep: designed events)
 export const TEXTLIST = T;
 
 export const Main11 = ({ solo }) => (
-  <Film11 shots={SHOTS} texts={T} fx={FX} closeAt={CLOSE_AT} total={TOTAL} voice="vo_r13.wav" bed="bed_yeat.mp3" bedVol={0.165} sfx={SFX} solo={solo} />
+  <Film11 shots={SHOTS} texts={T} fx={FX} closeAt={CLOSE_AT} total={TOTAL} voice="vo_trimmed.wav" bed="bed_yeat.mp3" bedVol={0.165} sfx={SFX} solo={solo} />
 );

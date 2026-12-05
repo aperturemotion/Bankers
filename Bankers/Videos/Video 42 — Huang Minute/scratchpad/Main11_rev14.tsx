@@ -7,7 +7,7 @@
 // holds while the pictures cut under it, an FX track of word-synced reference effects). Every frame keyed to a word onset (take.ts).
 // Figures only from FACTCHECK.md; every file in SOURCES.md (CC BY authors in the post caption).
 import React from "react";
-import { Film11, Cap, Line, Big, Slam, Num, Typed, ClipWord, Inset, CutOut, Float, K, flick, settle } from "./r11";
+import { Film11, Cap, Line, Big, Slam, Num, Typed, ClipWord, Inset, CutOut, Float, K, flick, settle, Rise } from "./r11";
 import { SLAM } from "../bnx/fonts";
 import { wh as w } from "./holds"; // rev 13: word onsets on the held timeline (pauses before the cuts of text scenes)
 import { M } from "./media";
@@ -214,12 +214,14 @@ const CARD_CLIP = { y: 960, w: 880, h: 496 };
 
 // HOOK: "$1" on "about", the real $100 note on "a", "MILLION" on "million" (rev 12b) — each lands IN PLACE with a subtle flicker and a
 // small settle (rev 13, note 5), then holds still to the end of the sentence.
-const hookWord = (t, size, top) => ({ position: "absolute", left: 0, right: 0, top, transform: `translateY(-50%) scale(${settle(t)})`, textAlign: "center", fontFamily: SLAM, fontSize: size, lineHeight: 1, letterSpacing: "0.01em", color: K.white, textShadow: "0 14px 60px rgba(0,0,0,0.5)", ...flick(t) });
+// rev 14b (Timur: "Animation needs to be smoother for the million … and especially for the $1 … never do a fade in"): "$1" and "MILLION" rise
+// up out of their own line (Rise: masked, ease-out over 16 f), no flicker, no fade, no scale; the note keeps its landing.
+const hookWord = (size) => ({ position: "absolute", left: 0, right: 0, top: "50%", transform: "translateY(-50%)", textAlign: "center", fontFamily: SLAM, fontSize: size, lineHeight: 1, letterSpacing: "0.01em", color: K.white, textShadow: "0 14px 60px rgba(0,0,0,0.5)" });
 tx(w(5), w(9), (lf) => (
   <>
-    <div style={hookWord(lf, 440, 650)}>$1</div>
+    <Rise t={lf} n={16} top={650} h={530}><div style={hookWord(440)}>$1</div></Rise>
     <CutOut k="bill" lf={lf} at={w(6) - w(5)} y={930} w={820} rot={-3} />
-    {lf >= w(7) - w(5) && <div style={hookWord(lf - (w(7) - w(5)), 200, 1120)}>MILLION</div>}
+    <Rise t={lf - (w(7) - w(5))} n={16} top={1120} h={250}><div style={hookWord(200)}>MILLION</div></Rise>
   </>
 ), { noIn: true });
 // two set lines (rev 13): no word left alone on a wrapped second line
