@@ -583,6 +583,49 @@ analysis of the reference and the [Bankers] video itself and do everything"; the
   sweep leans on flash.py (every flag matched to a BEATS cut), tabflicker.py (every flag looked at: digit rolls, clip motion, slides) and the
   fresh-stills-vs-MP4 tiles.
 
+**12. ★★★★★★ REV 11 (Timur, 2026-12-05, V42 → Studio, NOT rendered) — COPY THE REFERENCES EXACTLY. THIS OVERRIDES I.1–I.11 WHERE THEY
+DIFFER (flashes/inverts/noise now WANTED; charts, panels and boxes GONE; fonts changed).** His words: *"try to copy the style exactly do
+not use vector generated art for any assets … The 177 million on the screen is, I don't know why you put it in a whole box … Do not use any
+of this, any generated code art that you make, like the calendar or any boxes with text inside of them, any sort of motion graphics. Just
+try to copy the style exactly where there's mostly only really text and real assets on the screen. Like all I see is red, a picture in the
+middle, and then text over it. It's mostly just text over stock footage or just good looking footage, and then good transitions, smooth
+transitions. I want you to try to copy the transitions exactly … Any flashes, any camera flashes, any white noise, whatever you see, I want
+you to copy that to a T … copy exactly the fonts that they use and the inverted effects … Do not do anything that you've done in the latest
+video"*. Colour: *"use the banker's blue as the main color, but throughout the video use different shades of blue as secondary and tertiary
+colors, like, a lighter blue, a darker blue … you can use other colors like red … Just make a good contrast of blues"*; logo: keep the
+watermark on every frame AND the BANKER$ end card. Then: *"these videos also have artistic talent … there's an eyeball … instead of it just
+being one eyeball, there's like this inverted effect. It also switches between different colors, flashy colors like white, then it goes back
+to black, and then white, and then different colors of the eyes, and then it even uses a black hole at the very end, which is a symbol of an
+eye … you need to have an artistic vision … if there's an image, think of other things … find different images that are related to the
+image, that fit the image … Different blurs, different motion effects … This is more of a fast-paced video"*.
+- **★ ON SCREEN = REAL PICTURES + TYPE. NOTHING ELSE.** No drawn charts, calendars, panels, glass cards, boxes behind text, odometers/drum
+  counters, document mock-ups, bank cards, stopwatches, ranking tables, corner brackets, marker bars. A number is TYPE over footage (R3
+  "$100 MILLION": a big grotesk number with the unit word under it), never a number inside a box. Allowed flat fields: a full-frame white,
+  black, Bankers-blue (or shade) or red card behind type — the references' cards — and a framed real clip on such a card (R1 "OpenAI is
+  [clip] now").
+- **★ THE FONTS (measured from R1/R3/R5):** sentence type = a tight neo-grotesk, lowercase or sentence case, medium weight, very tight
+  tracking (≈ −0.05 em), white, sometimes a soft glow → **Inter Tight 500**; small captions = **Inter Tight 700 CAPS** ~44–48 px, centred,
+  changing every 1–3 words; slam words = **Anton** caps (R3 "TECHNICALLY", "SHUT DOWN"). Figtree / Archivo Black / serif accents are retired
+  for editorial films.
+- **★ THE TRANSITIONS AND EFFECTS, copied to a T:** hard cuts on words (R3 ≈ 0.3 s, R4 ≈ 0.17 s, R1 ≈ 0.39 s per picture); ONE-FRAME
+  NEGATIVE (inverted) frames at cuts and mid-shot (R1 19.0 s, R5 f36); NEGATIVE STROBES — normal/negative alternating every frame for
+  6–8 f (R4 f276–282, R5 f75–98); a 1–2-f WHITE CAMERA-FLASH (bloom) on a hit; a WHITE FRAME WITH A BLACK BOX = the next shot entering as
+  a small framed card that grows (R1, R5 f37); 1 BLACK FRAME before a slam word (R3 "GONE"); a TV-NOISE frame (R4 35.8 s); THRESHOLDED B/W
+  footage alternating with its negative (R4 f1293–1316); real film-burn / light-leak / flash overlays screened on top for a few frames.
+  The old "no flashes" rule (I.1/I.2) is withdrawn for this style — but every flash is a designed, word-synced one, never a glitch.
+- **★ THE ARTISTIC MONTAGE (R4 29.5–36.5 s, measured at 15 fps):** on a key word the picture runs a CHAIN of visually RHYMING real images,
+  2–4 frames each, while the sentence holds still on top: stage talk → art references (anatomy drawing, Michelangelo's hands) → macro eye
+  → an engraved eye → a spiral → X-ray/scan → negative cyan face → psychedelic eyes → space. Each link is treated differently (negative,
+  threshold B/W, cyan or red duotone, a blur pass, a white frame between). Build one chain per section from things the image MEANS or LOOKS
+  LIKE: V42 rev 11 = EYE/CIRCLE (eye → iris → GPU fan → wafer → eclipse → black hole for "gone" / "lose anything?"), TIME (clock dials,
+  movements, hourglass for "every minute"), FALL (Bruegel's Icarus, Doré, 1929 crowd for "fell"), MONEY/VAULT (engraving lines, vault door,
+  gold for "never sitting in a bank account"), POWER/AI (Creation of Adam, Cajal neurons, lightning, a die shot for "the chips that power
+  AI"). Only real photos, art and scientific images (PD / CC / museum open access), credited in SOURCES.md — never AI images.
+- **★ COLOUR:** Bankers blue (#005DC8) is the main colour (cards, duotones, the slam words' fills), with a lighter blue (#7FB4F2/#B3CEEF)
+  and a darker navy (#001A3D/#0A2A5C) as secondary/tertiary for contrast; red (#E0302B) for loss words and numbers, as the references.
+- **★ FAST.** Average picture length ≤ 0.35 s outside the held sentences; motion inside every clip (push, its own camera), blur/zoom
+  punches on cuts (a 2–3-f directional blur or a scale punch), never a slow still.
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer

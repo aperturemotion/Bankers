@@ -122,6 +122,8 @@ const EVEN = {
   ee_paper_fast_page_turn_01: 0.2519,
   // 1.50s · active -21.7 dB · peak -2.0 dBFS · equal-mean x 0.71
   ee_click_click_01: 0.1035,
+  // V42 rev 11: a TV-static burst for the reference noise frames (generated white noise, band-passed, 0.4 s)
+  static: 0.03,
   // 0.32s · active -12.1 dB · peak 2.0 dBFS · equal-mean
   ee_click_marimba_click_01: 0.0841,
   // 0.84s · active -12.8 dB · peak 1.8 dBFS · equal-mean

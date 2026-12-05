@@ -6,8 +6,9 @@ import { loadFont as ArchivoBlack_loadFont } from "@remotion/google-fonts/Archiv
 import { loadFont as Archivo_loadFont } from "@remotion/google-fonts/Archivo";
 import { loadFont as JetBrainsMono_loadFont } from "@remotion/google-fonts/JetBrainsMono";
 import { loadFont as InstrumentSerif_loadFont } from "@remotion/google-fonts/InstrumentSerif";
+import { loadFont as InterTight_loadFont } from "@remotion/google-fonts/InterTight";
 
-const _F = [loadFont(), Anton_loadFont(), ArchivoBlack_loadFont(), Archivo_loadFont("normal", { weights: ["600", "700"] }), JetBrainsMono_loadFont(), InstrumentSerif_loadFont("italic", { weights: ["400"] })];
+const _F = [loadFont(), Anton_loadFont(), ArchivoBlack_loadFont(), Archivo_loadFont("normal", { weights: ["600", "700"] }), JetBrainsMono_loadFont(), InstrumentSerif_loadFont("italic", { weights: ["400"] }), InterTight_loadFont("normal", { weights: ["500", "600", "700", "800"], subsets: ["latin"] })];
 // ★ V40 rev 3d: every font face as one promise. Canvas print (kit canvasTex, a_tower's strap) waits for it: a canvas drawn before the
 //   face loaded keeps the fallback font for the whole render in THAT tab, so tabs disagree and the print flickers frame to frame.
 export const FONTS_READY = Promise.all(_F.map((x) => x.waitUntilDone())).then(() => (typeof document !== "undefined" && document.fonts ? document.fonts.ready : undefined));
@@ -23,3 +24,7 @@ export const DISPLAY_TEXT = _F[3].fontFamily;
 const DATA = _F[4].fontFamily;
 export const ACCENT = _F[5].fontFamily;
 const SHOUT_SQUEEZE = 0.78;
+// ★ V42 rev 11 (Timur, 2026-12-05: "copy exactly the fonts that they use"): the references' type, measured — a tight neo-grotesk
+//   (Inter Tight 500 sentence case / 700 caps captions / 800 numbers) and Anton for the slam words.
+export const SANS = _F[6].fontFamily;
+export const SLAM = _F[1].fontFamily;
