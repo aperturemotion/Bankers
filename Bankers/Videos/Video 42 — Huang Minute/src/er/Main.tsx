@@ -9,6 +9,7 @@ import { Footage, Media, Build, Slam, Echo, NumberCard, Framed, Collage, CutOut,
 import { DayGrid, PriceDrop, RankList, CalPage, RankPanel, FortuneBars, SliceDown } from "./extra";
 import { Phrase, SideShade, ClipGrid } from "./r1";
 import { PaperLine } from "./rev8";
+import { FortunePanel, RevealName, schedule } from "./rev9";
 import { AbsoluteFill } from "remotion";
 import { W, H } from "./theme";
 import { VOICE, SHOUT, SHOUT_W } from "../bnx/fonts";
@@ -111,7 +112,7 @@ const HookBg = ({ f, at }) => {
           the words under the stopwatch that never moves (the references' cut grammar) — the card on "Every minute", its fan on "For thirty days",
           the card again on "straight." */}
       {f >= dA && <div style={{ position: "absolute", inset: 0, opacity: kA }}><ClipCuts f={f - dA} len={w(15) - dA} segs={[
-        { k: "rtx_front", at: 0, start: 0, focus: [52, 50], push: [1.1, 1.18] },
+        { k: "rtx_line", at: 0, start: 0, focus: [44, 50], push: [1.04, 1.1] }, /* rev 9 (Timur: "use another video for the every minute scene on sec 4"): the RTX 5080 line-up */
         { k: "rtx_fan", at: w(11) - dA, start: 0, focus: [55, 55], push: [1.04, 1.1] },
         { k: "rtx_front", at: w(14) - dA, start: 70, focus: [30, 50], push: [1.2, 1.26] }]} /></div>}
     </AbsoluteFill>
@@ -420,26 +421,22 @@ const cal = { oct: { month: "OCTOBER", first: 4, days: 31 }, dec: { month: "DECE
 
 export const BEATS = [
   // ── HOOK (rev 4: the press, then Huang himself on "one man"; LOST and the figure redesigned) ──
-  B(0, w(15), { id: "hook", enter: "cut", cap: false, hit: w(8), uses: ["rtx_hero", "b_press", "rtx_front", "rtx_fan"], draw: (f, len) => (<>
+  B(0, w(15), { id: "hook", enter: "cut", cap: false, hit: w(8), uses: ["rtx_hero", "b_press", "rtx_line", "rtx_fan", "rtx_front"], draw: (f, len) => (<>
+    {/* rev 9 (Timur: "change the idea for the hook scene make something more interesting eye catching a with anticipation" → "Mystery fortune"):
+        a live NET WORTH panel from frame 0, its owner blacked out, losing $1,000,000 a minute; the name is revealed in the WHO beat */}
     <HookBg f={f} at={w(2) - 2} />
     <div style={{ position: "absolute", inset: 0, background: "rgba(0,17,42,0.45)", opacity: clamp01((f - (w(11) - 8)) / 14) }} /> {/* linear, 14 f: an eased ramp dipped −10 levels in one frame */}
     <SideShade side="bottom" k={0.5} from={760} />
     <Vignette k={0.3} />
-    <HookType f={f} />
+    <FortunePanel f={f} w={w} />
     <Phrase f={f} align="center" y={1370} out={w(11) - 4} lines={[{ t: "every", at: w(9), size: 70, w: 700 }, { t: "MINUTE.", at: w(10), font: "shout", size: 240 }]} />
-    {f >= w(11) && <>
-      <DayGrid f={f - w(11)} from={2} dur={we(14) - w(11) - 8} y={1010} />
-      <Build words={[{ t: "30", at: w(12), font: "shout", color: C.white }, { t: "DAYS", at: w(13), font: "shout", color: C.white }, { t: "STRAIGHT.", at: w(14), font: "shout", color: C.marker }]} f={f} size={120} y={330} gap={0.22} maxW={1000} />
-      <MinuteCount f={f} from={w(11) + 2} dur={we(14) - w(11) - 8} />
-    </>}
-    <Stopwatch f={f} />
-    <LapChips f={f} />
+    {f >= w(11) && <Build words={[{ t: "30", at: w(12), font: "shout", color: C.white }, { t: "DAYS", at: w(13), font: "shout", color: C.white }, { t: "STRAIGHT.", at: w(14), font: "shout", color: C.marker }]} f={f} size={120} y={1300} gap={0.22} maxW={1000} />}
   </>), credit: `${cr("rtx_hero")}; ${cr("b_press")}` }),
   // ── WHO ──
   B(w(15), w(22), { id: "who", enter: "grow", cap: false, draw: (f, len) => (<>
     <Photo k="p_portrait" f={f} len={len} focus={[42, 35]} />
     <SideShade side="bottom" k={0.55} from={1000} />
-    <Build words={[{ t: "JENSEN", at: w(16) - w(15), font: "shout" }, { t: "HUANG", at: w(17) - w(15), font: "shout", color: C.marker }]} f={f} size={170} y={1380} gap={0.2} maxW={1000} lineH={0.98} />
+    <RevealName f={f} words={[{ t: "JENSEN", at: w(16) - w(15) }, { t: "HUANG", at: w(17) - w(15), color: C.marker }]} y={1300} size={170} /> {/* rev 9: the hook's black bars wipe off his name */}
   </>), credit: cr("p_portrait") }),
   // NVIDIA: the HQ sign, framed with R1's corner dots, now over the moving server rows (rev 4: no plain card)
   B(w(22), w(23), { id: "nvidia", draw: (f, len) => (<>
@@ -664,7 +661,9 @@ BEATS.forEach((b) => {
 });
 // rev 6b: the LOST thud is gone with the word (no sound without a visual)
 SFX.push({ s: "thud", at: w(61), dur: 24, fade: 8, vol: 0.45 }); // GONE
-SFX.push({ s: "ee_clock_clock_ticking_01", at: w(0), dur: w(15) - w(0), fade: 10, vol: 0.45 }); // rev 6: the stopwatch runs from "In" to "straight."
+// rev 9: the stopwatch is gone — a quiet click on each whole-minute tick of the fortune panel, the clock only under the 30-day time-lapse
+schedule(w).ticks.forEach((t) => SFX.push({ s: "ee_click_click_01", at: t, dur: 14, fade: 4, vol: 0.22 }));
+SFX.push({ s: "ee_clock_clock_ticking_01", at: schedule(w).lapseA, dur: schedule(w).lapseB - schedule(w).lapseA, fade: 8, vol: 0.35 });
 SFX.push({ s: "whooshsoft", at: w(73) + 2, dur: 18, fade: 6, vol: 0.28 }); // rev 6: the zoom into the lit day (16 f)
 SFX.push({ s: "ee_paper_paper_tear_01", at: w(121) - 2, dur: 26, fade: 8, vol: 0.3 });
 // rev 7: the new actions, each on its own frames, quiet
