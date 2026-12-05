@@ -749,6 +749,60 @@ nine notes is a standing rule for every editorial film:
   $100 note keeps its landing.
 - **A LOW-QUALITY RENDER TO LOOK AT** = one render at half size (`--scale=0.5 --crf=30`), no sweep, sent at once; never handed in.
 
+**17. ★★★★★★ REV 15 (Timur, 2026-12-05, V42 → stills, NOT rendered, NOT submitted) — CLEAN MOTION GRAPHICS IN R1's OWN GRAMMAR, AND THE
+VOICE IS NEVER CUT. THIS OVERRIDES I.12's FAST CUT GRAMMAR, I.14's "TYPE CARD ALWAYS CARRIES A REAL PICTURE" / FOOTAGE-UNDER-EVERYTHING AND
+I.15 NOTE 9's VOICE PAUSES.** His words: *"Changing up the style, don't make all these flashy cuts. Focus more on clean motion graphics,
+specifically … 5.1 seconds on the 600 billion or the $100 bill. Nobody is buying. Nobody's buying this type of style with minimalistic
+something in the middle with text on the right. More like 1.5 seconds is 600 billion, and then additionally, like at 7 seconds they are buying
+one day at 7.5 seconds. OpenAI is now at 9.5 seconds, and then 10.5, 11 seconds. Google's AI chips, this type of style, less of the stock
+footage images only sometimes, and it needs to stay on the screen for a little bit longer. Use exactly the fonts that they use. Again, similar
+to 39.6 seconds, like more than any benchmark score. That reputation, similar to this style, stops being the edge at 45 seconds … And then
+occasionally that, motion stock footage, just try that. Smoother, calmer edits, not so flashy."* Then: *"I don't think it's a really nice idea
+to make pauses between the voiceover … The pauses are really bad. So keep up everything that I said before for the notes … but please do not
+basically cut the voiceover."*
+- **★ NEVER CUT PAUSES INTO THE VOICEOVER.** The take plays as recorded (V42: `vo_trimmed.wav`, 1797 f; `holds.ts`/`vo_r13.wav` retired, the SRT
+  reads `fw_words.json` again). Text holds come from the LAYOUT (a scene keeps its words on screen until the next scene), never from silence.
+- **★ THE SCENE GRAMMAR IS R1's MOTION GRAPHICS (measured at the timestamps he named, `ref2/R1.mp4`):**
+  - **R1 1.5 s, the TYPE SANDWICH** on a light-grey vignette ground (`#f8f8f8` centre → `#bcbcbc` edges): the figure huge on top ("$600"), a real
+    picture over its lower edge (a fan of real $100 bills, or a rounded photo/clip card), the unit word huge under it ("BILLION"), all in black
+    Inter Tight 800, tracking ≈ −0.055 em. V42: $1 / bills / MILLION, $177 → $133 / his photo (the figure ROLLS 177 → 133 on "one hundred
+    thirty-three" while the photo drains to grey — one scene that stays), $1.26 / a moving GPU clip / TRILLION, $133 / bills / BILLION.
+  - **R1 5.1 s, THE THING IN THE MIDDLE, WORDS LEFT AND RIGHT:** a small centred picture or logo tile inside four small red corner dots with a soft
+    glow, a short phrase to its left, a word to its right; the middle element swaps on its word (V42: "that's [Huang, hearing clip] Jensen Huang,"
+    → "the man who runs [the green NVIDIA tile] Nvidia,").
+  - **R1 7.0–7.5 s, ONE SENTENCE IN THE MIDDLE WITH PICTURES FLOATING AROUND IT:** the sentence small and centred, 3–4 real pictures/clips arriving
+    in the corners one per word (rising, sharpening from a blur) and drifting slowly outward.
+  - **R1 8.2 s, BLACK WITH A SOFT CENTRE GLOW, A WHITE BLOCK TYPING THE WORDS:** each word is preceded for 6 f by a white block of its width, then
+    the word replaces it (V42: "every minute. / for thirty days straight." + thirty small squares filling; "and here's the thing."; the question).
+  - **R1 9.5 s, A SMALL MOVING CLIP INSIDE THE SENTENCE** on a flat light ground (word, clip card, word).
+  - **R1 10.5–11 s headline cards are NOT copied** (a real outlet's article page would imitate a news outlet — the rule in C stands).
+  - **R1 39.6 s, TIGHT STACKED WORDS OVER A SOFT CHART PANEL:** two left-aligned lines of bold Inter Tight (70 px, line gap ≈ 1.1 em) top-left,
+    under them a pale lavender-grey rounded panel (`#eceef6`, radius 26, a soft shadow) with simple bars in R1's purple `#5a4fe0` / teal
+    `#17b3a3` and an orange `#f07a2a` dashed outline for what was lost; real figures only (FACTCHECK).
+  - **R1 45 s, BIG WHITE WORDS OVER RED MOVING FOOTAGE:** the clip printed red (`r-red` duotone, darkened at the centre), the big words Inter Tight
+    700 white, the small words under them spaced out ("an   hour.", "did."). This is where moving stock footage lives — occasionally.
+  - **R1 40.6 s, ONE MOVING CLIP FULL FRAME, SMALL WORDS ABOVE, ONE BIG WORD** (V42: the hearing clip, "he still holds / almost all / of his shares").
+  - **R1 45.8 s, SPACED WORDS IN A ROW** on white ("he   fell   out   of").
+- **★ THE FONTS ARE R1's: ONE TIGHT NEO-GROTESK FOR EVERYTHING** — Inter Tight 600 for the small sentences (50–76 px, tracking −0.045 em), 700 for
+  names and the stacked chart words, 800 for the huge figures (−0.055 em). No Anton, no Figtree in this style. Captions are the sentences
+  themselves, lowercase, with proper nouns and figures as R1 writes them ("in November,", "Jensen Huang,", "$1.26 trillion").
+- **★ WORDS ARRIVE ONE BY ONE ON THEIR SPOKEN FRAME, AND THE LINE GLIDES TO STAY CENTRED** (R1 "they are buying the one they trust"): each word
+  rises out of its own mask over 8 f (no fade); the line's centre eases as it grows (canvas-measured widths, so nothing jumps). Big figures rise
+  out of their mask over 16 f. A finished line leaves by rising out of its mask (7 f) — it never fades.
+- **★ LESS STOCK FOOTAGE, AND ONLY MOVING FOOTAGE.** Most scenes are type + one real picture on a light, black or red ground; full-frame footage
+  only now and then (V42: 3 of 15 scenes). Every clip used is moving; photos sit in cards.
+- **★ STAY ON SCREEN LONGER, FEWER SCENES.** One scene per sentence (V42: 15 scenes in 60 s, ~4 s each); inside a scene the type builds and the
+  pictures arrive, but the ground and layout stay. A follow-on sentence about the same figure stays in the SAME scene (the $177 → $133 roll, the
+  $44B → $1.5B a day chart).
+- **★ CALM, SMOOTH EDITS.** Every scene change is a 14-f eased dissolve of the GROUNDS: the dissolve starts ≈ 20 f before the incoming scene's
+  first word, so the incoming type builds on a settled ground and type never lies over type. Each scene drifts in 3 % over its life. No hard
+  cuts, no flashes, no inverts, no shake, no strobes, no light leaks.
+- **Use the real logo where the line names the company** (V42: the NVIDIA wordmark, Wikimedia Commons "Nvidia logo.svg", drawn as an SVG path),
+  set as R1 sets logos (a coloured tile in the dotted box, or small on a chart panel). Never a fake logo; if a logo file is unreachable (Commons
+  429), set the name in type and do not work around the block.
+- **No grey placeholder rows (I.2 stands):** a ranking with no verified names is shown as type ("top 10") with the subject's real photo, which
+  drops out of the panel on its word.
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer

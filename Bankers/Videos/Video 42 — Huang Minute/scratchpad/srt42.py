@@ -3,7 +3,7 @@
 # near the middle; numbers written as on screen.
 import json, re, sys, os
 os.chdir(os.path.join(os.path.dirname(__file__), ".."))
-W = json.load(open("scratchpad/fw_words_r13.json"))["words"]  # rev 13: the voice with the pauses (holds.ts)
+W = json.load(open("scratchpad/fw_words.json"))["words"]  # rev 15: the voice as recorded, no pauses (Timur: "do not basically cut the voiceover")
 NUM = {"one hundred seventy-seven billion": "$177 billion", "one hundred thirty-three billion": "$133 billion", "forty-four billion": "$44 billion",
        "one and a half billion": "$1.5 billion", "sixty-one million": "$61 million", "twenty-five percent": "25%", "twenty twenty-two": "2022",
        "one point two six trillion": "$1.26 trillion", "thirtieth": "30th", "thirty days": "30 days", "top ten": "top 10", "a million": "$1 million"}

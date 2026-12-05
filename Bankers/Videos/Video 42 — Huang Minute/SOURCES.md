@@ -144,3 +144,9 @@ Every file is already listed above; rev 12 only changes where they appear (each 
 - **No longer used:** `fp_burn`, `fp_whole` (the fireproof €5 note — Bankers is US dollars; its authors left CAPTION.txt), `dl_count`, `voa_cash`, `voa_pile`,
   `b_sheets`, `b_feed`, `dl_stack` (money wallpaper), `rtx_geforce` (its lettering sat behind the type).
 - CAPTION.txt's "Footage, photos and art" line now adds PiDatacenters, Joseph Zadeh, 눈쟁이 and Smithsonian NMAH (Jaclyn Nash).
+
+## Rev 15 (2026-12-05)
+- NVIDIA wordmark: Wikimedia Commons "File:Nvidia logo.svg" (https://commons.wikimedia.org/wiki/File:Nvidia_logo.svg), a trademark of NVIDIA
+  Corporation, used editorially (as the reference reel uses company logos); drawn from its SVG path in src/er/Main15.tsx, saved as public/media/logo_nvidia.svg.
+- Every other picture in rev 15 is already listed above (bill100, sh_b, sh_c, rtx_die, art_power_gpudie, q_mgx, h100, p_portrait, rf_install,
+  art_money_vault, b_press, b_sheets). Voice: vo_trimmed.wav as recorded (no inserted pauses). Song: bed_yeat.mp3.
