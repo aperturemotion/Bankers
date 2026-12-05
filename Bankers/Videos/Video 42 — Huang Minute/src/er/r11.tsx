@@ -187,7 +187,7 @@ const ShotView = ({ s, f }) => {
 
 // ── TYPE (Inter Tight + Anton, as the references) ─────────────────────────────────────────────────
 const shadowDark = "0 2px 14px rgba(0,0,0,0.55), 0 0 2px rgba(0,0,0,0.6)";
-const glowW = "0 0 22px rgba(255,255,255,0.55), 0 0 6px rgba(255,255,255,0.35), 0 2px 10px rgba(0,0,0,0.35)";
+const glowW = "0 0 3px rgba(0,8,24,0.55), 0 2px 18px rgba(0,8,24,0.6), 0 0 26px rgba(255,255,255,0.35)"; // R1 glow + a dark halo so a white word reads on a white picture
 /** R3/R5 caption: small bold UPPERCASE grotesk, centred; changes every 1–3 words (one Cap per chunk). */
 export const Cap = ({ text, y = 1270, size = 50, color = K.white, shadow = true, track = -0.012 }) => (
   <div style={{ position: "absolute", left: 60, right: 60, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: size, lineHeight: 1.08, letterSpacing: `${track}em`, textTransform: "uppercase", color, textShadow: shadow ? shadowDark : "none" }}>{text}</div>

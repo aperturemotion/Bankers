@@ -33,12 +33,12 @@ at(w(5), "dl_count", { start: 10, look: "blue", enter: "whip", push: [1.06, 1.14
 at(w(8), "voa_cash", { start: 6, look: "cool", push: [1.12, 1.2], focus: [38, 50] }); // "dollars."
 // "Every minute." — the TIME chain
 mont(w(9), [
-  ["art_time_clock", 4, "thr"],
-  ["art_time_gears", 3, "blue"],
-  ["art_time_hourglass", 3, "clean"],
-  ["art_time_stopwatch", 3, "neg"],
+  ["art_time_clockblack", 4, "thr"],
+  ["art_time_movement", 3, "blue"],
+  ["art_time_sandglass", 3, "clean"],
+  ["art_time_clockmacro", 3, "neg"],
   ["art_time_dial", 4, "glow"],
-  ["art_time_gears2", 3, "cyan"],
+  ["art_time_melencolia", 3, "cyan"],
 ]);
 at(w(10) + 2, "rtx_line", { start: 20, look: "cool", enter: "punch", push: [1.05, 1.12] });
 // "For thirty days straight." — fast cuts on the words
@@ -55,11 +55,11 @@ at(w(25), "qct_chip", { start: 20, look: "clean", enter: "whip", push: [1.05, 1.
 at(w(27), "q_board", { start: 10, look: "cool", enter: "cut", push: [1.06, 1.14] });
 // "that power" — the POWER/AI chain
 mont(w(28), [
-  ["art_ai_lightning", 3, "blue"],
-  ["art_ai_adam", 4, "thr"],
-  ["art_ai_neuron", 3, "neg"],
-  ["art_ai_die", 3, "glow"],
-  ["art_ai_plasma", 3, "cyan"],
+  ["art_power_lightning", 3, "blue"],
+  ["art_power_adam", 4, "thr"],
+  ["art_power_neurons", 3, "neg"],
+  ["art_power_die", 3, "glow"],
+  ["art_power_galvani", 3, "cyan"],
 ]);
 at(w(30), "blue"); // "AI." on the Bankers-blue card
 
@@ -78,13 +78,13 @@ at(w(61), "black"); // R3: inverted frame, black frame, then the slam word with 
 // "in one month." — the EYE/CIRCLE chain I (eye → iris → fan → wafer → eclipse)
 mont(w(62), [
   ["art_eye_engraving", 4, "thr"],
-  ["art_eye_iris", 3, "cyan"],
-  ["art_lens_aperture", 3, "blue"],
+  ["art_eye_section", 3, "cyan"],
+  ["art_eye_aperture", 3, "blue"],
   ["rtx_fan", 6, "cool", { start: 10 }],
-  ["art_wafer", 4, "glow"],
+  ["art_eye_silicondisc", 4, "blue"],
   ["art_eye_macro2", 3, "neg"],
-  ["art_eye_engraving2", 3, "thrblue"],
-  ["art_eclipse", 12, "clean", { push: [1.0, 1.1] }],
+  ["art_eye_sgra", 3, "clean"],
+  ["art_eye_eclipse", 12, "clean", { push: [1.0, 1.1] }],
 ]);
 
 // "About one and a half billion a day. About sixty-one million an hour."
@@ -96,11 +96,11 @@ at(w(76), "art_time_hourglass", { look: "blue", enter: "punch", push: [1.0, 1.12
 // "Nvidia's shares fell about twenty-five percent in November, their worst month since twenty twenty-two."
 at(w(78), "nyse_floor", { look: "cool", enter: "blur", push: [1.04, 1.12], focus: [50, 40] });
 mont(w(80), [
-  ["art_fall_icarus", 4, "clean"],
-  ["art_fall_dore", 3, "thr"],
-  ["art_fall_crash", 4, "bw"],
-  ["art_fall_ticker", 3, "neg"],
-  ["art_fall_dore2", 3, "thrblue"],
+  ["art_fall_icarus2", 4, "clean"],
+  ["art_fall_phaeton", 3, "thr"],
+  ["art_fall_crash1929", 4, "bw"],
+  ["art_fall_ixion", 3, "neg"],
+  ["art_fall_giants", 3, "thrblue"],
 ]);
 at(w(82), "nyse_bw", { look: "thr", enter: "cut", push: [1.06, 1.16] }); // R4's thresholded B/W, strobing with its negative
 at(w(84), "q_riser", { start: 10, look: "cool", enter: "whip", push: [1.05, 1.12] });
@@ -117,12 +117,12 @@ at(w(105), "black");
 at(w(109), "b_stack", { start: 20, look: "thr", enter: "cut", push: [1.05, 1.12] });
 at(w(112), "blue"); // NEVER
 mont(w(113), [
-  ["art_money_vault", 5, "clean"],
-  ["art_money_deposit", 4, "thr"],
-  ["art_money_gold", 4, "glow"],
-  ["art_money_engraving", 4, "blue"],
+  ["art_money_goldpour", 5, "clean"],
+  ["art_money_banknote", 4, "thr"],
+  ["art_money_goldbars", 4, "glow"],
+  ["art_money_deposit", 4, "blue"],
   ["art_money_coin", 3, "neg"],
-  ["art_money_vault2", 23, "cool", { push: [1.02, 1.14] }],
+  ["art_money_vault", 23, "bw", { push: [1.02, 1.14] }],
 ]);
 
 // "He still holds almost all of his shares. The shares didn't go anywhere. Their price did."
@@ -135,7 +135,7 @@ at(w(133), "navy"); // DID.
 // "He fell out of Forbes' top ten richest people in the world."
 at(w(134), "blue"); // R4's coloured frame with the framed clip and the words spread across
 at(w(139), "white"); // TOP 10
-at(w(143), "art_space_nebula", { look: "clean", enter: "blur", push: [1.0, 1.12] });
+at(w(143), "art_space_pillars", { look: "clean", enter: "blur", push: [1.0, 1.12] });
 
 // "And he's still worth about one hundred thirty-three billion dollars."
 at(w(146), "p_gesture2", { look: "clean", enter: "drop", push: [1.04, 1.1], focus: [50, 35] });
@@ -145,11 +145,11 @@ at(w(151), "rtx_geforce", { start: 150, look: "blue", enter: "punch", push: [1.0
 at(w(156), "fp_whole", { start: 0, look: "clean", dim: 0.3, enter: "cut", push: [1.04, 1.12] });
 mont(w(160), [
   ["art_eye_macro", 3, "neg"],
-  ["art_eye_iris", 3, "red"],
-  ["art_eye_macro2", 2, "thr"],
-  ["art_eclipse", 3, "cyan"],
+  ["art_eye_section", 3, "red"],
+  ["art_eye_engraving", 2, "thr"],
+  ["art_eye_eclipse", 3, "cyan"],
 ]);
-at(w(161), "art_blackhole", { look: "clean", enter: "punch", push: [1.0, 1.24] }); // "anything?" — the black hole, the eye of the film
+at(w(161), "art_eye_blackhole", { look: "clean", enter: "punch", push: [1.0, 1.24] }); // "anything?" — the black hole, the eye of the film
 
 export const CLOSE_AT = 1680;
 export const TOTAL = CLOSE_AT + 90;
@@ -234,7 +234,7 @@ tx(w(105), w(109), (lf) => <Line lf={lf} words={[["and", 0], ["here's", w(106) -
 cap(w(109), w(110), "THAT");
 cap(w(110), w(112), "THAT MONEY WAS");
 tx(w(112), w(113), () => <Slam text="NEVER" color={K.white} size={400} />);
-tx(w(113), w(118), (lf) => <Line lf={lf} words={[["sitting", 0], ["in", w(114) - w(113)], ["a", w(115) - w(113)], ["bank", w(116) - w(113)], ["account.", w(117) - w(113)]]} size={80} y={960} />);
+tx(w(113), w(118), (lf) => <Line lf={lf} words={[["sitting", 0], ["in", w(114) - w(113)], ["a", w(115) - w(113)], ["bank", w(116) - w(113)], ["account.", w(117) - w(113)]]} size={88} y={960} />);
 
 cap(w(118), w(121), "HE STILL HOLDS", { y: 1330 });
 cap(w(121), w(123), "ALMOST ALL", { y: 1330 });
@@ -325,12 +325,12 @@ const FX = [
 ];
 // real film-burn / light-leak / flash overlays (screened) on section turns, when the files are in
 const OVL = [
-  [w(9), "ovl_flash1", 6],
-  [w(15), "ovl_leak1", 14],
-  [w(65), "ovl_burn1", 12],
-  [w(92), "ovl_leak2", 12],
-  [w(146), "ovl_burn2", 12],
-  [w(156), "ovl_dust1", 24],
+  [w(9), "ovl_filmburn1", 10],
+  [w(36), "ovl_leakblue", 14],
+  [w(65), "ovl_filmburn2", 12],
+  [w(92), "ovl_leakwarm", 12],
+  [w(146), "ovl_leakblue", 12],
+  [w(156), "ovl_dust", 24],
 ];
 OVL.forEach(([t, k, d]) => M[k] && FX.push({ at: t, kind: "ovl", k, d, op: 0.85 }));
 
