@@ -81,7 +81,17 @@ export const M = {
  "sh_d": "media/sh_d.mp4",
  "sh_e": "media/sh_e.mp4",
  "sh_f": "media/sh_f.mp4",
- "sh_g": "media/sh_g.mp4"
+ "sh_g": "media/sh_g.mp4",
+ "rtx_hero": "media/rtx_hero.mp4",
+ "rtx_front": "media/rtx_front.mp4",
+ "rtx_fan": "media/rtx_fan.mp4",
+ "rtx_geforce": "media/rtx_geforce.mp4",
+ "rtx_die": "media/rtx_die.mp4",
+ "fp_burn": "media/fp_burn.mp4",
+ "fp_whole": "media/fp_whole.mp4",
+ "qct_rack": "media/qct_rack.mp4",
+ "qct_dimm": "media/qct_dimm.mp4",
+ "qct_nic": "media/qct_nic.mp4"
 };
 export const CREDIT = {
  "p_portrait": "Photo: Anders Eidesvik / Wikimedia Commons, CC BY-SA 4.0",
@@ -163,7 +173,17 @@ export const CREDIT = {
  "sh_d": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
  "sh_e": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
  "sh_f": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
- "sh_g": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)"
+ "sh_g": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
+ "rtx_hero": "Video: Geekerwan / Wikimedia Commons, CC BY 3.0",
+ "rtx_front": "Video: Geekerwan / Wikimedia Commons, CC BY 3.0",
+ "rtx_fan": "Video: Geekerwan / Wikimedia Commons, CC BY 3.0",
+ "rtx_geforce": "Video: Geekerwan / Wikimedia Commons, CC BY 3.0",
+ "rtx_die": "Video: Geekerwan / Wikimedia Commons, CC BY 3.0",
+ "fp_burn": "Video: T. Limpanuparb, D. Sathainthammanee, P. Pakwilaikiat, C. Kaewpichit, W. Yimkosol, A. Suwannakhan / Wikimedia Commons, CC BY-SA 4.0",
+ "fp_whole": "Video: T. Limpanuparb, D. Sathainthammanee, P. Pakwilaikiat, C. Kaewpichit, W. Yimkosol, A. Suwannakhan / Wikimedia Commons, CC BY-SA 4.0",
+ "qct_rack": "Video: Charbax / Wikimedia Commons, CC BY 3.0",
+ "qct_dimm": "Video: Charbax / Wikimedia Commons, CC BY 3.0",
+ "qct_nic": "Video: Charbax / Wikimedia Commons, CC BY 3.0"
 };
 
 // Frame counts of the clips (30 fps) — Main.tsx slows a clip a little when a beat would outrun it.
@@ -226,5 +246,15 @@ export const NF = {
  "sh_d": 180,
  "sh_e": 180,
  "sh_f": 222,
- "sh_g": 222
+ "sh_g": 222,
+ "rtx_hero": 72,
+ "rtx_front": 111,
+ "rtx_fan": 62,
+ "rtx_geforce": 240,
+ "rtx_die": 87,
+ "fp_burn": 228,
+ "fp_whole": 116,
+ "qct_rack": 126,
+ "qct_dimm": 240,
+ "qct_nic": 72
 };
