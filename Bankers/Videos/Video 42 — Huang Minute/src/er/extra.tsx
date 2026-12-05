@@ -315,7 +315,7 @@ export const CalPage = ({ f, month, year = 2026, first, days, mark, x = 540, y =
 export const RankPanel = (p) => (
   <>
     <div style={{ position: "absolute", left: 66, width: 948, top: (p.y ?? 960) - 520, height: 770, borderRadius: 28, background: "linear-gradient(180deg,#F8FBFE 0%, #EAF1FA 100%)",
-      boxShadow: "0 50px 110px rgba(0,10,30,0.5), 0 10px 24px rgba(0,10,30,0.3)", opacity: ramp(p.f, 0, 6) }} />
+      boxShadow: "0 50px 110px rgba(0,10,30,0.5), 0 10px 24px rgba(0,10,30,0.3)" /* rev 10: on the cut frame, no fade (a 6-f fade after the white card read as a dip) */ }} />
     <div style={{ position: "absolute", inset: 0, transform: "scale(0.88)", transformOrigin: `540px ${p.y ?? 960}px` }}><RankList {...p} /></div>
   </>
 );
