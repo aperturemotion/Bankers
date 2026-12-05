@@ -113,7 +113,7 @@ at(w(86), "white"); // WORST
 // "The whole company lost around one point two six trillion dollars in value."
 at(w(92), "hq_aerial", { look: "cool", enter: "drop", push: [1.04, 1.12] });
 at(w(95), "qct_rack", { start: 10, look: "red", enter: "cut", push: [1.06, 1.14] });
-at(w(97), "hq_sign", { look: "blue", enter: "punch", push: [1.05, 1.12], focus: [30, 55] }); // rev 11c (Timur: q_sled looked like a repeat): the NVIDIA HQ sign wall
+at(w(97), "hq_sign", { look: "blue", enter: "punch", push: [1.22, 1.32], focus: [48, 30] }); // rev 11c (Timur: q_sled looked like a repeat): the NVIDIA HQ sign wall; rev 11d (Timur: logo off to the right, stairs on the left): eye logo centred, tighter
 at(w(103), "rf_cable", { start: 10, look: "cool", enter: "cut", push: [1.06, 1.14] });
 
 // "And here's the thing. That money was never sitting in a bank account."
