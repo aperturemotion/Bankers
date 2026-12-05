@@ -49,11 +49,12 @@ mont(w(9), [
   ["art_time_clockblack", 4, "thr"],
   ["art_time_movement", 3, "blue"],
   ["art_time_sandglass", 3, "clean"],
-  ["art_time_clockmacro", 3, "bw"],
+  ["art_time_clockmacro", 3, "bluedeep"], // rev 13: a white dial read as a flash between dark links
   ["art_time_dial", 4, "glow"],
   ["art_time_melencolia", 3, "blue"],
 ]);
-at(w(10) + 2, "rtx_line", { start: 20, look: "cool", enter: "punch", push: [1.05, 1.12] });
+at(w(9) + 20, "rtx_line", { start: 20, look: "cool", enter: "punch", // rev 13: after the 20-f time chain (the pause moved w10 inside it)
+  push: [1.05, 1.12] });
 // "For thirty days straight."
 at(w(11), "rtx_front", { start: 10, look: "cool", enter: "fade", push: [1.08, 1.16] });
 at(w(13), "q_super", { start: 30, look: "blue", enter: "cut", push: [1.05, 1.12] });
@@ -115,7 +116,7 @@ at(w(92), "hq_aerial", { look: "cool", enter: "fade", push: [1.04, 1.12] });
 at(w(95), "qct_rack", { start: 10, look: "red", enter: "cut", push: [1.06, 1.14] });
 at(w(97), "hq_sign", { look: "blue", enter: "punch", push: [1.22, 1.32], focus: [48, 30] }); // rev 11d: eye logo centred under the number
 at(w(101), "p_ces", { look: "clean", enter: "cut", push: [1.06, 1.14], focus: [50, 50] });
-at(w(103), "rf_cable", { start: 10, look: "cool", enter: "cut", push: [1.06, 1.14] });
+at(w(103), "rf_cable", { start: 10, look: "cool", enter: "cut", push: [1.32, 1.4], focus: [50, 88] }); // rev 13: the GEFORCE lettering pushed out of the top, clear of the caption
 
 // "And here's the thing. That money was never sitting in a bank account."
 at(w(105), "navy"); // the sentence + a framed lens aperture (rev 13: navy, not black)
