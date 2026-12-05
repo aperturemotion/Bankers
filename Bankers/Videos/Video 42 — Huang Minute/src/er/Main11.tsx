@@ -455,6 +455,8 @@ const INNER = [
 })();
 export const USES = SHOTS.map((s) => s.k).filter(Boolean);
 export const SHOTLIST = SHOTS;
+export const FXLIST = FX; // (for the MP4 sweep: designed events)
+export const TEXTLIST = T;
 
 export const Main11 = ({ solo }) => (
   <Film11 shots={SHOTS} texts={T} fx={FX} closeAt={CLOSE_AT} total={TOTAL} voice="vo_trimmed.wav" bed="bed_theranos.mp3" bedVol={1} sfx={SFX} solo={solo} />

@@ -1,0 +1,104 @@
+1
+00:00:00,140 --> 00:00:03,600
+In November, one man lost about $1 million.
+
+2
+00:00:03,620 --> 00:00:04,410
+Every minute.
+
+3
+00:00:04,620 --> 00:00:06,370
+For 30 days straight.
+
+4
+00:00:06,440 --> 00:00:09,201
+That's Jensen Huang, the man who runs Nvidia,
+
+5
+00:00:09,201 --> 00:00:11,840
+the company behind the chips that power AI.
+
+6
+00:00:11,860 --> 00:00:13,970
+On the 30th of October,
+
+7
+00:00:13,970 --> 00:00:17,180
+his fortune was about $177 billion.
+
+8
+00:00:17,200 --> 00:00:18,977
+By the first of December,
+
+9
+00:00:18,977 --> 00:00:21,180
+Forbes had him at $133 billion.
+
+10
+00:00:21,200 --> 00:00:24,340
+That's $44 billion gone in one month.
+
+11
+00:00:24,360 --> 00:00:26,500
+About $1.5 billion a day.
+
+12
+00:00:26,520 --> 00:00:28,780
+About $61 million an hour.
+
+13
+00:00:28,800 --> 00:00:32,121
+Nvidia's shares fell about 25% in November,
+
+14
+00:00:32,121 --> 00:00:34,360
+their worst month since 2022.
+
+15
+00:00:34,360 --> 00:00:36,680
+The whole company lost around
+
+16
+00:00:36,680 --> 00:00:38,600
+$1.26 trillion in value.
+
+17
+00:00:38,620 --> 00:00:39,580
+And here's the thing.
+
+18
+00:00:39,600 --> 00:00:40,574
+That money was never
+
+19
+00:00:40,574 --> 00:00:41,840
+sitting in a bank account.
+
+20
+00:00:41,860 --> 00:00:44,300
+He still holds almost all of his shares.
+
+21
+00:00:44,320 --> 00:00:45,780
+The shares didn't go anywhere.
+
+22
+00:00:45,800 --> 00:00:46,820
+Their price did.
+
+23
+00:00:46,840 --> 00:00:48,387
+He fell out of Forbes' top 10
+
+24
+00:00:48,387 --> 00:00:49,880
+richest people in the world.
+
+25
+00:00:50,220 --> 00:00:53,340
+And he's still worth about $133 billion.
+
+26
+00:00:53,500 --> 00:00:55,500
+So did he actually lose anything?
+
