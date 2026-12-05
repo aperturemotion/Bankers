@@ -13,7 +13,11 @@ import { M } from "./media";
 
 // ── THE PICTURE TRACK ─────────────────────────────────────────────────────────────────────────────
 const SH = [];
-const at = (from, k, p = {}) => SH.push(typeof k === "string" && !M[k] && !["blue", "navy", "deep", "light", "white", "red", "black"].includes(k) ? null : { from, ...(M[k] ? { k } : { card: k }), enter: "cut", ...p });
+const CARDS = ["blue", "navy", "deep", "light", "white", "red", "black"];
+const at = (from, k, p = {}) => {
+  if (!M[k] && !CARDS.includes(k) && !k.startsWith("art_")) throw new Error("Main11: unknown media key " + k); // a typo must not turn into a held card
+  SH.push(!M[k] && !CARDS.includes(k) ? null : { from, ...(M[k] ? { k } : { card: k }), enter: "cut", ...p });
+};
 /** An artistic montage (R4 29.5–36.5 s): rhyming real images, 2–5 f each, each with its own treatment; a missing file is skipped (its
  *  frames go to the previous link). items: [key, frames, look, extra?]. Returns the frame after the last link. */
 const mont = (from, items) => {
@@ -51,7 +55,7 @@ at(w(15), "p_portrait", { look: "clean", enter: "grow", push: [1.04, 1.12], focu
 at(w(18), "hq_endeavor", { look: "cool", enter: "cut", push: [1.06, 1.14] });
 at(w(22), "nv_wall", { look: "clean", enter: "punch", push: [1.04, 1.1] });
 at(w(23), "rtx_die", { start: 0, look: "cool", enter: "cut", push: [1.05, 1.15] });
-at(w(25), "qct_chip", { start: 20, look: "clean", enter: "whip", push: [1.05, 1.12] });
+at(w(25), "v_chip", { start: 20, look: "clean", enter: "whip", push: [1.05, 1.12] });
 at(w(27), "q_board", { start: 10, look: "cool", enter: "cut", push: [1.06, 1.14] });
 // "that power" — the POWER/AI chain
 mont(w(28), [
@@ -66,13 +70,13 @@ at(w(30), "blue"); // "AI." on the Bankers-blue card
 // "On the thirtieth of October, his fortune was about one hundred seventy-seven billion dollars."
 at(w(31), "white"); // typed on white (R4)
 at(w(36), "p_lecture", { look: "clean", enter: "blur", push: [1.04, 1.1], focus: [50, 35] });
-at(w(40), "rtx_geforce", { start: 0, look: "blue", enter: "cut", push: [1.06, 1.14] });
+at(w(40), "rtx_hero", { start: 0, look: "blue", enter: "cut", push: [1.06, 1.14] });
 at(w(43), "rf_slant", { start: 20, look: "cool", enter: "cut", push: [1.05, 1.12] });
 
 // "By the first of December, Forbes had him at one hundred thirty-three billion. That's forty-four billion gone in one month."
 at(w(45), "navy"); // typed on the dark blue (R1 "The models ■")
 at(w(50), "white"); // R1 "OpenAI is [clip] now": the hearing clip inline on white
-at(w(54), "qct_board", { start: 10, look: "cool", enter: "punch", push: [1.05, 1.12] });
+at(w(54), "v_board", { start: 10, look: "blue", enter: "punch", push: [1.05, 1.12] });
 at(w(58), "voa_pile", { start: 10, look: "bw", enter: "whip", push: [1.1, 1.18], focus: [40, 50] });
 at(w(61), "black"); // R3: inverted frame, black frame, then the slam word with footage inside
 // "in one month." — the EYE/CIRCLE chain I (eye → iris → fan → wafer → eclipse)
@@ -114,7 +118,7 @@ at(w(103), "rf_cable", { start: 10, look: "cool", enter: "cut", push: [1.06, 1.1
 
 // "And here's the thing. That money was never sitting in a bank account."
 at(w(105), "black");
-at(w(109), "b_stack", { start: 20, look: "thr", enter: "cut", push: [1.05, 1.12] });
+at(w(109), "b_stack", { start: 20, look: "bw", enter: "cut", push: [1.05, 1.12] });
 at(w(112), "blue"); // NEVER
 mont(w(113), [
   ["art_money_goldpour", 5, "clean"],
@@ -139,7 +143,7 @@ at(w(143), "art_space_pillars", { look: "clean", enter: "blur", push: [1.0, 1.12
 
 // "And he's still worth about one hundred thirty-three billion dollars."
 at(w(146), "p_gesture2", { look: "clean", enter: "drop", push: [1.04, 1.1], focus: [50, 35] });
-at(w(151), "rtx_geforce", { start: 150, look: "blue", enter: "punch", push: [1.06, 1.14] }); // the call-back to the $177B shot
+at(w(151), "rf_bench", { start: 10, look: "blue", enter: "punch", push: [1.06, 1.14] });
 
 // "So did he actually lose anything?"
 at(w(156), "fp_whole", { start: 0, look: "clean", dim: 0.3, enter: "cut", push: [1.04, 1.12] });
