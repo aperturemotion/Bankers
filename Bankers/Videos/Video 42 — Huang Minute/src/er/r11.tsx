@@ -152,7 +152,7 @@ const ShotView = ({ s, f }) => {
     <AbsoluteFill style={{ background: CARD[s.card] ?? s.card }}>{s.k && s.inset ? null : null}</AbsoluteFill>
   ) : (
     <AbsoluteFill>
-      <Pic k={s.k} start={s.start ?? 0} f={lf} len={len} look={s.look} push={s.push} focus={s.focus} pan={s.pan} rot={s.rot} />
+      <Pic k={s.k} start={s.start ?? 0} f={lf} len={len} look={s.look} push={s.push} focus={s.focus} pan={s.pan} rot={s.rot} fit={s.fit ?? "cover"} />
       {s.dim ? <AbsoluteFill style={{ background: `rgba(0,10,28,${s.dim})` }} /> : null}
     </AbsoluteFill>
   );

@@ -305,6 +305,7 @@ Object.assign(M, {
  "art_time_melencolia": "media/art/time_melencolia.jpg",
  "art_time_movement": "media/art/time_movement.jpg",
  "art_time_sandglass": "media/art/time_sandglass.jpg",
+ "art_world_bluemarble": "media/art/world_bluemarble.jpg",
  "ovl_dust": "media/ovl/ovl_dust.mp4",
  "ovl_filmburn1": "media/ovl/ovl_filmburn1.mp4",
  "ovl_filmburn2": "media/ovl/ovl_filmburn2.mp4",

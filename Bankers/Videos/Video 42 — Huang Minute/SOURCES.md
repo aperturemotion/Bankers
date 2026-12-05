@@ -127,3 +127,8 @@ STScI; J. DePasquale, A. Koekemoer, A. Pagan, CC BY 4.0). The rest are public do
 LOC "no known restrictions", NASA) or Mixkit stills. No image is AI-generated; no living person is identifiable in any art still.
 Clips used in rev 11 and their authors are as listed above (Charbax, ZMASLO, Geekerwan, Anders Eidesvik, NVIDIA Taiwan, Coolcaesar,
 Dicklyon, the fireproof-banknote authors; VOA, BEP/NARA, LOC and the Senate hearing are public domain).
+
+### Rev 11c (2026-12-05, preview v9) — three swaps on Timur's notes
+- 0:30 "twenty-five percent": `nyse_bw` now a steady blue print (`thrblue`) with one camera flash; the negative strobe and the flip to black are gone.
+- 0:36 "$1.26 trillion": `hq_sign` (Nvdia Endeavor Grand Signage wall, Daniel J. Prostak, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nvdia_Endeavor_Grand_Signage_wall_Prostak.jpg) in place of `q_sled` (Charbax; it read as a repeat of the other QCT booth shots).
+- 0:49 "in the world": `art_world_bluemarble` (Apollo 17 Blue Marble AS17-148-22727, NASA, public domain, https://images.nasa.gov/details/as17-148-22727), the whole globe on black, in place of `art_space_pillars` (no longer used, so its ESA/Webb credit left the caption).

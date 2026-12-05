@@ -106,14 +106,14 @@ mont(w(80), [
   ["art_fall_ixion", 3, "neg"],
   ["art_fall_giants", 3, "thrblue"],
 ]);
-at(w(82), "nyse_bw", { look: "thr", enter: "cut", push: [1.06, 1.16] }); // R4's thresholded B/W, strobing with its negative
+at(w(82), "nyse_bw", { look: "thrblue", enter: "cut", push: [1.04, 1.14] }); // rev 11c (Timur: the 25% colour flips "really weird"): one steady blue print, no strobe
 at(w(84), "q_riser", { start: 10, look: "cool", enter: "whip", push: [1.05, 1.12] });
 at(w(86), "white"); // WORST
 
 // "The whole company lost around one point two six trillion dollars in value."
 at(w(92), "hq_aerial", { look: "cool", enter: "drop", push: [1.04, 1.12] });
 at(w(95), "qct_rack", { start: 10, look: "red", enter: "cut", push: [1.06, 1.14] });
-at(w(97), "q_sled", { start: 10, look: "blue", enter: "punch", push: [1.05, 1.12] });
+at(w(97), "hq_sign", { look: "blue", enter: "punch", push: [1.05, 1.12], focus: [30, 55] }); // rev 11c (Timur: q_sled looked like a repeat): the NVIDIA HQ sign wall
 at(w(103), "rf_cable", { start: 10, look: "cool", enter: "cut", push: [1.06, 1.14] });
 
 // "And here's the thing. That money was never sitting in a bank account."
@@ -139,7 +139,7 @@ at(w(133), "navy"); // DID.
 // "He fell out of Forbes' top ten richest people in the world."
 at(w(134), "blue"); // R4's coloured frame with the framed clip and the words spread across
 at(w(139), "white"); // TOP 10
-at(w(143), "art_space_pillars", { look: "clean", enter: "blur", push: [1.0, 1.12] });
+at(w(143), "art_world_bluemarble", { look: "clean", enter: "blur", push: [1.0, 1.08], fit: "contain" }); // rev 11c (Timur: change the "in the world" background): Apollo 17 Blue Marble, NASA, PD
 
 // "And he's still worth about one hundred thirty-three billion dollars."
 at(w(146), "p_gesture2", { look: "clean", enter: "drop", push: [1.04, 1.1], focus: [50, 35] });
@@ -307,7 +307,7 @@ const FX = [
   { at: w(77), kind: "inv", d: 1 }, // "hour."
   { at: w(80), kind: "strobe", d: 8 }, // FELL
   { at: w(80), kind: "shake", d: 3 },
-  { at: w(82), kind: "strobe", d: 10, odd: true }, // 25% — threshold B/W alternating with its negative (R4 f1293–1316)
+  { at: w(82), kind: "flash", d: 2 }, // 25% — one camera flash on the word (rev 11c: the negative strobe and the flip to black removed)
   { at: w(87), kind: "flash", d: 2 }, // WORST
   { at: w(95), kind: "inv", d: 1 }, // "lost"
   { at: w(101), kind: "flash", d: 3 }, // TRILLION
@@ -321,7 +321,7 @@ const FX = [
   { at: w(133), kind: "inv", d: 1 }, // DID.
   { at: w(133), kind: "shake", d: 3 },
   { at: w(139), kind: "flash", d: 2 }, // TOP
-  { at: w(143), kind: "noise", d: 1, op: 0.6 }, // into space
+  { at: w(143), kind: "noise", d: 1, op: 0.6 }, // into the world
   { at: w(154), kind: "flash", d: 3 }, // BILLION
   { at: w(160), kind: "strobe", d: 11 }, // "lose" — the eye flickers through its colours
   { at: w(161), kind: "flash", d: 2 }, // "anything?" — the black hole
