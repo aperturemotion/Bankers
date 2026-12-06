@@ -117,15 +117,15 @@ at(cw(56), "rf_bench", { start: 60, ...sj([0.08, 0.1, 0.95, 0.9]) }); // the who
 at(w(58), "a_aisle", { start: 100, ...sj([0.25, 0.05, 0.75, 0.95], { maxs: 1.35 }) }); // rev 22b: NASA's supercomputer aisle (PD) for the booth sled (a_dimm was mostly a forearm on red)
 at(cw(60), "a_boards", { start: 120, ...sj([0.25, 0.1, 0.75, 0.9], { maxs: 1.35 }) }); // a picture that runs across the frame under the centred $44 (I.22 build)
 at(w(61), "voa_burnt", { start: 40, dim: 0.45 }); // GONE
-at(w(62), "rtx_die", { start: 60, ...sj([0.34, 0.28, 0.64, 0.68]) }); // rev 22: the fan macro → the GPU die, centred // "in one month." — 3 hard cuts between moving clips under the held caption
-at(cw(63), "rf_dark", { start: 150, ...sj([0.38, 0.15, 0.8, 1.0]) }); // rev 22b: the hook's card again, whole (a_rows was washed out under the white caption)
+at(w(62), "rtx_die", { start: 8, ...sj([0.34, 0.28, 0.64, 0.68]) }); // rev 22: the fan macro → the GPU die, centred; start 8 (the clip is a push that stops at its frame 20 — start 60 played 11 frozen frames) // "in one month." — 3 hard cuts between moving clips under the held caption
+at(w(63), "rf_dark", { start: 150, ...sj([0.38, 0.15, 0.8, 1.0]) }); // rev 22c: cut ON the word, so the "one" strobe (w(63)) starts on this neutral dark card — cw put its first negative on the teal die (orange) // rev 22b: the hook's card again, whole (a_rows was washed out under the white caption)
 at(cw(64), "rf_stand", { start: 50, ...sj([0.38, 0.06, 0.62, 0.88]) }); // rev 22b: rf_hands showed a hand and the card's edge
 
 // "About one and a half billion a day. About sixty-one million an hour." — R2 384–411: the frame-grow on paper into a new section (stepped)
 at(w(65), "dc_aisle", { enter: "grow", step: true, push: [1.04, 1.1] });
 at(cw(70), "rf_end", { start: 100, step: true, ...sj([0.27, 0.0, 0.82, 1.0]) }); // rev 22b: rf_peg's card runs off its own frame
 at(w(73), "a_aisle", { start: 40, step: true, ...sj([0.25, 0.05, 0.75, 0.95], { maxs: 1.35 }) }); // NASA's supercomputer aisle (PD) for the booth superchip
-at(cw(76), "a_cables", { start: 120, step: true, ...sj([0.25, 0.1, 0.75, 0.9], { maxs: 1.35 }) }); // rev 22b: rf_cable showed half a card inside a case
+at(cw(76), "a_cables", { start: 120, step: true, look: "bw", ...sj([0.25, 0.1, 0.75, 0.9], { maxs: 1.35 }) }); // rev 22c: B/W — the "hour." negative (w(77)) lands here and the teal cables inverted to orange (I.22) // rev 22b: rf_cable showed half a card inside a case
 
 // "Nvidia's shares fell about twenty-five percent in November," — R3: FELL slams over ONE held picture (no montage under it)
 at(w(78), "nyse_floor", { push: [1.04, 1.07], focus: [50, 40], step: true }); // rev 19: the shares section is stepped (R4), so the film reaches the stepped share (55–85 %)

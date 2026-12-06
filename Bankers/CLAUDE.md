@@ -1155,6 +1155,13 @@ that they put on news … analyze the reference videos themselves as well."*
   the white/dark/white flicker of I.11's sweep note, in v15 and v16 unnoticed. A flash that precedes a light shot runs up to that shot's first
   frame (both now d 3). The MP4 check lists every one-frame dip > 40 levels below both neighbours (`scratchpad/mp4check22.py`); each one is
   matched to a designed strobe/negative in FXLIST or fixed.
+- ⚠ **(rev 22 sweep) A NEW OR REFRAMED SHOT IS CHECKED AGAINST THE NEGATIVES THAT LAND ON IT.** Swapping clips moved two teal/blue pictures
+  under existing negatives: the GPU die under the "one" strobe and the NASA cables under the "hour." negative, both turning orange (I.22).
+  For every changed shot, list the FXLIST negatives (pre / inv / strobe / nbox) inside it (`scratchpad/fxdump22.mjs`) and look at those
+  frames in the MP4; fix by cutting ON the word so the strobe starts on the neutral shot (cw → w), or by giving the shot `look: "bw"`.
+- ⚠ **(rev 22 sweep) A CLIP'S PASSAGE MUST MOVE.** rtx_die is an eased push that stops at its frame 20; `start: 60` played 11 identical
+  frames. Before picking `start`, measure the clip's own frame steps (mean-abs on a 160×90 grey decode) over the passage. The MP4 check
+  flags ≥ 4 identical frames inside a footage shot; only montage stills and the close may hold.
 
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
