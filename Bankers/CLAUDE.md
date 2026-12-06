@@ -1150,6 +1150,11 @@ that they put on news … analyze the reference videos themselves as well."*
   - Cut at crf 16, write NF from the measured frames, and register the clip in media.ts with its credit.
   - A passage whose subject leaves the frame (rf_install, rf_peg, rf_hands, rf_cable) or that is mostly a hand or an arm (a_dimm) is dropped,
     not reframed.
+- ⚠ **(rev 22 sweep) A WHITE FLASH NEVER LEAVES ONE FRAME OF PICTURE BEFORE A WHITE CARD OR A PAPER GROW.** Two full-stop flashes (d 2) ended one
+  frame before the next white card ("dollars.", f512) or paper frame-grow ("world.", f1506): white, ONE dark frame of the outgoing shot, white —
+  the white/dark/white flicker of I.11's sweep note, in v15 and v16 unnoticed. A flash that precedes a light shot runs up to that shot's first
+  frame (both now d 3). The MP4 check lists every one-frame dip > 40 levels below both neighbours (`scratchpad/mp4check22.py`); each one is
+  matched to a designed strobe/negative in FXLIST or fixed.
 
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 

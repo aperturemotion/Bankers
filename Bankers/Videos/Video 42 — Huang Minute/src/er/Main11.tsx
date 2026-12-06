@@ -339,7 +339,7 @@ const FX = [
   { at: w(15) - 1, kind: "pre" }, // out of STRAIGHT. into the B/W cuts
   { at: w(17), kind: "nbox", box: [700, 1120, 300, 220], box2: [620, 1040, 440, 360] }, // "Huang,": a local negative box beside the face, then a bigger one 2 f later (R1 361/363)
   { at: w(30) - 1, kind: "inv", d: 1 }, // the last burst cut before AI.
-  { at: w(45) - 6, kind: "flash", d: 2 }, // "dollars." full stop
+  { at: w(45) - 6, kind: "flash", d: 3 }, // "dollars." full stop — rev 22: 3 f so it meets the white card at w(45) − 3 (d 2 left ONE frame of rf_slant between two whites: a white/dark/white flicker at 512)
   { at: w(58) - 2, kind: "flash", d: 1 }, // "billion." full stop
   { at: w(61) - 1, kind: "inv", d: 1 }, // R3 GONE: the $44 frame negative …
   { at: w(61), kind: "black", d: 1 }, // … a black frame …
@@ -355,7 +355,7 @@ const FX = [
   { at: w(116), kind: "inv", d: 1 }, // "bank" (the black card: white → black)
   { at: w(118) - 3, kind: "flash", d: 2 }, // "account." full stop
   { at: w(131) - 1, kind: "pre" }, // into "Their price" (the bed comes back on this frame)
-  { at: w(146) - 3, kind: "flash", d: 2 }, // "world." full stop
+  { at: w(146) - 3, kind: "flash", d: 3 }, // "world." full stop — rev 22: 3 f so it meets the paper grow at w(146) (d 2 left one frame of the Earth between white and paper)
   { at: w(156) - 3, kind: "flash", d: 1 }, // "dollars." full stop, into the montage
   { at: w(160), kind: "strobe", d: 5 }, // "lose" — the montage links and the words strobe
 ];
