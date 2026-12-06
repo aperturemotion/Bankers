@@ -1,6 +1,72 @@
 Detected differing memory amounts:
-Memory reported by CGroup: 8796093020985.66 MB
-Memory reported by /proc/meminfo: 15453.54 MB
-Memory reported by Node: 15453.54 MB
+Memory reported by CGroup: 8796093020375.05 MB
+Memory reported by /proc/meminfo: 15443.59 MB
+Memory reported by Node: 15443.59 MB
 You might have inadvertenly set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
 Using the lower amount of memory for calculation.
+Bundling 6%
+Bundling 24%
+Bundling 30%
+Bundling 62%
+Bundling 69%
+Bundling 74%
+Bundling 80%
+Bundling 85%
+Bundling 90%
+Bundling 95%
+Bundling 100%
+Copying public dir 14.1 MB
+Copying public dir 25.3 MB
+Copying public dir 36 MB
+Copying public dir 46.8 MB
+Copying public dir 52.1 MB
+Copying public dir 63.5 MB
+Copying public dir 75.1 MB
+Copying public dir 86.8 MB
+Copying public dir 111.3 MB
+Copying public dir 125.3 MB
+Copying public dir 136.9 MB
+Copying public dir 151.8 MB
+Copying public dir 167.1 MB
+Copying public dir 194.8 MB
+Copying public dir 209.3 MB
+Copying public dir 227.9 MB
+Copying public dir 228.5 MB
+Copying public dir 239.4 MB
+Copying public dir 252.1 MB
+Copying public dir 265.5 MB
+Copying public dir 276.9 MB
+Copying public dir 289.1 MB
+Copying public dir 302.5 MB
+Copying public dir 314.6 MB
+Copying public dir 319.4 MB
+Copying public dir 329.7 MB
+Getting compositions
+Getting compositions
+Composition          HuangMinute
+Codec                h264
+Output               delivered/Bankers_HuangMinute_2026-12-06_v13_preview.mp4
+Concurrency          2x
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093019788.18 MB
+Memory reported by /proc/meminfo: 15165.34 MB
+Memory reported by Node: 15165.34 MB
+You might have inadvertenly set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Rendered 0/1770
+Rendered 1/1770, time remaining: 26m 29s
+Rendered 2/1770, time remaining: 27m 4s
+Rendered 3/1770, time remaining: 20m 12s
+Rendered 4/1770, time remaining: 17m 13s
+Rendered 5/1770, time remaining: 15m 15s
+Rendered 6/1770, time remaining: 14m 0s
+Rendered 7/1770, time remaining: 12m 54s
+Rendered 8/1770, time remaining: 12m 4s
+Rendered 9/1770, time remaining: 11m 17s
+Rendered 10/1770, time remaining: 10m 50s
+Rendered 11/1770, time remaining: 10m 19s
+Rendered 12/1770, time remaining: 10m 13s
+Rendered 13/1770, time remaining: 10m 5s
+Rendered 14/1770, time remaining: 9m 48s
+Rendered 15/1770, time remaining: 9m 32s
+Rendered 16/1770, time remaining: 9m 19s
