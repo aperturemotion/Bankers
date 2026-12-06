@@ -27,7 +27,7 @@ bed = bed * np.repeat(g, HOP)[:L]
 def band(x, lo=300, hi=3000):
     X = np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2; fr = np.fft.rfftfreq(len(x), 1 / SR)
     return 10 * np.log10(X[(fr >= lo) & (fr < hi)].sum() / len(x) + 1e-20)
-cache = {}; sfx = np.zeros(L, np.float32); rows = []
+cache = {}; sfx = np.zeros(L, np.float32); rows = []; grp = {}
 for c in d["sfx"]:
     s = c["s"]
     if s not in even: print("NO LEVEL FOR", s); continue
@@ -49,10 +49,19 @@ for c in d["sfx"]:
     span = max(len(seg), int(0.25 * SR)); ctx = rms(bed[i:i + span] + vo[i:i + span])
     bw = segp[:max(w, len(seg))]; vw = vo[i:i + len(bw)]
     rows.append((c["at"], s, c.get("vol", 1), db(pk), db(pk) - db(ctx), band(bw) - band(vw) if rms(vw) > 1e-4 else float("nan")))
+    grp.setdefault(c["at"], []).append((i, seg, ctx))
 print(f"{'frame':>6} {'s':>6}  {'cue':12s} {'vol':>4}  {'peak100':>8}  {'vs vo+bed':>9}  {'band vs vo':>10}")
 for r in sorted(rows):
     flag = "" if -24.5 <= r[4] <= -15.5 else ("  << LOUD" if r[4] > -15.5 else "  << quiet")
     print(f"{r[0]:6.0f} {r[0]/FPS:6.2f}  {r[1]:12s} {r[2]:4.2f}  {r[3]:7.1f}   {r[4]:+8.1f}   {r[5]:+9.1f}{flag}")
+# cues that start on the same frame are ONE moment to the ear: their sum is measured too
+for at, g in sorted(grp.items()):
+    if len(g) < 2: continue
+    i0 = g[0][0]; n = max(len(x[1]) for x in g); sm = np.zeros(n, np.float32)
+    for _, sg, _ in g: sm[:len(sg)] += sg
+    w = int(0.1 * SR); sm = np.pad(sm, (0, max(0, w - len(sm))))
+    pk = max(rms(sm[j:j + w]) for j in range(0, max(1, len(sm) - w + 1), w // 4))
+    print(f"  together at {at}: {len(g)} cues, {db(pk) - db(g[0][2]):+.1f} dB vs voice + bed")
 import collections
 fam = collections.defaultdict(list)
 for r in rows: fam[r[1]].append(r[4])
