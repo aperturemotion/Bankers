@@ -111,11 +111,14 @@ export const LOOK = {
 // ★ rev 18 (R3: 77 % archival with no added push; R5: ~30 of 71 shots move only by their subject): a CLIP plays with its own motion and holds
 //   its framing (scale = push[0]); a STILL gets its one slow move (R1's headline cards, macro bills). `move` keeps a designed move on a clip.
 const rate = (k, start, len) => (NF[k] ? Math.min(1, (NF[k] - start - 2) / (len + 4)) : 1);
-export const Pic = ({ k, start = 0, f, len, look = "clean", push = [1.03, 1.1], focus = [50, 50], pan = null, fit = "cover", rot = 0, move = false }) => {
+export const Pic = ({ k, start = 0, f, len, look = "clean", push: push0 = [1.03, 1.1], focus = [50, 50], pan = null, fit = "cover", rot = 0, move = false, step = false }) => {
   const g = useCurrentFrame();
   const s = M[k];
   if (!s) throw new Error("r11: unknown media key " + k);
   const video = s.endsWith(".mp4");
+  // ★ rev 19 (review13 #1): a still in a FULL-RATE stretch (R3/R5) is frozen or moves ≤ 3 % over the whole shot; in a stepped stretch
+  //   (R1/R2/R4) its move is posterized with the rest of the picture by the runner.
+  const push = !video && !step && Math.abs(push0[1] - push0[0]) > 0.03 ? [push0[0], push0[0] + 0.03 * Math.sign(push0[1] - push0[0])] : push0;
   const t = Math.min(1, Math.max(0, f / Math.max(1, len)));
   const moving = !video || move;
   const sc = moving ? push[0] + (push[1] - push[0]) * (move && video ? easeOut(t * 1.6) : t) : push[0];
@@ -151,7 +154,7 @@ const GROUND = {
   red: K.red,
   logo: "#EBEBEB",
   vig: "radial-gradient(ellipse 78% 62% at 50% 48%, #F8F8F8 0%, #DADADA 45%, #8F8F8F 100%)",
-  type: "radial-gradient(circle at 50% 42%, #1C1C1C 0%, #0B0B0B 34%, #030303 70%)",
+  type: "#030303", // rev 19: R1's glow hugs the LINE (drawn by BoxType), not a fixed full-frame radial
 };
 export const isLightCard = (c) => c === "white" || c === "light" || c === "vig" || c === "logo";
 
@@ -170,7 +173,7 @@ const ShotView = ({ s, f }) => {
     <AbsoluteFill style={{ background: GROUND[s.card] ?? s.card }} />
   ) : (
     <AbsoluteFill>
-      <Pic k={s.k} start={s.start ?? 0} f={lf} len={len} look={s.look} push={s.push} focus={s.focus} pan={s.pan} rot={s.rot} fit={s.fit ?? "cover"} move={s.move} />
+      <Pic k={s.k} start={s.start ?? 0} f={lf} len={len} look={s.look} push={s.push} focus={s.focus} pan={s.pan} rot={s.rot} fit={s.fit ?? "cover"} move={s.move} step={!!s.step} />
       {s.dim ? <AbsoluteFill style={{ background: `rgba(0,0,0,${s.dim})` }} /> : null}
     </AbsoluteFill>
   );
@@ -178,18 +181,14 @@ const ShotView = ({ s, f }) => {
     const k = expOut(on2s(lf), 6);
     return <AbsoluteFill style={{ transform: `scale(${1.14 - 0.14 * k})` }}>{body}</AbsoluteFill>;
   }
-  if (e === "grow" && lf < 28) {
-    const s0 = 0.62;
-    if (lf === 0)
-      return (
-        <AbsoluteFill style={{ background: "#030303" }}>
-          <div style={{ position: "absolute", left: 540 * (1 - s0), top: 960 * (1 - s0), width: 1080 * s0, height: 1920 * s0, background: K.paper }} />
-        </AbsoluteFill>
-      );
-    const k = easeOut(on2s(lf - 1) / 26);
+  if (e === "grow" && lf < 27) {
+    // ★ rev 19 (review13 #14, R2 f384–411 measured): the frame starts at 78 % on PAPER (or the outgoing card's ground), ~60 % of the move in
+    //   the first 6 f (≥ 90 % W by +6 f), the full frame by +26 f, on the 2-2-3 grid; no white box, no black ground.
+    const s0 = 0.78, TAU = 6.5, END = 26;
+    const k = Math.min(1, (1 - Math.exp(-on2s(lf) / TAU)) / (1 - Math.exp(-END / TAU)));
     const sc = Math.min(1, s0 + (1 - s0) * k);
     return (
-      <AbsoluteFill style={{ background: "#030303" }}>
+      <AbsoluteFill style={{ background: GROUND[s.growGround ?? "white"] }}>
         <AbsoluteFill style={{ transform: `scale(${sc})`, overflow: "hidden" }}>{body}</AbsoluteFill>
       </AbsoluteFill>
     );
@@ -272,11 +271,13 @@ export const Stack = ({ lf, above = [], big, below = [], y = 960, size = 300, sm
  *  enter: "cut" (default) | "blur" (R3 CRASHED f404–419: heavy blur clearing in ~6 f while the scale eases 1.31 → 1 over ~15 f) | "grow"
  *  (R3 SHUT DOWN f585–602: an S-curve grow ×0.48 → 1 in ~17 f, no blur) | "punch" (R5 IT f58: 1 frame at 128 %, then 100 %) | "blink"
  *  (R5 DELUSION 119–122 / TECHNICALLY 648–651: word, a blank frame, word). All on twos. squeeze = R5's narrower cut (≈0.74). */
-export const Slam = ({ text, lf = 99, y = 960, size = 480, color = K.white, track = 0.0, enter = "cut", squeeze = 1, shadow = false }) => {
-  const q = on2s(lf);
+export const Slam = ({ text, lf = 99, y = 960, size = 480, color = K.white, track = 0.0, enter = "cut", squeeze = 1, shadow = false, step = false }) => {
+  // ★ rev 19 (review13 #12, R3 CRASHED f404–419 / SHUT DOWN f585–603 re-measured): R3's slams change EVERY frame (a new width each frame),
+  //   and the blur is on ONE frame only; `step` puts a slam inside an R1/R2/R4 stretch back on the 2-2-3 grid.
+  const q = step ? on2s(lf) : lf;
   let sc = 1, blur = 0, vis = true;
-  if (enter === "blur" && lf < 16) { sc = 1.31 - 0.31 * easeOut(q / 15); blur = Math.max(0, 14 * (1 - q / 6)); }
-  if (enter === "grow" && lf < 18) sc = 0.48 + 0.52 * sCurve(q / 17);
+  if (enter === "blur" && lf < 16) { sc = 1.33 - 0.33 * Math.min(1, expOut(q, 4.5) / expOut(15, 4.5)); blur = lf === 0 ? 14 : 0; }
+  if (enter === "grow" && lf < 19) sc = 0.47 + 0.53 * sCurve(q / 18);
   if (enter === "punch" && lf < 1) sc = 1.28;
   if (enter === "blink" && lf === 1) vis = false;
   if (!vis) return null;
@@ -291,10 +292,30 @@ export const Slam = ({ text, lf = 99, y = 960, size = 480, color = K.white, trac
  *  "opacity" R3 212–239: the line flickers in at random opacity on twos for ~20 f, then holds.
  *  "roll"    R2 1353–1425: random digits, one value per unique image (on twos), trending up from rollAt and landing late on numAt; no comma.
  *  The unit is cut on at unitAt. */
-export const Fig = ({ lf, num, unit, numAt = 0, unitAt = 0, rollAt = 0, y = 820, size = 330, color = K.white, accent = K.light, unitColor = "#D2DCE8", unitSize, mode = "cut", shadow = true, unitCaps = true, weight = 800 }) => {
+/** ★ rev 19 (review13 #4/#13): figures are Inter Tight 500–600 at −0.02…−0.04 em, digits NOT touching (R1 $600 stem/height 0.14, R3 $100
+ *  0.16, R2's counters 400–500). mode "count" = R2 f1353–1425 / f1842–1866: one value per unique image on the 2-2-3 grid, starting at 5–20 %
+ *  of the target and rising in ≥ 80 % of steps (seeded, so every render is the same), landing on numAt and holding. */
+const gridIdx = (q) => (q < 0 ? -1 : Math.floor(q / 7) * 3 + [0, 0, 1, 1, 2, 2, 2][Math.floor(q) % 7]);
+const countVal = (num, k, n, seed) => {
+  const m = num.match(/^([^0-9]*)([0-9][0-9.,]*)(.*)$/);
+  if (!m) return num;
+  const target = parseFloat(m[2].replace(/,/g, ""));
+  const dec = (m[2].split(".")[1] ?? "").length;
+  const a = 0.05 + 0.15 * random(`${seed}-start`);
+  let v = a, lastUp = a;
+  for (let i = 1; i <= k; i++) {
+    const p = i / Math.max(1, n);
+    const up = a + (0.97 - a) * Math.pow(p, 0.8);
+    v = random(`${seed}-dip-${i}`) < 0.15 ? lastUp * (0.86 + 0.1 * random(`${seed}-d-${i}`)) : up * (0.97 + 0.06 * random(`${seed}-j-${i}`));
+    if (v > lastUp) lastUp = v;
+  }
+  return m[1] + (Math.min(v, 0.99) * target).toFixed(dec) + m[3];
+};
+export const Fig = ({ lf, num, unit, numAt = 0, unitAt = 0, rollAt = 0, y = 820, size = 330, color = K.white, accent = K.light, unitColor = "#D2DCE8", unitSize, mode = "cut", shadow = true, unitCaps = true, weight = 600, track = -0.03, seed = "count" }) => {
   const us = unitSize ?? Math.round(size * 0.36);
   let numEl = null;
-  if (mode === "roll" && lf >= rollAt && lf < numAt) {
+  if (mode === "count" && lf >= rollAt && lf < numAt) numEl = countVal(num, gridIdx(lf - rollAt), gridIdx(numAt - rollAt), seed);
+  else if (mode === "roll" && lf >= rollAt && lf < numAt) {
     const q = on2s(lf - rollAt), n = numAt - rollAt;
     const digits = num.replace(/[^0-9]/g, "");
     const p = q / Math.max(1, n);
@@ -316,18 +337,22 @@ export const Fig = ({ lf, num, unit, numAt = 0, unitAt = 0, rollAt = 0, y = 820,
   return (
     <>
       {numEl != null && (
-        <div style={{ position: "absolute", left: -100, right: -100, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 1, letterSpacing: "-0.07em", color: col, opacity: op, textShadow: shadow ? SOFT : "none", whiteSpace: "nowrap", fontVariantNumeric: mode === "roll" ? "tabular-nums" : undefined }}>{numEl}</div>
+        <div style={{ position: "absolute", left: -100, right: -100, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 1, letterSpacing: `${track}em`, color: col, opacity: op, textShadow: shadow ? SOFT : "none", whiteSpace: "nowrap", fontVariantNumeric: mode === "roll" || mode === "count" ? "tabular-nums" : undefined }}>{numEl}</div>
       )}
       {unit && lf >= unitAt && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: y + size * 0.6, textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: us, lineHeight: 1, letterSpacing: "-0.04em", color: unitColor, opacity: mode === "flicker" ? 0.9 : op, textTransform: unitCaps ? "uppercase" : "none", textShadow: shadow ? SOFT : "none", whiteSpace: "nowrap" }}>{unit}</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: y + size * 0.6, textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: us, lineHeight: 1, letterSpacing: "-0.04em", color: unitColor, opacity: mode === "flicker" ? 0.9 : op, textTransform: unitCaps ? "uppercase" : "none", textShadow: shadow ? SOFT : "none", whiteSpace: "nowrap" }}>{unit}</div>
       )}
     </>
   );
 };
 /** C5 — R1 243–279 WHITE-BLOCK TYPING on the "type" ground: the line pre-laid; before each word a white box of that word's size holds (up to
  *  6 f), then becomes the word. #E8E8E8 type with a soft white glow. words: [[text, at]]. */
-export const BoxType = ({ words, lf, y = 900, size = 92, color = "#E8E8E8", weight = 500, track = -0.06, lead = 6 }) => (
-  <div style={{ position: "absolute", left: 20, right: 20, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 1.0, letterSpacing: `${track}em`, color, textShadow: "0 0 18px rgba(255,255,255,0.35)", whiteSpace: "nowrap" }}>
+// ★ rev 19 (review13 #11, R1 f243–279): the line ALONE at 48–52 % H, cap 2.6–3.2 % W, the glow an ellipse = the line box + 40 % (it hugs
+//   the line), no picture on the card; the finished line holds ≥ 10 f.
+export const BoxType = ({ words, lf, y = 960, size = 46, color = "#E8E8E8", weight = 500, track = -0.06, lead = 6 }) => (
+  <div style={{ position: "absolute", left: 20, right: 20, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 1.0, letterSpacing: `${track}em`, color, textShadow: "0 0 12px rgba(255,255,255,0.3)", whiteSpace: "nowrap" }}>
+    <span style={{ position: "relative", display: "inline-block" }}>
+    {lf >= words[0][1] - lead && <span style={{ position: "absolute", left: "-20%", right: "-20%", top: "-70%", bottom: "-70%", background: "radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.05) 45%, rgba(255,255,255,0) 100%)" }} />}
     {words.map(([t, at], i) => {
       const prev = i ? words[i - 1][1] : -999;
       const boxFrom = Math.max(prev, at - lead);
@@ -340,24 +365,45 @@ export const BoxType = ({ words, lf, y = 900, size = 92, color = "#E8E8E8", weig
         </span>
       );
     })}
+    </span>
   </div>
 );
-/** C6 — R4 475–509 TYPEWRITER: ~30 characters a second (cpf 1), a thin bar cursor, a giant pale echo of the same text behind (3.3×,
- *  #E4E4E4 on white, cropped by the frame). */
-export const Typed = ({ text, lf, at = 0, cpf = 1, y = 960, size = 110, color = K.ink, cursor = K.ink, weight = 500, track = -0.06, echo = true, echoColor = "#E6E6E6" }) => {
+/** C6 — R4 475–509 TYPEWRITER: ~30 characters a second (cpf 1), a thin bar INK cursor, a giant pale echo of the typed text behind.
+ *  ★ rev 19 (review13 #11): TWO lines ("\n" in text) centred at 45–50 % H, cap 6–8 % W; the echo is the typed text one WORD per line at 3.3×,
+ *  covering ≥ 80 % of the frame's height and cropped by its sides (R4's echo fills the landscape frame top to bottom). */
+export const Typed = ({ text, lf, at = 0, cpf = 1, y = 940, size = 104, color = K.ink, cursor = K.ink, weight = 500, track = -0.06, echo = true, echoColor = "#E6E6E6", lead = 1.08 }) => {
   if (lf < at) return null;
-  const n = Math.min(text.length, Math.floor((lf - at) * cpf) + 1);
-  const done = n >= text.length;
-  const on = !done || Math.floor((lf - at - text.length / cpf) / 8) % 2 === 0;
-  const s = text.slice(0, n);
+  const flat = text.replace(/\n/g, " ");
+  const n = Math.min(flat.length, Math.floor((lf - at) * cpf) + 1);
+  const done = n >= flat.length;
+  const on = !done || lf - at - flat.length / cpf < 6; // R4: the cursor stays 6 f after the last letter, then is gone
+  const lines = text.split("\n");
+  let used = 0;
+  const shown = lines.map((ln) => { const s0 = ln.slice(0, Math.max(0, n - used)); used += ln.length + 1; return s0; });
+  const cur = shown.reduce((a, s0, i) => (s0.length ? i : a), 0);
+  const ew = flat.slice(0, n).split(" ").filter(Boolean);
+  const es = size * 3.3;
   return (
     <>
       {echo && (
-        <div style={{ position: "absolute", left: -400, right: -400, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size * 3.3, lineHeight: 1, letterSpacing: `${track}em`, color: echoColor, whiteSpace: "nowrap" }}>{s}</div>
+        <div style={{ position: "absolute", left: -600, right: -600, top: 960, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: es, lineHeight: 0.98, letterSpacing: `${track}em`, color: echoColor, whiteSpace: "nowrap" }}>
+          {ew.map((wd, i) => <div key={i}>{wd}</div>)}
+        </div>
       )}
-      <div style={{ position: "absolute", left: 30, right: 30, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 1, letterSpacing: `${track}em`, color, whiteSpace: "nowrap" }}>
-        {s}
-        <span style={{ display: "inline-block", width: Math.max(4, size * 0.07), height: size * 1.06, marginLeft: size * 0.04, verticalAlign: "-0.2em", background: cursor, opacity: on ? 1 : 0 }} />
+      {/* R4 E8: the lines LEFT-aligned inside a block that is centred as a whole (pre-laid at full width); line 2 exists only once it
+          starts, so the block moves up half a line then (R4 f487) */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: "translateY(-50%)", display: "flex", justifyContent: "center" }}>
+        <div style={{ textAlign: "left", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: lead, letterSpacing: `${track}em`, color, whiteSpace: "nowrap" }}>
+          {lines.map((ln, i) => (i > cur ? null : (
+            <div key={i}>
+              {shown[i]}
+              {i === cur && <span style={{ display: "inline-block", width: Math.max(4, size * 0.063), height: size * 1.05, marginLeft: size * 0.03, verticalAlign: "-0.2em", background: cursor, opacity: on ? 1 : 0 }} />}
+              <span style={{ visibility: "hidden" }}>{ln.slice(shown[i].length)}</span>
+            </div>
+          )))}
+          {/* keep the block's width = the longest line from the first frame */}
+          <div style={{ height: 0, overflow: "hidden" }}>{lines.reduce((a, b) => (b.length > a.length ? b : a), "")}</div>
+        </div>
       </div>
     </>
   );
@@ -365,7 +411,7 @@ export const Typed = ({ text, lf, at = 0, cpf = 1, y = 960, size = 110, color = 
 /** C13 — R5 755–780 THEN/IN/2012: heavy caps (Inter Tight 800) with a moving clip inside the letters, on white, the word shrinking
  *  continuously (26 → 18 % of H over 1.1 s; here 1.0 → 0.72 over the shot, on twos). */
 export const ClipWord = ({ text, lf, k, start = 0, len, y = 960, size = 300, look = "glow", id = "cw", track = -0.04, shrink = 0.28 }) => {
-  const sc = 1 - shrink * Math.min(1, on2s(lf) / Math.max(1, len));
+  const sc = 1 - shrink * Math.min(1, lf / Math.max(1, len)); // rev 19: R5 is a full-rate reel — the word shrinks every frame
   return (
     <AbsoluteFill style={{ transform: `scale(${sc})`, transformOrigin: `540px ${y}px` }}>
       <svg width={1080} height={1920} style={{ position: "absolute" }}>
@@ -401,8 +447,11 @@ export const Inset = ({ k, start = 0, lf, at = 0, len, x = 540, y = 960, w = 640
  *  a time on twos, C8), the real cut-out landing OVER the words (cut on, soft drop shadow), the unit word under it (C8); a 1-frame scale
  *  STEP UP as each element lands (R1 f12 +3.7 %, f17 +4.5 %), then an ease-out shrink to −10 % on twos (f17 → f44); a 1-f blur on its last
  *  frame (R1 f50). */
-export const Sandwich = ({ lf, len, top, topAt, cut, cutAt, bottom, bottomAt, topSize = 600, bottomSize = 230, y = 930 }) => {
-  // each landing is a 1-f step UP of +4 % from wherever the shrink had got to, then the composite shrinks −10 % ease-out on twos
+// ★ rev 19 (review13 #5, R1 f0–50 measured): figure and unit in Inter Tight 500 at −0.03 em with gaps between the glyphs; a FAN of 3 notes
+//   (each offset 3–8 px / 2–5°) spanning ≥ 80 % W, covering 35–50 % of the figure's glyph height and 15–30 % of the unit's; the group fills
+//   the frame (the figure's ink from the top edge, as R1's $600), centred on 50 % H. The per-letter fade, the 1-f +4 % steps on each landing
+//   and the −10 % ease-out shrink on the 2-2-3 grid stay as rev 18 had them (they match R1).
+export const Sandwich = ({ lf, len, top, topAt, cut, cutAt, bottom, bottomAt, topSize = 1000, bottomSize = 270, topY = 560, cutY = 1010, bottomY = 1330, noteW = 960, weight = 500, track = -0.03 }) => {
   const lands = [topAt, cutAt, bottomAt].filter((a) => a != null).sort((a, b) => a - b);
   let sc = 1, prev = null, land = 1;
   for (const a of lands) {
@@ -415,7 +464,7 @@ export const Sandwich = ({ lf, len, top, topAt, cut, cutAt, bottom, bottomAt, to
   const letters = (txt, at, size, top0) => {
     const q = on2s(lf - at);
     return (
-      <div style={{ position: "absolute", left: -200, right: -200, top: top0, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: size, lineHeight: 1, letterSpacing: "-0.075em", whiteSpace: "nowrap" }}>
+      <div style={{ position: "absolute", left: -300, right: -300, top: top0, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: weight, fontSize: size, lineHeight: 1, letterSpacing: `${track}em`, whiteSpace: "nowrap" }}>
         {[...txt].map((ch, i) => {
           const a = q - i * 1; // two letters per 2-f step
           const c = a < 0 ? null : a < 2 ? "#C9C9C9" : a < 4 ? "#6E6E6E" : K.ink;
@@ -424,15 +473,16 @@ export const Sandwich = ({ lf, len, top, topAt, cut, cutAt, bottom, bottomAt, to
       </div>
     );
   };
+  const FAN = [[-7, -6, -4.5], [6, 4, 2.5], [0, 0, -1]]; // [dx px, dy px, deg] back → front
   return (
-    <AbsoluteFill style={{ transform: `scale(${sc})`, filter: lf === len - 1 ? "blur(6px)" : undefined }}>
-      {lf >= topAt && letters(top, topAt, topSize, y - 330)}
-      {bottom && lf >= bottomAt && letters(bottom, bottomAt, bottomSize, y + 330)}
-      {cut && lf >= cutAt && (
-        <div style={{ position: "absolute", left: 540 - 470, top: y, width: 940, transform: "translateY(-50%) rotate(-4deg)" }}>
-          <Img src={src(M[cut])} style={{ width: "100%", display: "block", filter: "drop-shadow(0 22px 34px rgba(0,0,0,0.45))" }} />
+    <AbsoluteFill style={{ transform: `scale(${sc})`, transformOrigin: "50% 50%", filter: lf === len - 1 ? "blur(6px)" : undefined }}>
+      {lf >= topAt && letters(top, topAt, topSize, topY)}
+      {bottom && lf >= bottomAt && letters(bottom, bottomAt, bottomSize, bottomY)}
+      {cut && lf >= cutAt && FAN.map(([dx, dy, deg], i) => (
+        <div key={i} style={{ position: "absolute", left: 540 - noteW / 2 + dx, top: cutY + dy, width: noteW, transform: `translateY(-50%) rotate(${deg}deg)` }}>
+          <Img src={src(M[cut])} style={{ width: "100%", display: "block", filter: "drop-shadow(0 16px 26px rgba(0,0,0,0.38))" }} />
         </div>
-      )}
+      ))}
     </AbsoluteFill>
   );
 };
@@ -496,17 +546,25 @@ export const fxState = (fx, f) => {
 /** shots: [{ from, to, k | card, start, look, push, focus, enter }] contiguous; texts: [{ from, to, draw: (lf) => JSX }]; fx: [{ at, kind, d }].
  *  The Bankers watermark rides on every frame (black over light cards), the BANKER$ close at closeAt. bedDips: frames where the song drops
  *  out for 2 f before a slam (R5 57, 106–108, 299–300). No grain layer (R1/R5 have none). */
-export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 1, bedDips = [], sfx = [], solo }) => {
+// ★ rev 19: bedCuts [[from, to, gain]] are SWITCHED bed changes linked to a picture event (R2's mutes and drop-outs, R4's hard stops, R2's
+//   bed slamming back 1 f after a counter lands) — never a smooth duck; the rev 18 pre-slam dips are gone (no reel has them: R1 none,
+//   R5's "dips" are its 808's own gaps). A shot with step: true is posterized to the 2-2-3 grid as a WHOLE picture (R1/R2/R4: the footage
+//   too, ~13 images a second), anchored on its own cut, so the cut itself still lands on its word.
+export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 1, bedDips = [], bedCuts = [], sfx = [], solo }) => {
   const f = useCurrentFrame();
   const [h] = React.useState(() => delayRender("fonts"));
   React.useEffect(() => {
     FONTS_READY.then(() => continueRender(h));
   }, []);
-  const bedV = React.useCallback((g) => (bedDips.some((d) => g >= d - 2 && g < d) ? bedVol * 0.12 : bedVol), [bedVol, bedDips]);
+  const bedV = React.useCallback((g) => {
+    const c = bedCuts.find(([a, b]) => g >= a && g < b);
+    if (c) return bedVol * c[2];
+    return bedDips.some((d) => g >= d - 2 && g < d) ? bedVol * 0.12 : bedVol;
+  }, [bedVol, bedDips, bedCuts]);
   const audio = solo !== "picture" && (
     <>
       {voice && <Audio src={aud(voice)} volume={1} />}
-      {bed && <Audio src={aud(bed)} volume={bedDips.length ? bedV : bedVol} />}
+      {bed && <Audio src={aud(bed)} volume={bedDips.length || bedCuts.length ? bedV : bedVol} />}
       {sfx.length > 0 && <SfxLayer cues={sfx} total={total} />}
     </>
   );
@@ -517,8 +575,9 @@ export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 
   const tf = nextShot ? f + 1 : f; // a "pre" frame is the NEXT frame's negative, its type included
   const shown = nextShot ?? shot;
   const lightNow = shown && shown.card && isLightCard(shown.card) && !st.inv && !st.pinv && !st.pre;
-  const closeK = f >= closeAt ? Math.min(1, (f - closeAt + 1) / 10) : 0;
-  const pic = shown && (st.blackPic ? <AbsoluteFill style={{ background: "#030303" }} /> : <ShotView s={shown} f={nextShot ? nextShot.from : f} />);
+  const closeK = f >= closeAt ? 1 : 0; // rev 19 (review13 #16): no reel dissolves at its end — a hard cut to the BANKER$ close
+  const pf = nextShot ? nextShot.from : shown && shown.step ? shown.from + on2s(f - shown.from) : f;
+  const pic = shown && (st.blackPic ? <AbsoluteFill style={{ background: "#030303" }} /> : <ShotView s={shown} f={pf} />);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <GradeDefs />
