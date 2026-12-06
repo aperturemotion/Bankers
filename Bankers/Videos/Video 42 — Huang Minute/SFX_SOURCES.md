@@ -10,5 +10,8 @@ a squared fade-out, 48 kHz stereo 16-bit. Its SfxLayer EVEN puts its active mean
 | ov_click.wav | click (R5) | left mouse click | Gee-Jay | CC0 1.0 | https://freesound.org/people/Gee-Jay/sounds/172503 | 13 ms + 62 ms, mono; centroid 4.1 kHz like R5's |
 | ov_dclick.wav | double-click (R1) | mouse-click-double-00.flac | pbimal | CC0 1.0 | https://freesound.org/people/pbimal/sounds/534104 | 37 ms + 60 ms, mono, repeated 39 ms later at −2 dB (R1's two transients 38–40 ms apart; the source's are 115 ms apart) |
 | ov_thump.wav | thump (R3) | Thump.mp3 | mpuffenbarger | CC0 1.0 | https://freesound.org/people/mpuffenbarger/sounds/683031 | V38's ov_money_drop.wav, 12 ms + 330 ms, 140-ms fade; 99 % of its energy under 110 Hz |
+| ov_boom.wav | wide low boom (R2/R4) | Cinematic Impact | Rizzard | CC0 1.0 | https://freesound.org/people/Rizzard/sounds/559387 | 245 ms + 1250 ms, 600-ms fade: starts in its pre-swell's last frame so the body lands on the cue's frame 0; sub peak f3, crack f6, a wide tail (low-band L/R correlation 0.0–0.5, R4's 0.33–0.50); EVEN ×0.71 (long tail) |
+| ov_impact.wav | impact (R3, GONE) | 2 Impact Wet | original_sound | **CC BY 3.0** | https://freesound.org/people/original_sound/sounds/376818 | 76 ms + 520 ms, 250-ms fade: a broadband crack to 18 kHz on f0 over a 60–150 Hz body, −25 dB by f6 |
 
-CC0 needs no attribution; the rows are kept for the record. A CC BY file, if one is added, goes in this table AND in the post caption.
+CC0 needs no attribution; the rows are kept for the record. **CC BY files are credited in the post caption** (CAPTION.txt: "Sound effect: …"), as the
+licence asks — on-screen credits are not used (CLAUDE.md I.6).

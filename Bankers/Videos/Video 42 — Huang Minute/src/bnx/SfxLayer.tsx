@@ -139,8 +139,13 @@ const EVEN = {
   // 0.06s · active -26.1 dB · peak -7.2 dBFS · equal-mean (R5's click: Gee-Jay "left mouse click", CC0)
   ov_dclick: 0.2089,
   // 0.10s · active -21.4 dB · peak -3.5 dBFS · equal-mean (R1's double-click: pbimal "mouse-click-double-00", CC0, the 2nd hit 39 ms on)
-  ov_thump: 0.1487
+  ov_thump: 0.1487,
   // 0.33s · active -18.4 dB · peak -6.0 dBFS · equal-mean (R3's thump: mpuffenbarger "Thump.mp3", CC0 — V38's ov_money_drop, trimmed)
+  ov_boom: 0.0706,
+  // 1.25s · active -14.9 dB · peak -0.4 dBFS · equal-mean 0.0994 x 0.71 (R4's wide boom: Rizzard "Cinematic Impact", CC0 — body on f0,
+  //   sub peak f3, crack f6, a tail with L/R correlation 0.0–0.5 like R4's 0.33–0.50)
+  ov_impact: 0.1311
+  // 0.52s · active -17.4 dB · peak -3.2 dBFS · equal-mean (R3's GONE impact: original_sound "2 Impact Wet", CC BY 3.0 — a crack to 18 kHz on f0)
 };
 const PRESENCE = 1.25;
 const GAIN = Object.fromEntries(
@@ -220,7 +225,9 @@ const LEN = {
   ee_amb_press_conference_busy_camera_shutters: 293,
   ov_click: 2,
   ov_dclick: 3,
-  ov_thump: 10
+  ov_thump: 10,
+  ov_boom: 38,
+  ov_impact: 16
 };
 const ONSET = {
   ov_stamp: 2,
@@ -299,7 +306,9 @@ const ONSET = {
   // the kit's transients sit in their first 5–25 ms: on the visual frame with AUDIO_LEAD
   ov_click: 0,
   ov_dclick: 0,
-  ov_thump: 0
+  ov_thump: 0,
+  ov_boom: 0,
+  ov_impact: 0
 };
 export const cueAt = (s, vis, dur, vol = 1) => ({ s, at: vis - ONSET[s], dur: Math.min(LEN[s], dur + ONSET[s]), fade: 0, vol });
 export const ONSET_OF = (s) => ONSET[s];

@@ -373,7 +373,7 @@ OVL.forEach(([t, k, d]) => M[k] && FX.push({ at: t, kind: "ovl", k, d, op: 0.8 }
 const SND = { click: "ov_click", dclick: "ov_dclick", thump: "ov_thump", sweep: "ov_sweep", whoosh: "ov_whoosh", boom: "ov_boom", impact: "ov_impact", subdrop: "ov_subdrop" };
 const SFX = [];
 // READY = the kinds whose files are in public/sfx (the Openverse queue is still fetching the rest; a cue for a missing file is left out).
-const READY = new Set(["click", "dclick", "thump"]);
+const READY = new Set(["click", "dclick", "thump", "boom", "impact"]);
 const fx = (s, at, dur, vol = 1, fade) => READY.has(s) && SFX.push({ s: SND[s], at, dur, fade: fade ?? Math.max(2, Math.round(dur / 3)), vol });
 // HOOK
 fx("thump", w(5), 8, 0.32); // "$1" lands (levels: sfxmix42.py, each cue −16…−24 dB under voice + bed)
@@ -387,18 +387,18 @@ for (let i = 23; i <= 29; i++) fx("dclick", cw(i), 6, i === 23 ? 0.4 : 0.55); //
 fx("click", w(30), 4, 0.55); // AI. punches in
 fx("sweep", w(50), 12, 0.8); // the Forbes clip drifts up into the line
 fx("thump", w(59), 8, 0.43); // "$44" flickers in
-fx("impact", w(61), w(62) - w(61), 1.0, 5); // GONE: the black frame, the negative slam
+fx("impact", w(61), w(62) - w(61), 0.375, 5); // GONE: the black frame, the negative slam
 fx("subdrop", w(61), w(62) - w(61), 1.0, 5);
 fx("whoosh", w(65), 26, 0.8); // the server aisle frame-grows in (26 f)
-fx("boom", w(80), w(82) - w(80), 1.0, 6); // FELL clears its blur under the picture strobe
+fx("boom", w(80), w(82) - w(80), 0.38, 6); // FELL clears its blur under the picture strobe
 [86, 87, 88, 89, 90].forEach((i) => fx("click", i === 86 ? w(86) - 3 : w(i), 3, i === 87 ? 1.0 : i === 89 ? 0.6 : 0.7)); // THEIR / WORST / MONTH / SINCE / 2022.
 [105, 106, 107].forEach((i) => fx("click", i === 105 ? w(105) - 3 : w(i), 3, 0.7)); // AND / HERE'S / THE
 fx("click", w(108), 3, 1.0); // THING.
 fx("click", w(112) + 2, 3, 0.9); // NEVER (after its blank blink frame)
-fx("boom", w(118), 30, 0.9, 12); // the breather: the framed clip arrives and shrinks; the song drops out
+fx("boom", w(118), 30, 0.33, 12); // the breather: the framed clip arrives and shrinks; the song drops out
 fx("subdrop", w(131) - 1, 10, 0.6, 4); // the song comes back on the pre-negative frame
 fx("thump", w(133), 18, 0.27, 8); // DID. grows in (18 f)
-fx("boom", w(161), 25, 0.9, 10); // the black hole punches in on "anything?"
+fx("boom", w(161), 25, 0.36, 10); // the black hole punches in on "anything?"
 // Switched bed changes linked to picture events (R2): under the counter the song drops to 40 % and slams back 1 f after the figure lands;
 // the breather (R2's 3.6-s drop-out in the last third) holds only the voice, the song back on the pre-negative frame.
 const BED_CUTS = [
