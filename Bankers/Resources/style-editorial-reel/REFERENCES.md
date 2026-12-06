@@ -1,5 +1,7 @@
 # The 5 editorial-reel references (Timur, 2026-12-03) — per-reel breakdowns
 
+> **2026-12-06: superseded for detail by `catalogue/` — the frame-by-frame catalogues R1–R5.md and the cross-reel `catalogue/RULES.md` (CLAUDE.md editorial I.22). Where this coarse read and the catalogue differ, the catalogue is right (e.g. R1's opening grid is 3×3, R4 opens on a photo montage with invert boxes, R3's GONE has no footage inside, R2's counter lands on 75000).**
+
 Sheets: `ref_R{n}_sheet{k}.jpg` (a frame every 0.5 s, read left→right, top→bottom; each sheet is 20 s) and
 `ref_full_sheet.jpg` (16 typical full frames). Measured with ffmpeg scene detection (text changes count as cuts),
 EBU R128 and a local whisper transcript.

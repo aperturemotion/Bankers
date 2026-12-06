@@ -34,7 +34,7 @@ the other accounts (100bps, offcamcelebs and more).
   negatives / strobes, the artistic image chains, the R1 type-sandwich hook on the figure's own words, Inter Tight + Anton, floating prints,
   the giant name over B/W cuts, the BANKER$ close), with the voice NEVER cut (I.17) and the previous film's song (V42 v12 = the Yeat track,
   `bed_yeat.mp3` at 0.165, ⚠ rights). **Clone V42's engine at its handed-in state** (`src/er/r11.tsx` + `Main11.tsx` as restored in rev 17,
-  commit f9d49ff or later; `scratchpad/studio42.sh`, `usecount42.py`). Every shot follows I.21 (the main subject whole and readable, never under the type — Timur, 2026-12-06). I.15–I.19's looks (rev 13–16) are NOT used
+  commit f9d49ff or later; `scratchpad/studio42.sh`, `usecount42.py`). Every shot follows I.21 (the main subject whole and readable, never under the type — Timur, 2026-12-06) and every animation, type and colour follows I.22 (`Resources/style-editorial-reel/catalogue/RULES.md`, Timur, 2026-12-06). I.15–I.19's looks (rev 13–16) are NOT used
   (v10's own flashes, negatives and black frames come back with it); every content and process rule still applies.
 - **★★★★★★ FROM VIDEO 9 OF 15 (2026-12-03) THE CURRENT STYLE IS "THE BANKERS EDITORIAL REEL"** (section below, Timur's 5 reference reels:
   real footage, fast cuts on words, kinetic type, blue cards; every scene in that style, never mixed). The 3-D World sections are history.
@@ -886,6 +886,46 @@ reference reels R1–R5 were sent to him; the v10 style follows R1 most closely 
   centred on their subject; the Melencolia and eye-macro links taken off their washed-out negatives. 82 shots already read clearly.
 - **A look never erases the subject:** a negative, threshold or cyan look is used only where the subject still reads in it (a white-on-white
   negative of a pale image, or a threshold print of a crowd, is replaced by the blue print).
+
+**22. ★★★★★★★ REV 18 (Timur, 2026-12-06) — EVERY ANIMATION TYPE OF THE FIVE REELS, CATALOGUED FRAME BY FRAME; THE FILM LOOKS EXACTLY LIKE THEM,
+ABOUT BANKERS. THIS OVERRIDES I.12 / I.14 WHERE THEY DIFFER (Anton, picture-only negatives, TV noise, shake, punch/whip/blur/drop cuts, grain,
+pushes on clips).** His words: *"you need to scrutinize the animations within the video a lot more. Specifically, what happens in each
+animations, categorize all the different types of animations separately, save their rules … the colors and specifically the font of the
+text as well, how the text comes in, the animation of the text itself, the rest of the visuals, how they are structured as well, within the
+pictures that are included, what's visible, what's not visible … You need to be looking at every single frame of these videos, trying to
+perfect the rules … It needs to look exactly like in the reference videos, but about bankers. All the animations, they should be perfected."*
+- **The evidence:** `Resources/style-editorial-reel/catalogue/R1.md … R5.md` (every frame decoded and seen on contact sheets; every effect
+  read at full size; a full shot table per reel, 89–148 rows), `R{n}_evidence.jpg` (frame-by-frame strips of every animation type) and
+  **`catalogue/RULES.md` — the cross-reel rule set by category (A transitions, B motion, C text entrances, D hold/exit, E type, F layouts,
+  G colour, H pictures, I texture, J sound, K pacing, L the 15 build rules).** RULES.md is the authority for this style; REFERENCES.md is the
+  older coarse read (its R4 section and the R1 "2×3 grid" are wrong — the catalogue corrects them).
+- **★ TRANSITIONS:** the hard cut on the word between MOVING pictures is the grammar (61–114 a reel), type held across 2–5 cuts. The accents,
+  copied exactly: 1-f full-frame negatives (type included — white → black; often the NEXT shot's negative one frame early), negative strobes
+  (2–3 negatives on alternate frames), 2–10-f negative blocks, LOCAL negative boxes (a difference-white rectangle, 1 f, then a bigger one 2 f
+  later), flat white flash frames (1–5 f) at FULL STOPS only, the next card cut in EMPTY with its first word 2–7 f later, a 1-f WHITE BOX of
+  a tile's / framed clip's own size before its picture, tile builds (R5's 3×3 reveal of one clip), frame-grows (R2 78 → 100 % in 27 f; R1 in
+  steps on words), at most 1–3 punch-ins (a scale jump, then an ease-out settle, no blur). **Never:** dissolves between scenes, slides,
+  whips, drops, blur-ins as cuts, TV noise (no reel has it), screen shake (no reel has it, and Timur banned it), light leaks as a habit.
+- **★ MOTION:** footage moves only by its own camera/subject — no push added on a clip; a still gets one slow move; composites (framed clips,
+  sandwiches, cards with words) SHRINK ease-out (R1 −10 %, R3 1.6 → 1, R4 −10…−14 %, R5 −26…−30 %). **Every graphic move steps on twos and
+  threes** (~12.5–15 unique images a second, verified on R1/R2/R4): type, frames, counters, grows and shrinks; footage runs at its own rate.
+- **★ TEXT ENTRANCES:** a word is CUT ON whole, on its spoken syllable — in a pre-laid line (the first word off-centre, R1/R2/R4) or a
+  re-centring build (R3/R5 white cards); captions over footage swap whole 1–3-word phrases. Named devices, each where its reel uses it:
+  white-block typing (R1), typewriter with a thin bar cursor + giant pale echo (R4), 2-step fade + 25-px slide (R4), per-letter fade (R1's
+  hook figure), colour flicker (R3 "$100"), slam entrances (cut / blur-clear + 1.31 → 1 / S-curve grow 0.48 → 1 / 1-f punch 128 → 100 % /
+  blink with a blank frame). **Never:** rise-from-a-mask, bounce, overshoot pops, fades OUT; held type never moves.
+- **★ TYPE:** Inter Tight throughout the sentence type — sentence case 500–600 at −0.06…−0.08 em (R1/R2/R4), captions 700 CAPS at −0.03 em
+  (R3/R5), figures 800 at −0.06…−0.08 em (digits touching); **slam words in BEBAS NEUE caps (R3 glyph match; Anton retired — far too heavy)**;
+  mixed scale (one huge word, tiny neighbours on one baseline). R1/R3/R5 have no shadow; Bankers uses R2's SOFT shadow over footage (never
+  the old heavy halo) and nothing on cards. Numbers: "$1.26", "$133", no commas in rolling counters.
+- **★ COLOUR:** grounds paper #FAFAFA, black #030303, the Bankers-blue card (the references' red card), ink #030303; the accent = Bankers blue
+  #005DC8 with #7FB4F2 / navy; red only for a loss word. **Footage keeps its own colour** (no blanket "cool" grade), with whole-section
+  treatments as R1's (one blue-duotone section, one B/W section) and per-link treatments inside art montages. A blue card never goes
+  negative (its negative is orange); no grain layer.
+- **★ PICTURES:** the literal noun, the subject large and whole (I.21), a face above the caption, framed clips showing the whole 16:9 picture.
+- **★ SOUND:** a low hit under a slam word / strobe; the bed dips for 1–3 f before a slam (R5).
+- **Scaling to 9:16:** a size measured as % of a landscape reference frame is translated by the frame WIDTH, a size up for the phone; a
+  position as % of height keeps its %.
 
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
