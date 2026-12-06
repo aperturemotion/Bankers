@@ -374,9 +374,9 @@ const SND = { click: "ov_click", dclick: "ov_dclick", thump: "ov_thump", sweep: 
 const SFX = [];
 const fx = (s, at, dur, vol = 1, fade) => SFX.push({ s: SND[s], at, dur, fade: fade ?? Math.max(2, Math.round(dur / 3)), vol });
 // HOOK
-fx("thump", w(5), 8, 0.32); // "$1" lands (levels: sfxmix42.py, each cue −16…−24 dB under voice + bed)
+fx("thump", w(5), 8, 0.42); // "$1" lands (levels: sfxmix42.py, each cue −16…−24 dB under voice + bed)
 fx("sweep", w(6), 9, 0.29); // the notes fan in
-fx("thump", w(7), 8, 0.45); // "MILLION" lands
+fx("thump", w(7), 8, 0.6); // "MILLION" lands
 [0, 2, 4].forEach((d) => fx("click", w(8) + d, 2, 0.8, 1)); // the strobe on "dollars.": one click per negative frame
 fx("click", w(14), 4, 0.65); // STRAIGHT. cut on
 fx("click", w(22), 3, 0.7); // the NVIDIA tiles: the first tile …
@@ -384,7 +384,7 @@ fx("click", w(22) + 4, 3, 0.6); // … and the last
 for (let i = 23; i <= 29; i++) fx("dclick", cw(i), 6, i === 23 ? 0.4 : 0.55); // the burst of hardware cuts
 fx("click", w(30), 4, 0.55); // AI. punches in
 fx("sweep", w(50), 12, 0.38); // the Forbes clip drifts up into the line
-fx("thump", w(59), 8, 0.43); // "$44" flickers in
+fx("thump", w(59), 8, 0.55); // "$44" flickers in
 fx("impact", w(61), w(62) - w(61), 0.25, 5); // GONE: the black frame, the negative slam
 fx("subdrop", w(61), w(62) - w(61), 0.265, 5); // impact + sub drop together ≈ −16 dB under voice + bed
 fx("whoosh", w(65), 26, 0.5); // the server aisle frame-grows in (26 f)

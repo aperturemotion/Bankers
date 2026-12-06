@@ -139,7 +139,7 @@ const EVEN = {
   // 0.06s · active -26.1 dB · peak -7.2 dBFS · equal-mean (R5's click: Gee-Jay "left mouse click", CC0)
   ov_dclick: 0.2089,
   // 0.10s · active -21.4 dB · peak -3.5 dBFS · equal-mean (R1's double-click: pbimal "mouse-click-double-00", CC0, the 2nd hit 39 ms on)
-  ov_thump: 0.1487,
+  ov_thump: 0.0837,
   // 0.33s · active -18.4 dB · peak -6.0 dBFS · equal-mean (R3's thump: mpuffenbarger "Thump.mp3", CC0 — V38's ov_money_drop, trimmed)
   ov_boom: 0.0706,
   // 1.25s · active -14.9 dB · peak -0.4 dBFS · equal-mean 0.0994 x 0.71 (R4's wide boom: Rizzard "Cinematic Impact", CC0 — body on f0,
@@ -234,7 +234,7 @@ const LEN = {
   ee_amb_press_conference_busy_camera_shutters: 293,
   ov_click: 2,
   ov_dclick: 3,
-  ov_thump: 10,
+  ov_thump: 3,
   ov_boom: 38,
   ov_impact: 16,
   ov_whoosh: 27,
