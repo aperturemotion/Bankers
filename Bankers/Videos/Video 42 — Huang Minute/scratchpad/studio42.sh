@@ -41,7 +41,8 @@ fs.writeFileSync("src/bnx/audiodata.gen.ts", "// GENERATED for the Studio bundle
 console.error("embedded", files.length, "files (sfx: " + fams.join(",") + "),", (Object.values(map).reduce((a, s) => a + s.length, 0) / 1e6).toFixed(1), "MB");
 '
 TS=$(date +%s); [ -d "$OUT" ] && mv "$OUT" "out/studio_prev_$TS"   # never rm -rf under out/ (standing rule): rename
-node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir "$OUT" --public-path ./ >/dev/null
+mkdir -p out/empty_public   # rev 18: bundle against an EMPTY public dir — every medium is embedded or shipped under m/, and the 330-MB public copy filled the disk
+node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir "$OUT" --public-path ./ --public-dir out/empty_public >/dev/null
 restore
 mkdir -p "out/studio_strip_$TS"; for x in "$OUT"/public/*.wav "$OUT"/public/*.mp3 "$OUT"/*.map "$OUT/public/sfx" "$OUT/public/media" "$OUT/public/fx" "$OUT/public/brand"; do [ -e "$x" ] && mv "$x" "out/studio_strip_$TS/"; done; true
 mv out/studio_m "$OUT/m"
