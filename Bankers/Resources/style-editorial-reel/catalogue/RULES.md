@@ -343,6 +343,23 @@ train on a strobe/tile build — one click per changed frame), `dclick` (R1's do
 (R3's hook-figure pop), `sweep` (R2's soft down-sweep on a picture arriving), `whoosh` (R2's soft whoosh — only on a frame-grow), `boom`
 (R2/R4's wide low boom on a section turn or a loss word), `impact` + `subdrop` (R3's GONE). CC0 / CC BY files from Openverse (or
 Epidemic Sound when a connector exists), credited in SFX_SOURCES.md and, for CC BY, in the caption.
+- **The kit as built (V42 rev 19, `public/sfx/ov_*.wav`, every source and cut in V42's `SFX_SOURCES.md`; copy the files and SfxLayer's
+  EVEN/LEN/ONSET rows into the next film):**
+
+  | file | source (licence) | shape, measured against its reel | V42 median vs voice + bed |
+  |---|---|---|---|
+  | ov_click | Gee-Jay "left mouse click" (CC0) | 75 ms, centroid 4.1 kHz (R5's) | −18.0 dB (n 17) |
+  | ov_dclick | pbimal double click (CC0) | two transients 39 ms apart (R1's 38–40 ms) | −19.7 (n 7) |
+  | ov_thump | mpuffenbarger body + SamsterBirdies' high band (both CC0) | 3 f, 46 Hz body, 3–9 kHz click 9.4 dB under it (R3's 9–11) | −19.6 (n 4) |
+  | ov_sweep | GameAudio "Space Swoosh – brighter", reversed and pitched (CC0) | 374 ms, 1.0 kHz → 600 Hz in 10 f (R2's down-sweep) | −19.1 (n 2) |
+  | ov_whoosh | ludvique "digital_whoosh_soft" (CC0) | stretched to the 26-f grow, fully wide (R2) | −19.0 (n 1) |
+  | ov_boom | Rizzard "Cinematic Impact" (CC0) | body on f0, sub peak f3, wide tail, low-band L/R corr. 0.0–0.5 (R4's 0.33–0.50) | −17.0 (n 3) |
+  | ov_impact | original_sound "2 Impact Wet" (**CC BY 3.0**, credited in the caption) | broadband crack on f0 over a 60–150 Hz body (R3) | −19.6 (n 1) |
+  | ov_subdrop | uzerx "SUB OCEANO D" sped ×2.33 (CC0) | 72 → 48 Hz in 15 f (R3's 70 → 47 Hz) | −19.6 (n 2); with the impact −16.1 |
+
+- **Level check before every Studio / render (rule 16):** V42 `scratchpad/sfxmix42.py` mixes the voice, the switched bed and every cue
+  offline and prints each cue's loudest 100 ms against voice + bed over its span (≥ 250 ms) — every cue −16…−24 dB, cues on one frame
+  measured together too, and the mix peak unchanged by the effects (V42: −0.8 dBFS with and without).
 
 **N5. Density and placement (V42 rev 19's score as the template):** ≈ half the cues in the first 12 s; thumps on the hook figure's
 landings; a click train on the hook strobe; a click on each build-card word and on a slam that cuts on; double-clicks on the hardware
