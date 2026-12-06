@@ -149,9 +149,12 @@ const EVEN = {
   ov_whoosh: 0.1553,
   // 0.87s · active -21.8 dB · peak -5.3 dBFS · equal-mean 0.2188 x 0.71 (the frame-grow's whoosh: ludvique "digital_whoosh_soft", CC0, from
   //   160 ms, time-stretched ×1/0.81 with the pitch kept so it spans the 26-f grow: −5 dB by f2, a plateau to f14, gone by f22; fully wide)
-  ov_subdrop: 0.049
+  ov_subdrop: 0.049,
   // 0.56s · active -8.8 dB · peak -1.4 dBFS · equal-mean (R3's GONE sub drop: uzerx "SUB OCEANO D", CC0, sped up ×2.33 with the pitch kept:
   //   72 → 48 Hz in 15 f as R3's 70 → 47, −21 dB by f13)
+  ov_sweep: 0.2874
+  // 0.37s · active -24.2 dB · peak -9.8 dBFS · equal-mean (R2's tonal down-sweep: GameAudio "Space Swoosh - brighter", CC0, REVERSED (it rises)
+  //   and pitched ×0.7: 1.0 kHz → 600 Hz in 10 f, loud f0–f6, gone by f10)
 };
 const PRESENCE = 1.25;
 const GAIN = Object.fromEntries(
@@ -235,7 +238,8 @@ const LEN = {
   ov_boom: 38,
   ov_impact: 16,
   ov_whoosh: 27,
-  ov_subdrop: 17
+  ov_subdrop: 17,
+  ov_sweep: 12
 };
 const ONSET = {
   ov_stamp: 2,
@@ -318,7 +322,8 @@ const ONSET = {
   ov_boom: 0,
   ov_impact: 0,
   ov_whoosh: 0,
-  ov_subdrop: 0
+  ov_subdrop: 0,
+  ov_sweep: 0
 };
 export const cueAt = (s, vis, dur, vol = 1) => ({ s, at: vis - ONSET[s], dur: Math.min(LEN[s], dur + ONSET[s]), fade: 0, vol });
 export const ONSET_OF = (s) => ONSET[s];
