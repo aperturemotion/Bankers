@@ -48,9 +48,9 @@ mont(w(9), [
   ["art_time_clockblack", 4, "thrneg"],
   ["art_time_movement", 3, "blue"],
   ["art_time_sandglass", 3, "clean"],
-  ["art_time_clockmacro", 3, "neg"],
+  ["art_time_clockmacro", 3, "neg", { focus: [6, 72] }], // rev 17b: the hub with both hands and the numerals, not a blank stretch of dial
   ["art_time_dial", 4, "glow"],
-  ["art_time_melencolia", 3, "cyan"],
+  ["art_time_melencolia", 3, "blue", { focus: [55, 45] }], // rev 17b: the figure reads (the cyan negative hid her)
 ]);
 at(w(10) + 2, "rtx_line", { start: 20, look: "cool", enter: "punch", push: [1.05, 1.12] });
 // "For thirty days straight." — fast cuts on the words
@@ -63,9 +63,9 @@ at(w(15), "p_chairA", { look: "bw", enter: "grow", push: [1.04, 1.12], focus: [5
 at(w(16), "p_portrait", { look: "bw", enter: "cut", push: [1.06, 1.14], focus: [50, 28] }); // R2 "Drew Houston": the name giant over B/W close-ups
 at(w(17), "p_talkB", { look: "bw", enter: "cut", push: [1.04, 1.1], focus: [50, 28] });
 at(w(18), "hq_endeavor", { look: "cool", enter: "cut", push: [1.06, 1.14] });
-at(w(22), "nv_wall", { look: "blue", enter: "punch", push: [1.04, 1.1] }); // rev 12: the green wall in the Bankers blues
+at(w(22), "nv_wall", { look: "blue", enter: "punch", push: [1.04, 1.1], focus: [52, 0] }); // rev 17b: the whole eye logo, top not cut // rev 12: the green wall in the Bankers blues
 at(w(23), "rtx_die", { start: 0, look: "cool", enter: "cut", push: [1.05, 1.15] });
-at(w(25), "v_chip", { start: 20, look: "clean", enter: "whip", push: [1.05, 1.12] });
+at(w(25), "v_chip", { start: 75, look: "clean", enter: "whip", push: [1.05, 1.12], focus: [38, 50] }); // rev 17b: the chip itself, not the signature on the lid
 at(w(27), "q_board", { start: 10, look: "cool", enter: "cut", push: [1.06, 1.14] });
 // "that power" — the POWER/AI chain
 mont(w(28), [
@@ -80,7 +80,7 @@ at(w(30), "blue"); // "AI." on the Bankers-blue card
 // "On the thirtieth of October, his fortune was about one hundred seventy-seven billion dollars."
 at(w(31), "white"); // typed on white, a framed clip under it (R1 "OpenAI is [clip] now")
 at(w(36), "p_lecture", { look: "clean", enter: "blur", push: [1.04, 1.1], focus: [50, 35] });
-at(w(40), "rtx_hero", { start: 0, look: "blue", enter: "cut", push: [1.06, 1.14] });
+at(w(40), "rtx_hero", { start: 0, look: "blue", enter: "cut", push: [1.06, 1.14], focus: [20, 80] }); // rev 17b: the card's fan under the figure
 at(w(43), "rf_slant", { start: 20, look: "cool", enter: "cut", push: [1.05, 1.12] });
 
 // "By the first of December, Forbes had him at one hundred thirty-three billion. That's forty-four billion gone in one month."
@@ -95,9 +95,9 @@ mont(w(62), [
   ["art_eye_engraving", 4, "thr"],
   ["art_eye_section", 3, "cyan"],
   ["art_eye_aperture", 3, "blue"],
-  ["rtx_fan", 6, "cool", { start: 10 }],
-  ["art_eye_silicondisc", 4, "blue"],
-  ["art_eye_macro2", 3, "neg"],
+  ["rtx_fan", 6, "cool", { start: 10, focus: [80, 70] }], // rev 17b: the fan hub
+  ["art_eye_silicondisc", 4, "blue", { focus: [82, 50] }], // rev 17b: the disc centred
+  ["art_eye_macro2", 3, "blue", { focus: [31, 50] }], // rev 17b: the pupil centred and readable (the negative washed it white)
   ["art_eye_sgra", 3, "clean"],
   ["art_eye_eclipse", 12, "clean", { push: [1.0, 1.1] }],
 ]);
@@ -117,12 +117,12 @@ mont(w(80), [
   ["art_fall_ixion", 3, "neg"],
   ["art_fall_giants", 3, "thrblue"],
 ]);
-at(w(82), "nyse_bw", { look: "thrblue", enter: "cut", push: [1.04, 1.14] }); // rev 11c: one steady blue print, no strobe
+at(w(82), "nyse_bw", { look: "blue", enter: "cut", push: [1.1, 1.22], focus: [55, 100] }); // rev 17b: the trader with his slip reads, his face clear above "25%" // rev 11c: one steady blue print, no strobe
 at(w(84), "q_riser", { start: 10, look: "cool", enter: "whip", push: [1.05, 1.12] });
 at(w(86), "white"); // WORST — the 1870s stock ticker on the white card (R5's product page)
 
 // "The whole company lost around one point two six trillion dollars in value."
-at(w(92), "hq_aerial", { look: "cool", enter: "drop", push: [1.04, 1.12] });
+at(w(92), "hq_aerial", { look: "cool", enter: "drop", push: [1.3, 1.4], focus: [48, 100] }); // rev 17b: the HQ large, above the caption
 at(w(95), "qct_rack", { start: 10, look: "red", enter: "cut", push: [1.06, 1.14] });
 at(w(97), "hq_sign", { look: "blue", enter: "punch", push: [1.22, 1.32], focus: [48, 30] }); // rev 11d: eye logo centred under the number
 at(w(101), "p_ces", { look: "clean", enter: "cut", push: [1.06, 1.14], focus: [50, 50] }); // rev 12: a second picture under the held figure (the keynote hall)
@@ -157,7 +157,7 @@ at(w(143), "art_world_bluemarble", { look: "clean", enter: "blur", push: [1.0, 1
 // "And he's still worth about one hundred thirty-three billion dollars."
 at(w(146), "p_gesture2", { look: "clean", enter: "drop", push: [1.04, 1.1], focus: [50, 35] });
 at(w(151), "rf_bench", { start: 10, look: "blue", enter: "punch", push: [1.06, 1.14] });
-at(w(153), "rtx_hero", { start: 40, look: "blue", enter: "cut", push: [1.05, 1.12] }); // rev 12: cuts under the held $133
+at(w(153), "rtx_hero", { start: 40, look: "blue", enter: "cut", push: [1.05, 1.12], focus: [22, 80] }); // rev 12: cuts under the held $133
 at(w(154), "q_sign", { start: 20, look: "blue", dim: 0.35, enter: "cut", push: [1.05, 1.12] }); // his signature on the server lid
 
 // "So did he actually lose anything?"
@@ -166,7 +166,7 @@ at(w(159), "p_gesture", { look: "bw", enter: "cut", push: [1.1, 1.16], focus: [5
 mont(w(160), [
   ["art_eye_macro3", 3, "neg"],
   ["art_eye_section", 3, "red"],
-  ["art_eye_engraving", 2, "thr"],
+  ["art_eye_engraving", 2, "thr", { focus: [50, 100], push: [1.34, 1.4] }], // rev 17b: the eye above LOSE, not under it
   ["art_eye_eclipse", 3, "cyan"],
 ]);
 at(w(161), "art_eye_blackhole", { look: "blue", enter: "punch", push: [1.0, 1.24] }); // "anything?" — the black hole, in the Bankers blues (rev 12)
