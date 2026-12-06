@@ -361,7 +361,7 @@ OVL.forEach(([t, k, d]) => M[k] && FX.push({ at: t, kind: "ovl", k, d, op: 0.8 }
 // Every cue is linked to a visual and lasts exactly as long as it (rule 18): it starts on the visual's first frame (SfxLayer's AUDIO_LEAD
 // plays the file's onset on that frame) and is faded out on the frame the move ends. Subtle (rule 16), no ping (rule 17), no riser (§2.5.3).
 // Front-loaded as the reels are (≈ half the cues in the first 12 s); nothing on typing, the typewriter, plain footage cuts, the montage
-// links or the white flashes; sounds are kept out of the last 2 s before the close.
+// links or the white flashes; in the last 2 s before the close only the final image's boom (R1's ending boom), ending on the close.
 //   click   R5's one-click-per-word on a card and its click trains on a strobe / a tile build (one click per changed frame)
 //   dclick  R1's double-click on a logo / burst cut
 //   thump   R3's thump on each hook-figure landing (the same sample each time)
@@ -369,31 +369,35 @@ OVL.forEach(([t, k, d]) => M[k] && FX.push({ at: t, kind: "ovl", k, d, op: 0.8 }
 //   whoosh  R2's one soft whoosh on the frame-grow
 //   boom    R2/R4's wide low boom on a section turn / a loss word
 //   impact + subdrop  R3's loudest moment (GONE): an impact and a sub drop under it
+// The kit's files (public/sfx/ov_*.wav, Openverse CC0 / CC BY — SFX_SOURCES.md), one sample per kind, reused; SfxLayer holds their levels.
+const SND = { click: "ov_click", dclick: "ov_dclick", thump: "ov_thump", sweep: "ov_sweep", whoosh: "ov_whoosh", boom: "ov_boom", impact: "ov_impact", subdrop: "ov_subdrop" };
 const SFX = [];
-const fx = (s, at, dur, vol = 1, fade) => SFX.push({ s, at, dur, fade: fade ?? Math.max(2, Math.round(dur / 3)), vol });
+// READY = the kinds whose files are in public/sfx (the Openverse queue is still fetching the rest; a cue for a missing file is left out).
+const READY = new Set(["click", "dclick", "thump"]);
+const fx = (s, at, dur, vol = 1, fade) => READY.has(s) && SFX.push({ s: SND[s], at, dur, fade: fade ?? Math.max(2, Math.round(dur / 3)), vol });
 // HOOK
-fx("thump", w(5), 8, 1.0); // "$1" lands
+fx("thump", w(5), 8, 0.32); // "$1" lands (levels: sfxmix42.py, each cue −16…−24 dB under voice + bed)
 fx("sweep", w(6), 9, 0.8); // the notes fan in
-fx("thump", w(7), 8, 1.0); // "MILLION" lands
+fx("thump", w(7), 8, 0.45); // "MILLION" lands
 [0, 2, 4].forEach((d) => fx("click", w(8) + d, 2, 0.8, 1)); // the strobe on "dollars.": one click per negative frame
-fx("click", w(14), 4, 0.9); // STRAIGHT. cut on
+fx("click", w(14), 4, 0.65); // STRAIGHT. cut on
 fx("click", w(22), 3, 0.7); // the NVIDIA tiles: the first tile …
 fx("click", w(22) + 4, 3, 0.6); // … and the last
-for (let i = 23; i <= 29; i++) fx("dclick", cw(i), 6, 0.55); // the burst of hardware cuts
-fx("click", w(30), 4, 1.0); // AI. punches in
+for (let i = 23; i <= 29; i++) fx("dclick", cw(i), 6, i === 23 ? 0.4 : 0.55); // the burst of hardware cuts
+fx("click", w(30), 4, 0.55); // AI. punches in
 fx("sweep", w(50), 12, 0.8); // the Forbes clip drifts up into the line
-fx("thump", w(59), 8, 1.0); // "$44" flickers in
+fx("thump", w(59), 8, 0.43); // "$44" flickers in
 fx("impact", w(61), w(62) - w(61), 1.0, 5); // GONE: the black frame, the negative slam
 fx("subdrop", w(61), w(62) - w(61), 1.0, 5);
 fx("whoosh", w(65), 26, 0.8); // the server aisle frame-grows in (26 f)
 fx("boom", w(80), w(82) - w(80), 1.0, 6); // FELL clears its blur under the picture strobe
-[86, 87, 88, 89, 90].forEach((i) => fx("click", i === 86 ? w(86) - 3 : w(i), 3, i === 87 ? 1.0 : 0.7)); // THEIR / WORST / MONTH / SINCE / 2022.
+[86, 87, 88, 89, 90].forEach((i) => fx("click", i === 86 ? w(86) - 3 : w(i), 3, i === 87 ? 1.0 : i === 89 ? 0.6 : 0.7)); // THEIR / WORST / MONTH / SINCE / 2022.
 [105, 106, 107].forEach((i) => fx("click", i === 105 ? w(105) - 3 : w(i), 3, 0.7)); // AND / HERE'S / THE
 fx("click", w(108), 3, 1.0); // THING.
 fx("click", w(112) + 2, 3, 0.9); // NEVER (after its blank blink frame)
 fx("boom", w(118), 30, 0.9, 12); // the breather: the framed clip arrives and shrinks; the song drops out
 fx("subdrop", w(131) - 1, 10, 0.6, 4); // the song comes back on the pre-negative frame
-fx("thump", w(133), 18, 0.9, 8); // DID. grows in (18 f)
+fx("thump", w(133), 18, 0.27, 8); // DID. grows in (18 f)
 fx("boom", w(161), 25, 0.9, 10); // the black hole punches in on "anything?"
 // Switched bed changes linked to picture events (R2): under the counter the song drops to 40 % and slams back 1 f after the figure lands;
 // the breather (R2's 3.6-s drop-out in the last third) holds only the voice, the song back on the pre-negative frame.
@@ -439,6 +443,8 @@ export const USES = SHOTS.map((s) => s.k).filter(Boolean);
 export const SHOTLIST = SHOTS;
 export const FXLIST = FX; // (for the MP4 sweep: designed events)
 export const TEXTLIST = T;
+export const SFXLIST = SFX; // (for sfxmix42.py: the cues and the switched bed)
+export const BEDCUTS = BED_CUTS;
 
 export const Main11 = ({ solo }) => (
   <Film11 shots={SHOTS} texts={T} fx={FX} closeAt={CLOSE_AT} total={TOTAL} voice="vo_trimmed.wav" bed="bed_yeat.mp3" bedVol={0.165} bedCuts={BED_CUTS} sfx={SFX} solo={solo} />

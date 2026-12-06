@@ -347,7 +347,8 @@ Epidemic Sound when a connector exists), credited in SFX_SOURCES.md and, for CC 
 **N5. Density and placement (V42 rev 19's score as the template):** ≈ half the cues in the first 12 s; thumps on the hook figure's
 landings; a click train on the hook strobe; a click on each build-card word and on a slam that cuts on; double-clicks on the hardware
 burst; one impact + sub drop on the loss slam; one boom on each of 2–3 section turns (a loss word, the breather, the final image); a
-whoosh only on a frame-grow; nothing in the last 2 s before the close.
+whoosh only on a frame-grow; nothing else in the last 2 s before the close — the final image's boom (R1's ending sub boom) is the one
+sound allowed there, and it ends on the close's first frame.
 
 **N6. The bed as an effect (R2, R4) — switched, never a smooth duck (Film11 `bedCuts`):** under a counter the bed drops (to ~40 %) and
 slams back 1 f after the figure lands; ONE breather in the last third — the music fully out for 3.5–4 s under a held picture, back on a

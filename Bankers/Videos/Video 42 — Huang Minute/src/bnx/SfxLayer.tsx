@@ -131,8 +131,16 @@ const EVEN = {
   // V41 builder D: the hourglass's sand (synthesized, band-passed pink noise with a grain flutter; 7.5 s; −34.9 dB mean, continuous)
   d41_sandhiss: 0.32,
   // 5.80s · active -26.4 dB · peak -2.5 dBFS · equal-mean x 0.71
-  ee_amb_press_conference_busy_camera_shutters: 0.3135
+  ee_amb_press_conference_busy_camera_shutters: 0.3135,
   // 9.76s · active -27.7 dB · peak -0.6 dBFS · equal-mean x 0.71
+  // ── V42 rev 19: THE EDITORIAL-REEL KIT (Openverse CC0 / CC BY, cut by scratchpad/sfx/prep/sfxprep.py; SFX_SOURCES.md). EVEN puts the
+  //   active mean at −35 dBFS (×0.71 for a long tail); the film's cue vols then set each against voice + bed (rule 16, sfxmix42.py)
+  ov_click: 0.3589,
+  // 0.06s · active -26.1 dB · peak -7.2 dBFS · equal-mean (R5's click: Gee-Jay "left mouse click", CC0)
+  ov_dclick: 0.2089,
+  // 0.10s · active -21.4 dB · peak -3.5 dBFS · equal-mean (R1's double-click: pbimal "mouse-click-double-00", CC0, the 2nd hit 39 ms on)
+  ov_thump: 0.1487
+  // 0.33s · active -18.4 dB · peak -6.0 dBFS · equal-mean (R3's thump: mpuffenbarger "Thump.mp3", CC0 — V38's ov_money_drop, trimmed)
 };
 const PRESENCE = 1.25;
 const GAIN = Object.fromEntries(
@@ -209,7 +217,10 @@ const LEN = {
   ee_click_marimba_click_01: 26,
   ee_clock_clock_ticking_01: 174,
   d41_sandhiss: 225,
-  ee_amb_press_conference_busy_camera_shutters: 293
+  ee_amb_press_conference_busy_camera_shutters: 293,
+  ov_click: 2,
+  ov_dclick: 3,
+  ov_thump: 10
 };
 const ONSET = {
   ov_stamp: 2,
@@ -284,7 +295,11 @@ const ONSET = {
   ee_click_marimba_click_01: 2,
   ee_clock_clock_ticking_01: 0,
   d41_sandhiss: 0,
-  ee_amb_press_conference_busy_camera_shutters: 5
+  ee_amb_press_conference_busy_camera_shutters: 5,
+  // the kit's transients sit in their first 5–25 ms: on the visual frame with AUDIO_LEAD
+  ov_click: 0,
+  ov_dclick: 0,
+  ov_thump: 0
 };
 export const cueAt = (s, vis, dur, vol = 1) => ({ s, at: vis - ONSET[s], dur: Math.min(LEN[s], dur + ONSET[s]), fade: 0, vol });
 export const ONSET_OF = (s) => ONSET[s];
