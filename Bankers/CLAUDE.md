@@ -84,7 +84,8 @@ the other accounts (100bps, offcamcelebs and more).
   artifact and republish the SAME one after every change. **Never render unless Timur says "render".** Check the MP4's own frames
   before handing over (Video 35's first render had a see-through cash column only the MP4 frames showed).
 - **Song rule:** the previous film's song unless Timur names one; a new song is matched AS HEARD to the bed it replaces. Song by
-  video through Video 34: the Bankers Song Shelf https://claude.ai/artifact/KiEAxwjT2zAsHDgg5MWD5d (V35: Radiohead, as V32).
+  video through Video 42: the Bankers Song Shelf https://claude.ai/artifact/KiEAxwjT2zAsHDgg5MWD5d (v3 2026-12-06: Videos 35–42 added, and five
+  regular songs that sound like the editorial references' beds, I.24).
 - **Studio artifacts:** V16 https://claude.ai/artifact/J8X1HPKDaP1sEMVr28z5Fi · V17 https://claude.ai/artifact/HhmXZXtaj79ptDtBVSetTi ·
   V18 https://claude.ai/artifact/Sgefu6iN3iCkLNH7ak6UCz · V19 https://claude.ai/artifact/PMy9eqdbHK3HBoxgQcGKXx ·
   V20 https://claude.ai/artifact/MvubnZ1wYB9t3o8TnzV6xy · V21 https://claude.ai/artifact/CqNZNvGuxxcKgBunrFYXoN ·
@@ -1008,8 +1009,8 @@ They can just be regular songs. They should be regular songs."*
 - **★ EVERY CLIP HAS A MAIN SUBJECT** (I.21 for video): one clear thing the shot is about, whole and readable in the 9:16 frame for the
   passage used — never a wide shot of nothing in particular, a crowd with no centre, or a blur.
 - **★ HIGH QUALITY AND STEADY.** ≥ 1080p (I.8) and NOT SHAKY. Every clip's camera shake is measured before it goes into a film
-  (`scratchpad/shake42.py` in V42: the global frame-to-frame motion of the passage, its jitter = the trajectory minus its own 0.5-s moving
-  average, in pixels of a 1920-wide frame, ×1.78 for a 9:16 cover crop). A steady pick beats a shaky one; a clip that must stay and shakes is
+  (`scratchpad/stab42.py --measure` in V42, below: the camera's frame-to-frame motion over the passage the film plays, its jitter = the
+  distance from a quadratic fitted to the 15 frames around each frame, in pixels of a 1920-wide frame; the 9:16 cover crop shows it ×1.78). A steady pick beats a shaky one; a clip that must stay and shakes is
   **STABILISED BY US**, saved beside the original as `<clip>_stab.mp4` (same size, frame count and rate, so `start`/NF stay valid), media.ts
   pointed at it, and measured again. Deliberate camera moves (a slow pan, a dolly, an orbit) are not shake and are kept — the stabiliser
   smooths the jitter, not the move.
@@ -1032,7 +1033,7 @@ They can just be regular songs. They should be regular songs."*
   - **The camera is judged on the background:** rf_hands' hands move but its camera is still (0.02 px) — not stabilised (the zoom would
     only cost sharpness).
   - V42 result: 12 clips stabilised (q_super, qct_chip, q_board, qct_rack, q_mgx, qct_board, q_sled, rf_install, q_riser, qct_dimm,
-    b_stack, qct_nic), every used passage ≤ 1.6 px (was up to 9.4 px), the steady clips left as they were.
+    b_stack, qct_nic), every used passage ≤ 1.9 px (was up to 9.4 px), the steady clips left as they were.
   - ⚠ **V42's `scratchpad/usecount42.py` only reads the old Main.tsx** (rev 1–10). Since rev 11 the use guard is Main11's own GUARDS block
     (it throws on load if a key is used 3× or twice within 3 s; INNER lists the clips inside type components) — a still or render proves it.
 - **★ MUSIC: OFFER OPTIONS.** When the song is open, give Timur (1) the songs Bankers has used (the Song Shelf,
@@ -1040,6 +1041,27 @@ They can just be regular songs. They should be regular songs."*
   references' beds (`catalogue/sfx/SFX_R1–5.md` §1: dark minimal 808 trap, 72–152 BPM, pads, no ducking), each measured against them, with
   a preview to listen to. He picks; the picked song is matched AS HEARD to the bed it replaces (the song rule above). ⚠ A commercial song is
   his call on rights (as the Yeat track).
+  - **How they were found (V42 rev 20, `scratchpad/music/bedfeat.py`; candidates and measurements in `scratchpad/music/cands.json`, `feats.json`):** candidates from the iTunes Search
+    API (its 30-s previews; a generic User-Agent; it throttles with 403 — calls ≥ 6 s apart, waited out), each measured for tempo (flux
+    autocorrelation), hats (16th / triplet / 8th lags), sub sustain, stereo width, centroid and bass notes (a 16384-point FFT; the STFT's
+    10.8-Hz bins pinned every song to F/C/A). The references' own beds are read from the catalogue (SFX_R1–5 §1), not re-measured: the
+    voice and SFX over them pull the tempo off (R1 read 130.8 instead of 90.57).
+  - **The five (Song Shelf v3, "Five regular songs like the reference reels"):** R1 → Starboy (The Weeknd feat. Daft Punk, 186/93 vs 90.6;
+    dark synth + held 808 sub, quiet hats); R2 → goosebumps (Travis Scott, 130 vs 130.0; 808, claps on 2 and 4, busy hats, wide pad); R3 →
+    HIGHEST IN THE ROOM (Travis Scott, 152/76 vs 151.7; pad drone over a long 808); R4 → Moonlight (Instrumental) (XXXTENTACION, 128 vs 124;
+    808 on A/A#, as R4's A1/A#1); R5 → Lucid Dreams (Juice WRLD, 84 vs 83.2; mono 808 under a guitar loop). Runners-up: XO TOUR Llif3 (Lil
+    Uzi Vert, 155/77.5, E/F# bass like R3's) and Too Many Nights (Metro Boomin & Future, 88 vs R1's 90.6). Only Moonlight is an
+    instrumental; the others have vocals, so an instrumental version (none found on iTunes for Starboy or goosebumps) or Timur's OK on a
+    vocal under the voice is needed.
+  - **The Shelf is kept current:** each film's song goes into its "Song by video" table and the ranked list (longest-unused first) when
+    the film is done.
+- **Publishing a Studio: one artifact version holds at most 256 MB** (V42 rev 20 hit it: the m/ folder kept every clip ever shipped).
+  Compare the build's `m/` with the artifact's file listing and pass `null` for the m/ files the film no longer uses; send the new clips
+  in publishes under 64 MB each, the new bundle in the LAST one (a bundle published before its clips points at files not there yet).
+- **A render on a nearly full disk (V42 rev 20, 430 MB free):** hard-link only the media the film uses into a slim public folder
+  (`cp -al` / `ln`, no space), bundle ONCE against it into `/tmp/remotion-webpack-bundle-<rev>`, and render every chunk from that bundle
+  (`npx remotion render <bundle dir> …`) — `render src/index.ts` copies the whole 400-MB public folder for every chunk
+  (`scratchpad/render_chunks20.sh`).
 
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
