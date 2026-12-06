@@ -357,51 +357,140 @@ const OVL = [
 ];
 OVL.forEach(([t, k, d]) => M[k] && FX.push({ at: t, kind: "ovl", k, d, op: 0.8 }));
 
-// ── SOUND (rev 19: the five reels' effects, scored by ear AND by meter — scratchpad/sfx/R*/SFX_R*.md; Timur's rules 16–18 + §2.5.3) ─────────
-// Every cue is linked to a visual and lasts exactly as long as it (rule 18): it starts on the visual's first frame (SfxLayer's AUDIO_LEAD
-// plays the file's onset on that frame) and is faded out on the frame the move ends. Subtle (rule 16), no ping (rule 17), no riser (§2.5.3).
-// Front-loaded as the reels are (≈ half the cues in the first 12 s); nothing on typing, the typewriter, plain footage cuts, the montage
-// links or the white flashes; in the last 2 s before the close only the final image's boom (R1's ending boom), ending on the close.
-//   click   R5's one-click-per-word on a card and its click trains on a strobe / a tile build (one click per changed frame)
-//   dclick  R1's double-click on a logo / burst cut
-//   thump   R3's thump on each hook-figure landing (the same sample each time)
-//   sweep   R2's soft down-sweep on a picture's arrival (1 kHz → 300 Hz, 9–12 f)
-//   whoosh  R2's one soft whoosh on the frame-grow
-//   boom    R2/R4's wide low boom on a section turn / a loss word
-//   impact + subdrop  R3's loudest moment (GONE): an impact and a sub drop under it
-// The kit's files (public/sfx/ov_*.wav, Openverse CC0 / CC BY — SFX_SOURCES.md), one sample per kind, reused; SfxLayer holds their levels.
-const SND = { click: "ov_click", dclick: "ov_dclick", thump: "ov_thump", sweep: "ov_sweep", whoosh: "ov_whoosh", boom: "ov_boom", impact: "ov_impact", subdrop: "ov_subdrop" };
+// ── SOUND (rev 21) ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// Timur, 2026-12-06: "Won't you hear in the reference videos that there are a ton more sound effects throughout the entire video? I want you
+// to implement those kinds of sound effects." So the five reels' kinds (catalogue/sfx/SFX_R1–5.md), at the reels' own levels, from the first
+// frame to the last — this supersedes rule 16's −16…−24 dB, §2.5.3's "no riser" and RULES N's "front-loaded" for this style (CLAUDE.md I.25).
+// Still: every cue is linked to a picture event and starts on its first frame (rule 18); a riser or swell ENDS on its cut, cut dead (R1 1694.5,
+// R3 E3/E8, R5 −0.5 f); no ping (rule 17); one sample per kind, reused.
+//   riser   R3/R5's ~40-f reverse swell under a line, cut dead on a section's cut (R1 2+2, R2 3, R3 3, R5 3 a film)
+//   swell   R2's 10-f riser / R1's swell into a slam, a punch or a flash
+//   boom    R2's sub boom on the cut a riser leads into (37–59 f); hit = the same sample cut to 8 f, R2's sub hit on a slam word
+//   impact + subdrop  R3's GONE
+//   thump   R3's thump on a figure landing
+//   click   R5's click per word cut on a card, and its click trains on strobes and tile builds
+//   dclick  R1's double-click on a carousel of pictures (the B/W portraits, the hardware burst)
+//   tick    R1's tick / pop: the counter's steps, typed words, figure units, every montage link
+//   glitch  R1's glitch on a negative frame, box or strobe
+//   sweep   R2's tonal down-sweep on a photo popping in
+//   whoosh  R2's soft whoosh on a frame-grow
+// LV holds one level per kind (the reels use one sample at one level), set by scratchpad/sfxmix42.py against voice + bed to the reels' own:
+// clicks ≈ −11 dB (R1 −9…−11), ticks ≈ −15 (R1 −10…−22), glitches ≈ −12 (R1), risers ≈ −7 at their end, swells ≈ −9 (R1/R2 −10…0),
+// booms/impacts ≈ −5 (R2 +3…+8 in the sub band), hits ≈ −7, thumps ≈ −9, sweeps/whooshes ≈ −10 (R2 −14…−6); the mix peak ≤ −1 dBFS.
+const SND = { click: "ov_click", dclick: "ov_dclick", thump: "ov_thump", sweep: "ov_sweep", whoosh: "ov_whoosh", boom: "ov_boom", hit: "ov_boom", impact: "ov_impact", subdrop: "ov_subdrop", riser: "ov_riser", swell: "ov_swell", glitch: "ov_glitch", tick: "ov_tick" };
+const LV = { click: 1.75, dclick: 2.04, thump: 1.63, sweep: 1.05, whoosh: 1.37, boom: 1.56, hit: 1.35, impact: 1.05, subdrop: 0.9, riser: 0.7, swell: 0.92, glitch: 1.12, tick: 1.53 };
+const RLEN = { riser: 42, swell: 12 }; // the files' lengths (SfxLayer LEN)
 const SFX = [];
-const fx = (s, at, dur, vol = 1, fade) => SFX.push({ s: SND[s], at, dur, fade: fade ?? Math.max(2, Math.round(dur / 3)), vol });
-// HOOK
-fx("thump", w(5), 8, 0.42); // "$1" lands (levels: sfxmix42.py, each cue −16…−24 dB under voice + bed)
-fx("sweep", w(6), 9, 0.29); // the notes fan in
-fx("thump", w(7), 8, 0.6); // "MILLION" lands
-[0, 2, 4].forEach((d) => fx("click", w(8) + d, 2, 0.8, 1)); // the strobe on "dollars.": one click per negative frame
-fx("click", w(14), 4, 0.65); // STRAIGHT. cut on
-fx("click", w(22), 3, 0.7); // the NVIDIA tiles: the first tile …
-fx("click", w(22) + 4, 3, 0.6); // … and the last
-for (let i = 23; i <= 29; i++) fx("dclick", cw(i), 6, i === 23 ? 0.4 : 0.55); // the burst of hardware cuts
-fx("click", w(30), 4, 0.55); // AI. punches in
-fx("sweep", w(50), 12, 0.38); // the Forbes clip drifts up into the line
-fx("thump", w(59), 8, 0.55); // "$44" flickers in
-fx("impact", w(61), w(62) - w(61), 0.25, 5); // GONE: the black frame, the negative slam
-fx("subdrop", w(61), w(62) - w(61), 0.265, 5); // impact + sub drop together ≈ −16 dB under voice + bed
-fx("whoosh", w(65), 26, 0.5); // the server aisle frame-grows in (26 f)
-fx("boom", w(80), w(82) - w(80), 0.38, 6); // FELL clears its blur under the picture strobe
-[86, 87, 88, 89, 90].forEach((i) => fx("click", i === 86 ? w(86) - 3 : w(i), 3, i === 87 ? 1.0 : i === 89 ? 0.6 : 0.7)); // THEIR / WORST / MONTH / SINCE / 2022.
-[105, 106, 107].forEach((i) => fx("click", i === 105 ? w(105) - 3 : w(i), 3, 0.7)); // AND / HERE'S / THE
-fx("click", w(108), 3, 1.0); // THING.
-fx("click", w(112) + 2, 3, 0.9); // NEVER (after its blank blink frame)
-fx("boom", w(118), 30, 0.33, 12); // the breather: the framed clip arrives and shrinks; the song drops out
-fx("subdrop", w(131) - 1, 10, 0.27, 4); // the song comes back on the pre-negative frame
-fx("thump", w(133), 18, 0.27, 8); // DID. grows in (18 f)
-fx("boom", w(161), 25, 0.36, 10); // the black hole punches in on "anything?"
-// Switched bed changes linked to picture events (R2): under the counter the song drops to 40 % and slams back 1 f after the figure lands;
-// the breather (R2's 3.6-s drop-out in the last third) holds only the voice, the song back on the pre-negative frame.
+const fx = (s, at, dur, a = 1, fade) => SFX.push({ s: SND[s], kind: s, at, dur, fade: fade ?? Math.max(2, Math.round(dur / 3)), vol: +(LV[s] * a).toFixed(3) });
+/** a riser / swell whose last sample lands on the cut at frame `cut` (no fade: cut dead) */
+const into = (s, cut, a = 1) => fx(s, cut - RLEN[s], RLEN[s], a, 0);
+const hit = (at, a = 1) => fx("hit", at, 8, a, 4);
+
+// HOOK — R3's opening: a riser under the first line, cut dead on the first figure
+into("riser", w(5)); // "In November, one man lost" → "$1"
+fx("glitch", w(4) - 1, 4); // "lost": the next shot's negative frame
+fx("thump", w(5), 8); // "$1" lands
+fx("sweep", w(6), 9, 0.5); // the notes fan in (held under "a" in the speech band)
+fx("thump", w(7), 8, 1.2); // "MILLION" lands
+[0, 2, 4].forEach((d) => fx("click", w(8) + d, 2, 1, 1)); // the strobe on "dollars.": one click per negative frame
+hit(w(9), 0.8); // out of the sandwich into "Every minute."
+into("riser", w(15)); // under "days straight." → "That's", where the song's first kick lands (bedStart)
+fx("click", w(14), 4); // STRAIGHT. cut on
+fx("boom", w(15), 40, 1, 14); // "That's": the B/W portraits, the beat comes in
+fx("dclick", w(16), 6); // the portraits change like R1's carousel
+fx("glitch", w(17), 4); // "Huang,": the local negative box
+[0, 1, 3].forEach((d) => fx("click", w(22) + d, 2, d ? 0.8 : 1, 1)); // the NVIDIA tiles: a click per changed frame (R5's train)
+for (let i = 23; i <= 29; i++) fx("dclick", cw(i), 6, i === 23 ? 0.75 : i === 29 ? 0.45 : 1); // the burst of hardware cuts (the last under "power")
+into("swell", w(30)); // → the AI. punch
+hit(w(30));
+fx("click", w(30), 4); // AI.
+
+// "On the 30th of October," — a tick as each white block becomes its word
+[31, 32, 33, 34, 35].forEach((i) => fx("tick", w(i), 2, 0.8));
+into("swell", w(36), 0.55); // → the light leak on "his fortune" (under "October,")
+fx("thump", w(40), 8, 0.8); // "$177"
+[43, 44].forEach((i) => fx("tick", w(i), 2)); // BILLION / DOLLARS.
+// "By the first of December," — R4's typewriter (1 letter a frame from w(45)): a tick on each word's first letter; the photos pop on with a sweep
+[0, 3, 7, 13, 16].forEach((c) => fx("tick", w(45) + c, 2, 0.7));
+fx("sweep", w(47), 9, 0.8);
+fx("sweep", w(49) + 6, 9, 0.8);
+fx("sweep", w(50), 12); // the Forbes clip drifts up into the line
+fx("click", w(51), 3); // "had him at"
+fx("thump", w(54), 8, 0.8); // "$133"
+fx("tick", w(57), 2); // BILLION.
+
+// $44B GONE — R3 exactly: the riser under the figure, cut dead on the negative before GONE; impact + sub drop; the song holes out (BED_CUTS)
+into("riser", w(61) - 1);
+fx("thump", w(59), 8, 0.65); // "$44" flickers in (under "forty-four")
+fx("tick", w(60), 2); // its unit
+fx("impact", w(61), w(62) - w(61), 1, 5);
+fx("subdrop", w(61), w(62) - w(61), 1, 5);
+fx("glitch", w(63), 6); // "one" (month): the strobe
+fx("whoosh", w(65), 26); // the server aisle frame-grows in (26 f)
+[66, 70].forEach((i) => fx("tick", w(i), 2)); // $1.5 / BILLION
+fx("glitch", w(73) - 1, 3); // the pre-negative into "About sixty-one million"
+fx("tick", w(74), 2); // $61 MILLION
+fx("glitch", w(77), 3); // "hour." negative
+into("swell", w(80)); // → FELL
+fx("boom", w(80), w(82) - w(80), 1, 6); // FELL clears its blur under the picture strobe
+fx("thump", w(82), 8, 0.8); // 25%
+fx("glitch", w(85), 4); // "November,": the negative box
+[86, 87, 88, 89, 90].forEach((i) => fx("click", i === 86 ? w(86) - 3 : w(i), 3, i === 87 ? 1.2 : i === 89 ? 0.85 : 1)); // THEIR / WORST / MONTH / SINCE / 2022.
+hit(w(87), 0.8); // WORST slams
+
+// THE BLUE SECTION — a riser into the black gap, a boom on the turn; the counter ticks on its 2-2-3 steps (the song at 40 %) and lands
+into("riser", w(92) - 2);
+fx("boom", w(92), 40, 1, 14);
+for (let lf = 0; lf < w(100) - w(97); lf++) if ([0, 2, 4].includes(lf % 7)) fx("tick", w(97) + lf, 2, 0.6 + (0.4 * lf) / (w(100) - w(97)));
+fx("thump", w(100), 10, 1.2); // "$1.26" lands, the song slams back
+fx("tick", w(101), 2); // TRILLION
+
+// "And here's the thing. That money was never sitting in a bank account."
+[105, 106, 107].forEach((i) => fx("click", i === 105 ? w(105) - 3 : w(i), 3)); // AND / HERE'S / THE
+fx("click", w(108), 3, 1.2); // THING.
+hit(w(108));
+into("swell", w(112)); // → NEVER's blank blink frame
+fx("click", w(112) + 2, 3, 1.1); // NEVER
+hit(w(112) + 2);
+[113, 114, 115, 117].forEach((i) => fx("tick", w(i), 2)); // sitting / in / a / … account.
+fx("glitch", w(116), 3); // "bank": the card's negative frame
+
+// THE BREATHER — one boom as the framed clip arrives, then only the voice (R2: nothing in the drop-out)
+fx("boom", w(118), 30, 0.8, 12);
+fx("subdrop", w(131) - 1, 10, 1, 4); // the song comes back on the pre-negative frame
+into("swell", w(133)); // "Their price" → DID.
+fx("thump", w(133), 18, 1, 8); // DID. grows in (18 f)
+
+// "He fell out of [clip] Forbes' top 10 richest people in the world." — a sub hit on each card, a click per word, the stuck photos sweep on
+hit(w(134), 0.8);
+[134, 135, 136, 137, 138].forEach((i) => fx("click", w(i), 3, 0.8));
+hit(w(139), 0.7);
+fx("click", w(139), 3); // TOP
+fx("tick", w(140), 2); // "10" + the first photo pops on (a tick: a sweep sat over "ten")
+fx("tick", w(141), 2); // the second photo, RICHEST
+fx("click", w(142), 3, 0.8); // PEOPLE
+
+// "And he's still worth about $133 billion dollars."
+fx("whoosh", w(146), 26); // he frame-grows in
+fx("thump", w(151), 8, 0.8); // "$133"
+fx("tick", w(154), 2); // BILLION
+
+// THE MONTAGE — a tick on every link (R1's carousel train), under a riser cut dead on the black hole; the boom on "anything?"
+SHOTS.filter((s) => s.from >= w(156) && s.from < w(161)).forEach((s, i, a) => fx("tick", s.from, 2, 0.7 + (0.3 * i) / Math.max(1, a.length - 1)));
+into("riser", w(161));
+fx("boom", w(161), 25, 0.85, 10); // the black hole punches in (R1's ending boom), its tail gone before the close
+
+// Switched bed changes linked to picture events: R2's short stereo mutes (1–8 f) and R5's pre-drop hole before a slam; under the counter the song
+// drops to 40 % and slams back 1 f after the figure lands; the breather (R2's 3.6-s drop-out in the last third) holds only the voice.
 const BED_CUTS = [
-  [w(97), w(100) + 1, 0.4],
-  [w(118), w(131) - 1, 0],
+  [w(15) - 2, w(15), 0], // the hole before the song's first kick on "That's"
+  [w(61) - 1, w(61) + 1, 0], // GONE: the negative and the black frame
+  [w(80) - 2, w(80), 0], // before FELL
+  [w(92) - 2, w(92), 0], // the black gap into the blue section
+  [w(97), w(100) + 1, 0.4], // under the counter
+  [w(112) - 1, w(112) + 2, 0], // NEVER's blank blink frame
+  [w(118), w(131) - 1, 0], // the breather
+  [w(161) - 2, w(161), 0], // before the black hole
 ];
 
 // ── GUARDS ────────────────────────────────────────────────────────────────────────────────────────
@@ -445,5 +534,5 @@ export const SFXLIST = SFX; // (for sfxmix42.py: the cues and the switched bed)
 export const BEDCUTS = BED_CUTS;
 
 export const Main11 = ({ solo }) => (
-  <Film11 shots={SHOTS} texts={T} fx={FX} closeAt={CLOSE_AT} total={TOTAL} voice="vo_trimmed.wav" bed="bed_yeat.mp3" bedVol={0.165} bedCuts={BED_CUTS} sfx={SFX} solo={solo} />
+  <Film11 shots={SHOTS} texts={T} fx={FX} closeAt={CLOSE_AT} total={TOTAL} voice="vo_trimmed.wav" bed="bed_artemas.mp3" bedVol={0.173} bedStart={1} bedCuts={BED_CUTS} sfx={SFX} solo={solo} />
 );

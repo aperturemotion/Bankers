@@ -315,6 +315,13 @@ sizes (cap 22–47 % W, inside the reels' 10–45 %).
 > counted as an effect. Reports: `sfx/SFX_R{1-5}.md` in this folder (tools in `sfx/tools/`). ("Earshot" is a notification-sound plugin; it cannot analyse
 > audio, so the analysis used ffmpeg + numpy.)
 
+> **★ REV 21 (Timur, 2026-12-06): *"Won't you hear in the reference videos that there are a ton more sound effects throughout the entire video?
+> I want you to implement those kinds of sound effects."*** For this style the reels' kinds now run THROUGH THE WHOLE FILM at THE REELS' LEVELS,
+> risers included: wherever this section (N5–N7) says "subtle −16…−24 dB", "a riser never", "front-loaded" or "nothing on negatives / montage
+> links / typing", Bankers/CLAUDE.md I.25 wins. Every effect is still linked to its picture event (rule 18), with no ping (rule 17), and the
+> voice stays on top in the speech band. V42 rev 21 is the worked example: 135 cues, one level per kind (Main11 `LV`), measured with
+> `scratchpad/sfxmix42.py`.
+
 **N1. What each reel does**
 
 | reel | effects | what | where |

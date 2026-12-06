@@ -21,7 +21,8 @@ const mts = fs.readFileSync("src/er/media.ts", "utf8"), main = fs.readFileSync("
 const used = new Set([...main.matchAll(/"([A-Za-z_0-9]+)"/g)].map((m) => m[1]));
 const media = [...mts.matchAll(/"([A-Za-z_0-9]+)": "(media\/[^"]+)"/g)].filter((m) => used.has(m[1])).map((m) => m[2]);
 const lit = [...new Set([...main.matchAll(/"(media\/[^"]+\.(?:png|jpg|mp4))"/g)].map((m) => m[1]))]; // rev 15: literal paths (aud("media/bill100.png"))
-const files = ["vo_trimmed.wav", "bed_yeat.mp3", "fx/grain.png", ...fams.map((f) => `sfx/${f}.wav`), ...new Set([...media, ...lit]), "brand/bankers-logo-black.svg", "brand/bankers-logo-blue.svg", "brand/bankers-logo-white.svg"];
+const bedF = main.match(/bed="([^"]+)"/)[1]; // rev 21: the song Main11 plays (Artemas since rev 21; the Yeat track before)
+const files = ["vo_trimmed.wav", bedF, "fx/grain.png", ...fams.map((f) => `sfx/${f}.wav`), ...new Set([...media, ...lit]), "brand/bankers-logo-black.svg", "brand/bankers-logo-blue.svg", "brand/bankers-logo-white.svg"];
 const map = {};
 const ff = "/home/user/ffbin/ffmpeg";
 for (const f of files) {
@@ -29,7 +30,7 @@ for (const f of files) {
   const tmp = "out/st_" + f.replace(/[\/.]/g, "_");
   if (f === "fx/grain.png") { map[f] = "data:image/png;base64," + fs.readFileSync("public/" + f).toString("base64"); continue; }
   if (/\.(png|jpg)$/.test(f)) { const nm = f.replace(/[\/]/g, "_").replace(/\.(png|jpg)$/, ".webp"); cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-vf", "scale=w=min(1920\\,iw):h=min(1920\\,ih):force_original_aspect_ratio=decrease", "-c:v", "libwebp", "-quality", "92", "out/studio_m/" + nm]); map[f] = "m/" + nm; continue; }
-  if (f === "bed_yeat.mp3") { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-t", "80", "-i", "public/" + f, "-c:a", "libmp3lame", "-b:a", "160k", tmp + ".mp3"]); map[f] = "data:audio/mpeg;base64," + fs.readFileSync(tmp + ".mp3").toString("base64"); continue; } // rev 13: the Yeat track (200 s) — only the first 80 s the film plays
+  if (f === bedF) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-t", "80", "-i", "public/" + f, "-c:a", "libmp3lame", "-b:a", "160k", tmp + ".mp3"]); map[f] = "data:audio/mpeg;base64," + fs.readFileSync(tmp + ".mp3").toString("base64"); continue; } // the song — only the first 80 s the film plays
   if (f === "vo_trimmed.wav") { map[f] = "data:audio/mpeg;base64," + fs.readFileSync("public/vo_trimmed.mp3").toString("base64"); continue; }
   if (f.endsWith(".wav")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-c:a", "libmp3lame", "-b:a", "192k", tmp + ".mp3"]); map[f] = "data:audio/mpeg;base64," + fs.readFileSync(tmp + ".mp3").toString("base64"); continue; }
   if (f.endsWith(".mp4")) { const nm = f.replace(/[\/]/g, "_"); const sz = fs.statSync("public/" + f).size;

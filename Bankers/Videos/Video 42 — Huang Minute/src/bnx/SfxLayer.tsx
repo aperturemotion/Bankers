@@ -152,9 +152,21 @@ const EVEN = {
   ov_subdrop: 0.049,
   // 0.56s · active -8.8 dB · peak -1.4 dBFS · equal-mean (R3's GONE sub drop: uzerx "SUB OCEANO D", CC0, sped up ×2.33 with the pitch kept:
   //   72 → 48 Hz in 15 f as R3's 70 → 47, −21 dB by f13)
-  ov_sweep: 0.2874
+  ov_sweep: 0.2874,
   // 0.37s · active -24.2 dB · peak -9.8 dBFS · equal-mean (R2's tonal down-sweep: GameAudio "Space Swoosh - brighter", CC0, REVERSED (it rises)
   //   and pitched ×0.7: 1.0 kHz → 600 Hz in 10 f, loud f0–f6, gone by f10)
+  // ── V42 rev 21 (Timur, 2026-12-06: "a ton more sound effects throughout the entire video … implement those kinds"): the references' risers,
+  //   glitches and ticks (scratchpad r21/mk21.py; SFX_SOURCES.md). A riser/swell ENDS on its file's last sample: its cue is placed so the end
+  //   lands on the picture cut (R1/R3/R5 cut the riser dead on the cut).
+  ov_riser: 0.1702,
+  // 1.40s · active -19.6 dB · peak -2.0 dBFS · equal-mean (R3/R5's 40-f riser: rhythmpeople "Rpeople_RevCrash2", CC0 — the reverse crash's last
+  //   42 f, −33 → −12 dB, full band, cut dead on its peak)
+  ov_swell: 0.1439,
+  // 0.40s · active -18.2 dB · peak -6.1 dBFS · equal-mean (R2's 10-f riser / R1's swell: burnttoys "cymbal-reversed-glassy-resonance", CC0, 1.73–2.13 s)
+  ov_glitch: 0.0497,
+  // 0.20s · active -8.9 dB · peak -2.4 dBFS · equal-mean (R1's glitch on a negative block: JacksonMiller0 "Glitch 01", CC0, 33–233 ms)
+  ov_tick: 0.2637
+  // 0.02s · active -23.4 dB · peak -7.4 dBFS · equal-mean (R1's tick / pop: the kit's ov_click high-passed at 3 kHz, 22 ms)
 };
 const PRESENCE = 1.25;
 const GAIN = Object.fromEntries(
@@ -239,7 +251,11 @@ const LEN = {
   ov_impact: 16,
   ov_whoosh: 27,
   ov_subdrop: 17,
-  ov_sweep: 12
+  ov_sweep: 12,
+  ov_riser: 42,
+  ov_swell: 12,
+  ov_glitch: 6,
+  ov_tick: 1
 };
 const ONSET = {
   ov_stamp: 2,
@@ -323,7 +339,11 @@ const ONSET = {
   ov_impact: 0,
   ov_whoosh: 0,
   ov_subdrop: 0,
-  ov_sweep: 0
+  ov_sweep: 0,
+  ov_riser: 0,
+  ov_swell: 0,
+  ov_glitch: 0,
+  ov_tick: 0
 };
 export const cueAt = (s, vis, dur, vol = 1) => ({ s, at: vis - ONSET[s], dur: Math.min(LEN[s], dur + ONSET[s]), fade: 0, vol });
 export const ONSET_OF = (s) => ONSET[s];

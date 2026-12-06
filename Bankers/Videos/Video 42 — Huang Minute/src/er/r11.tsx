@@ -550,7 +550,8 @@ export const fxState = (fx, f) => {
 //   bed slamming back 1 f after a counter lands) — never a smooth duck; the rev 18 pre-slam dips are gone (no reel has them: R1 none,
 //   R5's "dips" are its 808's own gaps). A shot with step: true is posterized to the 2-2-3 grid as a WHOLE picture (R1/R2/R4: the footage
 //   too, ~13 images a second), anchored on its own cut, so the cut itself still lands on its word.
-export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 1, bedDips = [], bedCuts = [], sfx = [], solo }) => {
+// ★ rev 21: bedStart (frames into the song file) lines a beat of the song up with a picture event (V42: the Artemas track's first kick on "That's").
+export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 1, bedStart = 0, bedDips = [], bedCuts = [], sfx = [], solo }) => {
   const f = useCurrentFrame();
   const [h] = React.useState(() => delayRender("fonts"));
   React.useEffect(() => {
@@ -564,7 +565,7 @@ export const Film11 = ({ shots, texts, fx, closeAt, total, voice, bed, bedVol = 
   const audio = solo !== "picture" && (
     <>
       {voice && <Audio src={aud(voice)} volume={1} />}
-      {bed && <Audio src={aud(bed)} volume={bedDips.length || bedCuts.length ? bedV : bedVol} />}
+      {bed && <Audio src={aud(bed)} startFrom={bedStart} volume={bedDips.length || bedCuts.length ? bedV : bedVol} />}
       {sfx.length > 0 && <SfxLayer cues={sfx} total={total} />}
     </>
   );
