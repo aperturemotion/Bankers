@@ -34,7 +34,7 @@ for (const f of files) {
   if (f === "vo_trimmed.wav") { map[f] = "data:audio/mpeg;base64," + fs.readFileSync("public/vo_trimmed.mp3").toString("base64"); continue; }
   if (f.endsWith(".wav")) { cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-c:a", "libmp3lame", "-b:a", "192k", tmp + ".mp3"]); map[f] = "data:audio/mpeg;base64," + fs.readFileSync(tmp + ".mp3").toString("base64"); continue; }
   if (f.endsWith(".mp4")) { const nm = f.replace(/[\/]/g, "_"); const sz = fs.statSync("public/" + f).size;
-    if (sz < 14e6) fs.copyFileSync("public/" + f, "out/studio_m/" + nm); else cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-an", "-c:v", "libx264", "-crf", "23", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "out/studio_m/" + nm]);
+    if (sz < 14e6) { try { fs.linkSync("public/" + f, "out/studio_m/" + nm); } catch (e) { fs.copyFileSync("public/" + f, "out/studio_m/" + nm); } } // rev 22: hard link (no disk) — the publish reads the bytes else cp.execFileSync(ff, ["-y", "-loglevel", "error", "-i", "public/" + f, "-an", "-c:v", "libx264", "-crf", "23", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "out/studio_m/" + nm]);
     map[f] = "m/" + nm; continue; } // rev 7: the full-quality file, published beside the page
   map[f] = (f.endsWith(".mp3") ? "data:audio/mpeg" : "data:image/svg+xml") + ";base64," + fs.readFileSync("public/" + f).toString("base64");
 }

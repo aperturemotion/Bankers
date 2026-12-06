@@ -63,67 +63,75 @@ const montR = (from, to, items) => {
   return t;
 };
 
+// ★ REV 22 SUBJECT FRAMING (Timur, 2026-12-06: "ensure that … in all the footage scenes and the pictures, the main subject is actually
+//   centered on the video"; "a graphics card is displayed horizontally … leaves the main part of it out of frame"; CLAUDE.md editorial I.26):
+//   sj(box) = the subject's box in the source (fractions); r11 Pic scales the picture so the WHOLE box fits (a wide card is shown whole over its
+//   own blurred copy), centres it on `sa` (above the 1270 caption line by default) and never blows a sub-1080p clip up past `maxs`.
+const sj = (subj, o = {}) => ({ subj, sa: [540, 800], maxw: 0.94, maxh: 0.55, ...o });
+const art = (subj, o = {}) => ({ subj, sa: [540, 960], maxw: 0.94, maxh: 0.9, ...o }); // montage links: whole, centred, the line on top
+
 // HOOK — "In November, one man lost about a million dollars." (R3/R5 captions over footage at the full rate, then R1's sandwich, stepped)
-at(0, "rf_dark", { start: 40, move: true, push: [1.3, 1.04], focus: [52, 50] }); // the RTX card out of the dark (its pull-back is the shot's own reveal)
-at(cw(2), "art_eye_macro", { push: [1.2, 1.22] }); // "one man" — an eye, no face yet (its own colour; a still moves ≤ 3 % at the full rate)
-at(w(4), "rf_install"); // "lost" (its negative one frame early)
+at(0, "rf_dark", { start: 130, move: true, push: [1.3, 1.04], focus: [52, 50], ...sj([0.38, 0.15, 0.8, 1.0]) }); // rev 22b: from source frame 130 the WHOLE card is in the light (40 showed its corner) // the RTX card out of the dark (its pull-back is the shot's own reveal)
+at(cw(2), "art_eye_macro", { push: [1.2, 1.22], ...sj([0.25, 0.1, 0.79, 0.9], { maxw: 0.8, fill: "black" }) }); // "one man" — an eye, no face yet (its own colour; a still moves ≤ 3 % at the full rate)
+at(w(4), "rf_enddark", { start: 20, ...sj([0.36, 0.18, 0.64, 1.0]) }); // "lost" — rev 22b: the card's end on dark, whole (rf_install was a hand lowering half a card into a case)
 at(w(5), "vig", { step: true }); // R1 0–50: the type sandwich on the grey vignette — $1 / a fan of real $100 notes / MILLION, each on its word
 // "Every minute. For thirty days straight." — hard cuts between MOVING clips under the caption (rev 19: the TIME chain is gone — one montage a film)
 at(w(9), "rtx_line", { start: 20 }); // three RTX cards (rev 9: Timur's pick for "every minute")
-at(cw(10), "qct_dimm", { start: 120 });
-at(w(11), "rtx_front", { start: 10 });
-at(cw(13), "q_super", { start: 30 });
+at(cw(10), "rf_reveal", { start: 40, ...sj([0.4, 0.18, 0.6, 0.94]) }); // rev 22b (Timur: "official … not handheld"): the booth's memory sticks → the card lit out of the dark (studio, 0.25 px)
+at(w(11), "rtx_front", { start: 10, ...sj([0.14, 0.12, 0.88, 0.88]) }); // the whole card, not the strip between its fans
+at(cw(13), "rf_low", { start: 30, ...sj([0.36, 0.12, 0.62, 0.9]) }); // rev 22b: the booth superchip → the card standing, low angle (studio, 0.03 px)
 at(w(14), "white"); // STRAIGHT. — R5's footage-filled word on white, shrinking every frame
 
 // "That's Jensen Huang," — R2 "Drew Houston": the name over B/W cuts of him. THE film's one B/W stretch (1.5 s), stepped.
-at(w(15), "p_chairA", { look: "bw", step: true, push: [1.04, 1.1], focus: [50, 35] });
-at(w(16), "p_portrait", { look: "bw", step: true, push: [1.06, 1.14], focus: [50, 28] });
-at(w(17), "p_talkB", { look: "bw", step: true, push: [1.04, 1.1], focus: [50, 28] });
+at(w(15), "p_chairA", { look: "bw", step: true, push: [1.04, 1.1], focus: [50, 35], ...sj([0.2, 0.18, 0.78, 0.7], { sa: [540, 760] }) });
+at(w(16), "p_portrait", { look: "bw", step: true, push: [1.06, 1.14], focus: [50, 28], ...sj([0.2, 0.1, 0.8, 0.7], { sa: [540, 700] }) });
+// rev 22 (Timur: "more footage … if it's talking about Jensen Huang … him … talking"): "Huang," on him TALKING at the Senate hearing (PD), not a still
+at(w(17), "sh_b", { start: 20, look: "bw", step: true, ...sj([0.33, 0.1, 0.78, 0.78], { sa: [540, 640], maxw: 1, maxh: 0.75, maxs: 1.5 }) });
 // "the man who runs Nvidia,"
-at(w(18), "hq_endeavor", { push: [1.06, 1.08] });
-at(w(22), "nv_wall", { look: "blue", enter: "tiles", push: [1.04, 1.06], focus: [52, 0] }); // R5 f15–19: the 3×3 tile reveal (the green wall in the blues, I.14)
+at(w(18), "hq_endeavor", { push: [1.06, 1.08], ...sj([0.55, 0.3, 0.85, 0.8]) }); // the NVIDIA sign on the building
+at(w(22), "nv_wall", { look: "blue", enter: "tiles", push: [1.04, 1.06], focus: [52, 0], ...sj([0.4, 0.03, 0.98, 0.35], { sa: [540, 760] }) }); // the whole eye logo + wordmark // R5 f15–19: the 3×3 tile reveal (the green wall in the blues, I.14)
 // "the company behind the chips that power" — R1's carousel BURST (f300–360: a new picture on every word), stepped: 8 changes in 50 f
 at(cw(23), "rtx_die", { start: 0, step: true });
-at(cw(24), "v_chip", { start: 75, focus: [38, 50], step: true });
-at(cw(25), "q_board", { start: 10, step: true });
-at(cw(26), "rtx_fan", { start: 30, focus: [70, 60], step: true });
-at(cw(27), "qct_rack", { start: 98, focus: [73, 50], step: true }); // rev 20: its steadiest window (the card on the green board), stabilised
-at(cw(28), "q_mgx", { start: 100, step: true });
-at(cw(29), "rf_peg", { start: 10, step: true });
+at(cw(24), "rf_stand", { start: 30, step: true, ...sj([0.38, 0.06, 0.62, 0.88]) }); // rev 22b: booth clips out of the burst — studio product shots + NASA's own supercomputer B-roll
+at(cw(25), "a_boards", { start: 30, step: true, ...sj([0.25, 0.1, 0.75, 0.9], { maxs: 1.35 }) }); // NASA Ames (PD, 720p: framed, never a full-frame crop)
+at(cw(26), "rtx_front", { start: 60, step: true, ...sj([0.12, 0.15, 0.9, 0.9]) }); // rev 22: the fan macro (bigger than the frame) → the whole card
+at(cw(27), "a_cables", { start: 40, step: true, ...sj([0.25, 0.1, 0.75, 0.9], { maxs: 1.35 }) }); // NASA Ames
+at(cw(28), "rf_end", { start: 40, step: true, ...sj([0.27, 0.0, 0.82, 1.0]) });
+at(cw(29), "rf_box", { start: 40, step: true, ...sj([0.05, 0.08, 0.92, 0.88]) }); // rev 22b: rf_peg's card runs off its own frame — the boxed card, whole
 at(w(30), "blue", { enter: "punch" }); // AI. — the accent card (the references' red card), a punch-in (R5 IT f58)
 
 // "On the thirtieth of October," — R1 243–279: the black typing card, cut in EMPTY 3 f before its first word; the line ALONE (no picture)
 at(w(31) - 3, "type", { step: true });
 // "his fortune was about one hundred seventy-seven billion dollars." — captions over footage (not a figure moment: review13 #4)
-at(w(36), "p_lecture", { push: [1.04, 1.06], focus: [50, 35] });
-at(cw(40), "rtx_hero", { start: 0, focus: [20, 80] });
-at(cw(43), "rf_slant", { start: 20 });
+// rev 22: him ON VIDEO over the whole line (was a still + a bracket-only card shot); rev 22b: the Senate camera's oath shot, not the handheld fan vlog
+at(w(36), "sh_oath", { start: 125, ...sj([0.3, 0.05, 0.6, 0.72], { sa: [540, 760], maxw: 1, maxh: 0.75, maxs: 1.5 }) }); // rev 22b (Timur: "news level … official"): the Senate's own camera — Huang sworn in, right hand raised, the press section behind him with phones and cameras up (PD); replaces the fan vlog
+at(cw(43), "rf_slant", { start: 20, ...sj([0.36, 0.0, 0.68, 0.8]) });
 
 // "By the first of December," — R4 475–509: the typewriter on white, two lines, the echo filling the frame, two photos stuck on (stepped)
 at(w(45) - 3, "white", { step: true });
 at(w(50), "white", { step: true }); // R1 281–311: "Forbes [clip] had him at" — the clip INSIDE the line, 40 % W
 // "one hundred thirty-three billion." — captions over footage
-at(w(54), "v_board", { start: 90 }); // rev 20: past the arm (the board itself, I.24), its steadiest window, stabilised
-at(cw(56), "rf_bench", { start: 60 });
+at(w(54), "rf_reveal", { start: 80, ...sj([0.4, 0.18, 0.6, 0.94]) }); // rev 22b: a later passage of the lit card (the booth board out)
+at(cw(56), "rf_bench", { start: 60, ...sj([0.08, 0.1, 0.95, 0.9]) }); // the whole card
 // "That's forty-four billion gone in one month." — FIGURE MOMENT 2 of 3: R3's $100 MILLION / GONE (flicker, negative, black, negative slam)
-at(w(58), "q_sled", { start: 10 });
-at(cw(60), "rf_install", { start: 40 });
+at(w(58), "a_aisle", { start: 100, ...sj([0.25, 0.05, 0.75, 0.95], { maxs: 1.35 }) }); // rev 22b: NASA's supercomputer aisle (PD) for the booth sled (a_dimm was mostly a forearm on red)
+at(cw(60), "a_boards", { start: 120, ...sj([0.25, 0.1, 0.75, 0.9], { maxs: 1.35 }) }); // a picture that runs across the frame under the centred $44 (I.22 build)
 at(w(61), "voa_burnt", { start: 40, dim: 0.45 }); // GONE
-at(w(62), "rtx_fan", { start: 10, focus: [80, 70] }); // "in one month." — 3 hard cuts between moving clips under the held caption
-at(cw(63), "q_mgx", { start: 20 });
-at(cw(64), "rf_hands", { start: 50 });
+at(w(62), "rtx_die", { start: 60, ...sj([0.34, 0.28, 0.64, 0.68]) }); // rev 22: the fan macro → the GPU die, centred // "in one month." — 3 hard cuts between moving clips under the held caption
+at(cw(63), "rf_dark", { start: 150, ...sj([0.38, 0.15, 0.8, 1.0]) }); // rev 22b: the hook's card again, whole (a_rows was washed out under the white caption)
+at(cw(64), "rf_stand", { start: 50, ...sj([0.38, 0.06, 0.62, 0.88]) }); // rev 22b: rf_hands showed a hand and the card's edge
 
 // "About one and a half billion a day. About sixty-one million an hour." — R2 384–411: the frame-grow on paper into a new section (stepped)
 at(w(65), "dc_aisle", { enter: "grow", step: true, push: [1.04, 1.1] });
-at(cw(70), "rf_peg", { start: 60, step: true });
-at(w(73), "q_super", { start: 60, step: true });
-at(cw(76), "rf_cable", { start: 60, step: true });
+at(cw(70), "rf_end", { start: 100, step: true, ...sj([0.27, 0.0, 0.82, 1.0]) }); // rev 22b: rf_peg's card runs off its own frame
+at(w(73), "a_aisle", { start: 40, step: true, ...sj([0.25, 0.05, 0.75, 0.95], { maxs: 1.35 }) }); // NASA's supercomputer aisle (PD) for the booth superchip
+at(cw(76), "a_cables", { start: 120, step: true, ...sj([0.25, 0.1, 0.75, 0.9], { maxs: 1.35 }) }); // rev 22b: rf_cable showed half a card inside a case
 
 // "Nvidia's shares fell about twenty-five percent in November," — R3: FELL slams over ONE held picture (no montage under it)
 at(w(78), "nyse_floor", { push: [1.04, 1.07], focus: [50, 40], step: true }); // rev 19: the shares section is stepped (R4), so the film reaches the stepped share (55–85 %)
 at(w(80), "art_fall_icarus2", { push: [1.12, 1.12], look: "glow", step: true }); // FELL — Bruegel's Icarus, held still under the slam
 at(w(82), "nyse_bw", { push: [1.16, 1.19], focus: [55, 100], step: true });
-at(cw(84), "q_riser", { start: 10, step: true });
+at(cw(84), "rf_enddark", { start: 50, step: true, ...sj([0.36, 0.18, 0.64, 1.0]) }); // rev 22b: the booth riser out
 // "their worst month since twenty twenty-two." — R3/R5 white re-centring build: ONE line at 50 % H, the slam word replaces it, no picture
 at(w(86) - 3, "white");
 
@@ -131,9 +139,9 @@ at(w(86) - 3, "white");
 //   stepped as R2's counter shot is; FIGURE MOMENT 3 of 3: R2's counter, counting UP
 at(w(92), "hq_aerial", { look: "blue", step: true, push: [1.3, 1.4], focus: [48, 100] });
 at(cw(95), "rtx_line", { start: 40, look: "blue", step: true }); // rev 20: qct_rack is handheld throughout (jitter 2.8–9 px in every 22-f window) → the steady row of RTX cards
-at(w(97), "hq_sign", { look: "blue", step: true, push: [1.22, 1.3], focus: [48, 30] });
-at(w(101), "p_ces", { look: "blue", step: true, push: [1.44, 1.5], focus: [50, 0] }); // rev 19: the stage pushed BELOW the figure (a held centred figure never sits on a centred subject)
-at(w(103), "rf_cable", { start: 10 }); // "in value." — back to the footage's own colour
+at(w(97), "hq_sign", { look: "blue", step: true, push: [1.22, 1.3], focus: [48, 30], ...sj([0.4, 0.45, 0.86, 0.75], { sa: [540, 1420], maxw: 0.8, maxh: 0.4 }) }); // the whole sign, under the figure
+at(w(101), "p_ces", { look: "blue", step: true, push: [1.0, 1.03], ...sj([0.32, 0.35, 0.62, 0.68], { sa: [540, 1420], maxw: 0.6, maxh: 0.4 }) }); // rev 22: the whole stage, under the figure // rev 19: the stage pushed BELOW the figure (a held centred figure never sits on a centred subject)
+at(w(103), "rf_box", { start: 70, ...sj([0.05, 0.08, 0.92, 0.88]) }); // "in value." — back to the footage's own colour (rev 22b: the boxed card, whole)
 
 // "And here's the thing." — R5's final white card: small caps re-centring, then the big word REPLACES the line (no picture)
 at(w(105) - 3, "white");
@@ -146,44 +154,45 @@ at(w(113), "black", { step: true }); // R1 f270: the sentence small on black
 //   him talking — R4 f700–830's framed clip on the ground, 66 % W (I.8: a 720p clip is never stretched full frame), the words around it
 at(w(118), "black", { step: true });
 // "Their price did."
-at(w(131), "rf_slant", { start: 100 }); // rev 19: a dark product shot, so "THEIR PRICE" reads (rf_hands is white under the caption)
+at(w(131), "rf_slant", { start: 100, ...sj([0.33, 0.0, 0.7, 0.95]) }); // rev 19: a dark product shot, so "THEIR PRICE" reads (rf_hands is white under the caption)
 at(w(133), "black"); // DID. (R3 SHUT DOWN grow, every frame)
 
 // "He fell out of Forbes' top ten richest people in the world." — R4 F: the framed clip on the accent ground; then R4 "irreplaceable"
 at(w(134), "blue", { step: true });
 at(w(139), "white", { step: true }); // TOP 10 — two small photos of him stuck over the letters
-at(w(143), "art_world_bluemarble", { push: [1.0, 1.02], fit: "contain" });
+at(w(143), "art_world_bluemarble", { push: [1.0, 1.02], ...sj([0.08, 0.08, 0.92, 0.92], { sa: [540, 860], maxw: 0.96, maxh: 0.6, fill: "black" }) }); // the whole globe, larger
 
 // "And he's still worth about one hundred thirty-three billion dollars." — the frame-grow again (R2), stepped to the end of the line
-at(w(146), "p_gesture2", { enter: "grow", step: true, push: [1.04, 1.1], focus: [50, 35] });
-at(cw(151), "rf_bench", { start: 10, step: true });
-at(cw(153), "rtx_hero", { start: 40, focus: [22, 80], step: true });
-at(cw(154), "q_sign", { start: 20, step: true });
+// rev 22: him TALKING at the hearing (PD) under "And he's still worth about" — was a still
+at(w(146), "sh_g", { start: 30, enter: "grow", step: true, ...sj([0.3, 0.06, 0.84, 0.8], { sa: [540, 720], maxw: 1, maxh: 0.7, maxs: 1.5 }) });
+at(cw(151), "rf_bench", { start: 10, step: true, ...sj([0.08, 0.1, 0.95, 0.9]) }); // the whole card
+at(cw(153), "rf_low", { start: 120, step: true, ...sj([0.36, 0.12, 0.62, 0.9]) }); // rev 22b: the booth chip out
+at(cw(154), "sh_scrum", { start: 30, step: true, ...sj([0.3, 0.22, 0.78, 0.7], { sa: [540, 800], maxw: 1, maxh: 0.6, maxs: 1.5 }) }); // rev 22b (Timur: "with reporters there"): the hearing's wide camera as it adjourns — the press pack swarms him at the witness table (PD)
 
 // "So did he actually lose anything?" — THE ONE MONTAGE (R4 f884–990): ~20 frozen rhyming links of the EYE / circle, 2–5 f each, the line
 //   small and pre-laid on top; the black hole holds on "anything?". No link is blue where the "lose" strobe lands (its negative is orange).
 montR(w(156), w(161), [
-  ["art_eye_macro3", "neg"],
+  ["art_eye_macro3", "neg", art([0.3, 0.3, 0.55, 0.65], { maxw: 0.5, maxh: 0.4 })],
   ["art_eye_engraving", "thr", { focus: [50, 60] }],
-  ["art_time_clockblack", "thrneg"],
+  ["art_time_clockblack", "thrneg", art([0.16, 0.13, 0.78, 0.84], { fill: "black" })],
   ["art_eye_section", "cyan"],
   ["art_eye_aperture", "clean"],
-  ["art_time_movement", "blue"],
+  ["art_time_movement", "blue", art([0.14, 0.05, 0.84, 0.86])],
   ["art_eye_macro2", "bw", { focus: [31, 50] }],
-  ["art_money_coin", "thr"],
-  ["art_time_dial", "glow"],
+  ["art_money_coin", "thr", art([0.08, 0.06, 0.9, 0.94])],
+  ["art_time_dial", "glow", art([0.13, 0.13, 0.88, 0.84])],
   ["art_power_gpudie", "blue"],
-  ["art_eye_sgra", "clean"],
+  ["art_eye_sgra", "clean", art([0.2, 0.1, 0.75, 0.78], { fill: "black" })],
   ["art_time_clockmacro", "neg", { focus: [6, 72] }],
   ["art_eye_aperture2", "red"],
-  ["art_eye_macro", "bw"],
-  ["art_time_astrolabe", "sepia"],
+  ["art_eye_macro", "bw", art([0.29, 0.14, 0.71, 0.88], { fill: "black" })],
+  ["art_time_astrolabe", "sepia", art([0.12, 0.02, 0.9, 0.98])],
   ["art_power_gpudie2", "thr"],
-  ["art_world_bluemarble", "clean", { fit: "contain" }],
-  ["art_eye_silicondisc", "bw", { focus: [82, 50] }],
+  ["art_world_bluemarble", "clean", art([0.08, 0.08, 0.92, 0.92], { fill: "black" })],
+  ["art_eye_silicondisc", "bw", art([0.48, 0.15, 0.93, 0.85])],
   ["art_eye_eclipse", "clean"],
 ]);
-at(w(161), "art_eye_blackhole", { look: "blue", enter: "punch", push: [1.0, 1.0] }); // "anything?" — the black hole, held
+at(w(161), "art_eye_blackhole", { look: "blue", enter: "punch", push: [1.0, 1.0], ...art([0.15, 0.1, 0.85, 0.9]) }); // the whole ring // "anything?" — the black hole, held
 
 export const CLOSE_AT = 1680;
 export const TOTAL = CLOSE_AT + 90;
@@ -213,7 +222,7 @@ tx(w(5), w(9), (lf) => (
   <Sandwich lf={lf} len={w(9) - w(5)} top="$1" topAt={0} cut="bill" cutAt={w(6) - w(5)} bottom="MILLION" bottomAt={w(7) - w(5)} topSize={1100} topY={610} cutY={930} bottomY={1207} />
 ));
 caps([["EVERY MINUTE.", 9], ["FOR THIRTY", 11], ["DAYS", 13]], w(14));
-tx(w(14), w(15), (lf) => <ClipWord lf={lf} text="STRAIGHT." k="qct_nic" start={10} len={w(15) - w(14)} size={185} id="straight" look="glow" />);
+tx(w(14), w(15), (lf) => <ClipWord lf={lf} text="STRAIGHT." k="rtx_fan" start={0} len={w(15) - w(14)} size={185} id="straight" look="glow" />);
 
 // "That's Jensen Huang," — the name in sentence case, ONE line low beside/below his face (R2 f828–852), each word sliding in (R4 C)
 caps([["THAT'S", 15]], w(16));
@@ -295,7 +304,7 @@ tx(w(133), w(134), (lf) => <Slam lf={lf} text="DID." color={K.red} size={520} en
 tx(w(134), w(139), (lf) => (
   <>
     <Line lf={lf} words={L(w(134), ["He", 134], ["fell", 135], ["out", 136], ["of", 137])} size={54} weight={600} track={-0.06} y={640} />
-    <Inset k="hv_a" start={45} lf={lf} at={0} len={w(139) - w(134)} y={960} w={650} h={366} move="shrink" focus={[50, 40]} />
+    <Inset k="sh_seat" start={30} lf={lf} at={0} len={w(139) - w(134)} y={960} w={650} h={366} move="shrink" /> {/* rev 22b: at the witness table behind his MR. JENSEN HUANG plate (PD), for the fan vlog */}
     <Line lf={lf} words={L(w(134), ["Forbes'", 138])} size={54} weight={600} track={-0.06} y={1280} />
   </>
 ));
@@ -498,12 +507,12 @@ const BED_CUTS = [
 // clips inside type components (Inset, ClipWord, Float, the sandwich's note) are listed here.
 const INNER = [
   ["bill", w(6)], // the hook's $100 notes
-  ["qct_nic", w(14)], // STRAIGHT.
+  ["rtx_fan", w(14)], // STRAIGHT. (rev 22b: the booth NIC → the fan, steady)
   ["p_portrait", w(47)], // the typewriter's stuck photos
   ["p_ces", w(49)],
   ["sh_c", w(50)], // Forbes [clip] had him at
   ["sh_f", w(118)], // the breather's framed clip
-  ["hv_a", w(134)], // He fell out of [clip] Forbes'
+  ["sh_seat", w(134)], // He fell out of [clip] Forbes' (rev 22b)
   ["p_computexB", w(140)], // TOP 10
   ["p_computexA", w(141)],
 ];

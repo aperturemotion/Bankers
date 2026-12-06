@@ -37,7 +37,7 @@ the other accounts (100bps, offcamcelebs and more).
   negatives / strobes, the artistic image chains, the R1 type-sandwich hook on the figure's own words, Inter Tight + Anton, floating prints,
   the giant name over B/W cuts, the BANKER$ close), with the voice NEVER cut (I.17) and the previous film's song (V42 v12 = the Yeat track,
   `bed_yeat.mp3` at 0.165, ⚠ rights; ★ since rev 21 the Artemas instrumental, `bed_artemas.mp3` at 0.173 from frame 1, I.25). **Clone V42's engine at its handed-in state** (`src/er/r11.tsx` + `Main11.tsx` as restored in rev 17,
-  commit f9d49ff or later; `scratchpad/studio42.sh`, `usecount42.py`) — ★ since 2026-12-06 the rev 18 `r11.tsx` + `Main11.tsx` (Studio v33) ARE that engine with I.22's animations built in: clone rev 18, not rev 17. ★★ Since rev 19 (I.23: RULES.md M's strict numbers + seeded randomness + the sound kit of RULES.md N), clone rev 19. ★★★ Since rev 21 (I.25: the references' sound effects through the whole film at their levels, the Artemas song), clone rev 21. Every shot follows I.21 (the main subject whole and readable, never under the type — Timur, 2026-12-06) and every animation, type and colour follows I.22 (`Resources/style-editorial-reel/catalogue/RULES.md`, Timur, 2026-12-06). I.15–I.19's looks (rev 13–16) are NOT used
+  commit f9d49ff or later; `scratchpad/studio42.sh`, `usecount42.py`) — ★ since 2026-12-06 the rev 18 `r11.tsx` + `Main11.tsx` (Studio v33) ARE that engine with I.22's animations built in: clone rev 18, not rev 17. ★★ Since rev 19 (I.23: RULES.md M's strict numbers + seeded randomness + the sound kit of RULES.md N), clone rev 19. ★★★ Since rev 21 (I.25: the references' sound effects through the whole film at their levels, the Artemas song), clone rev 21. ★★★★ Since rev 22 (I.26: every subject whole and centred through `subj` framing; official, steady footage only), clone rev 22. Every shot follows I.21 (the main subject whole and readable, never under the type — Timur, 2026-12-06) and every animation, type and colour follows I.22 (`Resources/style-editorial-reel/catalogue/RULES.md`, Timur, 2026-12-06). I.15–I.19's looks (rev 13–16) are NOT used
   (v10's own flashes, negatives and black frames come back with it); every content and process rule still applies.
 - **★★★★★★ FROM VIDEO 9 OF 15 (2026-12-03) THE CURRENT STYLE IS "THE BANKERS EDITORIAL REEL"** (section below, Timur's 5 reference reels:
   real footage, fast cuts on words, kinetic type, blue cards; every scene in that style, never mixed). The 3-D World sections are history.
@@ -1108,6 +1108,48 @@ every reel, and their booms are louder than rule 16 allows: keep the rules or fo
 - **★ AN AUDIO-ONLY REVISION REUSES THE SWEPT PICTURE (I.20).** V42 v16 = v15's video stream bit for bit (same MD5) + a new audio-only render
   against a slim public folder (voice, song, sfx and brand: 14 MB, 21 s to render). v15's MP4 checks hold for its frames. The audio is
   checked for loudness, peak, clipping and sync: the MP4's quarter-frame envelope against sfxmix42's offline mix, lag 0, correlation 1.0.
+
+**26. ★★★★★★★ THE SUBJECT CENTRED AND WHOLE, MORE OF THE PERSON ON VIDEO, AND OFFICIAL "NEWS-LEVEL" FOOTAGE ONLY (Timur, 2026-12-06, V42 rev 22).**
+His words: *"for some of the scenes where footage is used or the pictures are used, the subject is out of frame. Like maybe a graphics card is
+displayed horizontally rather than vertically, and that sort of leaves the main part of it out of frame … ensure that everything is like in all
+the scenes, in all the footage scenes and the pictures, the main subject is actually centered on the video. And I want like more sort of footage
+throughout the video, maybe footage from news pages or whatever … maybe 2 or 3 more scenes with footage where for example, if it's talking about
+Jensen Huang, it's him walking or something like that with reporters there or something, or talking"*; then: *"it should be more like news level
+footage. Like official footage … or reporter footage, not just some random footage of some NVIDIA GPUs filmed with a handheld camera. Because
+that looks bad. It needs to look a little more official … not just like handheld, shaky camera, low quality footage. More like the type of footage
+that they put on news … analyze the reference videos themselves as well."*
+- **★ EVERY FOOTAGE AND PHOTO SHOT SHOWS ITS MAIN SUBJECT WHOLE AND CENTRED in the 9:16 frame** (a stricter I.21): not a slice of a landscape
+  object, not a corner of a card, not an arm. A wide subject (a card lying flat, a long board, a rack row) is shown WHOLE — scaled down to the
+  frame's width over a blurred fill of the same shot — rather than cover-cropped into a fragment.
+  - **The tool (r11 `subjGeom`, Main11 `sj()` / `art()`):** each shot carries its subject's box in the source (`subj: [x0, y0, x1, y1]`,
+    0–1), and the engine scales and places the picture so the box is centred on an anchor (`sa`, default x 540, y 800 above the caption) inside
+    `maxw` × `maxh` of the frame; whatever the picture does not cover is filled by its own blurred copy (`fill: "blur"`, or "black").
+  - A sub-1080p clip is never enlarged past `maxs` 1.35 (NASA B-roll) / 1.5 (the 720p hearing), so I.8's sharpness rule holds.
+  - Check (`scratchpad/dump22.mjs` → `audit22.py` → `stills22.mjs`): stills of every changed shot at its start, middle and end, on a contact
+    sheet; any shot whose subject is cut off, off-centre or under the type is reframed or replaced.
+- **★ THE PERSON ON VIDEO, 2–3 MORE TIMES, IN NEWS-TYPE MOMENTS.** Huang standing for the oath with the press behind him, seated behind his
+  name plate, and the press pack swarming the witness table at adjournment — on the lines about him and his fortune. V42 rev 22: seven Huang
+  footage scenes (sh_b, sh_oath, sh_c, sh_f, sh_seat, sh_g, sh_scrum).
+- **★ "NEWS LEVEL" = OFFICIAL, STEADY, WELL-LIT FOOTAGE.** That means the person in official settings (hearings, keynotes, interviews, stage)
+  and the product shot by its makers or in a studio: whole, centred, on a plain ground, on a tripod or slider. It is what the references use:
+  R1–R5 cut keynote/stage/hearing footage of the person, archival event footage, data centres and literal product shots.
+  **Never** handheld expo-floor clips, fan vlogs or shaky phone footage, however on-topic. V42 retired every Charbax/QCT booth clip and the
+  눈쟁이 Computex vlog.
+- **★ LICENSED ONLY — A NEWS BROADCAST IS NOT.** Clips ripped from news channels stay banned (rule G). The licensed equivalents are:
+  - Congress's own cameras (public domain; the Senate hearing gives the oath, the name plate, the press scrum, the room's wide shot);
+  - the White House / NASA / NARA;
+  - studio product B-roll under CC BY (ZMASLO's RTX 5090 on a white sweep / in the dark, Geekerwan's RTX 5080);
+  - NASA's tripod/dolly B-roll.
+  Say so to Timur when he asks for "news footage".
+- **How the footage was found (V42 rev 22, the tools to reuse):**
+  - `scratchpad/fetchseg.sh <url> <start> <dur> <out>` (V42) reads ONE continuous `-c copy` segment of the 3.5-hour hearing file. Per-frame remote seeks broke on
+    AV1 ("Missing reference frame") and drew Commons 429s. It waits out 429 with long pauses and is never worked around.
+  - Decode the segment locally and sample it at 1 fps on a contact sheet.
+  - Find camera cuts with the mean-abs difference of a 160×90 grey decode (> ~25 is a cut).
+  - Measure each passage with `stab42.py --measure` (every rev 22 passage ≤ 0.25 px).
+  - Cut at crf 16, write NF from the measured frames, and register the clip in media.ts with its credit.
+  - A passage whose subject leaves the frame (rf_install, rf_peg, rf_hands, rf_cable) or that is mostly a hand or an arm (a_dimm) is dropped,
+    not reframed.
 
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 

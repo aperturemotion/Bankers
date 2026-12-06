@@ -34,6 +34,7 @@ export const M = {
  "hm_g": "media/hm_g.mp4",
  "hm_h": "media/hm_h.mp4",
  "hv_a": "media/hv_a.mp4",
+ "hv_s": "media/hv_s.mp4", // rev 22: signing in the crowd (vlog 72.0–73.58 s at 0.75×, x 160–800: the burned-in captions sit right of x 815)
  "hv_b": "media/hv_b.mp4",
  "hv_c": "media/hv_c.mp4",
  "rf_peg": "media/rf_peg.mp4",
@@ -127,6 +128,7 @@ export const CREDIT = {
  "hm_g": "Video: Narendra Modi (YouTube) / Wikimedia Commons, CC BY 3.0",
  "hm_h": "Video: Narendra Modi (YouTube) / Wikimedia Commons, CC BY 3.0",
  "hv_a": "Video: 눈쟁이 / Wikimedia Commons, CC BY 3.0",
+ "hv_s": "Video: 눈쟁이 / Wikimedia Commons, CC BY 3.0",
  "hv_b": "Video: 눈쟁이 / Wikimedia Commons, CC BY 3.0",
  "hv_c": "Video: 눈쟁이 / Wikimedia Commons, CC BY 3.0",
  "rf_peg": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
@@ -199,6 +201,7 @@ export const NF = {
  "hm_g": 120,
  "hm_h": 120,
  "hv_a": 88,
+ "hv_s": 63,
  "hv_b": 90,
  "hv_c": 90,
  "rf_peg": 151,
@@ -326,3 +329,33 @@ Object.assign(NF, {
  "ovl_static": 120,
 });
 // <<< rev 11 media
+// >>> rev 22 media (Timur, 2026-12-06: "more like news level footage … official … not handheld, shaky camera, low quality footage"):
+//   the Senate hearing's own wide and seated cameras (public domain) and steady studio passages of ZMASLO's RTX 5090 B-roll (CC BY 3.0),
+//   in place of the handheld Charbax booth clips and the 눈쟁이 fan vlog. Every passage measured steady (stab42 --measure ≤ 0.25 px).
+Object.assign(M, {
+ "sh_oath": "media/sh_oath.mp4", // the oath: Huang standing, right hand raised, the press section behind him (hearing ≈ 1672–1688 s)
+ "sh_seat": "media/sh_seat.mp4", // at the witness table, the MR. JENSEN HUANG plate (≈ 1698–1710 s)
+ "sh_scrum": "media/sh_scrum.mp4", // adjournment: the press pack swarms the witness table, the room's wide camera (≈ 12429–12438 s)
+ "rf_stand": "media/rf_stand.mp4", // ZMASLO 28.70–31.55 s: the card upright on a white sweep
+ "rf_box": "media/rf_box.mp4", // 2.20–5.85 s: the card in its box, from above
+ "rf_reveal": "media/rf_reveal.mp4", // 10.50–14.25 s: the card upright, lit out of the dark
+ "rf_low": "media/rf_low.mp4", // 69.80–76.20 s: the card standing, low angle on a dark ground
+ "rf_end": "media/rf_end.mp4", // 76.40–82.40 s: the card end-on, on white
+ "rf_enddark": "media/rf_enddark.mp4", // 96.05–98.85 s: the card's end with GEFORCE RTX, on dark
+});
+Object.assign(CREDIT, {
+ "sh_oath": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
+ "sh_seat": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
+ "sh_scrum": "Video: U.S. Senate Committee on Banking, Housing, and Urban Affairs (public domain)",
+ "rf_stand": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
+ "rf_box": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
+ "rf_reveal": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
+ "rf_low": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
+ "rf_end": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
+ "rf_enddark": "Video: ZMASLO / Wikimedia Commons, CC BY 3.0",
+});
+Object.assign(NF, {
+ "sh_oath": 474, "sh_seat": 360, "sh_scrum": 279,
+ "rf_stand": 86, "rf_box": 110, "rf_reveal": 113, "rf_low": 192, "rf_end": 180, "rf_enddark": 84,
+});
+// <<< rev 22 media

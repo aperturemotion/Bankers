@@ -15,6 +15,7 @@ import { BrandClose, Watermark } from "../bnx/close";
 import { SfxLayer } from "../bnx/SfxLayer";
 import { GradeDefs } from "./kit";
 import { M, NF } from "./media";
+import { MS } from "./msize";
 
 export const K = {
   blue: "#005DC8", // Bankers blue — the references' red accent becomes this
@@ -111,7 +112,29 @@ export const LOOK = {
 // ★ rev 18 (R3: 77 % archival with no added push; R5: ~30 of 71 shots move only by their subject): a CLIP plays with its own motion and holds
 //   its framing (scale = push[0]); a STILL gets its one slow move (R1's headline cards, macro bills). `move` keeps a designed move on a clip.
 const rate = (k, start, len) => (NF[k] ? Math.min(1, (NF[k] - start - 2) / (len + 4)) : 1);
-export const Pic = ({ k, start = 0, f, len, look = "clean", push: push0 = [1.03, 1.1], focus = [50, 50], pan = null, fit = "cover", rot = 0, move = false, step = false }) => {
+// ★ REV 22 (Timur, 2026-12-06: "ensure that … in all the footage scenes and the pictures, the main subject is actually centered on the video";
+//   "a graphics card is displayed horizontally … leaves the main part of it out of frame"; CLAUDE.md editorial I.26): SUBJECT FRAMING.
+//   subj = the subject's box in the source [x0, y0, x1, y1] (fractions). The picture is scaled so the box fits inside maxw × maxh of the
+//   frame (never larger than the cover scale × push, never above `maxs` source pixels per frame pixel — a sub-1080p clip is never blown up)
+//   and placed so the box's centre lands on `sa` (default the frame centre); a picture bigger than the frame is clamped to cover it, a
+//   smaller one stays wholly inside it. Where it does not cover the frame, `fill` paints behind it: "blur" = the same picture, cover-cropped,
+//   blurred and darkened (R1's framed clip over its own blurred copy); "black" = black (art on black, the globe). `box` = the container size.
+export const subjGeom = (k, subj, sc, p0, sa = [540, 960], maxw = 0.92, maxh = 0.8, maxs = 99, box = [1080, 1920]) => {
+  const [W, H] = MS[k];
+  const [x0, y0, x1, y1] = subj;
+  const [BW, BH] = box;
+  const bw = Math.max(1, (x1 - x0) * W), bh = Math.max(1, (y1 - y0) * H);
+  const sCov = Math.max(BW / W, BH / H);
+  const sFit = Math.min((maxw * BW) / bw, (maxh * BH) / bh, maxs);
+  const S = Math.min(sCov * p0, sFit) * (sc / p0);
+  const pw = W * S, ph = H * S;
+  let left = sa[0] - ((x0 + x1) / 2) * pw, top = sa[1] - ((y0 + y1) / 2) * ph;
+  left = pw >= BW ? Math.min(0, Math.max(BW - pw, left)) : Math.min(BW - pw, Math.max(0, left));
+  top = ph >= BH ? Math.min(0, Math.max(BH - ph, top)) : Math.min(BH - ph, Math.max(0, top));
+  const covers = pw >= BW - 0.5 && ph >= BH - 0.5;
+  return { left, top, pw, ph, covers };
+};
+export const Pic = ({ k, start = 0, f, len, look = "clean", push: push0 = [1.03, 1.1], focus = [50, 50], pan = null, fit = "cover", rot = 0, move = false, step = false, subj = null, sa, fill = "blur", maxw, maxh, maxs, box = [1080, 1920] }) => {
   const g = useCurrentFrame();
   const s = M[k];
   if (!s) throw new Error("r11: unknown media key " + k);
@@ -124,6 +147,37 @@ export const Pic = ({ k, start = 0, f, len, look = "clean", push: push0 = [1.03,
   const sc = moving ? push[0] + (push[1] - push[0]) * (move && video ? easeOut(t * 1.6) : t) : push[0];
   const fx = pan && moving ? pan[0][0] + (pan[1][0] - pan[0][0]) * t : pan ? pan[0][0] : focus[0];
   const fy = pan && moving ? pan[0][1] + (pan[1][1] - pan[0][1]) * t : pan ? pan[0][1] : focus[1];
+  if (subj && MS[k]) {
+    const g2 = subjGeom(k, subj, sc, push[0], sa ?? [box[0] / 2, box[1] / 2], maxw, maxh, maxs, box);
+    const ps = { position: "absolute", left: g2.left, top: g2.top, width: g2.pw, height: g2.ph, objectFit: "fill", boxShadow: g2.covers ? undefined : "0 0 46px rgba(0,0,0,0.55)" };
+    // the fill is drawn at a quarter size and scaled up (the blur is the same, the compositing four times cheaper)
+    const fs = { width: "100%", height: "100%", objectFit: "cover" };
+    const fillEl = g2.covers || fill !== "blur" ? null : (
+      <div style={{ position: "absolute", left: (box[0] * 3) / 8, top: (box[1] * 3) / 8, width: box[0] / 4, height: box[1] / 4, transform: "scale(4.4)", transformOrigin: "50% 50%", filter: "blur(9px) brightness(0.5) saturate(0.85)" }}>
+        {video ? (
+          <Sequence from={g - f} layout="none">
+            <OffthreadVideo src={src(s)} startFrom={start} muted playbackRate={rate(k, start, len)} style={fs} />
+          </Sequence>
+        ) : (
+          <Img src={src(s)} style={fs} />
+        )}
+      </div>
+    );
+    return (
+      <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
+        <AbsoluteFill style={{ filter: LOOK[look] ?? look }}>
+          {fillEl}
+          {video ? (
+            <Sequence from={g - f} layout="none">
+              <OffthreadVideo src={src(s)} startFrom={start} muted playbackRate={rate(k, start, len)} style={ps} />
+            </Sequence>
+          ) : (
+            <Img src={src(s)} style={ps} />
+          )}
+        </AbsoluteFill>
+      </AbsoluteFill>
+    );
+  }
   const st = { width: "100%", height: "100%", objectFit: fit, objectPosition: `${fx}% ${fy}%`, transform: `scale(${sc}) rotate(${rot}deg)`, transformOrigin: `${fx}% ${fy}%` };
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: "#000" }}>
@@ -173,7 +227,7 @@ const ShotView = ({ s, f }) => {
     <AbsoluteFill style={{ background: GROUND[s.card] ?? s.card }} />
   ) : (
     <AbsoluteFill>
-      <Pic k={s.k} start={s.start ?? 0} f={lf} len={len} look={s.look} push={s.push} focus={s.focus} pan={s.pan} rot={s.rot} fit={s.fit ?? "cover"} move={s.move} step={!!s.step} />
+      <Pic k={s.k} start={s.start ?? 0} f={lf} len={len} look={s.look} push={s.push} focus={s.focus} pan={s.pan} rot={s.rot} fit={s.fit ?? "cover"} move={s.move} step={!!s.step} subj={s.subj} sa={s.sa} fill={s.fill} maxw={s.maxw} maxh={s.maxh} maxs={s.maxs} />
       {s.dim ? <AbsoluteFill style={{ background: `rgba(0,0,0,${s.dim})` }} /> : null}
     </AbsoluteFill>
   );
@@ -430,7 +484,7 @@ export const ClipWord = ({ text, lf, k, start = 0, len, y = 960, size = 300, loo
 /** A FRAMED CLIP on a card (R1 F7 inline clip 281–311, R3 red card 54–89, R4 F 720–820). Its first frame is a WHITE BOX of its own size
  *  (R1/R5 A9); then the picture, square corners, a 2-px keyline, no shadow, no radius, and ONE designed move on twos:
  *  move "shrink" (R4: −10…−14 % ease-out) | "drift" (R1: drifts up 46 px ease-out over ~30 f) | "none". */
-export const Inset = ({ k, start = 0, lf, at = 0, len, x = 540, y = 960, w = 640, h = 400, look = "clean", push = [1.0, 1.04], focus, fit, keyline = "rgba(255,255,255,0.9)", move = "shrink", blend, box = true }) => {
+export const Inset = ({ k, start = 0, lf, at = 0, len, x = 540, y = 960, w = 640, h = 400, look = "clean", push = [1.0, 1.04], focus, fit, keyline = "rgba(255,255,255,0.9)", move = "shrink", blend, box = true, subj, maxw, maxh }) => {
   if (lf < at) return null;
   const t = lf - at;
   if (box && t === 0) return <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, background: K.paper, mixBlendMode: blend ? undefined : undefined }} />;
@@ -439,7 +493,7 @@ export const Inset = ({ k, start = 0, lf, at = 0, len, x = 540, y = 960, w = 640
   const dy = move === "drift" ? 46 * (1 - easeOut(q / 30)) : 0;
   return (
     <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2 + dy, width: w, height: h, overflow: "hidden", transform: `scale(${sc})`, border: keyline ? `2px solid ${keyline}` : undefined, boxSizing: "border-box", mixBlendMode: blend }}>
-      <Pic k={k} start={start} f={t} len={len} look={look} push={push} focus={focus} fit={fit ?? "cover"} />
+      <Pic k={k} start={start} f={t} len={len} look={look} push={push} focus={focus} fit={fit ?? "cover"} subj={subj} maxw={maxw ?? 1} maxh={maxh ?? 1} box={[w, h]} />
     </div>
   );
 };
@@ -489,7 +543,7 @@ export const Sandwich = ({ lf, len, top, topAt, cut, cutAt, bottom, bottomAt, to
 /** R1 F5 200–239 / R2 714–882 / R5 ring: small BORDERLESS pictures around the words (no tilt, no frame). Each is a 1-f white box of its
  *  size, then its picture; it bursts out from `from` (R1: from the centre, ease-out, ~9 f, with motion blur on the first steps) and keeps
  *  drifting slowly outward, on twos. */
-export const Float = ({ k, lf, at = 0, x, y, w = 400, h = 280, start = 0, len = 60, look = "clean", burst = true, focus }) => {
+export const Float = ({ k, lf, at = 0, x, y, w = 400, h = 280, start = 0, len = 60, look = "clean", burst = true, focus, subj }) => {
   if (lf < at) return null;
   const t = lf - at;
   const q = on2s(t);
@@ -500,7 +554,7 @@ export const Float = ({ k, lf, at = 0, x, y, w = 400, h = 280, start = 0, len = 
   if (t === 0) return <div style={{ position: "absolute", left: cx - (w * sc) / 2, top: cy - (h * sc) / 2, width: w * sc, height: h * sc, background: K.paper }} />;
   return (
     <div style={{ position: "absolute", left: cx - w / 2, top: cy - h / 2, width: w, height: h, transform: `scale(${sc})`, overflow: "hidden", filter: burst && q < 4 ? "url(#r-hb1)" : undefined }}>
-      <Pic k={k} start={start} f={t} len={len} look={look} push={[1.0, 1.04]} focus={focus} />
+      <Pic k={k} start={start} f={t} len={len} look={look} push={[1.0, 1.04]} focus={focus} subj={subj} maxw={1} maxh={1} box={[w, h]} />
     </div>
   );
 };

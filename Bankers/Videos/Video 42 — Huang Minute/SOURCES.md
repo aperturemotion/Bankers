@@ -150,3 +150,21 @@ Every file is already listed above; rev 12 only changes where they appear (each 
   Corporation, used editorially (as the reference reel uses company logos); drawn from its SVG path in src/er/Main15.tsx, saved as public/media/logo_nvidia.svg.
 - Every other picture in rev 15 is already listed above (bill100, sh_b, sh_c, rtx_die, art_power_gpudie, q_mgx, h100, p_portrait, rf_install,
   art_money_vault, b_press, b_sheets). Voice: vo_trimmed.wav as recorded (no inserted pauses). Song: bed_yeat.mp3.
+
+## Rev 22 (2026-12-06, Studio v38, preview v17) — official, steady footage; the subject whole and centred
+Timur: "more like news level footage … official footage … not just some random footage of some NVIDIA GPUs filmed with a handheld camera".
+Ripped news broadcasts cannot be licensed (rule G), so the "news-level" footage is the Senate hearing's own official cameras (public domain)
+and steady studio product B-roll; every passage was measured steady (`stab42.py --measure`, ≤ 0.25 px jitter) and cut-checked.
+| File | Source | Author | Licence | Page |
+|---|---|---|---|---|
+| `public/media/sh_oath.mp4` (≈ 1672–1688 s: Huang stands and takes the oath, right hand raised, the press section behind him with cameras up) | "Protecting America's AI Advantage: Oversight of U.S. Export Controls" (Dec 3, 2026 Senate hearing), AV1 720p, 30 fps | U.S. Senate Committee on Banking, Housing, and Urban Affairs | Public domain (US government) | https://commons.wikimedia.org/wiki/File:Protecting_America%E2%80%99s_AI_Advantage-_Oversight_of_U.S._Export_Controls_(3_Dec_2026_senate_hearing).webm |
+| `public/media/sh_seat.mp4` (≈ 1698–1710 s: seated at the witness table behind the MR. JENSEN HUANG name plate) | same file | same | Public domain | (as above) |
+| `public/media/sh_scrum.mp4` (≈ 12429–12438 s: at adjournment the press pack swarms the witness table, the room's wide camera) | same file | same | Public domain | (as above) |
+| `public/media/rf_stand.mp4` (28.70–31.55 s), `rf_box.mp4` (2.20–5.85 s), `rf_reveal.mp4` (10.50–14.25 s), `rf_low.mp4` (69.80–76.20 s), `rf_end.mp4` (76.40–82.40 s), `rf_enddark.mp4` (96.05–98.85 s) — the RTX 5090 on a tripod/slider in a studio: upright on a white sweep, in its box from above, lit out of the dark, low angle on dark, end-on | B-Rolls NVIDIA GeForce RTX 5090 FE (by ZMASLO) 5nj1qLazPlk.webm | ZMASLO | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:B-Rolls_NVIDIA_GeForce_RTX_5090_FE_%28by_ZMASLO%29_5nj1qLazPlk.webm |
+
+**Retired in rev 22 (handheld or cut off):** every Charbax/QCT booth clip (`q_super`, `q_mgx`, `q_sled`, `q_sign`, `qct_rack`, `qct_dimm`,
+`qct_nic`, `v_board`), the 눈쟁이 Computex fan vlog (`hv_a`; `hv_s` was tried and dropped), and the ZMASLO passages whose card was cut off by
+the frame (`rf_install`, `rf_peg`, `rf_hands`, `rf_cable`); `a_dimm` and `a_rows` (NASA) were dropped on the stills (a forearm on red; washed
+out under white type). Charbax and 눈쟁이 left the caption's credit line; so did Joe Mabel (`money_deposit`), Smithsonian NMAH (`art_fall_ticker`)
+and the Art Institute of Chicago, whose pictures the film no longer shows.
+

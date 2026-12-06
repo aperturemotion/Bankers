@@ -1,0 +1,11 @@
+// rev 22: the picture track with its framing (focus/push/fit/pan/move/start) for the subject audit (audit22.py).
+import { build } from "esbuild";
+const r = await build({
+  stdin: { contents: `import * as M from "./src/er/Main11.tsx"; import { M as MED, NF } from "./src/er/media.ts";
+    console.log(JSON.stringify({ inner: M.USES ? undefined : undefined, shots: M.SHOTLIST.map(({ k, card, from, to, look, enter, start, focus, push, fit, pan, move, step, subj, sa, fill, maxw, maxh, maxs }) => ({ k, card, from, to, look, enter, start, focus, push, fit, pan, move, step, subj, sa, fill, maxw, maxh, maxs })), media: MED, nf: NF }));`,
+    resolveDir: process.cwd(), loader: "tsx" },
+  bundle: true, platform: "node", format: "esm", write: false, jsx: "automatic", loader: { ".tsx": "tsx", ".ts": "ts", ".png": "empty", ".jpg": "empty", ".css": "empty" },
+  logLevel: "error",
+});
+const { writeFileSync } = await import("fs"); const f = "/tmp/dump22_bundle.mjs"; writeFileSync(f, r.outputFiles[0].text);
+await import(f);
