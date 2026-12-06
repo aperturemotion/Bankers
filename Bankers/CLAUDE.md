@@ -34,8 +34,8 @@ the other accounts (100bps, offcamcelebs and more).
   negatives / strobes, the artistic image chains, the R1 type-sandwich hook on the figure's own words, Inter Tight + Anton, floating prints,
   the giant name over B/W cuts, the BANKER$ close), with the voice NEVER cut (I.17) and the previous film's song (V42 v12 = the Yeat track,
   `bed_yeat.mp3` at 0.165, ⚠ rights). **Clone V42's engine at its handed-in state** (`src/er/r11.tsx` + `Main11.tsx` as restored in rev 17,
-  commit f9d49ff or later; `scratchpad/studio42.sh`, `usecount42.py`). I.15–I.19's looks (rev 13–16) are NOT used; their content/process
-  rules (no black frames between scenes from I.15 aside) still are where they do not change the v10 look.
+  commit f9d49ff or later; `scratchpad/studio42.sh`, `usecount42.py`). I.15–I.19's looks (rev 13–16) are NOT used
+  (v10's own flashes, negatives and black frames come back with it); every content and process rule still applies.
 - **★★★★★★ FROM VIDEO 9 OF 15 (2026-12-03) THE CURRENT STYLE IS "THE BANKERS EDITORIAL REEL"** (section below, Timur's 5 reference reels:
   real footage, fast cuts on words, kinetic type, blue cards; every scene in that style, never mixed). The 3-D World sections are history.
 - **★★★★ FROM VIDEO 38 (2026-11-25) THE CURRENT STYLE IS "THE BANKERS 3-D WORLD" (section below, Timur's 8 reference reels).** Where it
