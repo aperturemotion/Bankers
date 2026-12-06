@@ -12,6 +12,7 @@ a squared fade-out, 48 kHz stereo 16-bit. Its SfxLayer EVEN puts its active mean
 | ov_thump.wav | thump (R3) | Thump.mp3 | mpuffenbarger | CC0 1.0 | https://freesound.org/people/mpuffenbarger/sounds/683031 | V38's ov_money_drop.wav, 12 ms + 330 ms, 140-ms fade; 99 % of its energy under 110 Hz |
 | ov_boom.wav | wide low boom (R2/R4) | Cinematic Impact | Rizzard | CC0 1.0 | https://freesound.org/people/Rizzard/sounds/559387 | 245 ms + 1250 ms, 600-ms fade: starts in its pre-swell's last frame so the body lands on the cue's frame 0; sub peak f3, crack f6, a wide tail (low-band L/R correlation 0.0–0.5, R4's 0.33–0.50); EVEN ×0.71 (long tail) |
 | ov_impact.wav | impact (R3, GONE) | 2 Impact Wet | original_sound | **CC BY 3.0** | https://freesound.org/people/original_sound/sounds/376818 | 76 ms + 520 ms, 250-ms fade: a broadband crack to 18 kHz on f0 over a 60–150 Hz body, −25 dB by f6 |
+| ov_whoosh.wav | soft whoosh on the frame-grow (R2) | digital_whoosh_soft.wav | ludvique | CC0 1.0 | https://freesound.org/people/ludvique/sounds/71852 | 160 ms + 750 ms, time-stretched ×1/0.81 (atempo, pitch kept) to span the 26-f ease-out grow: −5 dB by f2, plateau to f14, gone by f22; fully wide (L/R correlation ≈ 0) |
 
 CC0 needs no attribution; the rows are kept for the record. **CC BY files are credited in the post caption** (CAPTION.txt: "Sound effect: …"), as the
 licence asks — on-screen credits are not used (CLAUDE.md I.6).

@@ -373,7 +373,7 @@ OVL.forEach(([t, k, d]) => M[k] && FX.push({ at: t, kind: "ovl", k, d, op: 0.8 }
 const SND = { click: "ov_click", dclick: "ov_dclick", thump: "ov_thump", sweep: "ov_sweep", whoosh: "ov_whoosh", boom: "ov_boom", impact: "ov_impact", subdrop: "ov_subdrop" };
 const SFX = [];
 // READY = the kinds whose files are in public/sfx (the Openverse queue is still fetching the rest; a cue for a missing file is left out).
-const READY = new Set(["click", "dclick", "thump", "boom", "impact"]);
+const READY = new Set(["click", "dclick", "thump", "boom", "impact", "whoosh"]);
 const fx = (s, at, dur, vol = 1, fade) => READY.has(s) && SFX.push({ s: SND[s], at, dur, fade: fade ?? Math.max(2, Math.round(dur / 3)), vol });
 // HOOK
 fx("thump", w(5), 8, 0.32); // "$1" lands (levels: sfxmix42.py, each cue −16…−24 dB under voice + bed)
@@ -389,7 +389,7 @@ fx("sweep", w(50), 12, 0.8); // the Forbes clip drifts up into the line
 fx("thump", w(59), 8, 0.43); // "$44" flickers in
 fx("impact", w(61), w(62) - w(61), 0.375, 5); // GONE: the black frame, the negative slam
 fx("subdrop", w(61), w(62) - w(61), 1.0, 5);
-fx("whoosh", w(65), 26, 0.8); // the server aisle frame-grows in (26 f)
+fx("whoosh", w(65), 26, 0.5); // the server aisle frame-grows in (26 f)
 fx("boom", w(80), w(82) - w(80), 0.38, 6); // FELL clears its blur under the picture strobe
 [86, 87, 88, 89, 90].forEach((i) => fx("click", i === 86 ? w(86) - 3 : w(i), 3, i === 87 ? 1.0 : i === 89 ? 0.6 : 0.7)); // THEIR / WORST / MONTH / SINCE / 2022.
 [105, 106, 107].forEach((i) => fx("click", i === 105 ? w(105) - 3 : w(i), 3, 0.7)); // AND / HERE'S / THE
