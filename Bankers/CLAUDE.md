@@ -34,7 +34,7 @@ the other accounts (100bps, offcamcelebs and more).
   negatives / strobes, the artistic image chains, the R1 type-sandwich hook on the figure's own words, Inter Tight + Anton, floating prints,
   the giant name over B/W cuts, the BANKER$ close), with the voice NEVER cut (I.17) and the previous film's song (V42 v12 = the Yeat track,
   `bed_yeat.mp3` at 0.165, ⚠ rights). **Clone V42's engine at its handed-in state** (`src/er/r11.tsx` + `Main11.tsx` as restored in rev 17,
-  commit f9d49ff or later; `scratchpad/studio42.sh`, `usecount42.py`) — ★ since 2026-12-06 the rev 18 `r11.tsx` + `Main11.tsx` (Studio v33) ARE that engine with I.22's animations built in: clone rev 18, not rev 17. Every shot follows I.21 (the main subject whole and readable, never under the type — Timur, 2026-12-06) and every animation, type and colour follows I.22 (`Resources/style-editorial-reel/catalogue/RULES.md`, Timur, 2026-12-06). I.15–I.19's looks (rev 13–16) are NOT used
+  commit f9d49ff or later; `scratchpad/studio42.sh`, `usecount42.py`) — ★ since 2026-12-06 the rev 18 `r11.tsx` + `Main11.tsx` (Studio v33) ARE that engine with I.22's animations built in: clone rev 18, not rev 17. ★★ Since rev 19 (I.23: RULES.md M's strict numbers + seeded randomness + the sound kit of RULES.md N), clone rev 19. Every shot follows I.21 (the main subject whole and readable, never under the type — Timur, 2026-12-06) and every animation, type and colour follows I.22 (`Resources/style-editorial-reel/catalogue/RULES.md`, Timur, 2026-12-06). I.15–I.19's looks (rev 13–16) are NOT used
   (v10's own flashes, negatives and black frames come back with it); every content and process rule still applies.
 - **★★★★★★ FROM VIDEO 9 OF 15 (2026-12-03) THE CURRENT STYLE IS "THE BANKERS EDITORIAL REEL"** (section below, Timur's 5 reference reels:
   real footage, fast cuts on words, kinetic type, blue cards; every scene in that style, never mixed). The 3-D World sections are history.
@@ -943,6 +943,45 @@ perfect the rules … It needs to look exactly like in the reference videos, but
     runs across the frame or sits above/below the type.
   - **The Studio bundles against an EMPTY public folder** (`studio42.sh` `--public-dir out/empty_public`): every medium is embedded or shipped
     under m/, and the 330-MB copy of `public/` each build left in out/ (never deleted, by the out/ rule) filled the disk.
+
+**23. ★★★★★★★ REV 19 (Timur, 2026-12-06) — STRICT NUMBERS, RANDOMNESS AND SOUND EFFECTS. THE AUTHORITY IS `catalogue/RULES.md` M + N.**
+His words: *"keep scrutinizing the reference videos because I still think that it's a little bit off. Just be very careful about the
+animations, set strict rules to ensure that the videos that use this style come out exactly the way the reference videos are, okay? Take
+into account randomness and this and that, everything. But also, I need you to implement sound effects … they have some sound effects that
+make the video very satisfying to watch. I want you to analyze those sound effects using Earshot, completely scrutinize them as well, the
+timing, everything. Keep in mind, sound effects, they remember the … rules for sound effects that I set … find appropriate sound effects
+using either Epidemic Sound or Openverse and implement them into the video."*
+- **★ The evidence:** V42's v13 preview measured against R1–R5 with ONE detector on all six films (`catalogue/review13/REVIEW.md`: 17 ranked
+  differences with frame numbers; its scripts in `review13/py/`, sheets in `review13/sh/`) and five sound reports
+  (`catalogue/sfx/SFX_R{1-5}.md`, mid/side spectra frame by frame; `sfx/tools/sfxscan.py`, `sfxzoom.py`). The rules are written into `Resources/style-editorial-reel/catalogue/RULES.md` as **section M (18
+  strict rules with numbers and seeded randomness)** and **section N (sound)**; sections B, C10, A10, E, F and J were corrected where the
+  measurements proved them wrong (R1/R2/R4 step the WHOLE picture; R3's slam blur is 1 f; R2's grow is on paper; the hook figure is 500–600
+  with gaps; the counter counts UP; there are no designed pre-slam dips).
+- **★ The rules in one line each (RULES.md M):** two cadence families, one per stretch — stepped (the whole picture on 2-2-3, 55–85 % of the
+  film) or full rate (graphic moves every frame, stills frozen or ≤ 3 %); a sentence of ≥ 3 words is SMALL (cap 2.6–4.5 % W, ≤ 55 % W,
+  ≤ 2 lines) and lives on a flat card (35–45 % card share); ≤ 3 figure moments, each a different device, weight 500–600; the hook sandwich
+  fills ≥ 65 % H with a 3-note fan covering 35–50 % of the figure; inserts 36–66 % W, floats 8–25 % W, stuck photos 8–15 % W; ONE montage a
+  film; ≥ 20 % of the runtime on the subject on video + one 3.5–5.5-s breather; ≥ 2 bursts and ≥ 3 calm windows a minute, CV ≥ 1.2; one B/W
+  and one blue stretch; R1's typing card and R4's typewriter to their measured sizes; R3 slams blur 1 f and move every frame; the counter
+  counts up; the frame-grow starts at 78 % on paper; build cards carry no picture; a hard cut into the close; card type at 46–54 % H.
+- **★ RANDOMNESS IS SEEDED (the same every render):** footage→footage cuts sit −3…+1 f off the word onset ({0: 40 %, −1: 25 %, −2: 15 %,
+  −3: 10 %, +1: 10 %}, `cw(i)`); montage links 2–5 f ({2: 60 %, 3: 30 %, 4: 7 %, 5: 3 %}, never more than 3 equal in a row, `montR`); the
+  counter's values rise in ≥ 80 % of steps from 5–20 % of the target (`countVal`). Words, flashes, negatives and slams are never random.
+- **★ SOUND EFFECTS ARE PART OF THIS STYLE (RULES.md N), under Timur's own rules first:** rule 18 (each effect linked to a visual, starting
+  on its first frame and ending when the move ends — where a reel offsets an effect, Bankers puts it ON the frame), rule 16 (subtle,
+  −16…−24 dB under voice + bed; never re-level the film, no ambience bed), rule 17 (no ping), §2.5.3 (no riser, ever — though every reel
+  uses one). One sample per kind, reused: click (R5, each word cut on a card; a train on a strobe), double-click (R1, a burst of hardware
+  cuts), thump (R3, the hook figure's landings), soft down-sweep (R2, a picture arriving), whoosh (only on a frame-grow), wide low boom
+  (R2/R4, 2–3 section turns), impact + sub drop (R3, the loss slam). Front-loaded; nothing on footage cuts, negatives, flashes, montage
+  links, typing or the typewriter; nothing in the last 2 s. The bed is switched, never ducked smoothly: under the counter it drops and
+  slams back 1 f after the landing, and ONE 3.5–4-s music drop-out in the last third is the breather (Film11 `bedCuts`).
+- **★ Sources:** Openverse (CC0 / CC BY only, the HQ preview files; a CC BY author goes in SFX_SOURCES.md and the post caption) — Epidemic
+  Sound has no connector here. Openverse throttles anonymous use (100 a minute, 1,000 a day per IP; every request while throttled extends
+  the wait): one cached request per query, queued and waited out, never worked around. Earshot is a Claude Code notification-sound plugin;
+  it cannot analyse audio — the analysis is ffmpeg + numpy (mid/side band levels, spectral flux, zoom sheets).
+- **★ Ask Timur before going past his rules:** the references' risers (all five reels) and their loudness (booms +3…+14 dB band power over
+  the voice) both exceed Bankers' rules; V42 keeps rules 16 and §2.5.3 until he says otherwise.
+- **From Video 10 of 15 on, clone V42 rev 19** (r11.tsx + Main11.tsx + SfxLayer's sound kit), not rev 18.
 
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
