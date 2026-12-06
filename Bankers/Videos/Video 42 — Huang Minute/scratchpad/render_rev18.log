@@ -1,0 +1,6 @@
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093020985.66 MB
+Memory reported by /proc/meminfo: 15453.54 MB
+Memory reported by Node: 15453.54 MB
+You might have inadvertenly set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
