@@ -18,6 +18,9 @@ the other accounts (100bps, offcamcelebs and more).
   it."). `Bankers/Demo/` is the primary visual reference, ahead of every later video: re-render a few of its frames first, match
   its world, compose new shots in its family, and retire flat UI props (document and quote cards, phone mockups, stamps,
   split-flap rows, poll pills). The frame test for every scene: would it sit comfortably inside the demo?
+- **★★★★★ EVERY STUDIO LINK COMES WITH A PREVIEW RENDER** (Timur, 2026-12-06: "from now on, just give me the preview render every time you
+  give me the studio link. Preview render is the better alternative."). It replaces the 2026-12-04 "no render until told" rule for previews
+  (§I.6); previews are never handed in.
 - **★★★ EVERY RENDER IS GLITCH-CHECKED ON THE RENDERED FILE ITSELF, BEFORE IT IS HANDED BACK** (Timur, 2026-10-18, Video 12: "render,
   always ensure that there aren't any glitches in the rendered version"). The Studio and fresh stills are not the deliverable: Video 11's
   tray labels and "$" marks glitched only in the MP4. After every render, on the MP4:
@@ -423,6 +426,10 @@ letters"; R5's 44 s "9 boxes of visuals combined in one single scene".**
 - **★★★ NO RENDER UNTIL TIMUR SAYS SO (2026-12-04: "Please also do not render anymore before I tell you to do so.").** No MP4 — full, partial
   or preview — until he says "render". This suspends rule 21's automatic rendered preview with every Studio link: changes go back as the
   updated Studio + fresh stills only. When he does say render, the full MP4 sweep still applies.
+  ★★★★ **LIFTED FOR PREVIEWS (Timur, 2026-12-06: "from now on, just give me the preview render every time you give me the studio link.
+  Preview render is the better alternative.")**: EVERY Studio link goes back WITH a preview render of the same version
+  (`delivered/<Client>_<piece>_<date>_v<n>_preview.mp4`, full film, MP4 frames checked), in the same message. A preview is never handed in or
+  submitted; a final/hand-in render still waits for his word.
 - ⚠ **(rev 5 sweep) A FRAME-GROW OF A DARK CARD OVER A BRIGHT CLIP FLASHES.** The hook's dark RTX card appeared at full opacity over the
   bright superchip with its 35 % wash: a −32-level one-frame jump (27→28; the master is kept as out/huang_rev5a_hookflash28.mp4). The card
   and the wash now fade in LINEARLY over 10 f (a front-loaded `ramp` still dropped −22 in one frame); measure the mean step on fresh stills
