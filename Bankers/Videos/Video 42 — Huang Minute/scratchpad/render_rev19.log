@@ -1,0 +1,152 @@
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093021443.39 MB
+Memory reported by /proc/meminfo: 15198.52 MB
+Memory reported by Node: 15198.52 MB
+You might have inadvertenly set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Bundling 6%
+Bundling 24%
+Bundling 38%
+Bundling 51%
+Bundling 61%
+Bundling 69%
+Bundling 74%
+Bundling 80%
+Bundling 85%
+Bundling 90%
+Bundling 95%
+Bundling 100%
+Copying public dir 14.1 MB
+Copying public dir 25.3 MB
+Copying public dir 36 MB
+Copying public dir 46.8 MB
+Copying public dir 52.1 MB
+Copying public dir 63.5 MB
+Copying public dir 75.1 MB
+Copying public dir 86.8 MB
+Copying public dir 111.3 MB
+Copying public dir 125.3 MB
+Copying public dir 136.9 MB
+Copying public dir 151.8 MB
+Copying public dir 167.1 MB
+Copying public dir 194.8 MB
+Copying public dir 209.3 MB
+Copying public dir 227.9 MB
+Copying public dir 228.5 MB
+Copying public dir 239.4 MB
+Copying public dir 252.1 MB
+Copying public dir 265.5 MB
+Copying public dir 276.9 MB
+Copying public dir 289.1 MB
+Copying public dir 302.5 MB
+Copying public dir 314.6 MB
+Copying public dir 319.4 MB
+Copying public dir 330.4 MB
+Getting compositions
+Getting compositions
+Composition          HuangMinute
+Codec                h264
+Output               delivered/Bankers_HuangMinute_2026-12-06_v14_preview.mp4
+Concurrency          2x
+Detected differing memory amounts:
+Memory reported by CGroup: 8796093020134.11 MB
+Memory reported by /proc/meminfo: 14731.10 MB
+Memory reported by Node: 14731.10 MB
+You might have inadvertenly set the --memory flag of `docker run` to a value that is higher than the global Docker memory limit.
+Using the lower amount of memory for calculation.
+Rendered 0/1770
+Rendered 1/1770, time remaining: 37m 32s
+Rendered 2/1770, time remaining: 38m 1s
+Rendered 3/1770, time remaining: 27m 42s
+Rendered 4/1770, time remaining: 22m 34s
+Rendered 5/1770, time remaining: 19m 39s
+Rendered 6/1770, time remaining: 17m 41s
+Rendered 7/1770, time remaining: 15m 56s
+Rendered 8/1770, time remaining: 14m 36s
+Rendered 9/1770, time remaining: 13m 39s
+Rendered 10/1770, time remaining: 13m 5s
+Rendered 11/1770, time remaining: 12m 29s
+Rendered 12/1770, time remaining: 12m 0s
+Rendered 13/1770, time remaining: 11m 42s
+Rendered 14/1770, time remaining: 11m 26s
+Rendered 15/1770, time remaining: 11m 8s
+Rendered 16/1770, time remaining: 10m 53s
+Rendered 17/1770, time remaining: 10m 33s
+Rendered 18/1770, time remaining: 10m 27s
+Rendered 19/1770, time remaining: 10m 13s
+Rendered 20/1770, time remaining: 10m 7s
+Rendered 21/1770, time remaining: 10m 4s
+Rendered 22/1770, time remaining: 10m 9s
+Rendered 23/1770, time remaining: 9m 59s
+Rendered 24/1770, time remaining: 9m 50s
+Rendered 25/1770, time remaining: 9m 43s
+Rendered 26/1770, time remaining: 9m 37s
+Rendered 27/1770, time remaining: 9m 29s
+Rendered 28/1770, time remaining: 9m 21s
+Rendered 29/1770, time remaining: 9m 17s
+Rendered 30/1770, time remaining: 9m 12s
+Rendered 31/1770, time remaining: 9m 6s
+Rendered 32/1770, time remaining: 8m 58s
+Rendered 33/1770, time remaining: 8m 49s
+Rendered 34/1770, time remaining: 8m 41s
+Rendered 35/1770, time remaining: 8m 35s
+Rendered 36/1770, time remaining: 8m 27s
+Rendered 37/1770, time remaining: 8m 19s
+Rendered 38/1770, time remaining: 8m 14s
+Rendered 39/1770, time remaining: 8m 9s
+Rendered 40/1770, time remaining: 8m 3s
+Rendered 41/1770, time remaining: 7m 58s
+Rendered 42/1770, time remaining: 7m 54s
+Rendered 43/1770, time remaining: 7m 48s
+Rendered 43/1770, time remaining: 7m 48s
+Rendered 44/1770, time remaining: 7m 56s
+Rendered 45/1770, time remaining: 8m 4s
+Rendered 45/1770, time remaining: 8m 4s
+Rendered 46/1770, time remaining: 8m 6s
+Rendered 46/1770, time remaining: 8m 6s
+Rendered 47/1770, time remaining: 8m 16s
+Rendered 48/1770, time remaining: 8m 18s
+Rendered 49/1770, time remaining: 8m 22s
+Rendered 49/1770, time remaining: 8m 22s
+Rendered 50/1770, time remaining: 8m 27s
+Rendered 51/1770, time remaining: 8m 25s
+Rendered 52/1770, time remaining: 8m 24s
+Rendered 53/1770, time remaining: 8m 17s
+Rendered 54/1770, time remaining: 8m 10s
+Rendered 54/1770, time remaining: 8m 10s
+Rendered 55/1770, time remaining: 8m 4s
+Rendered 56/1770, time remaining: 7m 58s
+Rendered 57/1770, time remaining: 8m 6s
+Rendered 58/1770, time remaining: 8m 4s
+Rendered 59/1770, time remaining: 8m 0s
+Rendered 59/1770, time remaining: 8m 0s
+Rendered 60/1770, time remaining: 7m 57s
+Rendered 61/1770, time remaining: 7m 53s
+Rendered 62/1770, time remaining: 7m 51s
+Rendered 63/1770, time remaining: 7m 53s
+Rendered 63/1770, time remaining: 7m 53s
+Rendered 64/1770, time remaining: 7m 59s
+Rendered 65/1770, time remaining: 8m 0s
+Rendered 66/1770, time remaining: 7m 58s
+Rendered 66/1770, time remaining: 7m 58s
+Rendered 67/1770, time remaining: 7m 57s
+Rendered 68/1770, time remaining: 7m 55s
+Rendered 69/1770, time remaining: 7m 53s
+Rendered 70/1770, time remaining: 7m 51s
+Rendered 70/1770, time remaining: 7m 51s
+Rendered 71/1770, time remaining: 7m 50s
+Rendered 72/1770, time remaining: 7m 49s
+Rendered 73/1770, time remaining: 7m 46s
+Rendered 74/1770, time remaining: 7m 44s
+Rendered 74/1770, time remaining: 7m 44s
+Rendered 75/1770, time remaining: 7m 46s
+Rendered 76/1770, time remaining: 7m 45s
+Rendered 77/1770, time remaining: 7m 43s
+Rendered 78/1770, time remaining: 7m 42s
+Rendered 79/1770, time remaining: 7m 40s
+Rendered 79/1770, time remaining: 7m 40s
+Rendered 80/1770, time remaining: 7m 40s
+Rendered 81/1770, time remaining: 7m 40s
+Rendered 82/1770, time remaining: 7m 42s
+Rendered 82/1770, time remaining: 7m 42s
+Rendered 83/1770, time remaining: 7m 43s
