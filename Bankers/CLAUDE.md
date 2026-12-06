@@ -1000,6 +1000,47 @@ using either Epidemic Sound or Openverse and implement them into the video."*
   clean match is built from two CC0 files (V42's thump: one file's body, another's high-passed click) and both are credited.
 - **From Video 10 of 15 on, clone V42 rev 19** (r11.tsx + Main11.tsx + SfxLayer's sound kit), not rev 18.
 
+**24. ★★★★★★★ FOOTAGE AND MUSIC OPTIONS (Timur, 2026-12-06).** His words: *"Make sure in the footage that you use that there's a main
+subject, and the footage preferably should not be shaky. The footage should be high quality footage that is not shaky. If it is shaky, try
+to stabilize it yourself. Also, for the music, I want a different option. I want more options. Give me songs that we've used with bankers in
+the past, and also find me 5 songs that sound similar to the ones used in the reference videos. They do not have to be copyright-free songs.
+They can just be regular songs. They should be regular songs."*
+- **★ EVERY CLIP HAS A MAIN SUBJECT** (I.21 for video): one clear thing the shot is about, whole and readable in the 9:16 frame for the
+  passage used — never a wide shot of nothing in particular, a crowd with no centre, or a blur.
+- **★ HIGH QUALITY AND STEADY.** ≥ 1080p (I.8) and NOT SHAKY. Every clip's camera shake is measured before it goes into a film
+  (`scratchpad/shake42.py` in V42: the global frame-to-frame motion of the passage, its jitter = the trajectory minus its own 0.5-s moving
+  average, in pixels of a 1920-wide frame, ×1.78 for a 9:16 cover crop). A steady pick beats a shaky one; a clip that must stay and shakes is
+  **STABILISED BY US**, saved beside the original as `<clip>_stab.mp4` (same size, frame count and rate, so `start`/NF stay valid), media.ts
+  pointed at it, and measured again. Deliberate camera moves (a slow pan, a dolly, an orbit) are not shake and are kept — the stabiliser
+  smooths the jitter, not the move.
+- **★ HOW (V42 rev 20, the tools to reuse): MEASURE THE PASSAGE, NOT THE CLIP; STABILISE ONLY THE PASSAGE; ZOOM ONLY FOR THE 9:16 WINDOW.**
+  - Measure each shot's used source frames (`start` … `start + length`), never the whole file: `python3 -I scratchpad/stab42.py --measure
+    clip:a-b …`. It fits a similarity (shift, roll, scale) to a 4×4 grid of block motions and drops the blocks that disagree, so a hand, a
+    card or a sled moving through the shot (its SUBJECT) is not counted as camera shake; jitter = the distance from a quadratic fitted to
+    the 15 frames around each frame (a pan or an ease fits the quadratic). < 1 px steady, 1–2.5 slight, > 2.5 SHAKY. (`shake42.py` is the
+    first, translation-only version — a moving subject inflates it; a moving-average detrend counted the ends of a fast pan as shake.)
+  - Stabilise with `python3 -I scratchpad/stab42.py clip:a-b@focusx …` (one argument per passage the film plays): each passage's path is
+    fitted (quadratic, a line under 14 f) and every frame moved back onto it; ONE static zoom per clip, the smallest that keeps the 9:16
+    window the film shows filled (607 of 1920 px at the shot's focus x, ±24 px); one bicubic resample; x264 crf 16. V42: zooms 1.005–1.06
+    (1.125 for q_super's two passages, 1.23 for the clip inside STRAIGHT.'s letters).
+  - ⚠ **Plain vidstab over the whole clip is NOT used:** it zoomed 1.3–1.6× to hide the borders of its biggest correction anywhere in the
+    file — in a 9:16 crop that is the softness of a 720p source (I.8), and qct_board's arm made it zoom into the arm.
+  - **A clip shaky in every window is replaced, not forced:** V42's qct_rack (handheld, 2.8–9 px in every 22-f window) gave its blue-section
+    shot to rtx_line (a tripod shot, 0.1 px) and kept only its steadiest 8 frames (the NIC card, stabilised to 0.46 px) in the burst.
+  - **A passage that is mostly an arm or a hand has no main subject:** V42's v_board moved from start 10 (a forearm over the server) to
+    start 90 (the board's sockets and heatsinks). Check every changed shot on a still (the subject whole, clear of the caption).
+  - **The camera is judged on the background:** rf_hands' hands move but its camera is still (0.02 px) — not stabilised (the zoom would
+    only cost sharpness).
+  - V42 result: 12 clips stabilised (q_super, qct_chip, q_board, qct_rack, q_mgx, qct_board, q_sled, rf_install, q_riser, qct_dimm,
+    b_stack, qct_nic), every used passage ≤ 1.6 px (was up to 9.4 px), the steady clips left as they were.
+  - ⚠ **V42's `scratchpad/usecount42.py` only reads the old Main.tsx** (rev 1–10). Since rev 11 the use guard is Main11's own GUARDS block
+    (it throws on load if a key is used 3× or twice within 3 s; INNER lists the clips inside type components) — a still or render proves it.
+- **★ MUSIC: OFFER OPTIONS.** When the song is open, give Timur (1) the songs Bankers has used (the Song Shelf,
+  https://claude.ai/artifact/KiEAxwjT2zAsHDgg5MWD5d) and (2) five REGULAR songs (commercial releases are fine, his word) that sound like the
+  references' beds (`catalogue/sfx/SFX_R1–5.md` §1: dark minimal 808 trap, 72–152 BPM, pads, no ducking), each measured against them, with
+  a preview to listen to. He picks; the picked song is matched AS HEARD to the bed it replaces (the song rule above). ⚠ A commercial song is
+  his call on rights (as the Yeat track).
+
 ## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer

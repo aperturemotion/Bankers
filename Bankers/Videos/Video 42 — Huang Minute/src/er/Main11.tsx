@@ -87,7 +87,7 @@ at(cw(23), "rtx_die", { start: 0, step: true });
 at(cw(24), "v_chip", { start: 75, focus: [38, 50], step: true });
 at(cw(25), "q_board", { start: 10, step: true });
 at(cw(26), "rtx_fan", { start: 30, focus: [70, 60], step: true });
-at(cw(27), "qct_rack", { start: 40, step: true });
+at(cw(27), "qct_rack", { start: 98, focus: [73, 50], step: true }); // rev 20: its steadiest window (the card on the green board), stabilised
 at(cw(28), "q_mgx", { start: 100, step: true });
 at(cw(29), "rf_peg", { start: 10, step: true });
 at(w(30), "blue", { enter: "punch" }); // AI. — the accent card (the references' red card), a punch-in (R5 IT f58)
@@ -103,7 +103,7 @@ at(cw(43), "rf_slant", { start: 20 });
 at(w(45) - 3, "white", { step: true });
 at(w(50), "white", { step: true }); // R1 281–311: "Forbes [clip] had him at" — the clip INSIDE the line, 40 % W
 // "one hundred thirty-three billion." — captions over footage
-at(w(54), "v_board", { start: 10 });
+at(w(54), "v_board", { start: 90 }); // rev 20: past the arm (the board itself, I.24), its steadiest window, stabilised
 at(cw(56), "rf_bench", { start: 60 });
 // "That's forty-four billion gone in one month." — FIGURE MOMENT 2 of 3: R3's $100 MILLION / GONE (flicker, negative, black, negative slam)
 at(w(58), "q_sled", { start: 10 });
@@ -130,7 +130,7 @@ at(w(86) - 3, "white");
 // "The whole company lost around one point two six trillion dollars" — R1's colour section: THE film's one blue-duotone stretch (3.4 s),
 //   stepped as R2's counter shot is; FIGURE MOMENT 3 of 3: R2's counter, counting UP
 at(w(92), "hq_aerial", { look: "blue", step: true, push: [1.3, 1.4], focus: [48, 100] });
-at(cw(95), "qct_rack", { start: 10, look: "blue", step: true });
+at(cw(95), "rtx_line", { start: 40, look: "blue", step: true }); // rev 20: qct_rack is handheld throughout (jitter 2.8–9 px in every 22-f window) → the steady row of RTX cards
 at(w(97), "hq_sign", { look: "blue", step: true, push: [1.22, 1.3], focus: [48, 30] });
 at(w(101), "p_ces", { look: "blue", step: true, push: [1.44, 1.5], focus: [50, 0] }); // rev 19: the stage pushed BELOW the figure (a held centred figure never sits on a centred subject)
 at(w(103), "rf_cable", { start: 10 }); // "in value." — back to the footage's own colour
