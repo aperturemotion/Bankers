@@ -359,3 +359,19 @@ Object.assign(NF, {
  "rf_stand": 86, "rf_box": 110, "rf_reveal": 113, "rf_low": 192, "rf_end": 180, "rf_enddark": 84,
 });
 // <<< rev 22 media
+
+// V43 Wirecard — the footage agent's files (SOURCES.md has each page, author and licence)
+Object.assign(M, {
+ "p_fse_bull_bear": "media/p_fse_bull_bear.jpg",
+ "p_fse_dax_tiles": "media/p_fse_dax_tiles.jpg",
+ "p_fse_exterior_night": "media/p_fse_exterior_night.jpg",
+ "p_fse_floor": "media/p_fse_floor.jpg",
+ "p_fse_floor_pano": "media/p_fse_floor_pano.jpg",
+ "p_hq_aschheim": "media/p_hq_aschheim.jpg",
+ "p_hq_einsteinring": "media/p_hq_einsteinring.jpg",
+ "p_hq_molatore": "media/p_hq_molatore.jpg",
+ "v_press_cylinders": "media/v_press_cylinders.mp4",
+ "v_press_plates": "media/v_press_plates.mp4",
+ "v_press_web": "media/v_press_web.mp4",
+});
+Object.assign(NF, { v_press_cylinders: 240, v_press_plates: 241, v_press_web: 211 });
