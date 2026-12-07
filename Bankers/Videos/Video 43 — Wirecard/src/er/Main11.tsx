@@ -61,19 +61,19 @@ at(w(10), "black", { step: true });
 
 // "Wirecard was a German payments company, the money moving behind card payments at shops and websites."
 at(w(13), "p_hq_aschheim", { push: [1.03, 1.06], ...sj([0.1, 0.14, 0.86, 0.9]) }); // the wirecard sign on the Aschheim HQ
-at(w(16), "p_hq_molatore", { push: [1.03, 1.06], ...sj([0.04, 0.08, 0.96, 0.98]) });
-at(cw(17), P("v_terminal", "a_boards"), { start: 30, ...sj([0.2, 0.1, 0.8, 0.9], NASA) });
+at(w(16), "p_pay_phone_tap", { push: [1.03, 1.06], ...sj([0.0, 0.05, 1.0, 0.9]) }); // a payment at a terminal
+at(cw(17), "p_pay_card_tap", { push: [1.03, 1.07], ...sj([0.0, 0.0, 1.0, 1.0]) }); // a card to a terminal
 at(cw(20), "a_cables", { start: 40, ...sj([0.25, 0.1, 0.75, 0.9], NASA) }); // "the money moving" — the network
-at(cw(23), P("v_card", "a_aisle"), { start: 30, ...sj([0.25, 0.05, 0.75, 0.95], NASA) }); // "card payments"
-at(cw(26), P("v_shop", "dc_aisle"), { push: [1.04, 1.1] }); // "shops and websites."
+at(cw(23), "p_pay_card_terminal", { push: [1.03, 1.07], ...sj([0.0, 0.15, 0.9, 1.0]) }); // "card payments"
+at(cw(26), "p_pay_cafe", { push: [1.03, 1.07], ...sj([0.1, 0.0, 0.85, 0.75]) }); // "shops and websites."
 
 // THE DAX — the film's one BLUE stretch (w33 → w59), stepped. "In September 2018," on R1's typing card first.
 at(w(29) - 3, "type", { step: true });
 at(w(33), "p_fse_dax_tiles", { look: "blue", enter: "tiles", step: true, push: [1.04, 1.06], ...sj([0.3, 0.32, 0.76, 0.75]) }); // the DAX tiles on the exchange floor
 at(w(37), "p_fse_floor", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.08, 0.0, 0.96, 0.96]) });
-at(w(41), P("p_commerzbank", "p_fse_exterior_night"), { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.2, 0.05, 0.85, 0.92]) }); // "taking Commerzbank's place."
+at(w(41), "p_cb_tower", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.42, 0.03, 0.58, 1.0]) }); // "taking Commerzbank's place."
 at(w(44), "p_fse_bull_bear", { look: "blue", step: true, push: [1.0, 1.03], ...sj([0.0, 0.62, 0.74, 0.93], { sa: [540, 1450], maxw: 0.92, maxh: 0.36 }) }); // FIGURE MOMENT 1 (R2's counter): the bull and bear under the figure
-at(w(55), P("p_deutschebank", "p_fse_floor_pano"), { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.15, 0.0, 0.85, 0.95]) }); // "More than Deutsche Bank."
+at(w(55), "p_db_towers", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.15, 0.03, 0.88, 0.75]) }); // "More than Deutsche Bank."
 
 // THE PRESS — the film's one B/W stretch (archival newspaper presses, PD): "In 2019, the Financial Times [clip] published a series of
 //   investigations into its accounts." No outlet's page is imitated: the paper runs through a press.
@@ -82,27 +82,27 @@ at(w(62), "white", { step: true }); // R1's inline clip in the line
 at(w(66), "black", { step: true }); // R4 F: the framed press clip, shrinking, the words above and below
 
 // "Germany's regulator, BaFin, answered by banning bets against the stock for two months,"
-at(w(73), P("p_bafin", "nyse_bw"), { push: [1.03, 1.07], ...sj([0.15, 0.05, 0.9, 0.92]) });
+at(w(73), "p_bafin_frankfurt", { push: [1.03, 1.07], ...sj([0.02, 0.05, 0.98, 0.95]) });
 at(w(78), "blue", { enter: "punch" }); // BANNING
-at(w(79), P("p_fse_floor_pano"), { push: [1.03, 1.06], ...sj([0.0, 0.08, 1.0, 0.95]) }); // "bets against the stock for two months,"
+at(w(79), "p_fse_exterior_night", { push: [1.03, 1.06], ...sj([0.05, 0.05, 1.0, 0.95]) }); // "bets against the stock for two months,"
 // "and investigating the journalists and short sellers instead." — R3/R5's white re-centring build, the slam word replacing it
 at(w(86), "white");
 at(w(93), "blue"); // INSTEAD.
 
 // 18 JUNE 2020 — the June row (type only: the dates, the day lit on its word), called back on the 19th, 22nd and 25th
 at(w(94), "black", { step: true });
-at(w(98), P("v_audit", "a_aisle"), { start: 100, ...sj([0.25, 0.05, 0.75, 0.95], NASA) }); // "After the EY audit,"
+at(w(98), "p_ey_eschborn", { push: [1.03, 1.07], ...sj([0.05, 0.0, 0.85, 0.98]) }); // "After the EY audit,"
 at(w(103), "p_hq_einsteinring", { push: [1.03, 1.07], ...sj([0.08, 0.1, 0.92, 0.96]) }); // "Wirecard says"
-at(cw(105), P("v_cash", "art_money_vault"), { push: [1.06, 1.12], ...sj([0.1, 0.1, 0.9, 0.9]) }); // "€1.9 billion of cash"
+at(cw(105), "p_euro_stacks", { push: [1.04, 1.08], ...sj([0.05, 0.25, 1.0, 0.9]) }); // "€1.9 billion of cash"
 at(w(113), "black"); // MISSING. — R3's GONE triplet (negative, black, negative slam)
-at(w(114), P("p_manila", "art_world_bluemarble"), { push: [1.0, 1.03], ...sj([0.08, 0.08, 0.92, 0.92], { fill: "black" }) }); // "The two Philippine banks"
+at(w(114), "p_bdo_tower", { push: [1.03, 1.06], ...sj([0.25, 0.05, 0.75, 0.85]) }); // "The two Philippine banks"
 at(w(124), "blue"); // NEVER (R5 blink)
 at(w(127), "black", { step: true }); // JUNE 19
-at(w(129), P("p_braun", "p_hq_aschheim"), { look: "bw", push: [1.03, 1.06], ...sj([0.25, 0.1, 0.75, 0.75], { sa: [540, 760] }) }); // "the CEO, Markus Braun, resigns."
+at(w(129), "p_office_empty_desk", { look: "bw", push: [1.03, 1.06], ...sj([0.3, 0.25, 0.95, 0.95], { sa: [540, 760] }) }); // "the CEO, Markus Braun, resigns."
 at(w(134), "black", { step: true }); // JUNE 22
-at(w(136), P("v_hq", "p_hq_molatore"), { push: [1.03, 1.07], ...sj([0.04, 0.08, 0.96, 0.98]) }); // "the company says the money likely"
+at(w(136), "p_hq_aschheim", { push: [1.06, 1.1], ...sj([0.14, 0.08, 1.0, 0.86]) }); // "the company says the money likely"
 at(w(142), "black"); // "never existed," — the hook's figure again, blinking out
-at(w(144), P("p_braun2", "p_munich_court", "dc_aisle"), { push: [1.03, 1.07], ...sj([0.2, 0.08, 0.8, 0.8]) }); // "and Braun is arrested."
+at(w(144), "p_munich_justizpalast_dusk", { push: [1.03, 1.07], ...sj([0.15, 0.1, 0.95, 0.92]) }); // "and Braun is arrested."
 
 // THE FALL — "The shares fell seventy-two percent in two days."
 at(w(148), "p_fse_floor", { push: [1.06, 1.1], ...sj([0.08, 0.0, 0.96, 0.96]) });
@@ -117,25 +117,25 @@ at(w(173), "black", { step: true }); // JUNE 25
 at(w(175), "blue"); // INSOLVENCY.
 // "A DAX company went from missing cash to bankrupt in a week, and left the DAX that August."
 at(w(176), "p_fse_dax_tiles", { push: [1.08, 1.12], ...sj([0.3, 0.32, 0.76, 0.75]) });
-at(cw(179), P("v_hq2", "art_money_vault"), { push: [1.06, 1.1] }); // the sign, close
+at(cw(179), "p_hq_einsteinring", { push: [1.08, 1.14], ...sj([0.22, 0.18, 0.56, 0.36]) }); // the sign, close
 at(w(184), "red"); // BANKRUPT
 at(w(185), "p_fse_exterior_night", { push: [1.04, 1.08], ...sj([0.2, 0.05, 0.9, 0.92]) });
-at(cw(189), P("p_fse_sign", "art_fall_ticker"), { push: [1.04, 1.08] }); // "left the DAX that August."
+at(cw(189), "p_fse_floor_pano", { look: "bw", push: [1.04, 1.08], ...sj([0.31, 0.08, 0.75, 0.40], { maxw: 0.9 }) }); // "left the DAX that August."
 
 // MARSALEK — no photo of him (the approved script): his title and name as type on black, then the places, then MOST-WANTED.
 at(w(194), "black", { step: true });
-at(w(200), P("v_night", "a_boards"), { start: 120, look: "bw", ...sj([0.25, 0.05, 0.75, 0.95], NASA) }); // "was fired"
+at(w(200), "p_office_dark_doorway", { look: "bw", push: [1.03, 1.07], ...sj([0.35, 0.0, 0.75, 1.0]) }); // "was fired"
 at(w(203), "black"); // VANISHED.
-at(w(204), P("v_road", "p_belarus", "art_world_bluemarble"), { push: [1.03, 1.06], ...sj([0.08, 0.08, 0.92, 0.92], { fill: "black" }) }); // "He later turned out to have fled through Belarus,"
+at(w(204), "p_border_by_lt", { push: [1.03, 1.06], ...sj([0.0, 0.4, 1.0, 1.0]) }); // "He later turned out to have fled through Belarus,"
 at(w(213), "black", { step: true }); // MOST-WANTED — the frame with no photo
 
 // THE TRIAL — "Braun's trial in Munich began in December 2022. He denies the charges. After more than 270 days of hearings, there is still
 //   no verdict."
-at(w(221), P("p_munich_court", "p_court", "p_hq_einsteinring"), { push: [1.03, 1.07], ...sj([0.1, 0.05, 0.9, 0.92]) });
+at(w(221), "p_munich_stadelheim_aerial", { push: [1.03, 1.07], ...sj([0.1, 0.05, 0.95, 0.85]) });
 at(w(226) - 3, "type", { step: true }); // "in December 2022."
 at(w(230), "white"); // He DENIES the charges.
 at(w(234), P("v_court", "art_time_hourglass"), { push: [1.04, 1.08], ...sj([0.2, 0.05, 0.8, 0.95], { sa: [540, 760] }) }); // 270+ days
-at(cw(240), P("v_court2", "art_time_sandglass"), { push: [1.04, 1.08], ...sj([0.2, 0.05, 0.8, 0.95], { sa: [540, 760] }) });
+at(cw(240), "p_munich_court_doors", { push: [1.04, 1.08], ...sj([0.2, 0.05, 0.8, 0.95], { sa: [540, 760] }) });
 at(w(246), "black"); // NO VERDICT.
 
 // THE QUESTION — THE ONE MONTAGE: rhyming EYES (who was watching), 2–5 f a link, the question small and pre-laid on top; the black hole on "index fund?"

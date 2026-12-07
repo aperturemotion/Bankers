@@ -21,6 +21,11 @@ the other accounts (100bps, offcamcelebs and more).
 - **★★★★★ EVERY STUDIO LINK COMES WITH A PREVIEW RENDER** (Timur, 2026-12-06: "from now on, just give me the preview render every time you
   give me the studio link. Preview render is the better alternative."). It replaces the 2026-12-04 "no render until told" rule for previews
   (§I.6); previews are never handed in.
+- **(Timur, 2026-12-07, V43 Wirecard Studio v1: "No, don't render it. Just show me the preview. Preview in Artifact Studio.")** This time he
+  wanted the Studio artifact only, without a rendered MP4. (A chunked preview had already finished before his message arrived:
+  `delivered/Bankers_Wirecard_2026-12-07_v1_preview.mp4`. It is not swept and not sent.) Until he says which rule stands, ASK before
+  rendering a preview along with the next Studio link.
+  - V43 Studio: https://claude.ai/artifact/DHrqfyWYtmStz9WQM4gZHf
 - **★★★ EVERY RENDER IS GLITCH-CHECKED ON THE RENDERED FILE ITSELF, BEFORE IT IS HANDED BACK** (Timur, 2026-10-18, Video 12: "render,
   always ensure that there aren't any glitches in the rendered version"). The Studio and fresh stills are not the deliverable: Video 11's
   tray labels and "$" marks glitched only in the MP4. After every render, on the MP4:
