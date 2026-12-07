@@ -21,3 +21,4 @@ Bankers/Videos/Video 35 — Lottery Tear/recovery/bundle-embedded/
 Bankers/Videos/Video 35 — Lottery Tear/recovery/decoded-from-bundle/
 # builders' private mirrors (deleted when each builder finishes)
 Bankers/Videos/.v*_*/
+node_modules
