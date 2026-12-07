@@ -692,6 +692,9 @@ check every editorial film for each of them before it goes back:
 - **EVERYTHING IN THE BLUES, NO FOREIGN CURRENCY.** A loud off-palette picture (the green NVIDIA wall, the orange M87 black hole) gets the
   `blue` duotone; skin is never pushed teal — people take `clean` or `bw`, never `cool` (its hue-rotate turns faces cyan and blue photos
   orange). Bankers is US dollars: no € note on screen (V42's fireproof €5 note was replaced by Huang himself under "So did he actually lose").
+  ★ **EXCEPTION, TIMUR'S CHOICE (2026-12-07, Video 10 of 15 = V43 Wirecard): a story whose own figures are in another currency keeps them** — V43's
+  voice and screen say €1.9 billion / €24 billion / €10,000 → €2,800 as the approved script has them (asked before the take: "Keep euros").
+  Ask again for any other film where the script's figures are not in US dollars; never convert silently.
 - **NEGATIVES INVERT THE PICTURE, NOT THE TYPE; A CARD NEVER GOES NEGATIVE.** `pinv`/`pstrobe` (r11.tsx) invert only the shot layer, so a red
   FELL stays red (a whole-frame strobe made it teal) and DID. never flashes cream; a negative Bankers-blue card is orange, so cards get a
   flash + shake instead. Only R3's GONE triplet (negative, black, negative) inverts the whole frame.
