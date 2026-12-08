@@ -29,23 +29,24 @@ the other accounts (100bps, offcamcelebs and more).
 - **★ NO CLICKING SOUNDS (Timur, 2026-12-08, V43: "remove the clicking sound through every transition").** No click, double-click or
   tick cue anywhere in a film (Main11 `NO_CLICK` drops the `click`, `dclick` and `tick` kinds at the source). The other kinds of the
   I.25 kit stay.
-- **★ THE HOOK FIGURE IS BIG CLEAR TYPE OVER A WALL OF MONEY (Timur, 2026-12-08, V43 frames 0–143).**
-  - **What he asked for:** "a pile of like a stack or a mountain of cash on the screen, covering the bottom all the way to the top … the
-    numbers … the same size as the old videos."
-  - **Glass was rejected:** "it should be a transparent effect, not a glass type effect. Transparent meaning it almost copies the
-    background … the opacity down to 20% but with borders."
-  - **The A was wrong:** "the horizontal line on A … looks like it's overlapping the big A."
-  - **The "never existed" figure matches:** it should be "the same style as the first scene", copying "the previous video" (V42's opening)
-    "in terms of text and font".
-  - **How V43 builds it (`ClearLine`):**
-    - **Picture:** the pile of notes fills the frame from frame 0 to "Wirecard" (`p_euro_pile`), under a 30 % navy veil.
-    - **The face:** white at 20 % through ONE group opacity, so overlapping glyphs never double up.
-    - **The border:** 3 px of white OUTSIDE the letters' union (SVG feMorphology dilate on the alpha, minus the alpha). NEVER a stroke on
-      the glyph contours: Inter Tight's overlapping contours draw an A's crossbar over its legs.
-    - **Font:** V42's opening sandwich face, Inter Tight 500 at −0.03 em, with its letter-by-letter cut-on and landing punch.
-    - **Sizes:** "€1.9" at 520 px and "BILLION" at 240 px; "BALANCE" / "SHEET." at 215/270 px.
-    - **"It never existed.":** the SAME stack on the same picture, its letters blinking out one by one.
-  - **Check:** every word fits inside the frame at its punch size.
+- **★ THE HOOK FIGURE IS R1's "$600 / BILLS / BILLION" TYPE SANDWICH (Timur, 2026-12-08, V43 frames 0–143, third round).**
+  - **His words:** "go study the reference sheets, the reference videos, and the old videos, and have a look at the text for 600 billion and
+    just other type of fonts that they use, style they use. And try to implement it into the beginning of the video."
+  - **Rejected before it, and never to come back:** the clear 20 %-opacity type with an outer border, and the glass type. (His earlier notes
+    still stand: "a pile … of cash … bottom all the way to the top", "the numbers the same size as the old videos", the "never existed" figure
+    "the same style as the first scene"; an A's crossbar never draws over its legs — no strokes on glyph contours.)
+  - **R1 f0–50, measured on `ref2/R1.mp4` (scratchpad/r1f/r1_open.jpg):** the grey radial vignette ground (`vig`); the figure huge and black
+    `#030303` on top, a neo-grotesk at MEDIUM weight with small gaps between the glyphs (Inter Tight 500, −0.03 em); every letter cuts on light
+    grey and steps to black on twos (#C9C9C9 → #6E6E6E → ink), two letters a step; the real notes land OVER the figure's lower half and fan
+    in behind the first (3 copies, 2 f apart); the unit word huge under them; a 1-f +4 % step on each landing, then an ease-out −10 % shrink on
+    twos; a 2-2-1 negative strobe once the notes are in; a 1-f 6-px blur on the last frame; a hard cut. Small sentences elsewhere are
+    R1's: sentence case, Inter Tight 500, −0.06 em, white with a soft shadow over footage, black on the grey ground, each word cut on whole.
+  - **How V43 builds it (`HookStack`, Main11):** (1) "€1.9" (€ and 1 on "One", "." on "point", 9 on "nine", 500 px) / the fan of the real
+    2013–19 euro notes (`euro_fan`, cut out of Commons "All Euro banknotes.png", CC0, by `scratchpad/cutfan.py`) on "euros" / "BILLION"
+    (250 px) on "billion"; (2) "was on its" small + "balance" / "sheet." at 250 px over the full-frame pile of notes (`p_euro_pile`, under a
+    soft dark radial so the white type reads); (3) on "It" a hard cut back to the SAME stack, settled — "it never existed." small and black
+    where the notes sat; the notes go on "never"; on "existed." the letters drain back to grey and off, two a step (the fade-in reversed).
+  - **Check:** stills at every landing; the figure and unit inside the frame at their punch size; the fan's cut-out edge clean on grey.
 - **★★★ EVERY RENDER IS GLITCH-CHECKED ON THE RENDERED FILE ITSELF, BEFORE IT IS HANDED BACK** (Timur, 2026-10-18, Video 12: "render,
   always ensure that there aren't any glitches in the rendered version"). The Studio and fresh stills are not the deliverable: Video 11's
   tray labels and "$" marks glitched only in the MP4. After every render, on the MP4:

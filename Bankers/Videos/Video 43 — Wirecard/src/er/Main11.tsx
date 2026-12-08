@@ -7,8 +7,9 @@
 // Marsalek: no photo (the approved script). No news outlet imitated: the FT line runs on archival press footage, never a front page.
 // Figures only from FACTCHECK.md; every file in SOURCES.md.
 import React from "react";
-import { random, AbsoluteFill } from "remotion";
-import { Film11, Cap, Line, Build, Slam, Fig, BoxType, Typed, Inset, K, on2s } from "./r11";
+import { random, AbsoluteFill, Img } from "remotion";
+import { Film11, Cap, Line, Build, Slam, Fig, BoxType, Typed, Inset, K, on2s, SOFT } from "./r11";
+import { aud } from "../bnx/aud";
 import { SANS } from "../bnx/fonts";
 import { wf as w } from "./take";
 import { M } from "./media";
@@ -56,7 +57,9 @@ const NASA = { maxs: 1.35 }; // 720p NASA B-roll: framed, never blown up full fr
 
 // HOOK — "One point nine billion euros was on its balance sheet. It never existed." The figure is typed on, letter by letter, on the grey
 //   vignette (R1's hook figure); on "It" the ground cuts to black and on "never existed." its digits blink out one by one.
-at(0, "p_euro_pile", { push: [1.0, 1.1] }); // the pile of notes fills the frame, bottom to top (Timur, 2026-12-08)
+at(0, "vig"); // R1 grey vignette under the type sandwich (Timur, 2026-12-08: copy R1's "$600 billion")
+at(w(5), "p_euro_pile", { push: [1.0, 1.08] }); // the pile of notes fills the frame, bottom to top (Timur, 2026-12-08)
+at(w(10), "vig"); // the stack again for "It never existed."
 
 // "Wirecard was a German payments company, the money moving behind card payments at shops and websites."
 at(w(13), "p_hq_aschheim", { push: [1.03, 1.06], ...sj([0.1, 0.14, 0.86, 0.9]) }); // the wirecard sign on the Aschheim HQ
@@ -218,80 +221,78 @@ const JuneRow = ({ day }) => (
   </>
 );
 
-/** CLEAR TYPE (Timur, 2026-12-08: "transparent … it almost copies the background … the opacity down to 20% but with borders") — the word's
- *  face is white at 20 % over the picture (one group opacity, so overlapping glyphs never double up), and a 3-px white border is drawn
- *  OUTSIDE the letters' union (SVG morphology ring: dilate the alpha, cut the alpha out) — no stroke on the glyph contours, so the
- *  crossbar of an A never draws over its legs. Font as V42's opening sandwich: Inter Tight 500, −0.03 em; each letter cuts on at its
- *  frame (`at` per character), and the stack lands with V42's punch (1.04, then a 10 % ease-out shrink, on twos). `goAt`: from there
- *  the letters blink out one by one in a seeded order (off, one picture on, gone — the "never existed" device). */
-const RING = (
-  <svg width={0} height={0} style={{ position: "absolute" }}>
-    <defs>
-      <filter id="clear-ring" x="-5%" y="-20%" width="110%" height="140%">
-        <feMorphology in="SourceAlpha" operator="dilate" radius={3} result="d" />
-        <feComposite in="d" in2="SourceAlpha" operator="out" result="ring" />
-        <feFlood floodColor="#FFFFFF" floodOpacity={0.95} />
-        <feComposite in2="ring" operator="in" />
-      </filter>
-    </defs>
-  </svg>
-);
-const ClearLine = ({ lf, text, at, y, size, id, goAt = 9999, goLen = 24, weight = 500, track = -0.03 }) => {
-  const chars = [...text];
-  const order = chars.map((_, i) => [random(`${id}-go-${i}`), i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
-  const vis = chars.map((_, i) => {
-    let v = lf >= (Array.isArray(at) ? at[i] : at + Math.floor(i / 2) * 2);
-    const g = Math.floor(lf - goAt - order.indexOf(i) * (goLen / chars.length));
-    if (g >= 0) v = on2s(g) === 2;
-    return v;
-  });
-  const T = (p) => (
-    <text x={540} y={y + size * 0.36} textAnchor="middle" style={{ fontFamily: SANS, fontWeight: weight, fontSize: size, letterSpacing: `${track}em` }} {...p}>
-      {chars.map((c, i) => <tspan key={i} fillOpacity={vis[i] ? 1 : 0}>{c}</tspan>)}
-    </text>
-  );
-  return (
-    <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-      <g opacity={0.2}>{T({ fill: "#FFFFFF" })}</g>
-      <g filter="url(#clear-ring)">{T({ fill: "#FFFFFF" })}</g>
-    </svg>
-  );
-};
-/** the stack's landing punch, as V42's Sandwich: each landing frame 1.04 × the settled size, then a 10 % ease-out shrink on twos */
+/** THE HOOK, R1's "$600 / [bills] / BILLION" (Timur, 2026-12-08: "go study the reference sheets, the reference videos, and the old
+ *  videos … the text for 600 billion … the fonts … the style … implement it into the beginning"). Measured on R1 f0–50
+ *  (scratchpad/r1f/r1_open.jpg): the grey radial vignette ground; the figure huge and black (#030303), a neo-grotesk at medium weight
+ *  with tight tracking; each letter cuts on light grey and steps to black on twos (#C9C9C9 → #6E6E6E → ink); the real notes land OVER
+ *  the figure's lower part and fan in behind the first (R1 f10–24); the unit word huge under them; a 1-f +4 % step on each landing,
+ *  then an ease-out shrink of −10 % on twos; a negative strobe on alternate frames; a 1-f blur on the last frame.
+ *  Ours: "€1.9" (each glyph on its spoken word) / a fan of the real 2013–19 euro notes (CC0 cut-out) / "BILLION" on "billion".
+ *  The SAME stack comes back on "It never existed.": the notes go on "never" and the letters drain back to grey and off on "existed." */
+const HFIG = "€1.9", HUNIT = "BILLION";
+const F19 = [0, 0, w(1), w(2)]; // € and 1 on "One", the point on "point", the 9 on "nine"
+const EFAN = [[-10, -9, -3.5], [9, 7, 2.5], [0, 0, 0]]; // three copies of the fan, back → front: R1's stack of fanned notes
 const punch = (lf, lands) => {
   let land = 1, prev = null;
   for (const a of lands) { if (lf < a) break; land = (prev == null ? 1 : land * (1 - 0.1 * (1 - Math.exp(-on2s(a - prev - 1) / 10)))) * 1.04; prev = a; }
   if (prev == null) return 1;
   return lf === prev ? land : land * (1 - 0.1 * (1 - Math.exp(-on2s(lf - prev - 1) / 10)));
 };
-const Stack = ({ lf, lands, children }) => (
-  <AbsoluteFill style={{ transform: `scale(${punch(lf, lands)})`, transformOrigin: "50% 50%" }}>{RING}{children}</AbsoluteFill>
+// a letter's ink: cut on light grey, two steps to black on twos (R1); from `out` it steps back the same way and is gone
+const tone = (lf, on, out = 9999) => {
+  if (lf < on) return null;
+  if (lf >= out) { const q = on2s(lf - out); return q < 2 ? "#6E6E6E" : q < 4 ? "#C9C9C9" : null; }
+  const q = on2s(lf - on);
+  return q < 2 ? "#C9C9C9" : q < 4 ? "#6E6E6E" : ink;
+};
+const HLetters = ({ lf, text, on, out, y, size }) => (
+  <div style={{ position: "absolute", left: -300, right: -300, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 500, fontSize: size, lineHeight: 1, letterSpacing: "-0.03em", whiteSpace: "nowrap" }}>
+    {[...text].map((ch, i) => <span key={i} style={{ color: tone(lf, on[i], out ? out[i] : undefined) ?? "transparent" }}>{ch}</span>)}
+  </div>
 );
-
-// HOOK (rev 2, Timur 2026-12-08): the pile of notes fills the frame from the first frame to "Wirecard"; the figure in CLEAR type, V42's
-//   opening size and font — "€1.9" / "BILLION", then "on its" / "BALANCE" / "SHEET.", then "it never existed." as its letters blink out.
-const F19 = [0, 2, w(1), w(2)]; // € and 1 on "One", the point on "point", the 9 on "nine"
-tx(0, w(13) - 2, () => <div style={{ position: "absolute", inset: 0, background: "rgba(0,12,40,0.3)" }} />); // a navy veil so the clear type reads over the busy notes
-tx(0, w(6), (lf) => (
-  <Stack lf={lf} lands={[0, w(2), w(3)]}>
-    <ClearLine lf={lf} text="€1.9" at={F19} y={690} size={520} id="h19" />
-    {lf >= w(3) && <ClearLine lf={lf - w(3)} text="BILLION" at={0} y={1110} size={240} id="hb" />}
-  </Stack>
+const HookStack = ({ lf, len, figOn, unitOn, notesOn, notesOff = 9999, figOut, unitOut, lands, children }) => (
+  <AbsoluteFill style={{ transform: `scale(${punch(lf, lands)})`, transformOrigin: "50% 50%", filter: lf === len - 1 ? "blur(6px)" : undefined }}>
+    <HLetters lf={lf} text={HFIG} on={figOn} out={figOut} y={500} size={500} />
+    <HLetters lf={lf} text={HUNIT} on={unitOn} out={unitOut} y={1420} size={250} />
+    {EFAN.map(([dx, dy, deg], i) => lf >= notesOn + 2 * i && lf < notesOff && (
+      <div key={i} style={{ position: "absolute", left: 540 - 540 + dx, top: 975 + dy, width: 1080, transform: `translateY(-50%) rotate(${deg}deg)` }}>
+        <Img src={aud(M["euro_fan"])} style={{ width: "100%", display: "block", filter: "drop-shadow(0 18px 26px rgba(0,0,0,0.34))" }} />
+      </div>
+    ))}
+    {children}
+  </AbsoluteFill>
+);
+const all = (n, v) => Array.from({ length: n }, () => v);
+const pairs = (n, from) => Array.from({ length: n }, (_, i) => from + Math.floor(i / 2) * 2); // two letters per 2-f step (R1)
+// 1 — "One point nine billion euros": the stack builds on its words, the notes land on "euros".
+tx(0, w(5), (lf) => (
+  <HookStack lf={lf} len={w(5)} figOn={F19} unitOn={pairs(7, w(3))} notesOn={w(4)} lands={[w(2), w(3), w(4)]} />
 ));
-tx(w(6), w(10), () => <Cap text="ON ITS" y={560} size={64} />);
-tx(w(8), w(10), (lf) => (
-  <Stack lf={lf} lands={[0, w(9) - w(8)]}>
-    <ClearLine lf={lf} text="BALANCE" at={0} y={800} size={215} id="hbal" />
-    {lf >= w(9) - w(8) && <ClearLine lf={lf - (w(9) - w(8))} text="SHEET." at={0} y={1080} size={270} id="hsh" />}
-  </Stack>
-));
-tx(w(10), w(13) - 2, (lf) => (
-  <Stack lf={lf} lands={[0]}>
-    <ClearLine lf={lf} text="€1.9" at={-99} y={690} size={520} id="n19" goAt={w(11) - w(10)} goLen={w(13) - 8 - w(11)} />
-    <ClearLine lf={lf} text="BILLION" at={-99} y={1110} size={240} id="nb" goAt={w(11) - w(10) + 4} goLen={w(13) - 8 - w(11)} />
-  </Stack>
-));
-caps([["IT NEVER", 10], ["EXISTED.", 12]], w(13) - 2, { y: 1400 });
+// 2 — "was on its balance sheet.": the notes themselves, full frame bottom to top (the pile Timur asked for), R1's mixed-scale
+//   sentence over them — the small words, then "balance" and "sheet." huge, each cut on whole on its word (R1 C8, white, soft shadow).
+tx(w(5), w(10), (lf) => {
+  const o = (i) => lf >= w(i) - w(5);
+  const big = (t, on, y) => <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 500, fontSize: 250, lineHeight: 1, letterSpacing: "-0.06em", color: K.white, textShadow: SOFT, visibility: on ? "visible" : "hidden", whiteSpace: "nowrap" }}>{t}</div>;
+  return (
+    <>
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 80% 55% at 50% 48%, rgba(0,0,0,0.5), rgba(0,0,0,0.25))" }} />
+      <Line lf={lf} words={L(w(5), ["was", 5], ["on", 6], ["its", 7])} size={76} weight={500} track={-0.06} y={700} shadow />
+      {big("balance", o(8), 900)}
+      {big("sheet.", o(9), 1150)}
+    </>
+  );
+});
+// 3 — "It never existed.": the same stack, settled, cut back on "It" (R1's matched composition); "it never existed." small and black
+//   where the notes sat; the notes go on "never", the letters drain back to grey and off on "existed." (two a step, as they came).
+tx(w(10), w(13) - 2, (lf) => {
+  const N = w(11) - w(10), E = w(12) - w(10);
+  return (
+    <HookStack lf={lf + 200} len={9999} figOn={all(4, -99)} unitOn={all(7, -99)} notesOn={-99} notesOff={N + 200}
+      figOut={pairs(4, E + 200)} unitOut={pairs(7, E + 206)} lands={[]}>
+      <Line lf={lf} words={L(w(10), ["it", 10], ["never", 11], ["existed.", 12])} size={84} weight={500} track={-0.06} y={960} color={ink} />
+    </HookStack>
+  );
+});
 
 caps([["WIRECARD", 13]], w(14), { size: 64 });
 caps([["WAS A GERMAN", 14], ["PAYMENTS", 17], ["COMPANY,", 18], ["THE MONEY", 19], ["MOVING BEHIND", 21], ["CARD PAYMENTS", 23], ["AT SHOPS", 25], ["AND WEBSITES.", 27]], w(29) - 3);
@@ -419,7 +420,8 @@ tx(w(259), CLOSE_AT, (lf) => (
 // Whole-frame negatives where the type is white or black; picture-only strobes where a word is red; never on a blue card, the blue
 // stretch (w33–w59) or a blue montage link.
 const FX = [
-  { at: w(10) - 1, kind: "inv", d: 1 }, // "sheet." → "It": the paper figure negative one frame before the black card
+  { at: w(4) + 4, kind: "strobe", d: 5 }, // R1 31/33/35: the stack strobes negative on alternate frames once the notes have landed
+  { at: w(10) - 1, kind: "pre" }, // "sheet." → "It": the stack's negative one frame early (R1 A3)
   { at: w(12), kind: "strobe", d: 5 }, // "existed.": the figure strobes as it blinks out
   { at: w(13) - 2, kind: "flash", d: 2 }, // the full stop
   { at: w(29) - 5, kind: "flash", d: 2 }, // "websites." full stop, into the typing card
@@ -467,6 +469,7 @@ const hit = (at, a = 1) => fx("hit", at, 8, a, 4);
 for (let i = 0; i < FIG.length; i += 2) fx("tick", 2 * i, 2, 0.55);
 fx("thump", w(2), 8, 0.9); // "€1.9" lands
 fx("thump", w(3), 8, 0.8); // BILLION lands
+fx("thump", w(4), 8, 0.85); // the notes land on "euros"
 fx("glitch", w(10) - 1, 4); // the negative frame
 [0, 2, 4].forEach((d) => fx("click", w(12) + d, 2, 1, 1)); // the strobe on "existed."
 into("riser", w(13));

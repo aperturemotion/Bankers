@@ -426,3 +426,6 @@ Object.assign(CREDIT, {
 // rev 1 hook (2026-12-08): the pile of notes under the glass figure
 Object.assign(M, { "p_euro_pile": "media/p_euro_pile.jpg" });
 Object.assign(CREDIT, { "p_euro_pile": "Photo: Images Money / Wikimedia Commons, CC BY 2.0" });
+// rev 3 hook (2026-12-08): the 2013–19 euro notes fan, cut out of "All Euro banknotes.png" (Bericht, CC0) by scratchpad/cutfan.py
+Object.assign(M, { "euro_fan": "media/euro_fan_cut.png" });
+Object.assign(CREDIT, { "euro_fan": "Photo: Bericht / Wikimedia Commons, CC0" });
