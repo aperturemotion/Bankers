@@ -61,6 +61,18 @@ the other accounts (100bps, offcamcelebs and more).
     €1,900,000,000 call-back that read as broken digits → the hook's own stack, draining; (5) €10,000 on navy → black, the ground cutting to
     blue under the held figure; (6) the empty black "and he is still on Europe's" card → over Europol's HQ and sign; the bare COO line → R1's
     typing card; (7) the black hole under the closing question → moved below it.
+- **★★ THE STORY IS ALWAYS AN OPEN QUESTION (Timur, 2026-12-08, V43 Wirecard redo: "the whole video, the viewer should always be questioning
+  something all the time").** Every film's script is built on this frame (the facts stay the fact-checked ones; the wording, voice and captions
+  are rewritten to it):
+  1. **THE HOOK IS AN EMOTIONAL QUESTION**, not a figure. "Nobody cares that it didn't exist … like this guy died, but he came back from the dead.
+     That's interesting." A person, a stake, a mystery the viewer is genuinely curious about ("Is this person going to fail?", "What happens
+     next?") — never a number on a balance sheet. Pitch 5 hook options; build the one he picks.
+  2. **BUILD-UP WITH THE QUESTION STILL OPEN** — new information that raises the stakes, no answer yet.
+  3. **A PAYOFF IN THE MIDDLE THAT TURNS** — the question is answered, then twisted: "here's what most people get wrong", "here's what nobody
+     understands", "he did that, but here's one thing he missed". The twist opens the next question.
+  4. **ANTICIPATION AGAIN** through the last third.
+  5. **THE HUGE PAYOFF AT THE END** that closes the whole film's question.
+  The look stays the editorial reel's (the blue, the type, the cuts); only the telling changes. Pitch 2–3 structure options with the hooks.
 - **★★★ EVERY RENDER IS GLITCH-CHECKED ON THE RENDERED FILE ITSELF, BEFORE IT IS HANDED BACK** (Timur, 2026-10-18, Video 12: "render,
   always ensure that there aren't any glitches in the rendered version"). The Studio and fresh stills are not the deliverable: Video 11's
   tray labels and "$" marks glitched only in the MP4. After every render, on the MP4:
