@@ -193,7 +193,7 @@ montR(w(248), w(265), [
   ["art_time_dial", "thr", art([0.13, 0.13, 0.88, 0.84])],
   ["art_eye_macro2", "cyan", { focus: [31, 50] }],
 ]);
-at(w(265), "art_eye_blackhole", { look: "blue", enter: "punch", push: [1.0, 1.0], ...art([0.15, 0.1, 0.85, 0.9], { sa: [540, 1380], maxw: 0.8, maxh: 0.36 }) }); // "index fund?" — the black hole, held
+at(w(265), "art_eye_blackhole", { look: "blue", enter: "punch", push: [1.0, 1.0], ...art([0.15, 0.1, 0.85, 0.9], { sa: [540, 1380], maxw: 0.8, maxh: 0.36, fill: "black" }) }); // on black: no square edge // "index fund?" — the black hole, held
 
 export const CLOSE_AT = 2852;
 export const TOTAL = CLOSE_AT + 90;
@@ -434,15 +434,20 @@ caps([["AFTER MORE THAN", 234], ["270", 237], ["DAYS", 240], ["OF HEARINGS,", 24
 tx(w(246), w(247), (lf) => <Slam lf={lf} text="NO" color={K.white} size={480} />);
 tx(w(247), w(248) - 2, (lf) => <Slam lf={lf} text="VERDICT." color={K.red} size={300} />);
 
-// THE QUESTION — small, pre-laid, held over the montage and the black hole
+// THE QUESTION — small, pre-laid, held over the montage and the black hole; a soft dark radial behind the two lines (as the hook's
+//   "balance sheet") so the white type reads over the pale links (the engraved eye, the threshold prints)
+const QSCRIM = <div style={{ position: "absolute", left: 0, right: 0, top: 760, height: 400, background: "radial-gradient(ellipse 62% 50% at 50% 50%, rgba(0,0,0,0.55), rgba(0,0,0,0) 100%)" }} />;
 tx(w(248), w(259), (lf) => (
   <>
+    {QSCRIM}
     <Line lf={lf} words={L(w(248), ["If", 248], ["auditors", 249], ["and", 250], ["a", 251], ["regulator", 252])} size={54} weight={600} track={-0.06} y={925} shadow />
     <Line lf={lf} words={L(w(248), ["missed", 253], ["€1.9", 254], ["billion,", 257])} size={54} weight={600} track={-0.06} y={995} shadow />
   </>
 ));
 tx(w(259), CLOSE_AT, (lf) => (
   <>
+    {lf >= w(265) - w(259) && <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle 360px at 540px 1380px, rgba(0,0,0,0) 50%, #000 92%)" }} />}
+    {QSCRIM}
     <Line lf={lf} words={L(w(259), ["who", 259], ["checks", 260], ["the", 261], ["companies", 262])} size={54} weight={600} track={-0.06} y={925} shadow />
     <Line lf={lf} words={L(w(259), ["in", 263], ["your", 264], ["index", 265], ["fund?", 266])} size={54} weight={600} track={-0.06} y={995} shadow />
   </>
