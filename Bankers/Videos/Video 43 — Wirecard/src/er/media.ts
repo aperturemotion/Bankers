@@ -422,3 +422,7 @@ Object.assign(CREDIT, {
  "v_press_plates": "Film: Encyclopaedia Britannica Films, Newspaper Story (1950), public domain",
  "v_press_cylinders": "Film: Encyclopaedia Britannica Films, Newspaper Story (1950), public domain",
 });
+
+// rev 1 hook (2026-12-08): the pile of notes under the glass figure
+Object.assign(M, { "p_euro_pile": "media/p_euro_pile.jpg" });
+Object.assign(CREDIT, { "p_euro_pile": "Photo: Images Money / Wikimedia Commons, CC BY 2.0" });

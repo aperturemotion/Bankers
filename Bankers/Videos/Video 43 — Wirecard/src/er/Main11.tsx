@@ -56,7 +56,7 @@ const NASA = { maxs: 1.35 }; // 720p NASA B-roll: framed, never blown up full fr
 
 // HOOK — "One point nine billion euros was on its balance sheet. It never existed." The figure is typed on, letter by letter, on the grey
 //   vignette (R1's hook figure); on "It" the ground cuts to black and on "never existed." its digits blink out one by one.
-at(0, "vig", { step: true });
+at(0, "p_euro_pile", { push: [1.0, 1.1] }); // the pile of notes fills the frame, bottom to top (Timur, 2026-12-08)
 at(w(10), "black", { step: true });
 
 // "Wirecard was a German payments company, the money moving behind card payments at shops and websites."
@@ -219,9 +219,37 @@ const JuneRow = ({ day }) => (
   </>
 );
 
-// HOOK
-tx(0, w(10), (lf) => <HookFig lf={lf} color={ink} />);
-caps([["ON ITS", 6], ["BALANCE SHEET.", 8]], w(10), { color: ink, shadow: false, y: 1080 });
+/** GLASS TYPE (Timur, 2026-12-08: "a transparent effect, like a morphic glass effect for the numbers, and then balance sheet") — the word is
+ *  a pane of frosted glass: the picture behind it blurred and lifted inside the letter shapes (backdrop-filter clipped to an SVG text path),
+ *  a white sheen running down the letters, a bright hairline edge and a soft drop shadow under the pane. Cut on whole on its word, then still. */
+const GlassText = ({ text, y, size, id, track = -0.05 }) => {
+  const st = { fontFamily: SANS, fontWeight: 800, fontSize: size, letterSpacing: `${track}em` };
+  const T = (p) => <text x={540} y={y + size * 0.36} textAnchor="middle" style={st} {...p}>{text}</text>;
+  return (
+    <>
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
+        <defs>
+          <clipPath id={`g-${id}`}>{T({})}</clipPath>
+          <filter id={`gs-${id}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={size * 0.045} /></filter>
+        </defs>
+        <g transform={`translate(0 ${size * 0.05})`} filter={`url(#gs-${id})`}>{T({ fill: "rgba(0,12,40,0.55)" })}</g>
+      </svg>
+      <div style={{ position: "absolute", inset: 0, clipPath: `url(#g-${id})`, backdropFilter: "blur(16px) brightness(1.6) saturate(1.1)", WebkitBackdropFilter: "blur(16px) brightness(1.6) saturate(1.1)", background: `linear-gradient(172deg, rgba(255,255,255,0.55) ${((y - size * 0.45) / 19.2).toFixed(1)}%, rgba(255,255,255,0.14) ${(y / 19.2).toFixed(1)}%, rgba(255,255,255,0.26) ${((y + size * 0.4) / 19.2).toFixed(1)}%)` }} />
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
+        {T({ fill: "none", stroke: "rgba(255,255,255,0.9)", strokeWidth: Math.max(2, size * 0.008) })}
+      </svg>
+    </>
+  );
+};
+
+// HOOK (rev 1, Timur 2026-12-08): the figure HUGE in glass over the pile of cash — "€1.9" / "BILLION", then "on its" / "BALANCE" / "SHEET."
+tx(0, w(10), () => <div style={{ position: "absolute", inset: 0, background: "rgba(0,12,40,0.34)" }} />); // a navy veil so the glass reads over the busy notes
+tx(w(0), w(2), () => <GlassText text="€1" y={700} size={440} id="h1" />);
+tx(w(2), w(6), () => <GlassText text="€1.9" y={700} size={440} id="h19" />);
+tx(w(3), w(6), () => <GlassText text="BILLION" y={1040} size={250} id="hb" />);
+tx(w(6), w(10), () => <Cap text="ON ITS" y={600} size={64} />);
+tx(w(8), w(10), () => <GlassText text="BALANCE" y={800} size={205} id="hbal" />);
+tx(w(9), w(10), () => <GlassText text="SHEET." y={1060} size={240} id="hsh" />);
 tx(w(10), w(13) - 2, (lf) => <HookFig lf={lf + 99} goAt={w(11) - w(10) + 99} goLen={w(13) - 8 - w(11)} color={K.white} />);
 caps([["IT NEVER", 10], ["EXISTED.", 12]], w(13) - 2, { y: 1080 });
 
@@ -390,13 +418,15 @@ const SND = { click: "ov_click", dclick: "ov_dclick", thump: "ov_thump", sweep: 
 const LV = { click: 1.75, dclick: 2.04, thump: 1.63, sweep: 1.05, whoosh: 1.37, boom: 1.56, hit: 1.35, impact: 1.05, subdrop: 0.9, riser: 0.7, swell: 0.92, glitch: 1.12, tick: 1.53 };
 const RLEN = { riser: 42, swell: 12 };
 const SFX = [];
-const fx = (s, at, dur, a = 1, fade) => SFX.push({ s: SND[s], kind: s, at, dur, fade: fade ?? Math.max(2, Math.round(dur / 3)), vol: +(LV[s] * a).toFixed(3) });
+const NO_CLICK = new Set(["click", "dclick", "tick"]); // Timur, 2026-12-08: "remove the clicking sound through every transition"
+const fx = (s, at, dur, a = 1, fade) => NO_CLICK.has(s) || SFX.push({ s: SND[s], kind: s, at, dur, fade: fade ?? Math.max(2, Math.round(dur / 3)), vol: +(LV[s] * a).toFixed(3) });
 const into = (s, cut, a = 1) => fx(s, cut - RLEN[s], RLEN[s], a, 0);
 const hit = (at, a = 1) => fx("hit", at, 8, a, 4);
 
 // HOOK — a tick per two typed characters, the riser under the blink-out cut dead on "Wirecard"
 for (let i = 0; i < FIG.length; i += 2) fx("tick", 2 * i, 2, 0.55);
-fx("thump", 2 * (FIG.length - 1), 8, 0.9); // the last digit lands
+fx("thump", w(2), 8, 0.9); // "€1.9" lands
+fx("thump", w(3), 8, 0.8); // BILLION lands
 fx("glitch", w(10) - 1, 4); // the negative frame
 [0, 2, 4].forEach((d) => fx("click", w(12) + d, 2, 1, 1)); // the strobe on "existed."
 into("riser", w(13));

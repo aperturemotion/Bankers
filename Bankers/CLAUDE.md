@@ -26,6 +26,18 @@ the other accounts (100bps, offcamcelebs and more).
   `delivered/Bankers_Wirecard_2026-12-07_v1_preview.mp4`. It is not swept and not sent.) Until he says which rule stands, ASK before
   rendering a preview along with the next Studio link.
   - V43 Studio: https://claude.ai/artifact/DHrqfyWYtmStz9WQM4gZHf
+- **★ NO CLICKING SOUNDS (Timur, 2026-12-08, V43: "remove the clicking sound through every transition").** No click, double-click or
+  tick cue anywhere in a film (Main11 `NO_CLICK` drops the `click`, `dclick` and `tick` kinds at the source). The other kinds of the
+  I.25 kit stay.
+- **★ THE HOOK FIGURE IS BIG AND IN GLASS OVER A WALL OF MONEY (Timur, 2026-12-08, V43 frames 0–99).** His words: "a pile of like a stack
+  or a mountain of cash on the screen, covering the bottom all the way to the top … the numbers … the same size as the old videos, like big
+  numbers … a transparent effect, like a morphic glass effect for the numbers, and then balance sheet." How V43 builds it:
+  - **Picture:** the pile of notes fills the whole frame (`p_euro_pile`, push 1.0 → 1.1), under a 34 % navy veil.
+  - **Type:** the figure at V42's hook size ("€1" → "€1.9" at 440 px, "BILLION" at 250 px), then "ON ITS" as a small caption over
+    "BALANCE" / "SHEET." at 205/240 px, each cut on its own word.
+  - **The glass (`GlassText`):** the picture blurred (16 px) and brightened (×1.6) inside the letter shapes (backdrop-filter clipped to an
+    SVG text path), with a white sheen gradient, a white hairline edge and a soft navy drop shadow.
+  - **Check:** every glass word fits inside the frame.
 - **★★★ EVERY RENDER IS GLITCH-CHECKED ON THE RENDERED FILE ITSELF, BEFORE IT IS HANDED BACK** (Timur, 2026-10-18, Video 12: "render,
   always ensure that there aren't any glitches in the rendered version"). The Studio and fresh stills are not the deliverable: Video 11's
   tray labels and "$" marks glitched only in the MP4. After every render, on the MP4:
