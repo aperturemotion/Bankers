@@ -1,0 +1,272 @@
+[
+ {
+  "key": "p_charging_bull",
+  "file": "media/p_charging_bull.jpg",
+  "kind": "photo",
+  "w": 2400,
+  "h": 1839,
+  "nf": null,
+  "credit": "Photo: Carol M. Highsmith / Library of Congress, public domain",
+  "subj": [
+   0.05,
+   0.04,
+   0.93,
+   0.96
+  ],
+  "shows": "Charging Bull bronze on Broadway cobbles, low 3/4 view from the front",
+  "jitter_px": null,
+  "notes": "No people. The photograph is PD (Highsmith gift, 'no known restrictions'), but the Charging Bull sculpture itself is Arturo Di Modica's copyrighted 1989 artwork - fine for editorial use, flagging it. Head and horns at right (x 0.55-0.93)."
+ },
+ {
+  "key": "p_wall_street",
+  "file": "media/p_wall_street.jpg",
+  "kind": "photo",
+  "w": 2340,
+  "h": 3000,
+  "nf": null,
+  "credit": "Photo: Carol M. Highsmith / Library of Congress, public domain",
+  "subj": [
+   0.27,
+   0.18,
+   0.66,
+   0.9
+  ],
+  "shows": "Wall Street canyon: NYSE facade with US flags, Federal Hall at the end (portrait)",
+  "jitter_px": null,
+  "notes": "Portrait. NYSE facade (columns + pediment) with two US flags at left-centre, Federal Hall at the end of the street; small anonymous pedestrians at the bottom (one blurred man bottom-left). No 'Wall St' street sign visible."
+ },
+ {
+  "key": "p_blue_marble_apollo17",
+  "file": "media/p_blue_marble_apollo17.jpg",
+  "kind": "photo",
+  "w": 2400,
+  "h": 2400,
+  "nf": null,
+  "credit": "Photo: NASA / Apollo 17, public domain",
+  "subj": [
+   0.17,
+   0.17,
+   0.835,
+   0.845
+  ],
+  "shows": "\"The Blue Marble\": the whole Earth from Apollo 17, Africa and Antarctica, on black",
+  "jitter_px": null,
+  "notes": "Whole globe on black; use fit contain or a square-ish crop. The art/ folder already has a 1440 crop of the same frame (world_bluemarble.jpg) - do not use both."
+ },
+ {
+  "key": "p_blue_marble_2012",
+  "file": "media/p_blue_marble_2012.jpg",
+  "kind": "photo",
+  "w": 2400,
+  "h": 2400,
+  "nf": null,
+  "credit": "Photo: NASA Goddard / Suomi NPP, public domain",
+  "subj": [
+   0.067,
+   0.067,
+   0.933,
+   0.909
+  ],
+  "shows": "Whole Earth, North America, clouds, on black",
+  "jitter_px": null,
+  "notes": "Whole globe (North America) on black."
+ },
+ {
+  "key": "p_black_marble_europe_africa",
+  "file": "media/p_black_marble_europe_africa.jpg",
+  "kind": "photo",
+  "w": 2400,
+  "h": 2400,
+  "nf": null,
+  "credit": "Photo: NASA Earth Observatory / Suomi NPP, public domain",
+  "subj": [
+   0.08,
+   0.088,
+   0.914,
+   0.92
+  ],
+  "shows": "Earth at night: city lights of Europe, Africa and the Middle East, the whole globe",
+  "jitter_px": null,
+  "notes": "Night globe, Europe/Africa/Middle East lights; very dark - lights are small; best with a slight push."
+ },
+ {
+  "key": "p_black_marble_americas",
+  "file": "media/p_black_marble_americas.jpg",
+  "kind": "photo",
+  "w": 2400,
+  "h": 2400,
+  "nf": null,
+  "credit": "Photo: NASA Earth Observatory / Suomi NPP, public domain",
+  "subj": [
+   0.13,
+   0.121,
+   0.879,
+   0.866
+  ],
+  "shows": "Earth at night: city lights of the Americas, the whole globe",
+  "jitter_px": null,
+  "notes": "Night globe, US lights upper centre; very dark."
+ },
+ {
+  "key": "c_earth_limb",
+  "file": "media/c_earth_limb.mp4",
+  "kind": "clip",
+  "w": 1920,
+  "h": 1080,
+  "nf": 210,
+  "credit": "Footage: NASA (ISS Expedition 65), public domain",
+  "subj": [
+   0.0,
+   0.0,
+   1.0,
+   0.9
+  ],
+  "shows": "ISS time-lapse: Earth's curved limb, clouds and ocean against black space, sliding past",
+  "jitter_px": 0.1,
+  "notes": "Earth fills the upper left, the curved limb runs diagonally to black space at lower right; a grey ISS truss sliver sits in the bottom-right corner (x > 0.88, y > 0.88) - keep the 9:16 window at focus x <= ~70% or push slightly. Mounted-camera time-lapse, clouds slide steadily."
+ },
+ {
+  "key": "c_earth_storm",
+  "file": "media/c_earth_storm.mp4",
+  "kind": "clip",
+  "w": 1920,
+  "h": 1080,
+  "nf": 210,
+  "credit": "Footage: NASA (ISS Expedition 65), public domain",
+  "subj": [
+   0.15,
+   0.25,
+   0.8,
+   0.95
+  ],
+  "shows": "ISS time-lapse: a cyclone's cloud spiral turning below, Earth's limb at the bottom (stabilised, zoom 1.035)",
+  "jitter_px": 1.02,
+  "notes": "Time-lapse; raw cut measured 2.8 px (uneven time-lapse frame steps) so it was run through stab42.py (zoom 1.035) -> 1.02 px. The cyclone eye drifts from lower centre (f0) to centre-left (f200)."
+ },
+ {
+  "key": "c_earth_night",
+  "file": "media/c_earth_night.mp4",
+  "kind": "clip",
+  "w": 1920,
+  "h": 1080,
+  "nf": 210,
+  "credit": "Footage: NASA (ISS Expedition 65), public domain",
+  "subj": [
+   0.0,
+   0.2,
+   1.0,
+   0.75
+  ],
+  "shows": "ISS night time-lapse: city lights of a coastline (Mediterranean/Europe) sliding under clouds, airglow on the limb (light denoise)",
+  "jitter_px": 1.69,
+  "notes": "Night time-lapse; light hqdn3d denoise (raw sensor noise read as 2.2 px jitter). The bright city-light coast enters centre-left and slides to the right edge by f200; a brief lightning flash may appear. Dark overall."
+ },
+ {
+  "key": "c_blackmarble_globe",
+  "file": "media/c_blackmarble_globe.mp4",
+  "kind": "clip",
+  "w": 1920,
+  "h": 1080,
+  "nf": 147,
+  "credit": "Footage: NASA Goddard (Black Marble), public domain",
+  "subj": [
+   0.24,
+   0.06,
+   0.76,
+   0.98
+  ],
+  "shows": "The Black Marble night globe turning: Asia, India, Africa city lights",
+  "jitter_px": 2.36,
+  "notes": "Rendered visualisation of the real VIIRS night map (no camera): the 2.36 px reading is the sphere's non-planar rotation flow, not shake - flag if strict. NASA meatball bug top-right (x 0.9-0.95, y 0.03-0.1), outside a centred 9:16 window; source's burned-in caption ends before frame 0 (cut from 12.45 s). Globe is dim blue-violet; lift exposure if needed."
+ },
+ {
+  "key": "a_balance_scale",
+  "file": "media/a_balance_scale.jpg",
+  "kind": "photo",
+  "w": 2400,
+  "h": 1800,
+  "nf": null,
+  "credit": "Image: The Metropolitan Museum of Art (Open Access), CC0",
+  "subj": [
+   0.17,
+   0.09,
+   0.84,
+   0.92
+  ],
+  "shows": "Gilded brass balance scale (ca. 1845-55) with two empty pans, on a grey studio ground",
+  "jitter_px": null,
+  "notes": "Gilded balance, both pans empty and level, plain grey ground - room for type above/below."
+ },
+ {
+  "key": "a_double_eagle",
+  "file": "media/a_double_eagle.jpg",
+  "kind": "photo",
+  "w": 1800,
+  "h": 1800,
+  "nf": null,
+  "credit": "Image: The Metropolitan Museum of Art (Open Access), CC0",
+  "subj": [
+   0.2,
+   0.2,
+   0.8,
+   0.8
+  ],
+  "shows": "United States $20 gold piece (\"double eagle\", 1911): Liberty striding, LIBERTY lettering, on pale grey (square crop)",
+  "jitter_px": null,
+  "notes": "US $20 gold coin (Saint-Gaudens double eagle, 1911), centred on pale grey; LIBERTY lettering at top of coin."
+ },
+ {
+  "key": "p_ubs_keys_emblem",
+  "file": "media/p_ubs_keys_emblem.jpg",
+  "kind": "photo",
+  "w": 1920,
+  "h": 2559,
+  "nf": null,
+  "credit": "Photo: Ank Kumar / Wikimedia Commons, CC BY-SA 4.0",
+  "subj": [
+   0.25,
+   0.16,
+   0.78,
+   0.71
+  ],
+  "shows": "UBS three-keys emblem carved in the stone wall at Paradeplatz 6, Zurich, dated 1872 (portrait)",
+  "jitter_px": null,
+  "notes": "UBS's three-keys emblem in stone with '1872' under it; no 'UBS' wordmark. Warm stone, sharp. Portrait."
+ },
+ {
+  "key": "c_shibuya_crossing",
+  "file": "media/c_shibuya_crossing.mp4",
+  "kind": "clip",
+  "w": 1920,
+  "h": 1080,
+  "nf": 210,
+  "credit": "Video: Asanagi / Wikimedia Commons, CC0",
+  "subj": [
+   0.0,
+   0.55,
+   1.0,
+   0.88
+  ],
+  "shows": "Shibuya scramble crossing, Tokyo, from a high tripod: a dense crowd crossing all lanes, buses and taxis, billboard towers behind (time-lapse)",
+  "jitter_px": 0.04,
+  "notes": "QUALITY FLAG: 1080p but the source is a very low-bitrate VP9 (2.5 MB for 34.6 s) - soft and blocky at 1:1; fine as crowd texture or a framed card, weak as a 9:16 full-frame cover crop (1.78x). Tripod, no cuts, no frozen frames. Billboards show ads and store signs (Starbucks, Tsutaya, Magnet) in the upper half - frame on the crowd band (lower half). A sharper CC BY-SA 4.0 1080p alternative (Basile Morin, \"Shibuya Crossing, Tokyo, Japan (video).webm\", 57.7 MB) was still blocked by the Commons 429."
+ },
+ {
+  "key": "p_ubs_tower_logo",
+  "file": "media/p_ubs_tower_logo.jpg",
+  "kind": "photo",
+  "w": 1920,
+  "h": 1280,
+  "nf": null,
+  "credit": "Photo: Alex Proimos / Wikimedia Commons, CC BY 2.0",
+  "subj": [
+   0.39,
+   0.37,
+   0.85,
+   0.6
+  ],
+  "shows": "Red UBS three-keys emblem and \"UBS\" wordmark high on a slatted office-tower facade against blue sky, a second tower at left",
+  "jitter_px": null,
+  "notes": "The UBS logo (keys + wordmark) clearly readable in red, sharp. Landscape: for 9:16 frame on the logo (focus x ~0.62, y ~0.48); the full logo is ~46% of the width, so a 9:16 cover crop cuts it - use it framed/contained or with the emblem only. Location not stated on the file page."
+ }
+]
