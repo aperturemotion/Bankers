@@ -29,15 +29,23 @@ the other accounts (100bps, offcamcelebs and more).
 - **★ NO CLICKING SOUNDS (Timur, 2026-12-08, V43: "remove the clicking sound through every transition").** No click, double-click or
   tick cue anywhere in a film (Main11 `NO_CLICK` drops the `click`, `dclick` and `tick` kinds at the source). The other kinds of the
   I.25 kit stay.
-- **★ THE HOOK FIGURE IS BIG AND IN GLASS OVER A WALL OF MONEY (Timur, 2026-12-08, V43 frames 0–99).** His words: "a pile of like a stack
-  or a mountain of cash on the screen, covering the bottom all the way to the top … the numbers … the same size as the old videos, like big
-  numbers … a transparent effect, like a morphic glass effect for the numbers, and then balance sheet." How V43 builds it:
-  - **Picture:** the pile of notes fills the whole frame (`p_euro_pile`, push 1.0 → 1.1), under a 34 % navy veil.
-  - **Type:** the figure at V42's hook size ("€1" → "€1.9" at 440 px, "BILLION" at 250 px), then "ON ITS" as a small caption over
-    "BALANCE" / "SHEET." at 205/240 px, each cut on its own word.
-  - **The glass (`GlassText`):** the picture blurred (16 px) and brightened (×1.6) inside the letter shapes (backdrop-filter clipped to an
-    SVG text path), with a white sheen gradient, a white hairline edge and a soft navy drop shadow.
-  - **Check:** every glass word fits inside the frame.
+- **★ THE HOOK FIGURE IS BIG CLEAR TYPE OVER A WALL OF MONEY (Timur, 2026-12-08, V43 frames 0–143).**
+  - **What he asked for:** "a pile of like a stack or a mountain of cash on the screen, covering the bottom all the way to the top … the
+    numbers … the same size as the old videos."
+  - **Glass was rejected:** "it should be a transparent effect, not a glass type effect. Transparent meaning it almost copies the
+    background … the opacity down to 20% but with borders."
+  - **The A was wrong:** "the horizontal line on A … looks like it's overlapping the big A."
+  - **The "never existed" figure matches:** it should be "the same style as the first scene", copying "the previous video" (V42's opening)
+    "in terms of text and font".
+  - **How V43 builds it (`ClearLine`):**
+    - **Picture:** the pile of notes fills the frame from frame 0 to "Wirecard" (`p_euro_pile`), under a 30 % navy veil.
+    - **The face:** white at 20 % through ONE group opacity, so overlapping glyphs never double up.
+    - **The border:** 3 px of white OUTSIDE the letters' union (SVG feMorphology dilate on the alpha, minus the alpha). NEVER a stroke on
+      the glyph contours: Inter Tight's overlapping contours draw an A's crossbar over its legs.
+    - **Font:** V42's opening sandwich face, Inter Tight 500 at −0.03 em, with its letter-by-letter cut-on and landing punch.
+    - **Sizes:** "€1.9" at 520 px and "BILLION" at 240 px; "BALANCE" / "SHEET." at 215/270 px.
+    - **"It never existed.":** the SAME stack on the same picture, its letters blinking out one by one.
+  - **Check:** every word fits inside the frame at its punch size.
 - **★★★ EVERY RENDER IS GLITCH-CHECKED ON THE RENDERED FILE ITSELF, BEFORE IT IS HANDED BACK** (Timur, 2026-10-18, Video 12: "render,
   always ensure that there aren't any glitches in the rendered version"). The Studio and fresh stills are not the deliverable: Video 11's
   tray labels and "$" marks glitched only in the MP4. After every render, on the MP4:

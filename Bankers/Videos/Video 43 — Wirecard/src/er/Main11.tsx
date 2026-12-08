@@ -7,7 +7,7 @@
 // Marsalek: no photo (the approved script). No news outlet imitated: the FT line runs on archival press footage, never a front page.
 // Figures only from FACTCHECK.md; every file in SOURCES.md.
 import React from "react";
-import { random } from "remotion";
+import { random, AbsoluteFill } from "remotion";
 import { Film11, Cap, Line, Build, Slam, Fig, BoxType, Typed, Inset, K, on2s } from "./r11";
 import { SANS } from "../bnx/fonts";
 import { wf as w } from "./take";
@@ -57,7 +57,6 @@ const NASA = { maxs: 1.35 }; // 720p NASA B-roll: framed, never blown up full fr
 // HOOK — "One point nine billion euros was on its balance sheet. It never existed." The figure is typed on, letter by letter, on the grey
 //   vignette (R1's hook figure); on "It" the ground cuts to black and on "never existed." its digits blink out one by one.
 at(0, "p_euro_pile", { push: [1.0, 1.1] }); // the pile of notes fills the frame, bottom to top (Timur, 2026-12-08)
-at(w(10), "black", { step: true });
 
 // "Wirecard was a German payments company, the money moving behind card payments at shops and websites."
 at(w(13), "p_hq_aschheim", { push: [1.03, 1.06], ...sj([0.1, 0.14, 0.86, 0.9]) }); // the wirecard sign on the Aschheim HQ
@@ -219,39 +218,80 @@ const JuneRow = ({ day }) => (
   </>
 );
 
-/** GLASS TYPE (Timur, 2026-12-08: "a transparent effect, like a morphic glass effect for the numbers, and then balance sheet") — the word is
- *  a pane of frosted glass: the picture behind it blurred and lifted inside the letter shapes (backdrop-filter clipped to an SVG text path),
- *  a white sheen running down the letters, a bright hairline edge and a soft drop shadow under the pane. Cut on whole on its word, then still. */
-const GlassText = ({ text, y, size, id, track = -0.05 }) => {
-  const st = { fontFamily: SANS, fontWeight: 800, fontSize: size, letterSpacing: `${track}em` };
-  const T = (p) => <text x={540} y={y + size * 0.36} textAnchor="middle" style={st} {...p}>{text}</text>;
+/** CLEAR TYPE (Timur, 2026-12-08: "transparent … it almost copies the background … the opacity down to 20% but with borders") — the word's
+ *  face is white at 20 % over the picture (one group opacity, so overlapping glyphs never double up), and a 3-px white border is drawn
+ *  OUTSIDE the letters' union (SVG morphology ring: dilate the alpha, cut the alpha out) — no stroke on the glyph contours, so the
+ *  crossbar of an A never draws over its legs. Font as V42's opening sandwich: Inter Tight 500, −0.03 em; each letter cuts on at its
+ *  frame (`at` per character), and the stack lands with V42's punch (1.04, then a 10 % ease-out shrink, on twos). `goAt`: from there
+ *  the letters blink out one by one in a seeded order (off, one picture on, gone — the "never existed" device). */
+const RING = (
+  <svg width={0} height={0} style={{ position: "absolute" }}>
+    <defs>
+      <filter id="clear-ring" x="-5%" y="-20%" width="110%" height="140%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius={3} result="d" />
+        <feComposite in="d" in2="SourceAlpha" operator="out" result="ring" />
+        <feFlood floodColor="#FFFFFF" floodOpacity={0.95} />
+        <feComposite in2="ring" operator="in" />
+      </filter>
+    </defs>
+  </svg>
+);
+const ClearLine = ({ lf, text, at, y, size, id, goAt = 9999, goLen = 24, weight = 500, track = -0.03 }) => {
+  const chars = [...text];
+  const order = chars.map((_, i) => [random(`${id}-go-${i}`), i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
+  const vis = chars.map((_, i) => {
+    let v = lf >= (Array.isArray(at) ? at[i] : at + Math.floor(i / 2) * 2);
+    const g = Math.floor(lf - goAt - order.indexOf(i) * (goLen / chars.length));
+    if (g >= 0) v = on2s(g) === 2;
+    return v;
+  });
+  const T = (p) => (
+    <text x={540} y={y + size * 0.36} textAnchor="middle" style={{ fontFamily: SANS, fontWeight: weight, fontSize: size, letterSpacing: `${track}em` }} {...p}>
+      {chars.map((c, i) => <tspan key={i} fillOpacity={vis[i] ? 1 : 0}>{c}</tspan>)}
+    </text>
+  );
   return (
-    <>
-      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
-        <defs>
-          <clipPath id={`g-${id}`}>{T({})}</clipPath>
-          <filter id={`gs-${id}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={size * 0.045} /></filter>
-        </defs>
-        <g transform={`translate(0 ${size * 0.05})`} filter={`url(#gs-${id})`}>{T({ fill: "rgba(0,12,40,0.55)" })}</g>
-      </svg>
-      <div style={{ position: "absolute", inset: 0, clipPath: `url(#g-${id})`, backdropFilter: "blur(16px) brightness(1.6) saturate(1.1)", WebkitBackdropFilter: "blur(16px) brightness(1.6) saturate(1.1)", background: `linear-gradient(172deg, rgba(255,255,255,0.55) ${((y - size * 0.45) / 19.2).toFixed(1)}%, rgba(255,255,255,0.14) ${(y / 19.2).toFixed(1)}%, rgba(255,255,255,0.26) ${((y + size * 0.4) / 19.2).toFixed(1)}%)` }} />
-      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
-        {T({ fill: "none", stroke: "rgba(255,255,255,0.9)", strokeWidth: Math.max(2, size * 0.008) })}
-      </svg>
-    </>
+    <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+      <g opacity={0.2}>{T({ fill: "#FFFFFF" })}</g>
+      <g filter="url(#clear-ring)">{T({ fill: "#FFFFFF" })}</g>
+    </svg>
   );
 };
+/** the stack's landing punch, as V42's Sandwich: each landing frame 1.04 × the settled size, then a 10 % ease-out shrink on twos */
+const punch = (lf, lands) => {
+  let land = 1, prev = null;
+  for (const a of lands) { if (lf < a) break; land = (prev == null ? 1 : land * (1 - 0.1 * (1 - Math.exp(-on2s(a - prev - 1) / 10)))) * 1.04; prev = a; }
+  if (prev == null) return 1;
+  return lf === prev ? land : land * (1 - 0.1 * (1 - Math.exp(-on2s(lf - prev - 1) / 10)));
+};
+const Stack = ({ lf, lands, children }) => (
+  <AbsoluteFill style={{ transform: `scale(${punch(lf, lands)})`, transformOrigin: "50% 50%" }}>{RING}{children}</AbsoluteFill>
+);
 
-// HOOK (rev 1, Timur 2026-12-08): the figure HUGE in glass over the pile of cash — "€1.9" / "BILLION", then "on its" / "BALANCE" / "SHEET."
-tx(0, w(10), () => <div style={{ position: "absolute", inset: 0, background: "rgba(0,12,40,0.34)" }} />); // a navy veil so the glass reads over the busy notes
-tx(w(0), w(2), () => <GlassText text="€1" y={700} size={440} id="h1" />);
-tx(w(2), w(6), () => <GlassText text="€1.9" y={700} size={440} id="h19" />);
-tx(w(3), w(6), () => <GlassText text="BILLION" y={1040} size={250} id="hb" />);
-tx(w(6), w(10), () => <Cap text="ON ITS" y={600} size={64} />);
-tx(w(8), w(10), () => <GlassText text="BALANCE" y={800} size={205} id="hbal" />);
-tx(w(9), w(10), () => <GlassText text="SHEET." y={1060} size={240} id="hsh" />);
-tx(w(10), w(13) - 2, (lf) => <HookFig lf={lf + 99} goAt={w(11) - w(10) + 99} goLen={w(13) - 8 - w(11)} color={K.white} />);
-caps([["IT NEVER", 10], ["EXISTED.", 12]], w(13) - 2, { y: 1080 });
+// HOOK (rev 2, Timur 2026-12-08): the pile of notes fills the frame from the first frame to "Wirecard"; the figure in CLEAR type, V42's
+//   opening size and font — "€1.9" / "BILLION", then "on its" / "BALANCE" / "SHEET.", then "it never existed." as its letters blink out.
+const F19 = [0, 2, w(1), w(2)]; // € and 1 on "One", the point on "point", the 9 on "nine"
+tx(0, w(13) - 2, () => <div style={{ position: "absolute", inset: 0, background: "rgba(0,12,40,0.3)" }} />); // a navy veil so the clear type reads over the busy notes
+tx(0, w(6), (lf) => (
+  <Stack lf={lf} lands={[0, w(2), w(3)]}>
+    <ClearLine lf={lf} text="€1.9" at={F19} y={690} size={520} id="h19" />
+    {lf >= w(3) && <ClearLine lf={lf - w(3)} text="BILLION" at={0} y={1110} size={240} id="hb" />}
+  </Stack>
+));
+tx(w(6), w(10), () => <Cap text="ON ITS" y={560} size={64} />);
+tx(w(8), w(10), (lf) => (
+  <Stack lf={lf} lands={[0, w(9) - w(8)]}>
+    <ClearLine lf={lf} text="BALANCE" at={0} y={800} size={215} id="hbal" />
+    {lf >= w(9) - w(8) && <ClearLine lf={lf - (w(9) - w(8))} text="SHEET." at={0} y={1080} size={270} id="hsh" />}
+  </Stack>
+));
+tx(w(10), w(13) - 2, (lf) => (
+  <Stack lf={lf} lands={[0]}>
+    <ClearLine lf={lf} text="€1.9" at={-99} y={690} size={520} id="n19" goAt={w(11) - w(10)} goLen={w(13) - 8 - w(11)} />
+    <ClearLine lf={lf} text="BILLION" at={-99} y={1110} size={240} id="nb" goAt={w(11) - w(10) + 4} goLen={w(13) - 8 - w(11)} />
+  </Stack>
+));
+caps([["IT NEVER", 10], ["EXISTED.", 12]], w(13) - 2, { y: 1400 });
 
 caps([["WIRECARD", 13]], w(14), { size: 64 });
 caps([["WAS A GERMAN", 14], ["PAYMENTS", 17], ["COMPANY,", 18], ["THE MONEY", 19], ["MOVING BEHIND", 21], ["CARD PAYMENTS", 23], ["AT SHOPS", 25], ["AND WEBSITES.", 27]], w(29) - 3);
