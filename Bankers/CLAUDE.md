@@ -47,6 +47,20 @@ the other accounts (100bps, offcamcelebs and more).
     soft dark radial so the white type reads); (3) on "It" a hard cut back to the SAME stack, settled — "it never existed." small and black
     where the notes sat; the notes go on "never"; on "existed." the letters drain back to grey and off, two a step (the fade-in reversed).
   - **Check:** stills at every landing; the figure and unit inside the frame at their punch size; the fan's cut-out edge clean on grey.
+- **★ A FILM IS HELD TO THE LAST GOOD ONE AND THE REFERENCES, WHOLE (Timur, 2026-12-08, V43: "rendered preview, but just completely
+  scrutinize the reference videos again and fix the style accordingly in this video. You did well with the last video, this one is more
+  sloppy.")** Before a Studio/preview goes back, the whole film is compared beat for beat with the references (catalogue/RULES.md, the
+  R1–R5 sheets) AND with the last film he liked (V42 v18): contact sheets of both side by side, every gap listed and fixed — not only the
+  scene his last note was about. "Preview render" = the full film, MP4 frames checked (§I.6).
+  - **What V43 rev 4 found and fixed (Studio v5, preview v2):** (1) ★ the cloned `msize.ts` was still V42's list, so `Pic` had no source
+    size for any V43 photo and silently IGNORED every `subj` framing — every photo was a plain centre crop, not V42's subject whole and
+    centred over its blurred fill. **After cloning an engine, add every new medium's [w, h] to `MS`** (`src/er/msize.ts`) and check one
+    framed still; a key missing from MS fails silently. (2) single photos held 2–3 s under a held line → 2–3 pictures cut on the words
+    (BaFin Bonn, the BPI branch, Makati, Europol, Minsk, the Justizpalast front, the Frankfurt skylines, the Wirecard stand …), each ≤ 2 uses
+    and ≥ 3 scenes apart; (3) the June row's days at 92 px → R1's mixed scale (the day 560 px, "June 2020" and the row small); (4) the
+    €1,900,000,000 call-back that read as broken digits → the hook's own stack, draining; (5) €10,000 on navy → black, the ground cutting to
+    blue under the held figure; (6) the empty black "and he is still on Europe's" card → over Europol's HQ and sign; the bare COO line → R1's
+    typing card; (7) the black hole under the closing question → moved below it.
 - **★★★ EVERY RENDER IS GLITCH-CHECKED ON THE RENDERED FILE ITSELF, BEFORE IT IS HANDED BACK** (Timur, 2026-10-18, Video 12: "render,
   always ensure that there aren't any glitches in the rendered version"). The Studio and fresh stills are not the deliverable: Video 11's
   tray labels and "$" marks glitched only in the MP4. After every render, on the MP4:

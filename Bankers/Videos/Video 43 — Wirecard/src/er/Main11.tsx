@@ -73,9 +73,15 @@ at(cw(26), "p_pay_cafe", { push: [1.03, 1.07], ...sj([0.1, 0.0, 0.85, 0.75]) });
 at(w(29) - 3, "type", { step: true });
 at(w(33), "p_fse_dax_tiles", { look: "blue", enter: "tiles", step: true, push: [1.04, 1.06], ...sj([0.3, 0.32, 0.76, 0.75]) }); // the DAX tiles on the exchange floor
 at(w(37), "p_fse_floor", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.08, 0.0, 0.96, 0.96]) });
+at(w(40), "p_fse_floor_pano", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.31, 0.08, 0.75, 0.40], { maxw: 0.9 }) }); // "companies," — the DAX board
 at(w(41), "p_cb_tower", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.42, 0.03, 0.58, 1.0]) }); // "taking Commerzbank's place."
-at(w(44), "p_fse_bull_bear", { look: "blue", step: true, push: [1.0, 1.03], ...sj([0.0, 0.62, 0.74, 0.93], { sa: [540, 1450], maxw: 0.92, maxh: 0.36 }) }); // FIGURE MOMENT 1 (R2's counter): the bull and bear under the figure
-at(w(55), "p_db_towers", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.15, 0.03, 0.88, 0.75]) }); // "More than Deutsche Bank."
+at(w(43), "p_cb_skyline", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.2, 0.0, 0.85, 1.0]) }); // "place."
+at(w(44), "p_ffm_skyline", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.55, 0.1, 0.95, 0.62]) }); // "That year,"
+at(w(48), "p_wirecard_fair", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.0, 0.15, 0.62, 0.75]) }); // "valued it at" — the Wirecard stand
+at(w(51), "p_fse_bull_bear", { look: "blue", step: true, push: [1.0, 1.03], ...sj([0.0, 0.62, 0.74, 0.93], { sa: [540, 1450], maxw: 0.92, maxh: 0.36 }) }); // FIGURE MOMENT 1 (R2's counter): the bull and bear under the figure
+at(w(54), "p_euro_straps", { look: "blue", step: true, push: [1.0, 1.03], ...sj([0.0, 0.0, 1.0, 1.0], { sa: [540, 1450], maxw: 0.92, maxh: 0.36 }) }); // "euros."
+at(w(55), "p_db_towers", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.15, 0.03, 0.88, 0.75]) }); // "More than"
+at(w(57), "p_db_logo_tower", { look: "blue", step: true, push: [1.03, 1.06], ...sj([0.2, 0.05, 0.9, 0.95]) }); // "Deutsche Bank."
 
 // THE PRESS — the film's one B/W stretch (archival newspaper presses, PD): "In 2019, the Financial Times [clip] published a series of
 //   investigations into its accounts." No outlet's page is imitated: the paper runs through a press.
@@ -85,34 +91,44 @@ at(w(66), "black", { step: true }); // R4 F: the framed press clip, shrinking, t
 
 // "Germany's regulator, BaFin, answered by banning bets against the stock for two months,"
 at(w(73), "p_bafin_frankfurt", { push: [1.03, 1.07], ...sj([0.02, 0.05, 0.98, 0.95]) });
+at(w(75), "p_bafin_bonn", { push: [1.03, 1.07], ...sj([0.0, 0.1, 0.75, 0.9]) }); // "BaFin," — its Bonn building with the name sign
 at(w(78), "blue", { enter: "punch" }); // BANNING
-at(w(79), "p_fse_exterior_night", { push: [1.03, 1.06], ...sj([0.05, 0.05, 1.0, 0.95]) }); // "bets against the stock for two months,"
+at(w(79), "p_fse_bull_bear", { push: [1.03, 1.06], ...sj([0.0, 0.62, 0.74, 0.93]) }); // "bets against the stock" — the bull and bear, a second, closer use
+at(w(83), "p_fse_exterior_night", { push: [1.03, 1.06], ...sj([0.05, 0.05, 1.0, 0.95]) }); // "for two months,"
 // "and investigating the journalists and short sellers instead." — R3/R5's white re-centring build, the slam word replacing it
 at(w(86), "white");
 at(w(93), "blue"); // INSTEAD.
 
 // 18 JUNE 2020 — the June row (type only: the dates, the day lit on its word), called back on the 19th, 22nd and 25th
 at(w(94), "black", { step: true });
-at(w(98), "p_ey_eschborn", { push: [1.03, 1.07], ...sj([0.05, 0.0, 0.85, 0.98]) }); // "After the EY audit,"
+at(w(98), "p_ey_eschborn", { push: [1.03, 1.07], ...sj([0.05, 0.0, 0.85, 0.98]) }); // "After the"
+at(w(100), "p_ey_sign_telaviv", { push: [1.03, 1.07], ...sj([0.2, 0.15, 0.8, 0.45]) }); // "EY audit," — the firm's name sign
 at(w(103), "p_hq_einsteinring", { push: [1.03, 1.07], ...sj([0.08, 0.1, 0.92, 0.96]) }); // "Wirecard says"
-at(cw(105), "p_euro_stacks", { push: [1.04, 1.08], ...sj([0.05, 0.25, 1.0, 0.9]) }); // "€1.9 billion of cash"
+at(cw(105), "p_euro_stacks", { push: [1.04, 1.08], ...sj([0.05, 0.25, 1.0, 0.9]) }); // "€1.9 billion"
+at(w(111), "p_euro_fan_hand", { push: [1.04, 1.08], ...sj([0.0, 0.05, 0.98, 0.98]) }); // "cash"
 at(w(113), "black"); // MISSING. — R3's GONE triplet (negative, black, negative slam)
-at(w(114), "p_bdo_tower", { push: [1.03, 1.06], ...sj([0.25, 0.05, 0.75, 0.85]) }); // "The two Philippine banks"
+at(w(114), "p_bdo_tower", { push: [1.03, 1.06], ...sj([0.25, 0.05, 0.75, 0.85]) }); // "The two Philippine banks" — BDO
+at(w(118), "p_bpi_branch", { push: [1.03, 1.06], ...sj([0.0, 0.1, 0.6, 0.75]) }); // "said to hold it" — BPI
+at(w(122), "p_makati_ayala", { push: [1.03, 1.06], ...sj([0.0, 0.0, 1.0, 0.85]) }); // "say they" — Makati
 at(w(124), "blue"); // NEVER (R5 blink)
 at(w(127), "black", { step: true }); // JUNE 19
-at(w(129), "p_office_empty_desk", { look: "bw", push: [1.03, 1.06], ...sj([0.3, 0.25, 0.95, 0.95], { sa: [540, 760] }) }); // "the CEO, Markus Braun, resigns."
+at(w(129), "p_office_empty_desk", { look: "bw", push: [1.03, 1.06], ...sj([0.3, 0.25, 0.95, 0.95], { sa: [540, 760] }) }); // "the CEO, Markus"
+at(w(132), "p_wirecard_fair", { look: "bw", push: [1.04, 1.08], ...sj([0.0, 0.05, 0.62, 0.4], { sa: [540, 600], maxh: 0.4 }) }); // "Braun, resigns." — the company's stand, the sign above the name
 at(w(134), "black", { step: true }); // JUNE 22
 at(w(136), "p_hq_aschheim", { push: [1.06, 1.1], ...sj([0.14, 0.08, 1.0, 0.86]) }); // "the company says the money likely"
-at(w(142), "black"); // "never existed," — the hook's figure again, blinking out
-at(w(144), "p_munich_justizpalast_dusk", { push: [1.03, 1.07], ...sj([0.15, 0.1, 0.95, 0.92]) }); // "and Braun is arrested."
+at(w(142), "vig"); // "never existed," — the hook's stack again, draining out (R1's matched call-back)
+at(w(144), "p_munich_justizpalast_dusk", { push: [1.03, 1.07], ...sj([0.15, 0.1, 0.95, 0.92]) }); // "and Braun is"
+at(w(147), "p_munich_justizpalast_front", { push: [1.03, 1.07], ...sj([0.05, 0.05, 0.95, 0.95]) }); // "arrested."
 
 // THE FALL — "The shares fell seventy-two percent in two days."
 at(w(148), "p_fse_floor", { push: [1.06, 1.1], ...sj([0.08, 0.0, 0.96, 0.96]) });
 at(w(150), "art_fall_icarus2", { push: [1.12, 1.12], look: "glow", step: true }); // FELL — Bruegel's Icarus, held under the slam
 at(w(151), "white"); // 72% on paper, then "in two days."
 // FIGURE MOMENT 3: "€10,000 in Wirecard on June 17 was about €2,800 by the 19th." — R3's colour flicker, twice
-at(w(156), "deep", { step: true }); // €10,000 on the navy card (readable; a centred subject never sits under a held centred figure)
-at(w(165), "art_fall_crash1929", { look: "bw", push: [1.04, 1.08], ...sj([0.05, 0.5, 0.95, 0.98], { sa: [540, 1480], maxh: 0.32 }) });
+at(w(156), "black", { step: true }); // €10,000 on black (R3's figure card) …
+at(w(161), "blue", { step: true }); // … the ground cuts to blue under the held figure on "on June 17"
+at(w(165), "art_fall_crash1929", { look: "bw", push: [1.04, 1.08], ...sj([0.0, 0.0, 1.0, 1.0], { sa: [540, 1450], maxh: 0.4 }) }); // the whole picture under the figure
+at(w(170), "black", { step: true }); // "by the nineteenth." — the figure held on black
 
 // "June 25: insolvency."
 at(w(173), "black", { step: true }); // JUNE 25
@@ -125,11 +141,15 @@ at(w(185), "p_fse_exterior_night", { push: [1.04, 1.08], ...sj([0.2, 0.05, 0.9, 
 at(cw(189), "p_fse_floor_pano", { look: "bw", push: [1.04, 1.08], ...sj([0.31, 0.08, 0.75, 0.40], { maxw: 0.9 }) }); // "left the DAX that August."
 
 // MARSALEK — no photo of him (the approved script): his title and name as type on black, then the places, then MOST-WANTED.
-at(w(194), "black", { step: true });
+at(w(194), "type", { step: true }); // R1's typing card: "Its chief operating officer,"
+at(w(198), "black", { step: true }); // the name, big
 at(w(200), "p_office_dark_doorway", { look: "bw", push: [1.03, 1.07], ...sj([0.35, 0.0, 0.75, 1.0]) }); // "was fired"
 at(w(203), "black"); // VANISHED.
-at(w(204), "p_border_by_lt", { push: [1.03, 1.06], ...sj([0.0, 0.4, 1.0, 1.0]) }); // "He later turned out to have fled through Belarus,"
-at(w(213), "black", { step: true }); // MOST-WANTED — the frame with no photo
+at(w(204), "p_border_by_lt", { push: [1.03, 1.06], ...sj([0.0, 0.4, 1.0, 1.0]) }); // "He later turned out to have fled through"
+at(w(212), "p_minsk_avenue", { push: [1.03, 1.06], ...sj([0.25, 0.1, 0.85, 0.95]) }); // "Belarus,"
+at(w(213), "p_europol_hq", { push: [1.03, 1.06], ...sj([0.0, 0.0, 1.0, 1.0], { sa: [540, 1250] }) }); // "and he is still on"
+at(w(218), "p_europol_sign", { push: [1.03, 1.06], ...sj([0.0, 0.0, 1.0, 1.0], { sa: [540, 1250] }) }); // "Europe's" — Europol
+at(w(219), "black", { step: true }); // MOST-WANTED — the frame with no photo
 
 // THE TRIAL — "Braun's trial in Munich began in December 2022. He denies the charges. After more than 270 days of hearings, there is still
 //   no verdict."
@@ -173,7 +193,7 @@ montR(w(248), w(265), [
   ["art_time_dial", "thr", art([0.13, 0.13, 0.88, 0.84])],
   ["art_eye_macro2", "cyan", { focus: [31, 50] }],
 ]);
-at(w(265), "art_eye_blackhole", { look: "blue", enter: "punch", push: [1.0, 1.0], ...art([0.15, 0.1, 0.85, 0.9]) }); // "index fund?" — the black hole, held
+at(w(265), "art_eye_blackhole", { look: "blue", enter: "punch", push: [1.0, 1.0], ...art([0.15, 0.1, 0.85, 0.9], { sa: [540, 1380], maxw: 0.8, maxh: 0.36 }) }); // "index fund?" — the black hole, held
 
 export const CLOSE_AT = 2852;
 export const TOTAL = CLOSE_AT + 90;
@@ -210,10 +230,12 @@ const HookFig = ({ lf, typeAt = 0, goAt = 9999, goLen = 30, color = ink, size = 
 };
 /** THE JUNE ROW — "JUNE 2020" and the dates 18–25 as type on black; the day named lights in the light blue, the days already told stay
  *  white, the rest dark grey. Called back on each date the voice names (the approved script's 18–25 June calendar, as type only). */
+// rev 4 (Timur, 2026-12-08 "fix the style"): R1's mixed scale — the day HUGE in the middle, "JUNE 2020" small above, the row small under it
 const JuneRow = ({ day }) => (
   <>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 800, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 44, letterSpacing: "-0.03em", color: "#E8E8E8" }}>JUNE 2020</div>
-    <div style={{ position: "absolute", left: 60, right: 60, top: 900, display: "flex", justifyContent: "space-between", fontFamily: SANS, fontWeight: 800, fontSize: 92, letterSpacing: "-0.06em", lineHeight: 1 }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 560, textAlign: "center", fontFamily: SANS, fontWeight: 600, fontSize: 64, letterSpacing: "-0.04em", lineHeight: 1, color: "#E8E8E8" }}>June 2020</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 900, transform: "translateY(-50%)", textAlign: "center", fontFamily: SANS, fontWeight: 500, fontSize: 560, letterSpacing: "-0.06em", lineHeight: 1, color: K.white }}>{day}</div>
+    <div style={{ position: "absolute", left: 150, right: 150, top: 1200, display: "flex", justifyContent: "space-between", fontFamily: SANS, fontWeight: 600, fontSize: 52, letterSpacing: "-0.04em", lineHeight: 1 }}>
       {[18, 19, 20, 21, 22, 23, 24, 25].map((d) => (
         <span key={d} style={{ color: d === day ? K.light : d < day ? "#FFFFFF" : "#3A4250" }}>{d}</span>
       ))}
@@ -352,8 +374,17 @@ tx(w(131), w(133), (lf) => <Line lf={lf} words={L(w(131), ["Markus", 131], ["Bra
 caps([["RESIGNS.", 133]], w(134));
 tx(w(134), w(136), () => <JuneRow day={22} />);
 caps([["THE COMPANY SAYS", 136], ["THE MONEY", 139], ["LIKELY", 141]], w(142));
-tx(w(142), w(144), (lf) => <HookFig lf={lf + 99} goAt={99} goLen={w(144) - w(142) - 6} color={K.white} id="cb" />);
-tx(w(142), w(144), () => <Cap text="NEVER EXISTED," y={1080} />);
+// the hook's stack again, settled, without its notes (they went in the hook): "never existed," small and black where the notes sat, the
+//   letters draining back to grey and off on "existed," (R1's matched call-back; the hook's own scene 3, re-used)
+tx(w(142), w(144), (lf) => {
+  const E = w(143) - w(142);
+  return (
+    <HookStack lf={lf + 200} len={9999} figOn={all(4, -99)} unitOn={all(7, -99)} notesOn={9999}
+      figOut={pairs(4, E + 200)} unitOut={pairs(7, E + 206)} lands={[]}>
+      <Line lf={lf} words={L(w(142), ["never", 142], ["existed,", 143])} size={84} weight={500} track={-0.06} y={960} color={ink} />
+    </HookStack>
+  );
+});
 caps([["AND BRAUN", 144], ["IS ARRESTED.", 146]], w(148));
 
 // THE FALL
@@ -367,7 +398,8 @@ tx(w(153), w(156), (lf) => (
   </>
 ));
 // FIGURE MOMENT 3 — R3's colour flicker: €10,000 → €2,800
-tx(w(156), w(165), (lf) => <Fig lf={lf} num="€10,000" unit={lf >= w(161) - w(156) ? "ON JUNE 17" : "IN WIRECARD"} numAt={0} unitAt={w(159) - w(156)} mode="flicker" accent={K.light} unitColor={K.white} y={760} size={250} weight={600} />);
+tx(w(156), w(161), (lf) => <Fig lf={lf} num="€10,000" unit="IN WIRECARD" numAt={0} unitAt={w(159) - w(156)} mode="flicker" accent={K.light} unitColor={K.white} y={760} size={250} weight={600} />);
+tx(w(161), w(165), (lf) => <Fig lf={lf} num="€10,000" unit="ON JUNE 17" numAt={0} unitAt={0} mode="cut" color={K.white} unitColor={K.white} y={760} size={250} weight={600} />); // held, on blue
 tx(w(165), w(173) - 3, (lf) => <Fig lf={lf} num="€2,800" unit={lf >= w(170) - w(165) ? "BY JUNE 19" : "ABOUT"} numAt={w(166) - w(165)} unitAt={0} mode="flicker" accent={K.red} unitColor={K.white} y={760} size={280} weight={600} />);
 
 // INSOLVENCY
@@ -378,7 +410,7 @@ tx(w(184), w(185), (lf) => <Slam lf={lf} text="BANKRUPT" color={K.white} size={3
 caps([["IN A WEEK,", 185], ["AND LEFT", 188], ["THE DAX", 190], ["THAT AUGUST.", 192]], w(194) - 2);
 
 // MARSALEK — type only
-tx(w(194), w(198), (lf) => <Line lf={lf} words={L(w(194), ["Its", 194], ["chief", 195], ["operating", 196], ["officer,", 197])} size={52} weight={600} track={-0.06} y={960} />);
+tx(w(194), w(198), (lf) => <BoxType lf={lf} words={L(w(194), ["Its", 194], ["chief", 195], ["operating", 196], ["officer,", 197])} size={50} y={960} />);
 tx(w(198), w(200), (lf) => <Line lf={lf} words={L(w(198), ["Jan", 198], ["Marsalek,", 199])} size={150} weight={700} track={-0.06} y={960} enter="r4" />);
 caps([["WAS FIRED", 200], ["AND", 202]], w(203));
 tx(w(203), w(204), (lf) => <Slam lf={lf} text="VANISHED." color={K.white} size={270} enter="blink" />);
@@ -386,7 +418,7 @@ caps([["HE LATER", 204], ["TURNED OUT", 206], ["TO HAVE FLED", 208], ["THROUGH",
 // MOST-WANTED — the frame with no photo: the name under the red word, nothing in its place
 tx(w(213), w(221) - 3, (lf) => (
   <>
-    <Line lf={lf} words={L(w(213), ["and", 213], ["he", 214], ["is", 215], ["still", 216], ["on", 217], ["Europe's", 218])} size={50} weight={600} track={-0.06} y={640} />
+    <Line lf={lf} words={L(w(213), ["and", 213], ["he", 214], ["is", 215], ["still", 216], ["on", 217], ["Europe's", 218])} size={58} weight={600} track={-0.06} y={640} shadow />
     {lf >= w(219) - w(213) && <Slam lf={lf - (w(219) - w(213))} text="MOST-WANTED" color={K.red} size={230} y={900} />}
     {lf >= w(220) - w(213) && <Line lf={lf} words={L(w(213), ["JAN", 220], ["MARSALEK", 220])} size={64} weight={700} track={-0.02} y={1110} />}
   </>

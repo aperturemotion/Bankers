@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# V43 Wirecard preview v1 (2026-12-07; from V42 render_chunks22.sh): ONE bundle against a hard-linked slim public folder (only the media
+# V43 Wirecard preview (v1 2026-12-07, v2 2026-12-08 rev 4; from V42 render_chunks22.sh): ONE bundle against a hard-linked slim public folder (only the media
 # Main11 uses + audio/sfx/brand/fx), 4 muted chunks at concurrency 1, an audio wav, joined.
 set -e
 cd "$(dirname "$0")/.."
 B=/tmp/remotion-webpack-bundle-v43; D=/tmp/v43c; P=/tmp/v43_public; mkdir -p $D
-OUTF=delivered/Bankers_Wirecard_2026-12-07_v1_preview.mp4; mkdir -p delivered
+OUTF=delivered/Bankers_Wirecard_2026-12-08_v2_preview.mp4; mkdir -p delivered
 if [ ! -d $P ]; then
   mkdir -p $P/media
   for x in vo_trimmed.wav bed_artemas.mp3 brand fx sfx; do cp -al public/$x $P/; done

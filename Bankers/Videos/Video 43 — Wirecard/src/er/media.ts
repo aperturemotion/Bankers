@@ -429,3 +429,36 @@ Object.assign(CREDIT, { "p_euro_pile": "Photo: Images Money / Wikimedia Commons,
 // rev 3 hook (2026-12-08): the 2013–19 euro notes fan, cut out of "All Euro banknotes.png" (Bericht, CC0) by scratchpad/cutfan.py
 Object.assign(M, { "euro_fan": "media/euro_fan_cut.png" });
 Object.assign(CREDIT, { "euro_fan": "Photo: Bericht / Wikimedia Commons, CC0" });
+// rev 4 (2026-12-08): more cuts under the held lines — photos already sourced in SOURCES.md
+Object.assign(M, {
+  "p_wirecard_fair": "media/p_wirecard_fair.jpg",
+  "p_db_logo_tower": "media/p_db_logo_tower.jpg",
+  "p_cb_skyline": "media/p_cb_skyline.jpg",
+  "p_ffm_skyline": "media/p_ffm_skyline.jpg",
+  "p_bafin_bonn": "media/p_bafin_bonn.jpg",
+  "p_ey_sign_telaviv": "media/p_ey_sign_telaviv.jpg",
+  "p_bpi_branch": "media/p_bpi_branch.jpg",
+  "p_makati_ayala": "media/p_makati_ayala.jpg",
+  "p_munich_justizpalast_front": "media/p_munich_justizpalast_front.jpg",
+  "p_minsk_avenue": "media/p_minsk_avenue.jpg",
+  "p_europol_hq": "media/p_europol_hq.jpg",
+  "p_europol_sign": "media/p_europol_sign.jpg",
+  "p_euro_fan_hand": "media/p_euro_fan_hand.jpg",
+  "p_euro_straps": "media/p_euro_straps.jpg"
+});
+Object.assign(CREDIT, {
+  "p_wirecard_fair": "Photo: Ordercrazy / Wikimedia Commons, CC0",
+  "p_db_logo_tower": "Photo: Leonhard Lenz / Wikimedia Commons, CC0",
+  "p_cb_skyline": "Photo: Paul Colin Hennig firstdorsal.eu / Wikimedia Commons, CC BY-SA 4.0",
+  "p_ffm_skyline": "Photo: Christian Wolf (www.c-w-design.de) / Wikimedia Commons, CC BY-SA 3.0 de",
+  "p_bafin_bonn": "Photo: Thomas Wolf (Der Wolf im Wald) / Wikimedia Commons, CC0",
+  "p_ey_sign_telaviv": "Photo: Avi1111 dr. avishai teicher / Wikimedia Commons, CC BY-SA 3.0",
+  "p_bpi_branch": "Photo: FBenjr123 / Wikimedia Commons, CC BY-SA 4.0",
+  "p_makati_ayala": "Photo: Patrickroque01 / Wikimedia Commons, CC BY-SA 3.0",
+  "p_munich_justizpalast_front": "Photo: Burkhard Mücke / Wikimedia Commons, CC BY-SA 4.0",
+  "p_minsk_avenue": "Photo: Alexey Komarov / Wikimedia Commons, CC BY-SA 4.0",
+  "p_europol_hq": "Photo: OSeveno / Wikimedia Commons, CC BY-SA 3.0",
+  "p_europol_sign": "Photo: OSeveno / Wikimedia Commons, CC BY-SA 3.0",
+  "p_euro_fan_hand": "Photo: Usien / Wikimedia Commons, CC0",
+  "p_euro_straps": "Photo: BrayLockBoy / Wikimedia Commons, CC BY-SA 4.0"
+});
