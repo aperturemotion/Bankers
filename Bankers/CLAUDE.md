@@ -178,6 +178,10 @@ the other accounts (100bps, offcamcelebs and more).
   spectrogram over the whole span the film plays and grade every bar; mend each fill on the beat from a clean bar of the same phrase position
   (scratchpad/bed_edit.py → public/bed_sicko_edit.wav, bedStart 0). Only OUR designed bed cuts stay. A loud master can decode above full scale:
   write the edit at −6 dB and double bedVol (0.346), or the clipping makes broadband clicks.
+  ★ **NO DUCKING THE SONG UNDER A FIGURE (Timur, 2026-12-09, V44 final: "make sure the loudness after 9.3 second is the same of the
+  song").** A partial bed cut (V44's 0.4 "under the counter", 9.7–10.7 s, −8 dB on top of the quiet first beat of a bar) reads as the music
+  dropping away. Only full, short designed drop-outs (0) and the one breather stay; after each the song comes back at its own level. Check the
+  bed × bedCuts envelope per 0.25 s against the song alone before a final.
 - **★ TIMUR'S PICKS ON V44 PREVIEW v3 (2026-12-09: "do all of them except 6 … remember all of the rules and fixes … especially the fact that we
   centralise the visuals in the middle in the normal scenes, and keep a small space with the blur on the left and right").** Applied as general rules:
   - **NO HELD STILL LONGER THAN ~1.5 s ON A FIGURE OR A QUESTION.** A figure the voice holds ("each about $2,370 richer") gets 2–3 cuts of real

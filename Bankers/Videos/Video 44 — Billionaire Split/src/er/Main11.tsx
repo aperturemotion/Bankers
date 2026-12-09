@@ -472,7 +472,7 @@ fx("boom", w(132), 25, 0.85, 10); // LITTLE?
 const BED_CUTS = [
   [w(16) - 2, w(16), 0], // the hole into the typing card
   [w(31) - 2, w(31), 0], // into the blue stretch
-  [w(33), w(36) + 1, 0.4], // under the counter
+  // (the 0.4 duck "under the counter", w(33)–w(36), removed 2026-12-09: Timur, "make sure the loudness after 9.3 second is the same of the song")
   [w(56) - 1, w(56) + 2, 0], // RECORD.'s blank blink frame
   [w(105) - 1, w(105) + 1, 0], // NO: the negative and the black frame
   [w(114), w(123), 0], // THE BREATHER (R2's drop-out in the last third): "each about $2,370 richer." over the voice alone (3.0 s)
