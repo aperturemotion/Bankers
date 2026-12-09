@@ -60,3 +60,23 @@ real superyacht clips (the Attessa helicopter deck, CC BY 3.0; a 2017 Sardinia d
 | w_jet_c | w_jet cropped to x 346–1920 so the jets sit whole and centred | (as w_jet) | Coverr licence |
 | dl_bricks_c, voa_pile_c | the VOA clips cropped to x 0–1536 (the logo corner off) so they show whole | (as dl_bricks, voa_pile) | public domain |
 Retired from the film: p_charging_bull (the bull under "almost").
+
+### 2026-12-09, Timur's picks 1–5 on preview v3 (preview v4)
+Mixkit items are all marked "Stock Video Free License" (data-license="videoFree"). Coverr items are all isAiGenerated false and isPremium false, with no "AI generated" wording and none below 1080p.
+| key | what | page | licence |
+|---|---|---|---|
+| w_pool | a luxury swimming pool ("Together they own") | https://mixkit.co/free-stock-video/luxury-swimming-pool-4045/ | Mixkit Stock Video Free License |
+| w_gold_bars | gold ingots on a shelf ("own") | https://mixkit.co/free-stock-video/gold-ingots-on-a-shelf-2862/ | Mixkit Stock Video Free License |
+| w_gold_pour | molten gold poured into bullion, inside the word RECORD. (from 1 s) | https://mixkit.co/free-stock-video/producing-gold-bullion-2861/ | Mixkit Stock Video Free License |
+| w_champagne | champagne poured into a glass, framed under "for the first time" (from 2 s) | https://mixkit.co/free-stock-video/a-bottle-slowly-pours-champagne-over-a-crystal-clear-glass-51562/ | Mixkit Stock Video Free License |
+| w_watch | an elegant watch close up ("in a single year") | https://mixkit.co/free-stock-video/close-up-view-of-a-elegant-watch-44070/ | Mixkit Stock Video Free License |
+| w_aerial_pools | a drone shot of an outdoor pool by a villa ("twenty-five percent") | https://coverr.co/videos/outdoor-pool-near-a-villa-powsxodsru | Coverr licence |
+| w_aerial_palms | an aerial shot of villas by the sea ("single") | https://coverr.co/videos/villas-by-the-sea-dzd4rg7vlf | Coverr licence |
+| c_pizza | slices of pizza ("Now split", from 3 s) | https://coverr.co/videos/slices-of-pizza-gan4ftl01n | Coverr licence |
+| c_usd_stack | US dollar bills on a wooden table ("nineteen point seven", from 2 s) | https://coverr.co/videos/close-up-of-stack-of-us-dollars | Coverr licence |
+| c_cash_table | cash on a wooden table, framed in the "So is that a lot of money" card (from 1 s) | https://coverr.co/videos/stack-of-cash-on-wooden-table | Coverr licence |
+| c_three_dollars | three dollar notes, inside "$3.9" from "trillion" (6 s) | https://coverr.co/videos/three-dollars-ekv8wufnjg | Coverr licence |
+| c_count_money | a woman counting her money ("three", from 3 s) | https://coverr.co/videos/woman-counting-her-money-e7tw4gtksn | Coverr licence |
+| c_couple | a couple smiling in a field ("richer") | https://coverr.co/videos/couple-smiling-in-a-field-ouenzsmrxp | Coverr licence |
+| g_people1–9 | the 3×3 grid under "just 8.3 billion people": nine 540x960 tiles cropped 9:16 around each face, 4 s each | friends-laughing-and-looking-at-the-camera-lxoawy0jde; a-female-gardener-smiling-at-the-camera-sz45mkywsq; brunette-woman-smiling-wyzooarbu0; a-young-man-working-wyyo7emly8; close-up-of-a-man-free-stock-video-footage-or-coverr-0vuzhg9k3c; close-up-of-a-young-man-with-a-skyscraper-in-the-background-reurro1jgt; grandfather-and-granddaughter-owlsbgzmu7; man-talking-and-smiling-f9adecvafd; a-happy-girl-smiling-while-standing-at-the-coast-l45jgwe1yy (each at https://coverr.co/videos/<slug>) | Coverr licence |
+Music: "SICKO MODE" (instrumental), Travis Scott, the file Timur supplied, from 110 s. Commercial recording: rights are Timur's call.

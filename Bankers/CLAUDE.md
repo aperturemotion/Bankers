@@ -168,6 +168,21 @@ the other accounts (100bps, offcamcelebs and more).
   808, claps on 2 and 4, wide pad). No instrumental of it is on disk or on iTunes; only the 30-s vocal preview from I.24 exists, so the full
   instrumental file comes from him. Only 30-s previews were ever measured — no full file is on disk; the full track comes from Timur (as the Artemas file did), never ripped.
   Matched AS HEARD to the Artemas bed it replaces; ⚠ commercial track, his call on rights.
+  ★ **V44 PREVIEW v4 (2026-12-09): the SICKO MODE instrumental** (Travis Scott), the file Timur sent with the message. It runs from
+  110.000 s, the exact moment the full beat lands after the stab breakdown (bedStart 3300 at 30 fps), so the beat hits on frame 0. The used
+  110–159 s span measures −9.8 LUFS, the same as the Artemas span it replaces, so bedVol stays 0.173. BED_CUTS and the breather are unchanged.
+  "Keep the current song" = keep the music TREATMENT as it is; add no new drops or stops (pick 6 was declined). ⚠ Commercial track, his call on rights.
+- **★ TIMUR'S PICKS ON V44 PREVIEW v3 (2026-12-09: "do all of them except 6 … remember all of the rules and fixes … especially the fact that we
+  centralise the visuals in the middle in the normal scenes, and keep a small space with the blur on the left and right").** Applied as general rules:
+  - **NO HELD STILL LONGER THAN ~1.5 s ON A FIGURE OR A QUESTION.** A figure the voice holds ("each about $2,370 richer") gets 2–3 cuts of real
+    footage under it; a question card ("so is that a lot of money") carries a moving clip in a framed inset, never a bare white card.
+  - **NO PACE SAG**: a run of type-only beats (25%, $3.9, "now split $19.7") gets a picture cut on each stressed word.
+  - **AN EMPTY CARD GETS A PICTURE**: a framed clip under a title card ("for the first time"); a one-word card ("RECORD.") becomes a footage-filled word.
+  - **NO REPEATED FOOTAGE IN ONE FILM** where a fresh clip exists (a second towers/jet use, montage repeats) — each beat gets its own clip.
+  - **"EVERYONE / N BILLION PEOPLE" = A GRID OF ORDINARY PEOPLE** (R5's 3×3): nine different real people (free-licence, not AI, no repeats of one
+    person), each tile cropped 9:16 around the face, filling 2 f apart.
+  - **THE STANDING LOOK STILL HOLDS FOR EVERY NEW SHOT**: centred and whole, ~86–88 % width over its own blur so a small band of blur shows left and
+    right; captions never sit on the picture (move the picture, not the caption).
 - **★ REAL FOOTAGE OF THE NOUN BEATS A STAND-IN (Timur, 2026-12-09: "keep trying for real wealth footage, from any sources you can"; then
   "your sound downloaded the real private jet clip, luxury view and yacht marina and New York … replace by those").** When a stand-in fills a
   role (gold for a yacht), keep searching licensed sources and swap the real thing in. Sources that worked on 2026-12-09: **Mixkit** (only items

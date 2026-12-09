@@ -4,12 +4,13 @@
 // moving pictures with the type held across the cuts, R1's "$600 / BILLS / BILLION" type sandwich as the hook ("$?" / the $100 fan /
 // "YOU GET?") and as its answer ("$2,370" / the fan / "ONCE."), the references' negatives / strobes / flashes at full stops, ONE blue stretch
 // (the count), ONE B/W stretch (the year), ≤ 3 figure devices each different (count + roll, flicker, the stack), ONE montage (the crowds), every
-// subject whole and centred (`sj` + SJ boxes + MS sizes), steady licensed footage, the voice never cut, the Artemas song, the SFX kit
+// subject whole and centred (`sj` + SJ boxes + MS sizes), steady licensed footage, the voice never cut, the SICKO MODE instrumental (rev 5), the SFX kit
 // without clicks.
 // A THOUGHT EXPERIMENT: never says the wealth could be paid out as cash. No billionaire's face, no AI image of anyone. Figures only from
 // FACTCHECK.md; every file in SOURCES.md.
 import React from "react";
 import { random, AbsoluteFill, Img } from "remotion";
+import { Pic, Inset } from "./r11";
 import { Film11, Cap, Line, Build, Slam, Fig, BoxType, ClipWord, Stack, K, on2s, SOFT } from "./r11";
 import { aud } from "../bnx/aud";
 import { SANS } from "../bnx/fonts";
@@ -152,8 +153,8 @@ at(w(43), V.gold, { look: "blue", step: true, push: [1, 1], ...S(V.gold, { sa: [
 at(w(44), V.vault, { look: "blue", step: true, push: [1, 1], ...S(V.vault, { sa: [540, 1000], maxw: 0.94, maxh: 0.62 }) }); // "to be exact." — the vault door, centred and larger
 
 // THE PILE — "Together they own nineteen point seven trillion dollars. A record."
-at(w(47), V.towers, { push: [1.08, 1.12], ...S(V.towers) }); // "Together" (second use, in colour, closer)
-at(cw(49), "w_jet_c", WHOLE([0, 0, 1, 1], { sa: [540, 880], maxw: 0.88, maxh: 0.5 })); // "they own" — the jet whole, blurred room left and right (Timur 2026-12-09)
+at(w(47), "w_pool", WHOLE([0, 0, 1, 1], { sa: [540, 880], maxw: 0.88, maxh: 0.5 })); // "Together" — a pool terrace (rev 5: the towers' second use replaced), centred, blurred room left and right
+at(cw(49), "w_gold_bars", WHOLE([0, 0, 1, 1], { sa: [540, 880], maxw: 0.88, maxh: 0.5 })); // "they own" — gold bars on a shelf (rev 5: the jet's second use replaced), the same box as the pool
 at(w(50), V.stacks, { start: 45, ...S(V.stacks, MIDLOW) }); // FIGURE DEVICE 2 (R3's colour flicker): $19.7 over the notes
 at(cw(52), "dl_bricks_c", WHOLE([0, 0, 1, 1], MONEY2)); // "seven" — the dirty bundles, blurred room left and right (Timur 2026-12-09)
 at(w(54), "voa_pile_c", WHOLE([0, 0, 1, 1], MONEY2)); // "dollars." — the sliced note, the SAME size and place as the bundles before it
@@ -162,13 +163,17 @@ at(w(55), "blue"); // A RECORD.
 // THE YEAR — the film's one B/W stretch (w57 → w75)
 at(w(57), V.wallst, { look: "bw", push: [1.03, 1.07], focus: [50, 50] }); // "That's up" — the street FULL SCREEN, no blur band (Timur 2026-12-09)
 at(w(59), "c_chart_up", { look: "bw", ...WHOLE([0, 0, 1, 1], { maxw: 0.88, maxh: 0.36 }) }); // "almost" — a market chart climbing (Timur 2026-12-09: the bull → something the voice says), centred, blurred room left and right
-at(w(60), "white"); // 25% grows on paper, "in a single year." under it
+const YR = { look: "bw", ...WHOLE([0, 0, 1, 1], { sa: [540, 1400], maxw: 0.88, maxh: 0.36 }) }; // rev 5: under the held 25%, three pictures cut on the words
+at(w(60), "w_aerial_pools", YR); // "twenty-five percent"
+at(w(62), "w_watch", YR); // "in a"
+at(w(64), "w_aerial_palms", YR); // "single year."
 at(w(66), "black"); // $3.9 with the notes running inside the letters (R5), on black so the pale notes read
 at(w(71), V.press, { look: "bw", ...S(V.press) }); // "added" — the presses
 at(cw(73), V.nyse, { look: "bw", ...WHOLE([0, 0, 1, 1], { sa: [540, 940], maxw: 0.88, maxh: 0.4 }) }); // "twelve months." — the whole floor photo, blurred room left and right (Timur 2026-12-09)
 
 // THE SPLIT — "Now split nineteen point seven trillion between about eight point three billion people."
-at(w(75), "white"); // R1 mixed scale on paper: "now split / $19.7 / trillion"
+at(w(75), "c_pizza", { look: "bw", ...WHOLE([0, 0, 1, 1], { sa: [540, 1400], maxw: 0.88, maxh: 0.36 }) }); // "Now split" — hands taking slices off one plate (rev 5)
+at(w(78), "c_usd_stack", { look: "bw", ...WHOLE([0, 0, 1, 1], { sa: [540, 1400], maxw: 0.88, maxh: 0.36 }) }); // "point" — the notes, the same box
 at(w(81), V.earth2, { push: [1.0, 1.04] }); // "between" — a straight cut to the sky full screen (Timur 2026-12-09: no zoom-in transition)
 at(w(83), V.globe, { ...S(V.globe, { sa: [540, 640], maxh: 0.42, fill: "black" }) }); // "eight point three billion people." — ONE Earth, the lit globe turning, held under the whole 8.3 caption (Timur 2026-12-09: "keep one video of just like one Earth throughout")
 
@@ -184,35 +189,14 @@ at(w(105), "black"); // NO — R3's GONE triplet (negative, black, negative slam
 at(w(106), "blue"); // BILLIONAIRES
 at(w(107), "black"); // LEFT.
 
-// "Just 8.3 billion people," — THE ONE MONTAGE: crowds and the Earth rhyming, 2–5 f a link, the line pre-laid and held on top
-montR(w(108), w(114), [
-  [V.crowd, "bw", { start: 40 }],
-  [V.marble, "clean", { fill: "black", push: [1, 1], maxw: 0.9 }],
-  [V.nyse, "thr"],
-  [V.nightA, "clean", { fill: "black", push: [1, 1], maxw: 0.9 }],
-  [V.yacht2, "bw"],
-  [V.earth2, "thr"],
-  [V.crowd, "clean", { start: 160 }],
-  [V.marble2, "cyan", { fill: "black", push: [1, 1], maxw: 0.9 }],
-  [V.wallst, "thr"],
-  [V.night, "clean", { start: 150 }],
-  [V.crowd, "neg", { start: 80 }],
-  [V.globe, "clean", { fill: "black", push: [1, 1], maxw: 0.9 }],
-  [V.earth, "bw", LIMB],
-  [V.nightE, "glow", { fill: "black", push: [1, 1], maxw: 0.9 }],
-  [V.crowd, "red", { start: 190 }],
-  [V.marble2, "clean", { fill: "black", push: [1, 1], maxw: 0.9 }],
-  [V.nyse, "neg"],
-  [V.earth2, "clean"],
-  [V.crowd, "thr", { start: 20 }],
-  [V.nightA, "bw", { fill: "black", push: [1, 1], maxw: 0.9 }],
-  [V.marble, "neg", { fill: "black", push: [1, 1], maxw: 0.9 }],
-  [V.crowd, "bw", { start: 130 }],
-  [V.globe, "glow", { fill: "black", push: [1, 1], maxw: 0.9 }],
-]);
-
+// "Just 8.3 billion people," — R5's 3×3 GRID (rev 5, Timur's pick 5): nine ordinary people (licensed stock, no one named), the tiles filling one by
+//   one from the top-right corner 2 f apart, the line small on top; it replaces the montage of repeated crowds and globes.
+at(w(108), "navy");
 // "each about $2,370 richer." — hands with the notes; THE BREATHER (the song drops out, the voice alone)
-at(w(114), "w_cash_100", WHOLE([0, 0, 1, 1], { sa: [540, 1010], maxw: 0.92, maxh: 0.5 })); // "each about $2,370 richer." — ONE clip: crisp new $100 notes turning under the light, centred a little low (Timur 2026-12-09: the worn notes "rusty … doesn't look aesthetic")
+const RICH = WHOLE([0, 0, 1, 1], { sa: [540, 1010], maxw: 0.88, maxh: 0.5 });
+at(w(114), "w_cash_100", RICH); // "each about" — crisp new $100 notes turning (Timur 2026-12-09: no "rusty" money)
+at(w(118), "c_count_money", RICH); // "three hundred seventy" — someone counting notes into her hand (rev 5: three pictures, not one held 3 s)
+at(w(122), "c_couple", RICH); // "richer." — two people laughing
 
 // THE QUESTION — "So is that a lot of money, or a little?"
 at(w(123), "white"); // R3/R5's white re-centring build
@@ -284,7 +268,14 @@ tx(w(21), w(26) - 2, (lf) => (
     <Line lf={lf} words={L(w(21), ["counted", 24], ["them.", 25])} size={70} weight={600} track={-0.06} y={1470} shadow />
   </>
 ));
-tx(w(26), w(30), (lf) => <Build lf={lf} words={L(w(26), ["FOR", 26], ["THE", 27], ["FIRST", 28], ["TIME", 29])} y={960} size={50} color={ink} />);
+// rev 5 (Timur's pick 3): the white card carries a picture — R1's framed clip in the middle of the sentence (champagne poured: a first)
+const CARDCLIP = { x: 540, y: 1060, w: 900, h: 506, keyline: "rgba(0,28,60,0.85)", move: "none" };
+tx(w(26), w(30), (lf) => (
+  <>
+    <Build lf={lf} words={L(w(26), ["FOR", 26], ["THE", 27], ["FIRST", 28], ["TIME", 29])} y={600} size={56} color={ink} />
+    <Inset lf={lf} k="w_champagne" start={10} len={w(30) - w(26)} {...CARDCLIP} />
+  </>
+));
 tx(w(30), w(31), (lf) => <Slam lf={lf} text="EVER," color={K.white} size={480} enter="punch" />);
 
 // THE COUNT — FIGURE DEVICE 1: R2's counter up to 3,000, then R2's roll to the exact 3,302
@@ -308,28 +299,29 @@ tx(w(38), w(47) - 3, (lf) => (
 caps([["TOGETHER", 47], ["THEY OWN", 48]], w(50));
 tx(w(50), w(55), (lf) => <Fig lf={lf} num="$19.7" unit="TRILLION" numAt={0} unitAt={w(53) - w(50)} mode="flicker" accent={K.light} unitColor={K.white} y={760} size={360} weight={600} />);
 tx(w(55), w(56), (lf) => <Line lf={lf} words={[["a", 0]]} size={90} weight={600} track={-0.06} y={960} />);
-tx(w(56), w(57) - 2, (lf) => <Slam lf={lf} text="RECORD." color={K.white} size={380} enter="blink" />);
+tx(w(56), w(57) - 2, (lf) => <ClipWord lf={lf} text="RECORD." k="w_gold_pour" start={20} len={w(57) - 2 - w(56)} y={960} size={250} look="clean" id="cwrec" shrink={0.12} />); // rev 5: R3's footage-filled word — molten gold inside the letters
 
 // THE YEAR (B/W)
 caps([["THAT'S UP", 57], ["ALMOST", 59]], w(60));
-tx(w(60), w(62), (lf) => <Slam lf={lf} text="25%" color={K.blue} size={600} y={900} enter="grow" />);
+tx(w(60), w(62), (lf) => <Slam lf={lf} text="25%" color={K.white} size={520} y={560} enter="grow" shadow />);
 tx(w(62), w(66) - 2, (lf) => (
   <>
-    <Slam text="25%" color={K.blue} size={600} y={900} />
-    <Build lf={lf} words={L(w(62), ["IN", 62], ["A", 63], ["SINGLE", 64], ["YEAR.", 65])} y={1290} size={50} color={ink} />
+    <Slam text="25%" color={K.white} size={520} y={560} shadow />
+    <Build lf={lf} words={L(w(62), ["IN", 62], ["A", 63], ["SINGLE", 64], ["YEAR.", 65])} y={930} size={56} color={K.white} shadow />
   </>
 ));
 // $3.9 — R5's footage-filled word: the notes run inside the letters on paper
 tx(w(66), w(71), (lf) => (
   <>
-    <ClipWord lf={lf} text="$3.9" k={V.sheets} len={w(71) - w(66)} y={860} size={480} look="bw" id="cw39" />
+    {lf < w(69) - w(66) ? <ClipWord lf={lf} text="$3.9" k={V.sheets} len={w(71) - w(66)} y={860} size={480} look="bw" id="cw39" />
+      : <ClipWord lf={lf} text="$3.9" k="c_three_dollars" start={20} f0={w(69) - w(66)} len={w(71) - w(66)} y={860} size={480} look="bw" id="cw39b" />}
     <Build lf={lf} words={L(w(66), ["TRILLION", 69], ["DOLLARS", 70])} y={1300} size={56} color={K.white} />
   </>
 ));
 caps([["ADDED IN", 71], ["TWELVE MONTHS.", 73]], w(75) - 2);
 
 // THE SPLIT — R1's mixed scale on paper, then the crowds under the held figure
-tx(w(75), w(81), (lf) => <Stack lf={lf} above={L(w(75), ["now", 75], ["split", 76])} big={["$19.7", w(77) - w(75)]} below={L(w(75), ["trillion", 80])} y={900} size={340} small={80} weight={500} color={ink} shadow={false} />);
+tx(w(75), w(81), (lf) => <Stack lf={lf} above={L(w(75), ["now", 75], ["split", 76])} big={["$19.7", w(77) - w(75)]} below={L(w(75), ["trillion", 80])} y={640} size={340} small={80} weight={500} />);
 caps([["BETWEEN", 81], ["ABOUT", 82]], w(83));
 tx(w(83), w(88) - 2, (lf) => <Stack lf={lf} big={["8.3", 0]} below={L(w(83), ["billion", 86], ["people.", 87])} y={1240} size={330} small={80} weight={600} />);
 
@@ -349,8 +341,26 @@ tx(w(106), w(107), (lf) => <Slam lf={lf} text="BILLIONAIRES" color={K.white} siz
 tx(w(107), w(108) - 2, (lf) => <Slam lf={lf} text="LEFT." color={K.white} size={520} enter="blink" />);
 // the montage: the line small and pre-laid over a soft dark radial (the links are pale and dark in turn)
 const QSCRIM = <div style={{ position: "absolute", left: 0, right: 0, top: 760, height: 400, background: "radial-gradient(ellipse 62% 50% at 50% 50%, rgba(0,0,0,0.55), rgba(0,0,0,0) 100%)" }} />;
+const GRID = ["g_people1", "g_people2", "g_people3", "g_people4", "g_people5", "g_people6", "g_people7", "g_people8", "g_people9"];
+const GORDER = [2, 1, 5, 0, 4, 8, 3, 7, 6]; // R5: from the top-right corner, 2 f apart
+const GW = (1080 - 4 * 8) / 3, GH = (1920 - 4 * 8) / 3;
+const PeopleGrid = ({ lf, len }) => (
+  <AbsoluteFill style={{ background: "#00112A", isolation: "isolate", zIndex: 0 }}>
+    {GRID.map((k, i) => {
+      const on = GORDER.indexOf(i) * 2;
+      if (lf < on) return null;
+      const r = Math.floor(i / 3), c = i % 3;
+      return (
+        <div key={k} style={{ position: "absolute", left: 8 + c * (GW + 8), top: 8 + r * (GH + 8), width: GW, height: GH, overflow: "hidden" }}>
+          <Pic k={k} f={lf - on} len={len} look="clean" fit="cover" push={[1, 1]} box={[GW, GH]} />
+        </div>
+      );
+    })}
+  </AbsoluteFill>
+);
 tx(w(108), w(114), (lf) => (
   <>
+    <PeopleGrid lf={lf} len={w(114) - w(108)} />
     {QSCRIM}
     <Line lf={lf} words={L(w(108), ["just", 108], ["8.3", 109], ["billion", 112], ["people,", 113])} size={64} weight={600} track={-0.06} y={960} shadow />
   </>
@@ -358,7 +368,12 @@ tx(w(108), w(114), (lf) => (
 caps([["EACH ABOUT", 114], ["$2,370", 116], ["RICHER.", 122]], w(123) - 2, { y: 1420 }); // under the lowered money clip
 
 // THE QUESTION — R3/R5's white re-centring build; the blue card and the slam on "little?"; a hard cut into the close
-tx(w(123), w(130), (lf) => <Build lf={lf} words={L(w(123), ["SO", 123], ["IS", 124], ["THAT", 125], ["A", 126], ["LOT", 127], ["OF", 128], ["MONEY,", 129])} y={960} size={50} color={ink} />);
+tx(w(123), w(130), (lf) => (
+  <>
+    <Build lf={lf} words={L(w(123), ["SO", 123], ["IS", 124], ["THAT", 125], ["A", 126], ["LOT", 127], ["OF", 128], ["MONEY,", 129])} y={600} size={56} color={ink} />
+    <Inset lf={lf} k="c_cash_table" start={0} len={w(130) - w(123)} {...CARDCLIP} />
+  </>
+)); // rev 5 (Timur's pick 1): the white question card carries a framed moving clip of a small stack of notes
 tx(w(130), w(132), (lf) => <Build lf={lf} words={L(w(130), ["OR", 130], ["A", 131])} y={960} size={50} color={K.white} />);
 tx(w(132), CLOSE_AT, (lf) => <Slam lf={lf} text="LITTLE?" color={K.white} size={360} enter="blur" />);
 
@@ -465,7 +480,7 @@ const BED_CUTS = [
 
 // ── GUARDS ────────────────────────────────────────────────────────────────────────────────────────
 // a downloaded file at most TWICE, the uses ≥ 3 s apart (the montage's links are its own rhymes and are not counted)
-const INNER = [[V.sheets, w(66)]];
+const INNER = [[V.sheets, w(66)], ["c_three_dollars", w(69)], ["w_gold_pour", w(56)], ["w_champagne", w(26)], ["c_cash_table", w(123)]];
 SHOTS.forEach((s) => {
   if (s.to - s.from < 2 && s.from < CLOSE_AT) throw new Error(`Main11: shot ${s.k ?? s.card} at ${s.from} is ${s.to - s.from} f (min 2)`);
 });
@@ -494,5 +509,5 @@ export const SFXLIST = SFX;
 export const BEDCUTS = BED_CUTS;
 
 export const Main11 = ({ solo }) => (
-  <Film11 shots={SHOTS} texts={T} fx={FX} closeAt={CLOSE_AT} total={TOTAL} voice="vo_trimmed.wav" bed="bed_artemas.mp3" bedVol={0.173} bedStart={1} bedCuts={BED_CUTS} sfx={SFX} solo={solo} />
+  <Film11 shots={SHOTS} texts={T} fx={FX} closeAt={CLOSE_AT} total={TOTAL} voice="vo_trimmed.wav" bed="bed_sicko.mp3" bedVol={0.173} bedStart={3300} bedCuts={BED_CUTS} sfx={SFX} solo={solo} />
 );

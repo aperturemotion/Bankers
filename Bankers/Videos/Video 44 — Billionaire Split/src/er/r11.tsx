@@ -469,7 +469,8 @@ export const Typed = ({ text, lf, at = 0, cpf = 1, y = 940, size = 104, color = 
 };
 /** C13 — R5 755–780 THEN/IN/2012: heavy caps (Inter Tight 800) with a moving clip inside the letters, on white, the word shrinking
  *  continuously (26 → 18 % of H over 1.1 s; here 1.0 → 0.72 over the shot, on twos). */
-export const ClipWord = ({ text, lf, k, start = 0, len, y = 960, size = 300, look = "glow", id = "cw", track = -0.04, shrink = 0.28 }) => {
+export const ClipWord = ({ text, lf, k, start = 0, len, y = 960, size = 300, look = "glow", id = "cw", track = -0.04, shrink = 0.28, f0 = 0 }) => {
+  // f0 (rev 5, 2026-12-09): the frame of the word at which THIS clip cuts in — the clip inside the letters changes on a word while the word holds
   const sc = 1 - shrink * Math.min(1, lf / Math.max(1, len)); // rev 19: R5 is a full-rate reel — the word shrinks every frame
   return (
     <AbsoluteFill style={{ transform: `scale(${sc})`, transformOrigin: `540px ${y}px` }}>
@@ -481,7 +482,7 @@ export const ClipWord = ({ text, lf, k, start = 0, len, y = 960, size = 300, loo
         </defs>
       </svg>
       <AbsoluteFill style={{ clipPath: `url(#${id})` }}>
-        <Pic k={k} start={start} f={lf} len={len} look={look} push={[1.0, 1.0]} />
+        <Pic k={k} start={start} f={lf - f0} len={len - f0} look={look} push={[1.0, 1.0]} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
