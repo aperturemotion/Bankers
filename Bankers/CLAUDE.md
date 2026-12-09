@@ -26,6 +26,7 @@ the other accounts (100bps, offcamcelebs and more).
   `delivered/Bankers_Wirecard_2026-12-07_v1_preview.mp4`. It is not swept and not sent.) Until he says which rule stands, ASK before
   rendering a preview along with the next Studio link.
   - V43 Studio: https://claude.ai/artifact/DHrqfyWYtmStz9WQM4gZHf
+  - V44 Billionaire Split (Video 11 of 15, due 2026-12-09) Studio v1: https://claude.ai/artifact/Cr7S3s5CQMMcAEbeBHbKzf (2026-12-09, no preview rendered — asked first).
 - **★ NO CLICKING SOUNDS (Timur, 2026-12-08, V43: "remove the clicking sound through every transition").** No click, double-click or
   tick cue anywhere in a film (Main11 `NO_CLICK` drops the `click`, `dclick` and `tick` kinds at the source). The other kinds of the
   I.25 kit stay.

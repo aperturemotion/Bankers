@@ -16,33 +16,36 @@ import { SANS } from "../bnx/fonts";
 import { wf as w } from "./take";
 import { M } from "./media";
 import { SJ } from "./subj";
+import { MS } from "./msize";
 
 /** the first key that exists (the shot list names the new footage; a stand-in plays until it lands) */
 const P = (...ks) => ks.find((k) => M[k]) ?? ks[ks.length - 1];
 
 // ── THE ROLES (which file plays each part; filled from scratchpad/media_new.json) ───────────────────────────────────────
 const V = {
-  earth: P("c_earth_iss", "c_earth", "art_world_bluemarble"), // the Earth turning, from orbit
-  earth2: P("c_earth_iss2", "c_earth2", "art_world_bluemarble"),
-  night: P("p_earth_night", "c_earth_night", "art_world_bluemarble"), // the Black Marble
-  marble: "art_world_bluemarble",
-  ubs1: P("p_ubs_sign", "p_ubs_hq", "nyse_bw"),
-  ubs2: P("p_ubs_hq", "p_ubs_logo", "nyse_floor"),
-  yacht: P("p_yacht_monaco", "c_yachts", "art_money_vault"),
-  yacht2: P("p_yacht_antibes", "p_yachts", "art_money_goldbars"),
-  jet: P("p_jet_apron", "p_jets", "art_money_goldpour"),
-  towers: P("p_billionaires_row", "p_432_park", "art_money_deposit"),
-  towers2: P("p_central_park_tower", "p_one57", "art_money_coin"),
-  mansion: P("p_mansion", "p_estate", "art_money_banknote"),
-  crowd1: P("c_crowd_crossing", "c_shibuya", "nyse_floor"),
-  crowd2: P("c_crowd_station", "c_crowd_street", "nyse_bw"),
-  crowd3: P("c_crowd_aerial", "c_crowd_stadium", "art_fall_ticker"),
-  crowdP1: P("p_crowd_aerial", "p_crowd1", "art_time_hourglass"),
-  crowdP2: P("p_crowd2", "p_crowd_square", "art_money_coin"),
-  crowdP3: P("p_crowd3", "p_crowd_street", "art_money_banknote"),
-  wallst: P("p_wall_street_sign", "p_wallst", "nyse_bw"),
-  bull: P("p_charging_bull", "p_bull", "art_fall_ticker"),
-  nyse: P("p_nyse_facade", "nyse_bw"),
+  // the Earth (NASA, PD): orbit clips as cover crops, the whole-globe photos framed whole on black
+  earth: "c_earth_limb", // Expedition 65, the limb at day (ISS hardware bottom-right: focus left)
+  earth2: "c_earth_storm", // a storm from orbit
+  night: "c_earth_night", // Europe/Africa lights from orbit
+  globe: "c_blackmarble_globe", // the Black Marble globe turning
+  marble: "p_blue_marble_apollo17",
+  marble2: "p_blue_marble_2012",
+  nightA: "p_black_marble_americas",
+  nightE: "p_black_marble_europe_africa",
+  ubs1: "p_ubs_tower_logo", // the red keys + UBS wordmark on a tower
+  ubs2: "p_ubs_keys_emblem", // the three keys carved in stone, 1872
+  // WEALTH — no licensed yacht/jet/tower/mansion shots reached us (Commons 429, 2026-12-08): the money and markets stand in
+  yacht: "art_money_vault",
+  towers: "art_money_goldbars",
+  jet: "art_money_goldpour",
+  yacht2: "nyse_floor",
+  mansion: "a_double_eagle",
+  towers2: "art_money_banknote",
+  gold: "art_money_deposit",
+  crowd: "c_shibuya_crossing", // the only licensed crowd clip (soft source: framed on the crowd band, never full frame)
+  wallst: "p_wall_street",
+  bull: "p_charging_bull",
+  nyse: "nyse_bw",
   cash: P("c_cash_count", "dl_count"), // hands counting dollar notes
   cash2: "voa_cash",
   stacks: "b_stack", // stacks of $100 notes
@@ -50,9 +53,20 @@ const V = {
   pile: "voa_pile",
   press: "b_press",
   sheets: "b_sheets",
-  gold: P("p_gold_bars", "art_money_goldbars"),
-  scale: P("a_balance_scale", "a_scale", "art_money_coin"),
+  scale: "a_balance_scale",
 };
+// subject boxes + sizes for the stand-ins (looked at on scratchpad/v44look/stills_sheet.jpg)
+Object.assign(SJ, {
+  art_money_vault: [0.18, 0.2, 0.88, 0.82], art_money_goldbars: [0.0, 0.25, 1.0, 0.95], art_money_goldpour: [0.35, 0.0, 1.0, 0.9],
+  art_money_deposit: [0.0, 0.0, 0.92, 1.0], art_money_banknote: [0.0, 0.0, 1.0, 1.0], nyse_bw: [0.0, 0.1, 0.75, 1.0],
+});
+Object.assign(MS, {
+  art_money_vault: [1892, 1440], art_money_goldbars: [2560, 1440], art_money_goldpour: [2560, 1440], art_money_deposit: [1188, 1440],
+  art_money_banknote: [2495, 1333], nyse_bw: [1920, 1271], nyse_floor: [1530, 1920],
+});
+const LIMB = { focus: [28, 45] }; // the ISS truss sits bottom-right of the limb clip
+const NIGHT = { start: 100, focus: [55, 40] }; // the lights come in from source frame ~100
+
 
 // ── THE PICTURE TRACK ─────────────────────────────────────────────────────────────────────────────
 const SH = [];
@@ -97,11 +111,11 @@ const LOWSUBJ = { sa: [540, 1450], maxw: 0.92, maxh: 0.36 }; // the subject unde
 // HOOK — "If every billionaire on Earth split their money with everyone alive, how much would you get?" The pictures cut on the words under
 //   R1's mixed-scale lines (small words, ONE huge word); on "how" the ground cuts to R1's grey vignette and the type sandwich builds: "$?" /
 //   the fan of real $100 notes on "would" / "YOU GET?".
-at(0, V.earth, { ...S(V.earth, LOWTYPE) }); // frame 0: the Earth turning
+at(0, V.earth, { push: [1.0, 1.04], ...LIMB }); // frame 0: the Earth turning
 at(w(2), V.yacht, { push: [1.03, 1.07], ...S(V.yacht, LOWTYPE) }); // "billionaire"
-at(w(4), V.marble, { push: [1.0, 1.04], ...art([0.08, 0.06, 0.92, 0.94], { sa: [540, 700], maxh: 0.5, fill: "black" }) }); // "Earth" — the whole globe
-at(w(5), V.stacks, { ...S(V.stacks, LOWTYPE) }); // "split their money"
-at(w(8), V.crowd1, { ...S(V.crowd1, LOWTYPE) }); // "with everyone alive,"
+at(w(4), V.marble, { push: [1.0, 1.04], ...S(V.marble, { sa: [540, 700], maxh: 0.5, fill: "black" }) }); // "Earth" — the whole globe
+at(w(5), V.stacks, { start: 25, ...S(V.stacks, LOWTYPE) }); // "split their money"
+at(w(8), V.crowd, { ...S(V.crowd, { ...LOWTYPE, maxs: 0.9 }) }); // "with everyone alive,"
 at(w(11), "vig"); // "how much would you get?" — the type sandwich
 
 // THE REPORT — "On the third of December, UBS counted them. For the first time ever,"
@@ -123,7 +137,7 @@ at(w(44), V.yacht, { look: "blue", step: true, push: [1.06, 1.09], ...S(V.yacht,
 // THE PILE — "Together they own nineteen point seven trillion dollars. A record."
 at(w(47), V.towers, { push: [1.08, 1.12], ...S(V.towers) }); // "Together" (second use, in colour, closer)
 at(cw(49), V.jet, { push: [1.06, 1.1], ...S(V.jet) }); // "they own"
-at(w(50), V.stacks, { push: [1.0, 1.04], ...S(V.stacks, LOWSUBJ) }); // FIGURE DEVICE 2 (R3's colour flicker): $19.7 over the notes
+at(w(50), V.stacks, { start: 45, push: [1.0, 1.04], ...S(V.stacks, LOWSUBJ) }); // FIGURE DEVICE 2 (R3's colour flicker): $19.7 over the notes
 at(cw(52), V.bricks, { push: [1.0, 1.04], ...S(V.bricks, LOWSUBJ) }); // "seven"
 at(w(54), V.pile, { push: [1.0, 1.04], ...S(V.pile, LOWSUBJ) }); // "dollars."
 at(w(55), "blue"); // A RECORD.
@@ -138,14 +152,14 @@ at(cw(73), V.nyse, { look: "bw", push: [1.03, 1.07], ...S(V.nyse) }); // "twelve
 
 // THE SPLIT — "Now split nineteen point seven trillion between about eight point three billion people."
 at(w(75), "white"); // R1 mixed scale on paper: "now split / $19.7 / trillion"
-at(w(81), V.earth2, { enter: "grow", ...S(V.earth2, { sa: [540, 700], maxh: 0.5 }) }); // "between" — the Earth grows out of the paper (R2)
-at(w(83), V.crowd2, { ...S(V.crowd2, { sa: [540, 640], maxh: 0.42 }) }); // "eight point three"
-at(cw(86), V.crowd3, { ...S(V.crowd3, { sa: [540, 640], maxh: 0.42 }) }); // "billion"
-at(w(87), V.crowdP1, { push: [1.03, 1.07], ...S(V.crowdP1, { sa: [540, 640], maxh: 0.42 }) }); // "people."
+at(w(81), V.earth2, { enter: "grow", push: [1.0, 1.04] }); // "between" — the Earth grows out of the paper (R2)
+at(w(83), V.globe, { ...S(V.globe, { sa: [540, 640], maxh: 0.42, fill: "black" }) }); // "eight point three" — the lit globe turning
+at(cw(86), V.nightA, { push: [1.03, 1.07], ...S(V.nightA, { sa: [540, 640], maxh: 0.42, fill: "black" }) }); // "billion" — the lights of the Americas
+at(w(87), V.crowd, { start: 110, ...S(V.crowd, { sa: [540, 640], maxh: 0.42, maxs: 0.9 }) }); // "people." (the crossing again, a later passage)
 
 // THE ANSWER — "Everyone on Earth gets about two thousand three hundred seventy dollars. Once."
-at(w(88), V.night, { push: [1.02, 1.06], ...S(V.night) }); // "Everyone on Earth" — the Earth at night
-at(w(91), V.crowd1, { ...S(V.crowd1) }); // "gets about" (second use)
+at(w(88), V.night, { push: [1.02, 1.06], ...NIGHT }); // "Everyone on Earth" — the Earth at night
+at(w(91), V.nightE, { push: [1.03, 1.07], ...S(V.nightE, { fill: "black" }) }); // "gets about" — Europe and Africa lit
 at(w(93), "vig"); // the hook's stack answers: "$2,370" / the notes / "ONCE."
 
 // THE KICKER — "And then there would be no billionaires left."
@@ -157,29 +171,29 @@ at(w(107), "black"); // LEFT.
 
 // "Just 8.3 billion people," — THE ONE MONTAGE: crowds and the Earth rhyming, 2–5 f a link, the line pre-laid and held on top
 montR(w(108), w(114), [
-  [V.crowdP2, "bw"],
+  [V.crowd, "bw", { start: 40 }],
   [V.marble, "clean", { fill: "black" }],
-  [V.crowdP3, "thr"],
-  [V.crowd3, "blue"],
-  [V.crowdP1, "neg"],
-  [V.night, "clean"],
-  [V.crowd2, "bw"],
-  [V.crowdP2, "cyan"],
-  [V.earth, "thr"],
-  [V.crowdP3, "glow"],
-  [V.crowd1, "red"],
-  [V.crowdP1, "bw"],
-  [V.marble, "neg", { fill: "black" }],
-  [V.crowd2, "thr"],
-  [V.crowdP2, "clean"],
-  [V.night, "bw"],
-  [V.crowdP3, "neg"],
-  [V.crowd3, "glow"],
-  [V.crowdP1, "thr"],
+  [V.nyse, "thr"],
+  [V.nightA, "clean", { fill: "black" }],
+  [V.yacht2, "bw"],
+  [V.earth2, "thr"],
+  [V.crowd, "clean", { start: 160 }],
+  [V.marble2, "cyan", { fill: "black" }],
+  [V.wallst, "thr"],
+  [V.night, "clean", { start: 150 }],
+  [V.crowd, "neg", { start: 80 }],
+  [V.globe, "clean", { fill: "black" }],
+  [V.earth, "bw", LIMB],
+  [V.nightE, "glow", { fill: "black" }],
+  [V.crowd, "red", { start: 190 }],
+  [V.marble2, "clean", { fill: "black" }],
+  [V.nyse, "neg"],
   [V.earth2, "clean"],
-  [V.crowd1, "bw"],
-  [V.crowdP2, "red"],
-  [V.crowdP3, "thr"],
+  [V.crowd, "thr", { start: 20 }],
+  [V.nightA, "bw", { fill: "black" }],
+  [V.marble, "neg", { fill: "black" }],
+  [V.crowd, "bw", { start: 130 }],
+  [V.globe, "glow", { fill: "black" }],
 ]);
 
 // "each about $2,370 richer." — hands with the notes; THE BREATHER (the song drops out, the voice alone)
@@ -459,6 +473,7 @@ export const GUARD = (() => {
     if (ts.length > 2) errs.push(`usecount: ${k} used ${ts.length}× (${ts.join(", ")})`);
     if (ts.length === 2 && ts[1] - ts[0] < 90) errs.push(`usecount: ${k} used twice within 3 s (${ts.join(", ")})`);
   }
+  if (errs.length) throw new Error("Main11 GUARD:\n" + errs.join("\n"));
   return errs;
 })();
 export const USES = SHOTS.map((s) => s.k).filter(Boolean);
