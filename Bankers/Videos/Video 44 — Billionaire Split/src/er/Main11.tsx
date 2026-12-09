@@ -159,7 +159,7 @@ at(w(54), V.pile, { ...S(V.pile, MIDLOW) }); // "dollars."
 at(w(55), "blue"); // A RECORD.
 
 // THE YEAR — the film's one B/W stretch (w57 → w75)
-at(w(57), V.wallst, { look: "bw", push: [1.03, 1.07], ...S(V.wallst) }); // "That's up"
+at(w(57), V.wallst, { look: "bw", push: [1.03, 1.07], focus: [50, 50] }); // "That's up" — the street FULL SCREEN, no blur band (Timur 2026-12-09)
 at(w(59), V.bull, { look: "bw", push: [1.03, 1.07], ...S(V.bull) }); // "almost"
 at(w(60), "white"); // 25% grows on paper, "in a single year." under it
 at(w(66), "black"); // $3.9 with the notes running inside the letters (R5), on black so the pale notes read

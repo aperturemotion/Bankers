@@ -109,6 +109,9 @@ the other accounts (100bps, offcamcelebs and more).
 - **★ WHITE TYPE OVER A PALE PICTURE GETS A BACKING (same session: "the numbers kind of overlap with the background, so they're not fully
   seen … add some background behind the 3,302 billionaires caption").** A soft navy radial backing (`#00112A` at ~0.86 in the centre,
   fading to 0 by the edges) sits behind the figure and its unit from the frame the pale picture cuts in — no box, no border.
+- **★ A PHOTO THAT CAN FILL THE FRAME, FILLS IT (Timur, 2026-12-09, V44 19.7 s "That's up": "the city of America is covering the full screen
+  without the bottom … blur … make … the photo fill out the full screen").** A portrait (or near-portrait) photo of a place is shown as a full
+  9:16 cover crop, not framed over a blur band; the framed-over-blur look is for landscape pictures whose subject a cover crop would cut.
 - **(Same session) THE HOOK'S FIRST SHOT STAYS AS IT WAS** ("keep it as it was before with the Earth … only for the first seconds"): V44's
   frame 0 is v1's turning Earth-limb clip again; the centred whole globe from "Earth" on is kept.
 - **★ REAL FOOTAGE OF THE NOUN BEATS A STAND-IN (Timur, 2026-12-09: "keep trying for real wealth footage, from any sources you can"; then
