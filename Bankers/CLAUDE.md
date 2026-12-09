@@ -26,6 +26,9 @@ the other accounts (100bps, offcamcelebs and more).
   `delivered/Bankers_Wirecard_2026-12-07_v1_preview.mp4`. It is not swept and not sent.) Until he says which rule stands, ASK before
   rendering a preview along with the next Studio link.
   - V43 Studio: https://claude.ai/artifact/DHrqfyWYtmStz9WQM4gZHf
+    ★ FINAL (2026-12-09, Timur: "hand that one in … the one due today with the caption"): preview v2 (Studio v6) handed in unchanged as
+    delivered/Bankers_Wirecard_2026-12-08_v2.mp4 + .srt + CAPTION.txt on the Worker app ("Video 11 of 15", LFG Equities), waiting for review.
+    The open-question rewrite (hook 1–5, structure A/B/C) was NOT made for this hand-in.
   - V44 Billionaire Split (Video 11 of 15, due 2026-12-09) Studio v1: https://claude.ai/artifact/Cr7S3s5CQMMcAEbeBHbKzf (2026-12-09, no preview rendered — asked first).
     ★ FINAL (2026-12-09, Timur: "render the final good quality version and after submit on the workers app with the captions"): the song's duck
     under the counter removed; delivered/Bankers_BillionaireSplit_2026-12-09_v7.mp4 (crf 14, scratchpad/render_final44.sh) + .srt + CAPTION.txt,
