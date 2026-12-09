@@ -74,6 +74,28 @@ the other accounts (100bps, offcamcelebs and more).
   4. **ANTICIPATION AGAIN** through the last third.
   5. **THE HUGE PAYOFF AT THE END** that closes the whole film's question.
   The look stays the editorial reel's (the blue, the type, the cuts); only the telling changes. Pitch 2–3 structure options with the hooks.
+- **★★ EVERY VISUAL IS CENTRED AND WHOLE, NEVER CUT OFF AT THE EDGES (Timur, 2026-12-09, V44 Studio v1: "please centralize the photo
+  … the photo of the world … Right now it's on the top left corner. That looks weird … don't make it move … a zoomed in version in the
+  center, but make sure that the whole Earth is seen"; UBS at 6 s "it's not even seen at all. It's just a piece of the right of it … centralized
+  in the middle from the very start"; "the 1872 visual, centralize it also"; the bottom visual "move it more to the right and centralize it
+  rather than putting it towards the left"; then "make sure throughout the whole video, most of the visuals should be centralized … they should
+  not be cut off on the edges … scan throughout the whole video and centralize all of those visuals").** Standing for every film:
+  - the main subject of every photo and clip sits on the frame's vertical centre line (x 540), whole, from its FIRST frame — never a corner,
+    never a slice of it at an edge; a landscape subject that a 9:16 cover crop would cut is shown whole over its blurred fill instead;
+  - a whole object (the Earth, a coin, an emblem, a logo) is shown WHOLE, as large as fits, centred, and held STILL (no push, no drift);
+  - a picture under a figure sits centred under it (or centred behind it), never pushed to one side;
+  - before every Studio handback: stills of every shot's first and middle frame, checked for a cut-off or off-centre subject.
+- **★ A COIN OR ROUND OBJECT UNDER A FIGURE IS CUT OUT AND CENTRED BEHIND THE TYPE (Timur, 2026-12-09, V44 11 s: "find maybe a version without
+  the background, without the white background … make sure that the coin is in the middle, and then the more than 3,000 billionaires … is
+  basically written on it … the coin is right behind this caption. It's in the middle as a circle").** No white studio background around a
+  cut-out object; the circle sits centred behind the figure, darkened enough that the white type reads.
+- **★ A VAULT (or any hero object) IS CENTRED AND LARGER, not a small picture at the bottom (Timur, 2026-12-09, V44 13 s).**
+- **★ REAL FOOTAGE OF THE NOUN BEATS A STAND-IN (Timur, 2026-12-09: "keep trying for real wealth footage, from any sources you can"; then
+  "your sound downloaded the real private jet clip, luxury view and yacht marina and New York … replace by those").** When a stand-in fills a
+  role (gold for a yacht), keep searching licensed sources and swap the real thing in. Sources that worked on 2026-12-09: **Mixkit** (only items
+  marked "Stock Video Free License" — the "Restricted License" items are personal-use only and NEVER used for a client), **Coverr** (free for
+  commercial use; only records with `isAiGenerated: false` and `isPremium: false` — Coverr mixes in AI clips, which are never used),
+  Wikimedia Commons (rate-limited: honour Retry-After, never work around it). Neither licence needs attribution; credit them in SOURCES.md.
 - **★★★ EVERY RENDER IS GLITCH-CHECKED ON THE RENDERED FILE ITSELF, BEFORE IT IS HANDED BACK** (Timur, 2026-10-18, Video 12: "render,
   always ensure that there aren't any glitches in the rendered version"). The Studio and fresh stills are not the deliverable: Video 11's
   tray labels and "$" marks glitched only in the MP4. After every render, on the MP4:

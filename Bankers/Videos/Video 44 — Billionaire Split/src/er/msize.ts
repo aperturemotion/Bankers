@@ -9,3 +9,4 @@ Object.assign(MS, {"p_fse_bull_bear": [2400, 3301], "p_fse_dax_tiles": [2400, 16
 // V44 (2026-12-08)
 Object.assign(MS, { "usd_fan": [1341, 747] });
 Object.assign(MS, {"p_charging_bull": [2400, 1839], "p_wall_street": [2340, 3000], "p_blue_marble_apollo17": [2400, 2400], "p_blue_marble_2012": [2400, 2400], "p_black_marble_europe_africa": [2400, 2400], "p_black_marble_americas": [2400, 2400], "c_earth_limb": [1920, 1080], "c_earth_storm": [1920, 1080], "c_earth_night": [1920, 1080], "c_blackmarble_globe": [1920, 1080], "a_balance_scale": [2400, 1800], "a_double_eagle": [1800, 1800], "p_ubs_keys_emblem": [1920, 2559], "c_shibuya_crossing": [1920, 1080], "p_ubs_tower_logo": [1920, 1280]});
+Object.assign(MS, {"w_yacht_dock": [1920, 1080], "w_yacht_dusk": [1920, 1080], "w_marina": [1920, 1080], "w_jet": [1920, 1080], "w_villa": [1920, 1080], "w_nyc_towers": [1920, 1080], "w_nyc_night": [1920, 1080], "coin_center": [1080, 1920]});

@@ -24,3 +24,22 @@
 | `a_double_eagle` | `public/media/a_double_eagle.jpg` | [www.metmuseum.org/art/collection/search/9163](https://www.metmuseum.org/art/collection/search/9163) | Augustus Saint-Gaudens (design), The Metropolitan Museum of Art | CC0 (Met Open Access, public domain) | United States $20 gold piece ("double eagle", 1911): Liberty striding, LIBERTY lettering, on pale grey (square crop) | 1800x1800 (crop of 2754x2538) | - |
 | `p_ubs_keys_emblem` | `public/media/p_ubs_keys_emblem.jpg` | [File:Union_Bank_of_Switzerland_(UBS_AG)_logo_at_Paradeplatz_6,_Z%C3%BCrich,_Switzerland_(Ank_Kumar,_Infosys_Limited).jpg](https://commons.wikimedia.org/wiki/File:Union_Bank_of_Switzerland_(UBS_AG)_logo_at_Paradeplatz_6,_Z%C3%BCrich,_Switzerland_(Ank_Kumar,_Infosys_Limited).jpg) | Ank Kumar | CC BY-SA 4.0 | UBS three-keys emblem carved in the stone wall at Paradeplatz 6, Zurich, dated 1872 (portrait) | 1920x2560 (source 2306x3074) | - |
 | `p_ubs_tower_logo` | `public/media/p_ubs_tower_logo.jpg` | [File:UBS_Logo_(5903814634).jpg](https://commons.wikimedia.org/wiki/File:UBS_Logo_(5903814634).jpg) | Alex Proimos (Flickr, via Wikimedia Commons) | CC BY 2.0 | Red UBS three-keys emblem and "UBS" wordmark high on a slatted office-tower facade against blue sky, a second tower at left | 1920x1280 (source 2837x1891) | - |
+
+## 2026-12-09 — real wealth footage (Timur: "keep trying for real wealth footage, from any sources you can")
+Licences checked per item on the page itself. Mixkit: only "Stock Video Free License" items (commercial use allowed, no attribution
+required; the "Restricted License" items are personal-use only and were deleted, not used). Coverr: free for commercial use, no
+attribution; only records with isAiGenerated=false and isPremium=false. Each cut to an 8-s 30-fps 1080p passage (no camera cut inside).
+
+| key | what | source page | licence |
+|---|---|---|---|
+| w_yacht_dock | a white motor yacht moored in a port | https://mixkit.co/free-stock-video/yacht-anchored-in-the-port-4280/ | Mixkit Stock Video Free License |
+| w_yacht_dusk | a large yacht in a port at dusk | https://mixkit.co/free-stock-video/a-luxury-yacht-during-a-dusk-in-a-port-4446/ | Mixkit Stock Video Free License |
+| w_marina | a harbour full of luxury yachts | https://mixkit.co/free-stock-video/tourist-port-with-luxury-yachts-4301/ | Mixkit Stock Video Free License |
+| w_jet | two private jets on an airport apron (filmed 2017, not AI) | https://coverr.co/videos/private-jets-at-an-airport-c9qwx5kh4l | Coverr licence (free, commercial) |
+| w_villa | a stone villa with a pool and garden (from 4.5 s) | https://coverr.co/videos/villa-with-a-swimming-pool-iozxsbfseu | Coverr licence (free, commercial) |
+| w_nyc_towers | Manhattan towers from the Brooklyn Bridge | https://coverr.co/videos/skyscrapers-in-new-york-sbejkk48wl | Coverr licence (free, commercial) |
+| w_nyc_night | the Manhattan skyline at night | https://coverr.co/videos/manhattan-skyline-yfgcmbawdk | Coverr licence (free, commercial) |
+| coin_center | the Met's 1911 $20 double eagle (a_double_eagle), cut out of its grey background, darkened, centred on black (scratchpad) | The Met Open Access | CC0 |
+
+Not used: Wikimedia Commons stayed rate-limited (429 with Retry-After) — its searches were made slowly, honouring the wait; its only
+real superyacht clips (the Attessa helicopter deck, CC BY 3.0; a 2017 Sardinia drone film, CC BY 3.0) can replace the Mixkit yachts later.

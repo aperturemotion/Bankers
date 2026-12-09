@@ -34,14 +34,18 @@ const V = {
   nightE: "p_black_marble_europe_africa",
   ubs1: "p_ubs_tower_logo", // the red keys + UBS wordmark on a tower
   ubs2: "p_ubs_keys_emblem", // the three keys carved in stone, 1872
-  // WEALTH — no licensed yacht/jet/tower/mansion shots reached us (Commons 429, 2026-12-08): the money and markets stand in
-  yacht: "art_money_vault",
-  towers: "art_money_goldbars",
-  jet: "art_money_goldpour",
-  yacht2: "nyse_floor",
-  mansion: "a_double_eagle",
-  towers2: "art_money_banknote",
-  gold: "art_money_deposit",
+  // WEALTH — 2026-12-09 (Timur: "keep trying for real wealth footage"): real yachts, a private jet, a villa and New York (Mixkit free
+  // licence / Coverr, not AI); the coin cut out of its background; the two vaults stay
+  yacht: "w_yacht_dock", // a motor yacht moored, whole
+  yacht3: "w_yacht_dusk", // a yacht at dusk
+  towers: "w_nyc_towers", // the Manhattan towers from the Brooklyn Bridge
+  jet: "w_jet", // a private jet on the apron
+  yacht2: "w_marina", // a harbour full of yachts
+  coin: "coin_center", // the $20 double eagle, cut out, centred behind the figure (precomposed 1080x1920)
+  villa: "w_villa", // a stone villa with a pool
+  towers2: "w_nyc_night", // the Manhattan skyline at night
+  gold: "art_money_deposit", // the safe-deposit vault
+  vault: "art_money_vault", // the vault door
   crowd: "c_shibuya_crossing", // the only licensed crowd clip (soft source: framed on the crowd band, never full frame)
   wallst: "p_wall_street",
   bull: "p_charging_bull",
@@ -64,6 +68,18 @@ Object.assign(MS, {
   art_money_vault: [1892, 1440], art_money_goldbars: [2560, 1440], art_money_goldpour: [2560, 1440], art_money_deposit: [1188, 1440],
   art_money_banknote: [2495, 1333], nyse_bw: [1920, 1271], nyse_floor: [1530, 1920],
 });
+Object.assign(SJ, {
+  w_yacht_dock: [0.0, 0.3, 1.0, 0.85], w_yacht_dusk: [0.08, 0.33, 0.75, 0.75], w_marina: [0.12, 0.3, 0.98, 0.95], w_jet: [0.22, 0.28, 0.96, 0.76],
+  w_villa: [0.0, 0.05, 1.0, 0.95], w_nyc_towers: [0.0, 0.05, 1.0, 0.7], w_nyc_night: [0.2, 0.3, 0.9, 0.78],
+  // the money clips shown WHOLE (2026-12-09 scan: their cover crops cut the notes off at the edges)
+  b_stack: [0, 0, 1, 1], b_press: [0, 0, 1, 1], // the VOA clips carry their logo in the top-right corner: the box stops at x 0.8 so the clamp crops it off
+  dl_bricks: [0, 0, 0.8, 1], voa_pile: [0, 0, 0.8, 1], dl_count: [0.05, 0, 0.8, 1], voa_cash: [0.05, 0, 0.8, 1],
+});
+const MIDLOW = { sa: [540, 1330], maxw: 0.94, maxh: 0.38 }; // a whole picture centred under a figure held high
+// ★ Timur 2026-12-09: every visual centred on x 540 and WHOLE; whole objects (the Earth, the emblem, the logo) as large as fits and STILL
+const WHOLE = (subj, o = {}) => ({ subj, sa: [540, 960], maxw: 0.96, maxh: 0.9, push: [1, 1], ...o });
+const EARTH_A = [0.17, 0.17, 0.835, 0.845]; // the Apollo 17 globe in its photo
+const EARTH_B = [0.07, 0.07, 0.93, 0.93]; // the 2012 Blue Marble globe
 const LIMB = { focus: [28, 45] }; // the ISS truss sits bottom-right of the limb clip
 const NIGHT = { start: 100, focus: [55, 40] }; // the lights come in from source frame ~100
 
@@ -111,17 +127,17 @@ const LOWSUBJ = { sa: [540, 1450], maxw: 0.92, maxh: 0.36 }; // the subject unde
 // HOOK — "If every billionaire on Earth split their money with everyone alive, how much would you get?" The pictures cut on the words under
 //   R1's mixed-scale lines (small words, ONE huge word); on "how" the ground cuts to R1's grey vignette and the type sandwich builds: "$?" /
 //   the fan of real $100 notes on "would" / "YOU GET?".
-at(0, V.earth, { push: [1.0, 1.04], ...LIMB }); // frame 0: the Earth turning
+at(0, V.marble2, WHOLE(EARTH_B, { fill: "black" })); // frame 0: the whole Earth, centred and still (Timur 2026-12-09)
 at(w(2), V.yacht, { push: [1.03, 1.07], ...S(V.yacht, LOWTYPE) }); // "billionaire"
-at(w(4), V.marble, { push: [1.0, 1.04], ...S(V.marble, { sa: [540, 700], maxh: 0.5, fill: "black" }) }); // "Earth" — the whole globe
+at(w(4), V.marble, WHOLE(EARTH_A, { fill: "black" })); // "Earth" — the whole globe, centred and still
 at(w(5), V.stacks, { start: 25, ...S(V.stacks, LOWTYPE) }); // "split their money"
 at(w(8), V.crowd, { ...S(V.crowd, { ...LOWTYPE, maxs: 0.9 }) }); // "with everyone alive,"
 at(w(11), "vig"); // "how much would you get?" — the type sandwich
 
 // THE REPORT — "On the third of December, UBS counted them. For the first time ever,"
 at(w(16), "type", { step: true }); // R1's typing card
-at(w(21), V.ubs1, { push: [1.03, 1.06], ...S(V.ubs1, { sa: [540, 640], maxh: 0.45 }) }); // U B S — the sign
-at(cw(24), V.ubs2, { push: [1.03, 1.06], ...S(V.ubs2, { sa: [540, 640], maxh: 0.45 }) }); // "counted them."
+at(w(21), V.ubs1, WHOLE([0.38, 0.35, 0.87, 0.59], { sa: [540, 700], maxw: 0.86, maxh: 0.45 })); // U B S — the whole sign, centred from its first frame
+at(cw(24), V.ubs2, WHOLE([0.25, 0.15, 0.76, 0.9], { sa: [540, 720], maxw: 0.9, maxh: 0.56 })); // "counted them." — the keys and 1872, whole and centred
 at(w(26), "white"); // FOR THE FIRST TIME (R3/R5 re-centring build)
 at(w(30), "blue", { enter: "punch" }); // EVER,
 
@@ -129,17 +145,17 @@ at(w(30), "blue", { enter: "punch" }); // EVER,
 at(w(31), V.towers, { look: "blue", step: true, push: [1.03, 1.06], ...S(V.towers) }); // "there are"
 at(w(33), V.jet, { look: "blue", step: true, push: [1.03, 1.06], ...S(V.jet, LOWSUBJ) }); // "more than" — FIGURE DEVICE 1 (R2's counter)
 at(w(36), V.yacht2, { look: "blue", step: true, push: [1.0, 1.03], ...S(V.yacht2, LOWSUBJ) }); // "thousand"
-at(w(37), V.mansion, { look: "blue", step: true, push: [1.0, 1.03], ...S(V.mansion, LOWSUBJ) }); // "billionaires."
-at(w(38), V.towers2, { look: "blue", step: true, push: [1.0, 1.03], ...S(V.towers2, LOWSUBJ) }); // "Three thousand three hundred and two," — the roll
-at(w(43), V.gold, { look: "blue", step: true, push: [1.0, 1.03], ...S(V.gold, LOWSUBJ) }); // "two," lands
-at(w(44), V.yacht, { look: "blue", step: true, push: [1.06, 1.09], ...S(V.yacht, LOWSUBJ) }); // "to be exact." (its second use, closer, blue)
+at(w(37), V.coin, { look: "blue", step: true, push: [1, 1] }); // "billionaires." — the coin, cut out, centred behind "3,000" (Timur 2026-12-09)
+at(w(38), V.towers2, { look: "blue", step: true, push: [1.0, 1.03], ...S(V.towers2, { sa: [540, 1330], maxw: 0.92, maxh: 0.36 }) }); // "Three thousand three hundred and two," — the roll
+at(w(43), V.gold, { look: "blue", step: true, push: [1, 1], ...S(V.gold, { sa: [540, 1000], maxw: 0.9, maxh: 0.62 }) }); // "two," lands — the vault centred and larger
+at(w(44), V.vault, { look: "blue", step: true, push: [1, 1], ...S(V.vault, { sa: [540, 1000], maxw: 0.94, maxh: 0.62 }) }); // "to be exact." — the vault door, centred and larger
 
 // THE PILE — "Together they own nineteen point seven trillion dollars. A record."
 at(w(47), V.towers, { push: [1.08, 1.12], ...S(V.towers) }); // "Together" (second use, in colour, closer)
 at(cw(49), V.jet, { push: [1.06, 1.1], ...S(V.jet) }); // "they own"
-at(w(50), V.stacks, { start: 45, push: [1.0, 1.04], ...S(V.stacks, LOWSUBJ) }); // FIGURE DEVICE 2 (R3's colour flicker): $19.7 over the notes
-at(cw(52), V.bricks, { push: [1.0, 1.04], ...S(V.bricks, LOWSUBJ) }); // "seven"
-at(w(54), V.pile, { push: [1.0, 1.04], ...S(V.pile, LOWSUBJ) }); // "dollars."
+at(w(50), V.stacks, { start: 45, ...S(V.stacks, MIDLOW) }); // FIGURE DEVICE 2 (R3's colour flicker): $19.7 over the notes
+at(cw(52), V.bricks, { ...S(V.bricks, MIDLOW) }); // "seven"
+at(w(54), V.pile, { ...S(V.pile, MIDLOW) }); // "dollars."
 at(w(55), "blue"); // A RECORD.
 
 // THE YEAR — the film's one B/W stretch (w57 → w75)
@@ -154,17 +170,17 @@ at(cw(73), V.nyse, { look: "bw", push: [1.03, 1.07], ...S(V.nyse) }); // "twelve
 at(w(75), "white"); // R1 mixed scale on paper: "now split / $19.7 / trillion"
 at(w(81), V.earth2, { enter: "grow", push: [1.0, 1.04] }); // "between" — the Earth grows out of the paper (R2)
 at(w(83), V.globe, { ...S(V.globe, { sa: [540, 640], maxh: 0.42, fill: "black" }) }); // "eight point three" — the lit globe turning
-at(cw(86), V.nightA, { push: [1.03, 1.07], ...S(V.nightA, { sa: [540, 640], maxh: 0.42, fill: "black" }) }); // "billion" — the lights of the Americas
+at(cw(86), V.nightA, { push: [1, 1], ...S(V.nightA, { sa: [540, 640], maxw: 0.84, maxh: 0.42, fill: "black" }) }); // "billion" — the lights of the Americas
 at(w(87), V.crowd, { start: 110, ...S(V.crowd, { sa: [540, 640], maxh: 0.42, maxs: 0.9 }) }); // "people." (the crossing again, a later passage)
 
 // THE ANSWER — "Everyone on Earth gets about two thousand three hundred seventy dollars. Once."
 at(w(88), V.night, { push: [1.02, 1.06], ...NIGHT }); // "Everyone on Earth" — the Earth at night
-at(w(91), V.nightE, { push: [1.03, 1.07], ...S(V.nightE, { fill: "black" }) }); // "gets about" — Europe and Africa lit
+at(w(91), V.nightE, { push: [1, 1], ...S(V.nightE, { maxw: 0.84, fill: "black" }) }); // "gets about" — Europe and Africa lit
 at(w(93), "vig"); // the hook's stack answers: "$2,370" / the notes / "ONCE."
 
 // THE KICKER — "And then there would be no billionaires left."
-at(w(100), V.yacht2, { push: [1.06, 1.1], ...S(V.yacht2) }); // "And then" (second use)
-at(cw(102), V.mansion, { push: [1.06, 1.1], ...S(V.mansion) }); // "there would be" (second use)
+at(w(100), V.yacht3, { ...S(V.yacht3) }); // "And then" — a yacht at dusk
+at(cw(102), V.villa, { ...S(V.villa) }); // "there would be" — the villa
 at(w(105), "black"); // NO — R3's GONE triplet (negative, black, negative slam)
 at(w(106), "blue"); // BILLIONAIRES
 at(w(107), "black"); // LEFT.
@@ -172,28 +188,28 @@ at(w(107), "black"); // LEFT.
 // "Just 8.3 billion people," — THE ONE MONTAGE: crowds and the Earth rhyming, 2–5 f a link, the line pre-laid and held on top
 montR(w(108), w(114), [
   [V.crowd, "bw", { start: 40 }],
-  [V.marble, "clean", { fill: "black" }],
+  [V.marble, "clean", { fill: "black", push: [1, 1], maxw: 0.9 }],
   [V.nyse, "thr"],
-  [V.nightA, "clean", { fill: "black" }],
+  [V.nightA, "clean", { fill: "black", push: [1, 1], maxw: 0.9 }],
   [V.yacht2, "bw"],
   [V.earth2, "thr"],
   [V.crowd, "clean", { start: 160 }],
-  [V.marble2, "cyan", { fill: "black" }],
+  [V.marble2, "cyan", { fill: "black", push: [1, 1], maxw: 0.9 }],
   [V.wallst, "thr"],
   [V.night, "clean", { start: 150 }],
   [V.crowd, "neg", { start: 80 }],
-  [V.globe, "clean", { fill: "black" }],
+  [V.globe, "clean", { fill: "black", push: [1, 1], maxw: 0.9 }],
   [V.earth, "bw", LIMB],
-  [V.nightE, "glow", { fill: "black" }],
+  [V.nightE, "glow", { fill: "black", push: [1, 1], maxw: 0.9 }],
   [V.crowd, "red", { start: 190 }],
-  [V.marble2, "clean", { fill: "black" }],
+  [V.marble2, "clean", { fill: "black", push: [1, 1], maxw: 0.9 }],
   [V.nyse, "neg"],
   [V.earth2, "clean"],
   [V.crowd, "thr", { start: 20 }],
-  [V.nightA, "bw", { fill: "black" }],
-  [V.marble, "neg", { fill: "black" }],
+  [V.nightA, "bw", { fill: "black", push: [1, 1], maxw: 0.9 }],
+  [V.marble, "neg", { fill: "black", push: [1, 1], maxw: 0.9 }],
   [V.crowd, "bw", { start: 130 }],
-  [V.globe, "glow", { fill: "black" }],
+  [V.globe, "glow", { fill: "black", push: [1, 1], maxw: 0.9 }],
 ]);
 
 // "each about $2,370 richer." — hands with the notes; THE BREATHER (the song drops out, the voice alone)
@@ -343,7 +359,7 @@ caps([["EACH ABOUT", 114], ["$2,370", 116], ["RICHER.", 122]], w(123) - 2);
 // THE QUESTION — R3/R5's white re-centring build; the blue card and the slam on "little?"; a hard cut into the close
 tx(w(123), w(130), (lf) => <Build lf={lf} words={L(w(123), ["SO", 123], ["IS", 124], ["THAT", 125], ["A", 126], ["LOT", 127], ["OF", 128], ["MONEY,", 129])} y={960} size={50} color={ink} />);
 tx(w(130), w(132), (lf) => <Build lf={lf} words={L(w(130), ["OR", 130], ["A", 131])} y={960} size={50} color={K.white} />);
-tx(w(132), CLOSE_AT, (lf) => <Slam lf={lf} text="LITTLE?" color={K.white} size={440} enter="blur" />);
+tx(w(132), CLOSE_AT, (lf) => <Slam lf={lf} text="LITTLE?" color={K.white} size={360} enter="blur" />);
 
 // ── THE FX TRACK ─────────────────────────────────────────────────────────────────────────────
 // Whole-frame negatives where the type is white or black; picture-only strobes where a word sits on a picture; never on a blue card,
