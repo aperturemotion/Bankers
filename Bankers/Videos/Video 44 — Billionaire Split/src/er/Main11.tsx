@@ -151,7 +151,7 @@ at(w(36), V.yacht2, { look: "blue", ...WHOLE([0, 0, 1, 1], { ...LOWSUBJ, maxw: 0
 at(w(37), V.coin, { look: "blue", step: true, push: [1, 1] }); // "billionaires." — the coin, cut out, centred behind "3,000" (Timur 2026-12-09)
 at(w(38), V.towers2, { look: "blue", step: true, push: [1.0, 1.03], ...S(V.towers2, { sa: [540, 1330], maxw: 0.92, maxh: 0.36 }) }); // "Three thousand three hundred and two," — the roll
 at(w(43), V.gold, { look: "blue", step: true, push: [1, 1], ...S(V.gold, { sa: [540, 1000], maxw: 0.88, maxh: 0.62 }) }); // "two," lands — the vault centred and larger
-at(w(44), V.vault, { look: "blue", step: true, ...WHOLE([0, 0, 1, 1], { sa: [540, 1000], maxw: 0.88, maxh: 0.62 }) }); // "to be exact." — the whole vault door at 88 %, blurred room left and right like the deposit vault before it (Timur 2026-12-09: "when the vault photo appears, make sure it also has the space on the left and right")
+at(w(44), V.vault, { look: "blue", step: true, ...WHOLE([0, 0, 1, 1], { sa: [540, 880], maxw: 0.88, maxh: 0.62 }) }); // sa 1000 → 880 (Timur 2026-12-09: "move it a bit higher so the 3,302 billionaires caption is in the middle of the photo, and TO BE EXACT on the blurred background"): 950×723, y 519–1241 // "to be exact." — the whole vault door at 88 %, blurred room left and right like the deposit vault before it (Timur 2026-12-09: "when the vault photo appears, make sure it also has the space on the left and right")
 
 // THE PILE — "Together they own nineteen point seven trillion dollars. A record."
 at(w(47), "w_pool", WHOLE([0, 0, 1, 1], { sa: [540, 880], maxw: 0.88, maxh: 0.5 })); // "Together" — a pool terrace (rev 5: the towers' second use replaced), centred, blurred room left and right
@@ -292,7 +292,7 @@ tx(w(38), w(47) - 3, (lf) => (
       <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 600px 430px at 540px 880px, rgba(0,17,42,0.86) 0%, rgba(0,17,42,0.72) 45%, rgba(0,17,42,0.3) 75%, rgba(0,17,42,0) 100%)" }} />
     )}
     <Fig lf={lf} num="3,302" unit="BILLIONAIRES" rollAt={0} numAt={w(43) - w(38)} unitAt={0} mode="roll" seed="b3302" unitColor={K.white} y={780} size={330} weight={500} />
-    {lf >= w(44) - w(38) && <Cap text="TO BE EXACT." y={1250} size={60} />}
+    {lf >= w(44) - w(38) && <Cap text="TO BE EXACT." y={1330} size={60} />} {/* below the vault door (ends y 1241), on the blur */}
   </>
 ));
 
@@ -510,5 +510,5 @@ export const SFXLIST = SFX;
 export const BEDCUTS = BED_CUTS;
 
 export const Main11 = ({ solo }) => (
-  <Film11 shots={SHOTS} texts={T} fx={FX} closeAt={CLOSE_AT} total={TOTAL} voice="vo_trimmed.wav" bed="bed_sicko.mp3" bedVol={0.173} bedStart={3300} bedCuts={BED_CUTS} sfx={SFX} solo={solo} />
+  <Film11 shots={SHOTS} texts={T} fx={FX} closeAt={CLOSE_AT} total={TOTAL} voice="vo_trimmed.wav" bed="bed_sicko_edit.wav" bedVol={0.346} bedStart={0} bedCuts={BED_CUTS} sfx={SFX} solo={solo} />
 );

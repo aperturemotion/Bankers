@@ -83,3 +83,5 @@ Music: "SICKO MODE" (instrumental), Travis Scott, the file Timur supplied, from 
 
 ### 2026-12-09, Timur: UBS photos framed, no zoom
 | p_ubs_keys_emblem_c | p_ubs_keys_emblem cropped to 1920x1536 (y 320–1856, the keys and 1872 whole) so it frames as a 5:4 picture | as p_ubs_keys_emblem | Ank Kumar, CC BY-SA 4.0 (the crop is shared under the same licence) |
+
+Music edit (2026-12-09): public/bed_sicko_edit.wav is the supplied SICKO MODE instrumental from 110 s, re-cut bar by bar on the beat by scratchpad/bed_edit.py (the song's own fills, stop bar and quiet end section replaced by its own clean bars), at −6 dB. Same track, same rights note.

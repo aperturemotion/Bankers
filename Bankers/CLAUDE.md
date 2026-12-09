@@ -172,6 +172,12 @@ the other accounts (100bps, offcamcelebs and more).
   110.000 s, the exact moment the full beat lands after the stab breakdown (bedStart 3300 at 30 fps), so the beat hits on frame 0. The used
   110–159 s span measures −9.8 LUFS, the same as the Artemas span it replaces, so bedVol stays 0.173. BED_CUTS and the breather are unchanged.
   "Keep the current song" = keep the music TREATMENT as it is; add no new drops or stops (pick 6 was declined). ⚠ Commercial track, his call on rights.
+  ★ **THE SONG'S OWN FILLS AND STOPS ARE EDITED OUT (Timur, 2026-12-09: "between 8 sec and 9 sec, there is a weird glitch/transition in the
+  song, please check and fix").** The bed's own breaks (a stutter roll + filter drop at the end of every 4-bar phrase, dead stops, a quiet new
+  section) read as glitches under a voiceover, above all when our SFX (swell, hit, riser) land on them. BEFORE using a song span, draw its
+  spectrogram over the whole span the film plays and grade every bar; mend each fill on the beat from a clean bar of the same phrase position
+  (scratchpad/bed_edit.py → public/bed_sicko_edit.wav, bedStart 0). Only OUR designed bed cuts stay. A loud master can decode above full scale:
+  write the edit at −6 dB and double bedVol (0.346), or the clipping makes broadband clicks.
 - **★ TIMUR'S PICKS ON V44 PREVIEW v3 (2026-12-09: "do all of them except 6 … remember all of the rules and fixes … especially the fact that we
   centralise the visuals in the middle in the normal scenes, and keep a small space with the blur on the left and right").** Applied as general rules:
   - **NO HELD STILL LONGER THAN ~1.5 s ON A FIGURE OR A QUESTION.** A figure the voice holds ("each about $2,370 richer") gets 2–3 cuts of real
@@ -190,6 +196,7 @@ the other accounts (100bps, offcamcelebs and more).
   zoom (push [1, 1]). The picture sits above or below the type, never under it. A tall photo is cut to a landscape crop (5:4–16:9) that keeps
   the subject whole (p_ubs_keys_emblem_c). Shots in one run (the jet, then the marina) get the SAME width so the frame does not jump.
   A figure's unit line (TRILLION) never overlaps the picture under it: raise the figure, don't shrink the picture (V44 $19.7 at 17 s, y 760 → 610).
+  A held figure over a picture sits in the MIDDLE of the picture; its follow-on line (TO BE EXACT.) sits on the blur outside it (V44 vault, 14 s).
 - **★ REAL FOOTAGE OF THE NOUN BEATS A STAND-IN (Timur, 2026-12-09: "keep trying for real wealth footage, from any sources you can"; then
   "your sound downloaded the real private jet clip, luxury view and yacht marina and New York … replace by those").** When a stand-in fills a
   role (gold for a yacht), keep searching licensed sources and swap the real thing in. Sources that worked on 2026-12-09: **Mixkit** (only items

@@ -4,10 +4,10 @@
 set -e
 cd "$(dirname "$0")/.."
 B=/tmp/remotion-webpack-bundle-v44; D=/tmp/v44c; P=/tmp/v44_public; mkdir -p $D
-OUTF=delivered/Bankers_BillionaireSplit_2026-12-09_v5_preview.mp4; mkdir -p delivered
+OUTF=delivered/Bankers_BillionaireSplit_2026-12-09_v6_preview.mp4; mkdir -p delivered
 if [ ! -d $P ]; then
   mkdir -p $P/media
-  for x in vo_trimmed.wav bed_sicko.mp3 brand fx sfx media/usd_fan_cut.png; do cp -al public/$x $P/; done
+  for x in vo_trimmed.wav bed_sicko_edit.wav brand fx sfx media/usd_fan_cut.png; do cp -al public/$x $P/; done
   node -e '
 const fs=require("fs");const mts=fs.readFileSync("src/er/media.ts","utf8"),main=fs.readFileSync("src/er/Main11.tsx","utf8");
 const used=new Set([...main.matchAll(/"([A-Za-z_0-9]+)"/g)].map(m=>m[1]));
