@@ -34,7 +34,7 @@ const V = {
   nightA: "p_black_marble_americas",
   nightE: "p_black_marble_europe_africa",
   ubs1: "p_ubs_tower_logo", // the red keys + UBS wordmark on a tower
-  ubs2: "p_ubs_keys_emblem", // the three keys carved in stone, 1872
+  ubs2: "p_ubs_keys_emblem_c", // the three keys carved in stone, 1872 (cut to 5:4, 2026-12-09)
   // WEALTH — 2026-12-09 (Timur: "keep trying for real wealth footage"): real yachts, a private jet, a villa and New York (Mixkit free
   // licence / Coverr, not AI); the coin cut out of its background; the two vaults stay
   yacht: "w_yacht_dock", // a motor yacht moored, whole
@@ -138,19 +138,20 @@ at(w(11), "vig"); // "how much would you get?" — the type sandwich
 
 // THE REPORT — "On the third of December, UBS counted them. For the first time ever,"
 at(w(16), "type", { step: true }); // R1's typing card
-at(w(21), V.ubs1, WHOLE([0.38, 0.38, 0.87, 0.62], { maxw: 0.86, maxh: 0.45, push: [1.0, 1.08], smooth: true })); // U B S — the whole sign; the photo centred so the blur above = the blur below, a slow zoom (Timur 2026-12-09)
-at(cw(24), V.ubs2, WHOLE([0.25, 0.125, 0.76, 0.875], { maxw: 0.9, maxh: 0.56, push: [1.0, 1.08], smooth: true })); // "counted them." — the keys and 1872; equal blur above and below, a slow zoom (Timur 2026-12-09)
+const UBSF = WHOLE([0, 0, 1, 1], { sa: [540, 600], maxw: 0.88, maxh: 0.42 }); // Timur 2026-12-09: "cancel the zoom in of both UBS visuals … a format similar to the scene at 15 s" — the whole photo framed at 88 % over its own blur, room on all four sides, above the UBS type, no push
+at(w(21), V.ubs1, UBSF); // U B S — the whole tower photo, framed, still
+at(cw(24), V.ubs2, UBSF); // "counted them." — the keys and 1872 (5:4 cut), framed, still
 at(w(26), "white"); // FOR THE FIRST TIME (R3/R5 re-centring build)
 at(w(30), "blue", { enter: "punch" }); // EVER,
 
 // THE COUNT — the film's one BLUE stretch (w31 → w47), stepped: the wealth low, the figures above.
 at(w(31), V.towers, { look: "blue", step: true, push: [1.03, 1.06], ...S(V.towers) }); // "there are"
 at(w(33), "w_jet_c", { look: "blue", ...WHOLE([0, 0, 1, 1], { ...LOWSUBJ, maxw: 0.88 }) }); // the jet whole, blurred room left and right (Timur 2026-12-09) // "more than" — FIGURE DEVICE 1 (R2's counter)
-at(w(36), V.yacht2, { look: "blue", step: true, push: [1.0, 1.03], ...S(V.yacht2, LOWSUBJ) }); // "thousand"
+at(w(36), V.yacht2, { look: "blue", ...WHOLE([0, 0, 1, 1], { ...LOWSUBJ, maxw: 0.88 }) }); // "thousand" — the marina whole, framed like the jet before it: blurred room left and right (Timur 2026-12-09: "make sure that it also has spaces on left and on the right like the photo of the plane")
 at(w(37), V.coin, { look: "blue", step: true, push: [1, 1] }); // "billionaires." — the coin, cut out, centred behind "3,000" (Timur 2026-12-09)
 at(w(38), V.towers2, { look: "blue", step: true, push: [1.0, 1.03], ...S(V.towers2, { sa: [540, 1330], maxw: 0.92, maxh: 0.36 }) }); // "Three thousand three hundred and two," — the roll
-at(w(43), V.gold, { look: "blue", step: true, push: [1, 1], ...S(V.gold, { sa: [540, 1000], maxw: 0.9, maxh: 0.62 }) }); // "two," lands — the vault centred and larger
-at(w(44), V.vault, { look: "blue", step: true, push: [1, 1], ...S(V.vault, { sa: [540, 1000], maxw: 0.94, maxh: 0.62 }) }); // "to be exact." — the vault door, centred and larger
+at(w(43), V.gold, { look: "blue", step: true, push: [1, 1], ...S(V.gold, { sa: [540, 1000], maxw: 0.88, maxh: 0.62 }) }); // "two," lands — the vault centred and larger
+at(w(44), V.vault, { look: "blue", step: true, ...WHOLE([0, 0, 1, 1], { sa: [540, 1000], maxw: 0.88, maxh: 0.62 }) }); // "to be exact." — the whole vault door at 88 %, blurred room left and right like the deposit vault before it (Timur 2026-12-09: "when the vault photo appears, make sure it also has the space on the left and right")
 
 // THE PILE — "Together they own nineteen point seven trillion dollars. A record."
 at(w(47), "w_pool", WHOLE([0, 0, 1, 1], { sa: [540, 880], maxw: 0.88, maxh: 0.5 })); // "Together" — a pool terrace (rev 5: the towers' second use replaced), centred, blurred room left and right
@@ -297,7 +298,7 @@ tx(w(38), w(47) - 3, (lf) => (
 
 // THE PILE — FIGURE DEVICE 2: R3's colour flicker
 caps([["TOGETHER", 47], ["THEY OWN", 48]], w(50));
-tx(w(50), w(55), (lf) => <Fig lf={lf} num="$19.7" unit="TRILLION" numAt={0} unitAt={w(53) - w(50)} mode="flicker" accent={K.light} unitColor={K.white} y={760} size={360} weight={600} />);
+tx(w(50), w(55), (lf) => <Fig lf={lf} num="$19.7" unit="TRILLION" numAt={0} unitAt={w(53) - w(50)} mode="flicker" accent={K.light} unitColor={K.white} y={610} size={360} weight={600} />); // y 760 → 610 (Timur 2026-12-09: TRILLION overlapped the bottom photo) — TRILLION ends above the clips
 tx(w(55), w(56), (lf) => <Line lf={lf} words={[["a", 0]]} size={90} weight={600} track={-0.06} y={960} />);
 tx(w(56), w(57) - 2, (lf) => <ClipWord lf={lf} text="RECORD." k="w_gold_pour" start={20} len={w(57) - 2 - w(56)} y={960} size={250} look="clean" id="cwrec" shrink={0.12} />); // rev 5: R3's footage-filled word — molten gold inside the letters
 

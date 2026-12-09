@@ -80,3 +80,6 @@ Mixkit items are all marked "Stock Video Free License" (data-license="videoFree"
 | c_couple | a couple smiling in a field ("richer") | https://coverr.co/videos/couple-smiling-in-a-field-ouenzsmrxp | Coverr licence |
 | g_people1–9 | the 3×3 grid under "just 8.3 billion people": nine 540x960 tiles cropped 9:16 around each face, 4 s each | friends-laughing-and-looking-at-the-camera-lxoawy0jde; a-female-gardener-smiling-at-the-camera-sz45mkywsq; brunette-woman-smiling-wyzooarbu0; a-young-man-working-wyyo7emly8; close-up-of-a-man-free-stock-video-footage-or-coverr-0vuzhg9k3c; close-up-of-a-young-man-with-a-skyscraper-in-the-background-reurro1jgt; grandfather-and-granddaughter-owlsbgzmu7; man-talking-and-smiling-f9adecvafd; a-happy-girl-smiling-while-standing-at-the-coast-l45jgwe1yy (each at https://coverr.co/videos/<slug>) | Coverr licence |
 Music: "SICKO MODE" (instrumental), Travis Scott, the file Timur supplied, from 110 s. Commercial recording: rights are Timur's call.
+
+### 2026-12-09, Timur: UBS photos framed, no zoom
+| p_ubs_keys_emblem_c | p_ubs_keys_emblem cropped to 1920x1536 (y 320–1856, the keys and 1872 whole) so it frames as a 5:4 picture | as p_ubs_keys_emblem | Ank Kumar, CC BY-SA 4.0 (the crop is shared under the same licence) |

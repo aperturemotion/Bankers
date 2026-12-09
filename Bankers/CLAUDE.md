@@ -183,6 +183,13 @@ the other accounts (100bps, offcamcelebs and more).
     person), each tile cropped 9:16 around the face, filling 2 f apart.
   - **THE STANDING LOOK STILL HOLDS FOR EVERY NEW SHOT**: centred and whole, ~86–88 % width over its own blur so a small band of blur shows left and
     right; captions never sit on the picture (move the picture, not the caption).
+- **★ PHOTOS ARE FRAMED AND STILL, NOT ZOOMED (Timur, 2026-12-09: "cancel the zoom in of both of the UBS visuals, and change it to a format
+  similar to the scene at sec 15, where there is a blurred background with space on top, bottom, left and right"; then "for the photo of a
+  marina at 11 s, make sure that it also has spaces on left and on the right like the photo of the plane before that").** A photo or clip under
+  a caption is shown WHOLE, at ~88 % width, over its own blur, with blur showing on all four sides (or at least left and right), and NO slow
+  zoom (push [1, 1]). The picture sits above or below the type, never under it. A tall photo is cut to a landscape crop (5:4–16:9) that keeps
+  the subject whole (p_ubs_keys_emblem_c). Shots in one run (the jet, then the marina) get the SAME width so the frame does not jump.
+  A figure's unit line (TRILLION) never overlaps the picture under it: raise the figure, don't shrink the picture (V44 $19.7 at 17 s, y 760 → 610).
 - **★ REAL FOOTAGE OF THE NOUN BEATS A STAND-IN (Timur, 2026-12-09: "keep trying for real wealth footage, from any sources you can"; then
   "your sound downloaded the real private jet clip, luxury view and yacht marina and New York … replace by those").** When a stand-in fills a
   role (gold for a yacht), keep searching licensed sources and swap the real thing in. Sources that worked on 2026-12-09: **Mixkit** (only items
