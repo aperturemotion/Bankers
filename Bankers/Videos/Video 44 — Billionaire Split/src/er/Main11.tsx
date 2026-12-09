@@ -62,7 +62,7 @@ const V = {
 // subject boxes + sizes for the stand-ins (looked at on scratchpad/v44look/stills_sheet.jpg)
 Object.assign(SJ, {
   art_money_vault: [0.18, 0.2, 0.88, 0.82], art_money_goldbars: [0.0, 0.25, 1.0, 0.95], art_money_goldpour: [0.35, 0.0, 1.0, 0.9],
-  art_money_deposit: [0.0, 0.0, 0.92, 1.0], art_money_banknote: [0.0, 0.0, 1.0, 1.0], nyse_bw: [0.0, 0.1, 0.75, 1.0],
+  art_money_deposit: [0.0, 0.0, 1.0, 1.0], /* Timur 2026-12-09: the whole wall, the same space left and right */ art_money_banknote: [0.0, 0.0, 1.0, 1.0], nyse_bw: [0.0, 0.1, 0.75, 1.0],
 });
 Object.assign(MS, {
   art_money_vault: [1892, 1440], art_money_goldbars: [2560, 1440], art_money_goldpour: [2560, 1440], art_money_deposit: [1188, 1440],
@@ -127,7 +127,7 @@ const LOWSUBJ = { sa: [540, 1450], maxw: 0.92, maxh: 0.36 }; // the subject unde
 // HOOK — "If every billionaire on Earth split their money with everyone alive, how much would you get?" The pictures cut on the words under
 //   R1's mixed-scale lines (small words, ONE huge word); on "how" the ground cuts to R1's grey vignette and the type sandwich builds: "$?" /
 //   the fan of real $100 notes on "would" / "YOU GET?".
-at(0, V.marble2, WHOLE(EARTH_B, { fill: "black" })); // frame 0: the whole Earth, centred and still (Timur 2026-12-09)
+at(0, V.earth, { push: [1.0, 1.04], ...LIMB }); // frame 0: the Earth turning — v1's opener restored (Timur 2026-12-09: "keep it as it was before with the Earth … only for the first seconds")
 at(w(2), V.yacht, { push: [1.03, 1.07], ...S(V.yacht, LOWTYPE) }); // "billionaire"
 at(w(4), V.marble, WHOLE(EARTH_A, { fill: "black" })); // "Earth" — the whole globe, centred and still
 at(w(5), V.stacks, { start: 25, ...S(V.stacks, LOWTYPE) }); // "split their money"
@@ -136,8 +136,8 @@ at(w(11), "vig"); // "how much would you get?" — the type sandwich
 
 // THE REPORT — "On the third of December, UBS counted them. For the first time ever,"
 at(w(16), "type", { step: true }); // R1's typing card
-at(w(21), V.ubs1, WHOLE([0.38, 0.35, 0.87, 0.59], { sa: [540, 700], maxw: 0.86, maxh: 0.45 })); // U B S — the whole sign, centred from its first frame
-at(cw(24), V.ubs2, WHOLE([0.25, 0.15, 0.76, 0.9], { sa: [540, 720], maxw: 0.9, maxh: 0.56 })); // "counted them." — the keys and 1872, whole and centred
+at(w(21), V.ubs1, WHOLE([0.38, 0.38, 0.87, 0.62], { maxw: 0.86, maxh: 0.45, push: [1.0, 1.08], step: true })); // U B S — the whole sign; the photo centred so the blur above = the blur below, a slow zoom (Timur 2026-12-09)
+at(cw(24), V.ubs2, WHOLE([0.25, 0.125, 0.76, 0.875], { maxw: 0.9, maxh: 0.56, push: [1.0, 1.08], step: true })); // "counted them." — the keys and 1872; equal blur above and below, a slow zoom (Timur 2026-12-09)
 at(w(26), "white"); // FOR THE FIRST TIME (R3/R5 re-centring build)
 at(w(30), "blue", { enter: "punch" }); // EVER,
 
@@ -298,6 +298,9 @@ tx(w(31), w(38), (lf) => (
 ));
 tx(w(38), w(47) - 3, (lf) => (
   <>
+    {lf >= w(43) - w(38) && ( // Timur 2026-12-09: the white figure over the pale wall/vault was not fully seen — a soft navy backing behind the type
+      <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 600px 430px at 540px 880px, rgba(0,17,42,0.86) 0%, rgba(0,17,42,0.72) 45%, rgba(0,17,42,0.3) 75%, rgba(0,17,42,0) 100%)" }} />
+    )}
     <Fig lf={lf} num="3,302" unit="BILLIONAIRES" rollAt={0} numAt={w(43) - w(38)} unitAt={0} mode="roll" seed="b3302" unitColor={K.white} y={780} size={330} weight={500} />
     {lf >= w(44) - w(38) && <Cap text="TO BE EXACT." y={1250} size={60} />}
   </>

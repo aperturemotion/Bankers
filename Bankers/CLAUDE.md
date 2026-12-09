@@ -98,6 +98,19 @@ the other accounts (100bps, offcamcelebs and more).
   basically written on it … the coin is right behind this caption. It's in the middle as a circle").** No white studio background around a
   cut-out object; the circle sits centred behind the figure, darkened enough that the white type reads.
 - **★ A VAULT (or any hero object) IS CENTRED AND LARGER, not a small picture at the bottom (Timur, 2026-12-09, V44 13 s).**
+- **★ A FRAMED PHOTO OVER ITS BLUR SITS IN THE MIDDLE: THE SAME BLUR ABOVE AS BELOW, THE SAME SPACE LEFT AS RIGHT (Timur, 2026-12-09,
+  V44 Studio v2: the UBS photos "you cut it in the bottom, also cut it in the up side … the same distance from the bottom and the top of like
+  the blurriness"; the deposit wall "move it a bit left so there's the same space between the left side and the right side").** With `subj`
+  framing, a picture that does not cover the frame is centred as a whole (its subject box symmetric about the picture's middle, `sa` at the
+  frame centre) — never one blur band and one cut edge. Check the margins on the still.
+- **★ A STILL MAY TAKE A SLOW ZOOM WHEN TIMUR ASKS FOR MOVEMENT (same note: "make some animation … some zoom in … so it actually moves a
+  bit. For those two videos, only for those").** V44: the two UBS photos zoom 1.0 → 1.08 over their shots, stepped on twos, about the
+  frame centre so the blur bands stay equal. Only the shots he names; whole objects elsewhere stay still.
+- **★ WHITE TYPE OVER A PALE PICTURE GETS A BACKING (same session: "the numbers kind of overlap with the background, so they're not fully
+  seen … add some background behind the 3,302 billionaires caption").** A soft navy radial backing (`#00112A` at ~0.86 in the centre,
+  fading to 0 by the edges) sits behind the figure and its unit from the frame the pale picture cuts in — no box, no border.
+- **(Same session) THE HOOK'S FIRST SHOT STAYS AS IT WAS** ("keep it as it was before with the Earth … only for the first seconds"): V44's
+  frame 0 is v1's turning Earth-limb clip again; the centred whole globe from "Earth" on is kept.
 - **★ REAL FOOTAGE OF THE NOUN BEATS A STAND-IN (Timur, 2026-12-09: "keep trying for real wealth footage, from any sources you can"; then
   "your sound downloaded the real private jet clip, luxury view and yacht marina and New York … replace by those").** When a stand-in fills a
   role (gold for a yacht), keep searching licensed sources and swap the real thing in. Sources that worked on 2026-12-09: **Mixkit** (only items

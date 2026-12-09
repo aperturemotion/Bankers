@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 B=/tmp/remotion-webpack-bundle-v44; D=/tmp/v44c; P=/tmp/v44_public; mkdir -p $D
-OUTF=delivered/Bankers_BillionaireSplit_2026-12-09_v1_preview.mp4; mkdir -p delivered
+OUTF=delivered/Bankers_BillionaireSplit_2026-12-09_v2_preview.mp4; mkdir -p delivered
 if [ ! -d $P ]; then
   mkdir -p $P/media
   for x in vo_trimmed.wav bed_artemas.mp3 brand fx sfx media/usd_fan_cut.png; do cp -al public/$x $P/; done
