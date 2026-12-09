@@ -32,6 +32,14 @@ the other accounts (100bps, offcamcelebs and more).
     delivered/Bankers_BillionaireSplit_2026-12-09_v1_preview.mp4 (1476 f, 49.2 s, −19.5 LUFS, −2.9 dBFS peak); MP4 sweep: flash 88 jumps all
     on designed cuts/FX, tabflicker = designed events + the count's digit rolls, the $19.7 colour flicker, Shibuya's billboards; 30 fresh
     stills vs MP4 median 1.18, worst tile 25 (footage inside the letters). Not handed in.
+    Studio v3–v8 (same link, 2026-12-09) = Timur's notes on v2: the two UBS photos centred (equal blur above/below) with a slow zoom, the deposit
+    wall centred with a navy backing behind 3,302, Wall Street filling the frame at "That's up", frame 0 = v1's Earth-limb clip again and the
+    whole centred globe from "Earth" on, ONE turning globe under the whole $8.3 billion caption, NASA's 4K Earth slice under "Everyone on
+    Earth", a note handed over on black under "gets about", the yacht pre-cropped whole with its bow and blur on all four sides at "And then",
+    new $100s turning (one clip, centred, low) under "each about $2,370 richer"; v8 carries the bundle.js?v= build stamp. PREVIEW v2:
+    delivered/Bankers_BillionaireSplit_2026-12-09_v2_preview.mp4 (1476 f, 49.2 s, −19.5 LUFS, −3.0 dBFS peak); MP4 sweep: flash 83 jumps all on
+    designed cuts/FX, tabflicker = designed events + the count's digit rolls and the $19.7 colour flicker (frames 376–391, 485–491, looked at);
+    v1→v2 differ only in the changed shots; 29 fresh stills vs MP4 median 1.49, worst tile 34.9 at 1160 (thresholded montage footage). Not handed in.
   - ★ **STUDIO SCRIPTS: a clip ≥ 14 MB was silently left out of m/** (studio42/43/44.sh: the re-encode `else` sat inside a `//` comment, so
     the bundle pointed at m/ files never published — V44 v1 was missing c_earth_night; fixed in studio44.sh 2026-12-09). After every Studio
     build, check every `m/media_*` path grep'd from the bundle's JS exists in out/studio/m before publishing.
