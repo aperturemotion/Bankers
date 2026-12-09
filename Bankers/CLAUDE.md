@@ -112,6 +112,11 @@ the other accounts (100bps, offcamcelebs and more).
 - **★ A PHOTO THAT CAN FILL THE FRAME, FILLS IT (Timur, 2026-12-09, V44 19.7 s "That's up": "the city of America is covering the full screen
   without the bottom … blur … make … the photo fill out the full screen").** A portrait (or near-portrait) photo of a place is shown as a full
   9:16 cover crop, not framed over a blur band; the framed-over-blur look is for landscape pictures whose subject a cover crop would cut.
+- **★ ONE HELD FIGURE, ONE PICTURE OF THE SAME THING (Timur, 2026-12-09, V44 29 s "$8.3 billion": "there's two Earth … it switches
+  between them … that transition is really weird … keep one video of just like one Earth … throughout the 8.3 billion caption").** Under a
+  figure that holds on screen, never cut between two versions of the same subject (two Earths, two shots of one building); hold ONE shot
+  for the caption's whole life. V44: the turning Black Marble globe alone from "eight" to "people." (the Americas photo, the crowd and the
+  crowd strobe removed). Cutting 2–3 DIFFERENT pictures under a held line (V43 rev 4) still stands where the pictures are different things.
 - **(Same session) THE HOOK'S FIRST SHOT STAYS AS IT WAS** ("keep it as it was before with the Earth … only for the first seconds"): V44's
   frame 0 is v1's turning Earth-limb clip again; the centred whole globe from "Earth" on is kept.
 - **★ REAL FOOTAGE OF THE NOUN BEATS A STAND-IN (Timur, 2026-12-09: "keep trying for real wealth footage, from any sources you can"; then

@@ -169,9 +169,7 @@ at(cw(73), V.nyse, { look: "bw", push: [1.03, 1.07], ...S(V.nyse) }); // "twelve
 // THE SPLIT — "Now split nineteen point seven trillion between about eight point three billion people."
 at(w(75), "white"); // R1 mixed scale on paper: "now split / $19.7 / trillion"
 at(w(81), V.earth2, { enter: "grow", push: [1.0, 1.04] }); // "between" — the Earth grows out of the paper (R2)
-at(w(83), V.globe, { ...S(V.globe, { sa: [540, 640], maxh: 0.42, fill: "black" }) }); // "eight point three" — the lit globe turning
-at(cw(86), V.nightA, { push: [1, 1], ...S(V.nightA, { sa: [540, 640], maxw: 0.84, maxh: 0.42, fill: "black" }) }); // "billion" — the lights of the Americas
-at(w(87), V.crowd, { start: 110, ...S(V.crowd, { sa: [540, 640], maxh: 0.42, maxs: 0.9 }) }); // "people." (the crossing again, a later passage)
+at(w(83), V.globe, { ...S(V.globe, { sa: [540, 640], maxh: 0.42, fill: "black" }) }); // "eight point three billion people." — ONE Earth, the lit globe turning, held under the whole 8.3 caption (Timur 2026-12-09: "keep one video of just like one Earth throughout")
 
 // THE ANSWER — "Everyone on Earth gets about two thousand three hundred seventy dollars. Once."
 at(w(88), V.night, { push: [1.02, 1.06], ...NIGHT }); // "Everyone on Earth" — the Earth at night
@@ -380,7 +378,6 @@ const FX = [
   { at: w(59) - 1, kind: "pre" }, // into the bull
   { at: w(71), kind: "inv", d: 1 }, // "added"
   { at: w(75) - 2, kind: "flash", d: 2 }, // "months." full stop
-  { at: w(87), kind: "pstrobe", d: 6 }, // "people." — the crowd strobes under the held figure
   { at: w(91) - 1, kind: "pre" }, // "gets"
   { at: w(99), kind: "strobe", d: 5 }, // "Once." — the stack strobes
   { at: w(100) - 2, kind: "flash", d: 2 }, // the full stop
@@ -441,7 +438,6 @@ fx("glitch", w(71), 3);
 fx("thump", w(77), 10, 1); // $19.7
 fx("whoosh", w(81), 14, 0.8); // the Earth grows out of the paper
 fx("thump", w(83), 10, 1); // 8.3
-fx("glitch", w(87), 6); // the crowd strobes
 // THE ANSWER
 fx("glitch", w(91) - 1, 3);
 fx("thump", w(93), 8, 0.9); // $2
