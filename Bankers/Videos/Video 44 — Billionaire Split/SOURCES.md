@@ -41,5 +41,14 @@ attribution; only records with isAiGenerated=false and isPremium=false. Each cut
 | w_nyc_night | the Manhattan skyline at night | https://coverr.co/videos/manhattan-skyline-yfgcmbawdk | Coverr licence (free, commercial) |
 | coin_center | the Met's 1911 $20 double eagle (a_double_eagle), cut out of its grey background, darkened, centred on black (scratchpad) | The Met Open Access | CC0 |
 
+| w_yacht_dusk_c | w_yacht_dusk cropped 58 px left, 96 px right, 86 px top, 162 px bottom (the bow kept) for the framed "And then" shot | as w_yacht_dusk | Mixkit Stock Video Free License |
+| c_earth_blue | the blue curve of the Earth from the ISS, 10:00–10:04 of "4K Earth Views Extended Cut for Earth Day 2021" (jsc2021m000138), from the 3840x2160 master, turned 180° (space on top), a 1215x2160 vertical slice scaled to 1080x1920 | https://images.nasa.gov/details/jsc2021m000138_4K_Earth_Views_Extended_Cut_for_Earth_Day_%202021_210422-4KMP4 | NASA, public domain |
+| w_cash_hand | a $1 note handed from one hand to another on black (2.2–5.2 s) | https://mixkit.co/free-stock-video/hands-of-people-during-a-money-transaction-18247/ | Mixkit Stock Video Free License |
+| w_cash_100 | crisp new $100 notes turning under the light (0.5–6.5 s) | https://mixkit.co/free-stock-video/100-dollar-bills-on-a-rotating-surface-18249/ | Mixkit Stock Video Free License |
+
+(2026-12-09, later the same day: c_earth_night, p_black_marble_europe_africa, dl_count and voa_cash left their solo shots — "low
+qualified", a repeat, and "rusty" notes — and stay only as montage links where they were. The Mixkit Earth clips are all Restricted
+licence and were not used.)
+
 Not used: Wikimedia Commons stayed rate-limited (429 with Retry-After) — its searches were made slowly, honouring the wait; its only
 real superyacht clips (the Attessa helicopter deck, CC BY 3.0; a 2017 Sardinia drone film, CC BY 3.0) can replace the Mixkit yachts later.

@@ -56,3 +56,6 @@ for f in glob.glob('$OUT/*.js'):
     s=open(f,encoding='utf-8').read()
     if '�' in s: open(f,'w',encoding='utf-8').write(s.replace('�','\\\\uFFFD')); print('escaped U+FFFD in',f)
 "
+# 2026-12-09: Timur saw the previous Studio after a republish (the server had the new bundle.js; a browser kept its cached copy under the
+# same name) — the script tag carries a build stamp so every republish loads the new code
+sed -i "s#<script src=\"./bundle.js\"></script>#<script src=\"./bundle.js?v=$TS\"></script>#" "$OUT/index.html"; grep -o 'bundle.js?v=[0-9]*' "$OUT/index.html"

@@ -172,12 +172,12 @@ at(w(81), V.earth2, { enter: "grow", push: [1.0, 1.04] }); // "between" — the 
 at(w(83), V.globe, { ...S(V.globe, { sa: [540, 640], maxh: 0.42, fill: "black" }) }); // "eight point three billion people." — ONE Earth, the lit globe turning, held under the whole 8.3 caption (Timur 2026-12-09: "keep one video of just like one Earth throughout")
 
 // THE ANSWER — "Everyone on Earth gets about two thousand three hundred seventy dollars. Once."
-at(w(88), V.night, { push: [1.02, 1.06], ...NIGHT }); // "Everyone on Earth" — the Earth at night
-at(w(91), V.nightE, { push: [1, 1], ...S(V.nightE, { maxw: 0.84, fill: "black" }) }); // "gets about" — Europe and Africa lit
+at(w(88), "c_earth_blue", { push: [1, 1] }); // "Everyone on Earth" — the blue curve of the Earth from the ISS, cut vertical from NASA's 4K master (Timur 2026-12-09: the night clip was "low qualified")
+at(w(91), "w_cash_hand", { start: 22, ...WHOLE([0.2, 0.15, 0.85, 0.75], { maxw: 1.0, maxh: 0.5, fill: "black" }) }); // "gets about" — a dollar note handed from one hand to another, the note centred on black (Timur: "something else connected to the voiceover")
 at(w(93), "vig"); // the hook's stack answers: "$2,370" / the notes / "ONCE."
 
 // THE KICKER — "And then there would be no billionaires left."
-at(w(100), V.yacht3, { ...S(V.yacht3) }); // "And then" — a yacht at dusk
+at(w(100), "w_yacht_dusk_c", WHOLE([0, 0, 1, 1], { maxw: 0.9, maxh: 0.5 })); // "And then" — the yacht at dusk, cropped a little at every edge, the bow in frame, centred with blur on all four sides (Timur 2026-12-09)
 at(cw(102), V.villa, { ...S(V.villa) }); // "there would be" — the villa
 at(w(105), "black"); // NO — R3's GONE triplet (negative, black, negative slam)
 at(w(106), "blue"); // BILLIONAIRES
@@ -211,8 +211,7 @@ montR(w(108), w(114), [
 ]);
 
 // "each about $2,370 richer." — hands with the notes; THE BREATHER (the song drops out, the voice alone)
-at(w(114), V.cash, { ...S(V.cash) });
-at(cw(118), V.cash2, { ...S(V.cash2) });
+at(w(114), "w_cash_100", WHOLE([0, 0, 1, 1], { sa: [540, 1010], maxw: 0.92, maxh: 0.5 })); // "each about $2,370 richer." — ONE clip: crisp new $100 notes turning under the light, centred a little low (Timur 2026-12-09: the worn notes "rusty … doesn't look aesthetic")
 
 // THE QUESTION — "So is that a lot of money, or a little?"
 at(w(123), "white"); // R3/R5's white re-centring build
@@ -355,7 +354,7 @@ tx(w(108), w(114), (lf) => (
     <Line lf={lf} words={L(w(108), ["just", 108], ["8.3", 109], ["billion", 112], ["people,", 113])} size={64} weight={600} track={-0.06} y={960} shadow />
   </>
 ));
-caps([["EACH ABOUT", 114], ["$2,370", 116], ["RICHER.", 122]], w(123) - 2);
+caps([["EACH ABOUT", 114], ["$2,370", 116], ["RICHER.", 122]], w(123) - 2, { y: 1420 }); // under the lowered money clip
 
 // THE QUESTION — R3/R5's white re-centring build; the blue card and the slam on "little?"; a hard cut into the close
 tx(w(123), w(130), (lf) => <Build lf={lf} words={L(w(123), ["SO", 123], ["IS", 124], ["THAT", 125], ["A", 126], ["LOT", 127], ["OF", 128], ["MONEY,", 129])} y={960} size={50} color={ink} />);
@@ -385,7 +384,6 @@ const FX = [
   { at: w(105), kind: "black", d: 1 }, // … a black frame …
   { at: w(105) + 1, kind: "inv", d: 1 }, // … the slam lands negative for one frame
   { at: w(108) - 2, kind: "flash", d: 2 }, // "left." full stop, into the montage
-  { at: w(118), kind: "nbox", box: [140, 260, 360, 260], box2: [80, 180, 560, 420] }, // "$2,370" — beside the hands
   { at: w(123) - 2, kind: "flash", d: 2 }, // "richer." full stop
 ];
 const OVL = [
@@ -452,7 +450,6 @@ fx("subdrop", w(105), w(106) - w(105), 1, 5);
 hit(w(106), 0.9); // BILLIONAIRES
 fx("boom", w(107), 16, 1, 6); // LEFT.
 into("riser", w(114)); // the montage's riser, cut dead into the breather
-fx("glitch", w(118), 4); // the negative box
 // THE QUESTION
 fx("sweep", w(123), 9, 0.8);
 into("swell", w(132));

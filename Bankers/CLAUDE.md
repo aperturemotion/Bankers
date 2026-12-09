@@ -117,6 +117,25 @@ the other accounts (100bps, offcamcelebs and more).
   figure that holds on screen, never cut between two versions of the same subject (two Earths, two shots of one building); hold ONE shot
   for the caption's whole life. V44: the turning Black Marble globe alone from "eight" to "people." (the Americas photo, the crowd and the
   crowd strobe removed). Cutting 2–3 DIFFERENT pictures under a held line (V43 rev 4) still stands where the pictures are different things.
+- **★ (Timur, 2026-12-09, V44 31–42 s, the same session) four more standing rules:**
+  - **A SOFT CLIP IS REPLACED, NOT KEPT** ("Everyone on Earth … the video is like low qualified … change it fully"): a full-frame shot comes
+    from a source that is sharp at 9:16 — cut a vertical slice from a 4K master (V44: NASA's "4K Earth Views 2021", 3840x2160 → a 1215-px
+    slice → 1080x1920, so the frame is DOWNscaled) rather than cover-cropping a 1080p clip (×1.78 up).
+  - **NO REPEAT OF A PICTURE ALREADY SHOWN; THE NEXT SHOT ACTS OUT THE VERB** ("gets about … use another … it's already repetition … use
+    something else connected to the voiceover"): V44 "gets about" = a dollar note handed from one hand to another on black.
+  - **MONEY ON SCREEN IS CRISP AND HANDSOME** ("the money … is like really rusty … doesn't look aesthetic … use a video connected to money,
+    but completely different … use a video, not a photo"): worn, burnt or dirty notes only where the line is about damage; otherwise new,
+    clean notes in good light (V44: new $100s turning, Mixkit free licence), one clip held under the whole line, set a little low and
+    centred with the caption under it.
+  - **A FRAMED OBJECT HAS ROOM ON EVERY SIDE AND IS WHOLE** (the yacht at "And then": "make some space between the right and the left …
+    cut it a bit … make sure that the nose of the yacht is actually seen … keep the top and the lower blur … lower the video … more
+    centralized"): crop the clip a little at its edges (subj framing cannot crop: pre-crop the file), keep the whole subject, show it
+    ~90 % wide, centred at y 960, blur above, below, left and right.
+- **★ A STUDIO REPUBLISH CARRIES A BUILD STAMP (2026-12-09):** Timur saw the previous Studio after a republish although the server held the
+  new `bundle.js` (checked by hash) — the browser kept its cached copy under the same name. `studio44.sh` now writes
+  `bundle.js?v=<build time>` into index.html; carry that line into every later studio script. When he says the Studio "seems like the
+  previous version", compare the published bundle's hash with the local build first, and look at the Studio itself (the artifact
+  emulator, stepping the frame with the arrow keys) before changing code.
 - **(Same session) THE HOOK'S FIRST SHOT STAYS AS IT WAS** ("keep it as it was before with the Earth … only for the first seconds"): V44's
   frame 0 is v1's turning Earth-limb clip again; the centred whole globe from "Earth" on is kept.
 - **★ REAL FOOTAGE OF THE NOUN BEATS A STAND-IN (Timur, 2026-12-09: "keep trying for real wealth footage, from any sources you can"; then
