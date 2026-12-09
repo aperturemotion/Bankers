@@ -27,6 +27,9 @@ the other accounts (100bps, offcamcelebs and more).
   rendering a preview along with the next Studio link.
   - V43 Studio: https://claude.ai/artifact/DHrqfyWYtmStz9WQM4gZHf
   - V44 Billionaire Split (Video 11 of 15, due 2026-12-09) Studio v1: https://claude.ai/artifact/Cr7S3s5CQMMcAEbeBHbKzf (2026-12-09, no preview rendered — asked first).
+    ★ FINAL (2026-12-09, Timur: "render the final good quality version and after submit on the workers app with the captions"): the song's duck
+    under the counter removed; delivered/Bankers_BillionaireSplit_2026-12-09_v7.mp4 (crf 14, scratchpad/render_final44.sh) + .srt + CAPTION.txt,
+    MP4 swept clean, HANDED IN as FINAL on the Worker app ("Video 10 of 15", LFG Equities), waiting for review.
     Studio v2 (same link, 2026-12-09) = the real yachts/jet/villa/New York footage (Mixkit + Coverr) in the stand-ins' roles, every visual
     centred and whole, the coin cut out behind the count, the vault centred and larger; PREVIEW (Timur: "make a preview render after this")
     delivered/Bankers_BillionaireSplit_2026-12-09_v1_preview.mp4 (1476 f, 49.2 s, −19.5 LUFS, −2.9 dBFS peak); MP4 sweep: flash 88 jumps all
