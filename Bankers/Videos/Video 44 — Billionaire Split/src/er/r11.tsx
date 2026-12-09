@@ -134,22 +134,27 @@ export const subjGeom = (k, subj, sc, p0, sa = [540, 960], maxw = 0.92, maxh = 0
   const covers = pw >= BW - 0.5 && ph >= BH - 0.5;
   return { left, top, pw, ph, covers };
 };
-export const Pic = ({ k, start = 0, f, len, look = "clean", push: push0 = [1.03, 1.1], focus = [50, 50], pan = null, fit = "cover", rot = 0, move = false, step = false, subj = null, sa, fill = "blur", maxw, maxh, maxs, box = [1080, 1920] }) => {
+export const Pic = ({ k, start = 0, f, len, look = "clean", push: push0 = [1.03, 1.1], focus = [50, 50], pan = null, fit = "cover", rot = 0, move = false, step = false, smooth = false, subj = null, sa, fill = "blur", maxw, maxh, maxs, box = [1080, 1920] }) => {
   const g = useCurrentFrame();
   const s = M[k];
   if (!s) throw new Error("r11: unknown media key " + k);
   const video = s.endsWith(".mp4");
   // ★ rev 19 (review13 #1): a still in a FULL-RATE stretch (R3/R5) is frozen or moves ≤ 3 % over the whole shot; in a stepped stretch
   //   (R1/R2/R4) its move is posterized with the rest of the picture by the runner.
-  const push = !video && !step && Math.abs(push0[1] - push0[0]) > 0.03 ? [push0[0], push0[0] + 0.03 * Math.sign(push0[1] - push0[0])] : push0;
+  const push = !video && !step && !smooth && Math.abs(push0[1] - push0[0]) > 0.03 ? [push0[0], push0[0] + 0.03 * Math.sign(push0[1] - push0[0])] : push0;
   const t = Math.min(1, Math.max(0, f / Math.max(1, len)));
   const moving = !video || move;
-  const sc = moving ? push[0] + (push[1] - push[0]) * (move && video ? easeOut(t * 1.6) : t) : push[0];
+  // ★ (Timur 2026-12-09: the UBS zoom "a bit shaky") `smooth`: every frame (never on twos), eased in and out, drawn as ONE transform
+  //   of a picture laid out at its start size — the layout box never re-snaps to whole pixels, so the zoom cannot jitter.
+  const ts = t * t * (3 - 2 * t);
+  const sc = smooth ? push[0] + (push[1] - push[0]) * ts : moving ? push[0] + (push[1] - push[0]) * (move && video ? easeOut(t * 1.6) : t) : push[0];
   const fx = pan && moving ? pan[0][0] + (pan[1][0] - pan[0][0]) * t : pan ? pan[0][0] : focus[0];
   const fy = pan && moving ? pan[0][1] + (pan[1][1] - pan[0][1]) * t : pan ? pan[0][1] : focus[1];
   if (subj && MS[k]) {
-    const g2 = subjGeom(k, subj, sc, push[0], sa ?? [box[0] / 2, box[1] / 2], maxw, maxh, maxs, box);
-    const ps = { position: "absolute", left: g2.left, top: g2.top, width: g2.pw, height: g2.ph, objectFit: "fill", boxShadow: g2.covers ? undefined : "0 0 46px rgba(0,0,0,0.55)" };
+    const sa2 = sa ?? [box[0] / 2, box[1] / 2];
+    const g2 = subjGeom(k, subj, smooth ? push[0] : sc, push[0], sa2, maxw, maxh, maxs, box);
+    const ps = { position: "absolute", left: g2.left, top: g2.top, width: g2.pw, height: g2.ph, objectFit: "fill", boxShadow: g2.covers ? undefined : "0 0 46px rgba(0,0,0,0.55)",
+      ...(smooth ? { transform: `scale(${sc / push[0]})`, transformOrigin: `${sa2[0] - g2.left}px ${sa2[1] - g2.top}px`, willChange: "transform" } : {}) };
     // the fill is drawn at a quarter size and scaled up (the blur is the same, the compositing four times cheaper)
     const fs = { width: "100%", height: "100%", objectFit: "cover" };
     const fillEl = g2.covers || fill !== "blur" ? null : (
@@ -227,7 +232,7 @@ const ShotView = ({ s, f }) => {
     <AbsoluteFill style={{ background: GROUND[s.card] ?? s.card }} />
   ) : (
     <AbsoluteFill>
-      <Pic k={s.k} start={s.start ?? 0} f={lf} len={len} look={s.look} push={s.push} focus={s.focus} pan={s.pan} rot={s.rot} fit={s.fit ?? "cover"} move={s.move} step={!!s.step} subj={s.subj} sa={s.sa} fill={s.fill} maxw={s.maxw} maxh={s.maxh} maxs={s.maxs} />
+      <Pic k={s.k} start={s.start ?? 0} f={lf} len={len} look={s.look} push={s.push} focus={s.focus} pan={s.pan} rot={s.rot} fit={s.fit ?? "cover"} move={s.move} step={!!s.step} smooth={!!s.smooth} subj={s.subj} sa={s.sa} fill={s.fill} maxw={s.maxw} maxh={s.maxh} maxs={s.maxs} />
       {s.dim ? <AbsoluteFill style={{ background: `rgba(0,0,0,${s.dim})` }} /> : null}
     </AbsoluteFill>
   );

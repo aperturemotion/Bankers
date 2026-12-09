@@ -482,3 +482,7 @@ Object.assign(NF, {"w_yacht_dock": 240, "w_yacht_dusk": 240, "w_marina": 240, "w
 Object.assign(M, {"c_earth_blue": "media/c_earth_blue.mp4", "w_cash_hand": "media/w_cash_hand.mp4", "w_cash_100": "media/w_cash_100.mp4", "w_yacht_dusk_c": "media/w_yacht_dusk_c.mp4"});
 Object.assign(CREDIT, {"c_earth_blue": "Footage: NASA (ISS, 4K Earth Views 2021), public domain", "w_cash_hand": "Video: Mixkit (Stock Video Free License)", "w_cash_100": "Video: Mixkit (Stock Video Free License)", "w_yacht_dusk_c": "Video: Mixkit (Stock Video Free License)"});
 Object.assign(NF, {"c_earth_blue": 120, "w_cash_hand": 90, "w_cash_100": 180, "w_yacht_dusk_c": 240});
+// 2026-12-09 rev (Timur): pre-cropped so each sits whole with blurred room left and right; the chart under "almost" (Coverr, not AI, free)
+Object.assign(M, {"w_jet_c": "media/w_jet_c.mp4", "dl_bricks_c": "media/dl_bricks_c.mp4", "voa_pile_c": "media/voa_pile_c.mp4", "c_chart_up": "media/c_chart_up.mp4"});
+Object.assign(CREDIT, {"w_jet_c": "Video: Coverr (free licence)", "dl_bricks_c": "Video: Voice of America (public domain)", "voa_pile_c": "Video: Voice of America (public domain)", "c_chart_up": "Video: Coverr (free licence)"});
+Object.assign(NF, {"w_jet_c": 240, "dl_bricks_c": 139, "voa_pile_c": 112, "c_chart_up": 90});

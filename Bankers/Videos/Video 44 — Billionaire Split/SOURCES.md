@@ -52,3 +52,11 @@ licence and were not used.)
 
 Not used: Wikimedia Commons stayed rate-limited (429 with Retry-After) — its searches were made slowly, honouring the wait; its only
 real superyacht clips (the Attessa helicopter deck, CC BY 3.0; a 2017 Sardinia drone film, CC BY 3.0) can replace the Mixkit yachts later.
+
+### 2026-12-09, Timur's notes on preview v2
+| key | what | page | licence |
+|---|---|---|---|
+| c_chart_up | a market chart climbing on a large monitor (7.5–10.5 s, cropped to the monitor) | https://coverr.co/videos/a-businessman-working-on-a-stock-market-trading-platform-ffudb7akh9 | Coverr licence (free, commercial; isAiGenerated false, isPremium false) |
+| w_jet_c | w_jet cropped to x 346–1920 so the jets sit whole and centred | (as w_jet) | Coverr licence |
+| dl_bricks_c, voa_pile_c | the VOA clips cropped to x 0–1536 (the logo corner off) so they show whole | (as dl_bricks, voa_pile) | public domain |
+Retired from the film: p_charging_bull (the bull under "almost").

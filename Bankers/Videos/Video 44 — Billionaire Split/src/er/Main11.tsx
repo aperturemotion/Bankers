@@ -75,6 +75,7 @@ Object.assign(SJ, {
   b_stack: [0, 0, 1, 1], b_press: [0, 0, 1, 1], // the VOA clips carry their logo in the top-right corner: the box stops at x 0.8 so the clamp crops it off
   dl_bricks: [0, 0, 0.8, 1], voa_pile: [0, 0, 0.8, 1], dl_count: [0.05, 0, 0.8, 1], voa_cash: [0.05, 0, 0.8, 1],
 });
+const MONEY2 = { sa: [540, 1330], maxw: 0.86, maxh: 0.3 }; // Timur 2026-12-09: the $19.7 money clips, one size, room on every side
 const MIDLOW = { sa: [540, 1330], maxw: 0.94, maxh: 0.38 }; // a whole picture centred under a figure held high
 // ★ Timur 2026-12-09: every visual centred on x 540 and WHOLE; whole objects (the Earth, the emblem, the logo) as large as fits and STILL
 const WHOLE = (subj, o = {}) => ({ subj, sa: [540, 960], maxw: 0.96, maxh: 0.9, push: [1, 1], ...o });
@@ -136,14 +137,14 @@ at(w(11), "vig"); // "how much would you get?" — the type sandwich
 
 // THE REPORT — "On the third of December, UBS counted them. For the first time ever,"
 at(w(16), "type", { step: true }); // R1's typing card
-at(w(21), V.ubs1, WHOLE([0.38, 0.38, 0.87, 0.62], { maxw: 0.86, maxh: 0.45, push: [1.0, 1.08], step: true })); // U B S — the whole sign; the photo centred so the blur above = the blur below, a slow zoom (Timur 2026-12-09)
-at(cw(24), V.ubs2, WHOLE([0.25, 0.125, 0.76, 0.875], { maxw: 0.9, maxh: 0.56, push: [1.0, 1.08], step: true })); // "counted them." — the keys and 1872; equal blur above and below, a slow zoom (Timur 2026-12-09)
+at(w(21), V.ubs1, WHOLE([0.38, 0.38, 0.87, 0.62], { maxw: 0.86, maxh: 0.45, push: [1.0, 1.08], smooth: true })); // U B S — the whole sign; the photo centred so the blur above = the blur below, a slow zoom (Timur 2026-12-09)
+at(cw(24), V.ubs2, WHOLE([0.25, 0.125, 0.76, 0.875], { maxw: 0.9, maxh: 0.56, push: [1.0, 1.08], smooth: true })); // "counted them." — the keys and 1872; equal blur above and below, a slow zoom (Timur 2026-12-09)
 at(w(26), "white"); // FOR THE FIRST TIME (R3/R5 re-centring build)
 at(w(30), "blue", { enter: "punch" }); // EVER,
 
 // THE COUNT — the film's one BLUE stretch (w31 → w47), stepped: the wealth low, the figures above.
 at(w(31), V.towers, { look: "blue", step: true, push: [1.03, 1.06], ...S(V.towers) }); // "there are"
-at(w(33), V.jet, { look: "blue", step: true, push: [1.03, 1.06], ...S(V.jet, LOWSUBJ) }); // "more than" — FIGURE DEVICE 1 (R2's counter)
+at(w(33), "w_jet_c", { look: "blue", ...WHOLE([0, 0, 1, 1], { ...LOWSUBJ, maxw: 0.88 }) }); // the jet whole, blurred room left and right (Timur 2026-12-09) // "more than" — FIGURE DEVICE 1 (R2's counter)
 at(w(36), V.yacht2, { look: "blue", step: true, push: [1.0, 1.03], ...S(V.yacht2, LOWSUBJ) }); // "thousand"
 at(w(37), V.coin, { look: "blue", step: true, push: [1, 1] }); // "billionaires." — the coin, cut out, centred behind "3,000" (Timur 2026-12-09)
 at(w(38), V.towers2, { look: "blue", step: true, push: [1.0, 1.03], ...S(V.towers2, { sa: [540, 1330], maxw: 0.92, maxh: 0.36 }) }); // "Three thousand three hundred and two," — the roll
@@ -152,23 +153,23 @@ at(w(44), V.vault, { look: "blue", step: true, push: [1, 1], ...S(V.vault, { sa:
 
 // THE PILE — "Together they own nineteen point seven trillion dollars. A record."
 at(w(47), V.towers, { push: [1.08, 1.12], ...S(V.towers) }); // "Together" (second use, in colour, closer)
-at(cw(49), V.jet, { push: [1.06, 1.1], ...S(V.jet) }); // "they own"
+at(cw(49), "w_jet_c", WHOLE([0, 0, 1, 1], { sa: [540, 880], maxw: 0.88, maxh: 0.5 })); // "they own" — the jet whole, blurred room left and right (Timur 2026-12-09)
 at(w(50), V.stacks, { start: 45, ...S(V.stacks, MIDLOW) }); // FIGURE DEVICE 2 (R3's colour flicker): $19.7 over the notes
-at(cw(52), V.bricks, { ...S(V.bricks, MIDLOW) }); // "seven"
-at(w(54), V.pile, { ...S(V.pile, MIDLOW) }); // "dollars."
+at(cw(52), "dl_bricks_c", WHOLE([0, 0, 1, 1], MONEY2)); // "seven" — the dirty bundles, blurred room left and right (Timur 2026-12-09)
+at(w(54), "voa_pile_c", WHOLE([0, 0, 1, 1], MONEY2)); // "dollars." — the sliced note, the SAME size and place as the bundles before it
 at(w(55), "blue"); // A RECORD.
 
 // THE YEAR — the film's one B/W stretch (w57 → w75)
 at(w(57), V.wallst, { look: "bw", push: [1.03, 1.07], focus: [50, 50] }); // "That's up" — the street FULL SCREEN, no blur band (Timur 2026-12-09)
-at(w(59), V.bull, { look: "bw", push: [1.03, 1.07], ...S(V.bull) }); // "almost"
+at(w(59), "c_chart_up", { look: "bw", ...WHOLE([0, 0, 1, 1], { maxw: 0.88, maxh: 0.36 }) }); // "almost" — a market chart climbing (Timur 2026-12-09: the bull → something the voice says), centred, blurred room left and right
 at(w(60), "white"); // 25% grows on paper, "in a single year." under it
 at(w(66), "black"); // $3.9 with the notes running inside the letters (R5), on black so the pale notes read
 at(w(71), V.press, { look: "bw", ...S(V.press) }); // "added" — the presses
-at(cw(73), V.nyse, { look: "bw", push: [1.03, 1.07], ...S(V.nyse) }); // "twelve months."
+at(cw(73), V.nyse, { look: "bw", ...WHOLE([0, 0, 1, 1], { sa: [540, 940], maxw: 0.88, maxh: 0.4 }) }); // "twelve months." — the whole floor photo, blurred room left and right (Timur 2026-12-09)
 
 // THE SPLIT — "Now split nineteen point seven trillion between about eight point three billion people."
 at(w(75), "white"); // R1 mixed scale on paper: "now split / $19.7 / trillion"
-at(w(81), V.earth2, { enter: "grow", push: [1.0, 1.04] }); // "between" — the Earth grows out of the paper (R2)
+at(w(81), V.earth2, { push: [1.0, 1.04] }); // "between" — a straight cut to the sky full screen (Timur 2026-12-09: no zoom-in transition)
 at(w(83), V.globe, { ...S(V.globe, { sa: [540, 640], maxh: 0.42, fill: "black" }) }); // "eight point three billion people." — ONE Earth, the lit globe turning, held under the whole 8.3 caption (Timur 2026-12-09: "keep one video of just like one Earth throughout")
 
 // THE ANSWER — "Everyone on Earth gets about two thousand three hundred seventy dollars. Once."
@@ -375,7 +376,6 @@ const FX = [
   { at: w(54), kind: "pstrobe", d: 6 }, // "dollars." — the pile strobes, the figure keeps its colour
   { at: w(57) - 2, kind: "flash", d: 2 }, // "record." full stop, into the B/W year
   { at: w(59) - 1, kind: "pre" }, // into the bull
-  { at: w(71), kind: "inv", d: 1 }, // "added"
   { at: w(75) - 2, kind: "flash", d: 2 }, // "months." full stop
   { at: w(91) - 1, kind: "pre" }, // "gets"
   { at: w(99), kind: "strobe", d: 5 }, // "Once." — the stack strobes
@@ -431,10 +431,8 @@ hit(w(56) + 2); // RECORD.
 fx("glitch", w(59) - 1, 3);
 fx("thump", w(60), 18, 1, 8); // 25% grows in
 fx("sweep", w(66), 12); // the notes inside $3.9
-fx("glitch", w(71), 3);
 // THE SPLIT
 fx("thump", w(77), 10, 1); // $19.7
-fx("whoosh", w(81), 14, 0.8); // the Earth grows out of the paper
 fx("thump", w(83), 10, 1); // 8.3
 // THE ANSWER
 fx("glitch", w(91) - 1, 3);

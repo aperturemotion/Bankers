@@ -146,6 +146,26 @@ the other accounts (100bps, offcamcelebs and more).
   emulator, stepping the frame with the arrow keys) before changing code.
 - **(Same session) THE HOOK'S FIRST SHOT STAYS AS IT WAS** ("keep it as it was before with the Earth … only for the first seconds"): V44's
   frame 0 is v1's turning Earth-limb clip again; the centred whole globe from "Earth" on is kept.
+- **★ (Timur, 2026-12-09, V44 preview v2 notes) five more standing rules:**
+  - **A ZOOM ON A STILL IS SMOOTH, NEVER STEPPED** ("make the zoom in more smoother without the shakiness of the camera … in the preview, it is a
+    bit shaky"): the UBS photos' 1.0 → 1.08 zoom was posterized on twos (`step: true`) and re-laid out to whole pixels every frame. A slow zoom
+    he asks for is `smooth: true` (r11 `Pic`): every frame, eased in and out, one CSS transform of a picture laid out once — check consecutive
+    stills: the frame-to-frame change is even, no 0/large alternation.
+  - **A FRAMED PICTURE HAS BLURRED ROOM LEFT AND RIGHT** ("a bit of more space on the left and the right … a blurred up space … small gaps between
+    the edge of the photo and the edge of the video"): every picture that does not fill the frame sits at ~86–88 % of the width, centred, over its
+    own blur — never touching the side edges (V44: both jet shots, the $19.7 money clips, the market chart, the NYSE floor). A clip whose subject box
+    is cut (a logo corner) is PRE-CROPPED (`*_c.mp4`) so it can be shown whole.
+  - **SHOTS JOINED BY A TRANSITION SHARE ONE SIZE AND PLACE** ("the sliced dollar bill … should have the same size because there's like a
+    transition between them"): V44 `MONEY2` for the dirty bundles and the sliced note under $19.7 (same aspect after the crop, same box).
+  - **THE PICTURE SAYS WHAT THE VOICE SAYS** ("with the bull, please change something else that is actually connected to the voiceover"): "That's up
+    almost twenty-five percent" = a market chart climbing on a screen (Coverr, not AI, free), not a symbol (the Charging Bull).
+  - **NO ZOOM-IN TRANSITION INTO A FULL-SCREEN SHOT** ("don't do that zoom in transition. Just straight away transition into the sky with the full
+    screen"): the frame-grow into the storm clip at "between" is a straight cut to it, full screen; the 1-f negative at "added" (≈ 25 s) went with it.
+- **★ THE SONG FOR AN EDITORIAL FILM COMES FROM THE FIVE REFERENCE-LIKE SONGS (Timur, 2026-12-09: "choose one of them that would suit this video
+  the most, and change it … so it's a different song")**: I.24's Starboy, goosebumps, HIGHEST IN THE ROOM, Moonlight (Instrumental), Lucid Dreams.
+  V44 → **Moonlight (Instrumental), XXXTENTACION** (the only instrumental of the five, so nothing sings over the voice; dark minimal 808 at 128 BPM
+  like R4). Only 30-s previews were ever measured — no full file is on disk; the full track comes from Timur (as the Artemas file did), never ripped.
+  Matched AS HEARD to the Artemas bed it replaces; ⚠ commercial track, his call on rights.
 - **★ REAL FOOTAGE OF THE NOUN BEATS A STAND-IN (Timur, 2026-12-09: "keep trying for real wealth footage, from any sources you can"; then
   "your sound downloaded the real private jet clip, luxury view and yacht marina and New York … replace by those").** When a stand-in fills a
   role (gold for a yacht), keep searching licensed sources and swap the real thing in. Sources that worked on 2026-12-09: **Mixkit** (only items
