@@ -164,7 +164,9 @@ the other accounts (100bps, offcamcelebs and more).
 - **★ THE SONG FOR AN EDITORIAL FILM COMES FROM THE FIVE REFERENCE-LIKE SONGS (Timur, 2026-12-09: "choose one of them that would suit this video
   the most, and change it … so it's a different song")**: I.24's Starboy, goosebumps, HIGHEST IN THE ROOM, Moonlight (Instrumental), Lucid Dreams.
   V44 → **Moonlight (Instrumental), XXXTENTACION** (the only instrumental of the five, so nothing sings over the voice; dark minimal 808 at 128 BPM
-  like R4). Only 30-s previews were ever measured — no full file is on disk; the full track comes from Timur (as the Artemas file did), never ripped.
+  like R4). ★ **TIMUR'S PICK (2026-12-09): "goosebumps instrumental"** — Travis Scott's goosebumps as an instrumental (R2's match: 130 BPM,
+  808, claps on 2 and 4, wide pad). No instrumental of it is on disk or on iTunes; only the 30-s vocal preview from I.24 exists, so the full
+  instrumental file comes from him. Only 30-s previews were ever measured — no full file is on disk; the full track comes from Timur (as the Artemas file did), never ripped.
   Matched AS HEARD to the Artemas bed it replaces; ⚠ commercial track, his call on rights.
 - **★ REAL FOOTAGE OF THE NOUN BEATS A STAND-IN (Timur, 2026-12-09: "keep trying for real wealth footage, from any sources you can"; then
   "your sound downloaded the real private jet clip, luxury view and yacht marina and New York … replace by those").** When a stand-in fills a
