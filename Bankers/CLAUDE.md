@@ -27,6 +27,14 @@ the other accounts (100bps, offcamcelebs and more).
   rendering a preview along with the next Studio link.
   - V43 Studio: https://claude.ai/artifact/DHrqfyWYtmStz9WQM4gZHf
   - V44 Billionaire Split (Video 11 of 15, due 2026-12-09) Studio v1: https://claude.ai/artifact/Cr7S3s5CQMMcAEbeBHbKzf (2026-12-09, no preview rendered — asked first).
+    Studio v2 (same link, 2026-12-09) = the real yachts/jet/villa/New York footage (Mixkit + Coverr) in the stand-ins' roles, every visual
+    centred and whole, the coin cut out behind the count, the vault centred and larger; PREVIEW (Timur: "make a preview render after this")
+    delivered/Bankers_BillionaireSplit_2026-12-09_v1_preview.mp4 (1476 f, 49.2 s, −19.5 LUFS, −2.9 dBFS peak); MP4 sweep: flash 88 jumps all
+    on designed cuts/FX, tabflicker = designed events + the count's digit rolls, the $19.7 colour flicker, Shibuya's billboards; 30 fresh
+    stills vs MP4 median 1.18, worst tile 25 (footage inside the letters). Not handed in.
+  - ★ **STUDIO SCRIPTS: a clip ≥ 14 MB was silently left out of m/** (studio42/43/44.sh: the re-encode `else` sat inside a `//` comment, so
+    the bundle pointed at m/ files never published — V44 v1 was missing c_earth_night; fixed in studio44.sh 2026-12-09). After every Studio
+    build, check every `m/media_*` path grep'd from the bundle's JS exists in out/studio/m before publishing.
 - **★ NO CLICKING SOUNDS (Timur, 2026-12-08, V43: "remove the clicking sound through every transition").** No click, double-click or
   tick cue anywhere in a film (Main11 `NO_CLICK` drops the `click`, `dclick` and `tick` kinds at the source). The other kinds of the
   I.25 kit stay.
