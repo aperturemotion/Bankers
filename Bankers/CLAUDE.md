@@ -374,6 +374,24 @@ reasons. Where they disagree, the later rule won; this is the result, and it is 
    without waiting to be asked. It is a review render: it is NOT handed in or submitted until he says so.
 7. **Builders are briefed with this section and rule 22 verbatim,** and each returns stills of its hero object, its showpiece on three
    frames (wind-up / action / settle) and its settled framing; the integrator rejects any station that fails items 2–4.
+8. **★★★ THE SELF-REVIEW ROUND — VERSION 1 IS NEVER WHAT TIMUR SEES (Timur, 2026-12-18, same day):** *"make sure to check for every
+   mistake, for any glitches that I've told you before, for any shaky movement after the first version; check the first version fully,
+   and implement any specific changes needed to make the video even more detailed, eye-catching and just better. You don't have to ask me
+   anything while doing everything that I asked."* So the order is: build v1 → render it → review it AS TIMUR WOULD, fully → fix and
+   upgrade → render again → sweep → only then send. No questions to him on the way (decide, and list the decisions in the report). The
+   review of v1 covers, scene by scene, on the rendered MP4 and on full-size stills:
+   - **every glitch he has ever reported** (the list is this file): z-fighting / coplanar parts (bucket panel, office walls, toe-kick,
+     lobby floor, brass parts, window frames), one-frame pops (the bag, the invoice, a check in mid-air), frozen animation in the MP4
+     (memoised matrix), font-race flicker on printed straps, a handle strobing (> ~40°/f), objects sinking into a surface, things passing
+     through each other, a light or shadow that changes during a move, grey panels, upside-down or unattached fixtures, text outside its
+     border, small illegible figures, placeholder grey lines, a tag or prop left hanging over an empty place, world edge / white distance
+     visible, a blank surface filling the frame, a clipped voice line, a too-quiet song, a ping, a loud effect;
+   - **every shaky or unsmooth movement:** camjerk / camflow / camsmooth_check / fastmoves on the final camera, the raw-vs-smoothed
+     deviation, reversals and in-and-outs, stop-and-go dips, whips out of close-ups, AND the animations themselves (popscan + a
+     consecutive-frame strip of every showpiece: no jitter, no teleport, no linear start/stop);
+   - **an upgrade list, not only a defect list:** for each scene write what would make it more detailed, more eye-catching and better
+     (a richer hero object, a stronger showpiece, more depth, a better composition, a better transition), then DO the items — at least
+     one real upgrade per scene and the hook's anticipation re-judged cold. Keep the list as `scratchpad/REVIEW_v1.md` in the video folder.
 
 ## ★★★★★★ 2026-12-03 — THE BANKERS EDITORIAL REEL STYLE (Videos 42–44; superseded 2026-12-18 by the 3-D World section above)
 
