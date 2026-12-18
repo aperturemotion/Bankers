@@ -129,3 +129,8 @@ the final and sweeps the MP4.
   fix put the new caption on the last frame of the OLD room: the new picture is first drawn on window start + 1) → a caption boundary
   that falls within 8 frames after a hard cut is moved onto the first frame of the new picture (181, 424, 803, 1203, 1415, 1659, 1876);
   glides inside one room (573, 1022) are left alone. Checked on the rendered chunk: 180 = old room + old caption, 181 = new room + new caption.
+- **now 1203–1262, the December 17 opening shot (found by the sweep of rendered chunk 1200):** at fov 34 the opening framing sat high on
+  the date face, and the carriage (the FORTUNE drum's BILLION plate, the rocket's base, the DEC drum) lay behind "On December 17," and
+  the first frames of "Bloomberg had him at about $946 billion." → the two opening shots are wider and lower (fov 40, pos y 5.81 / 5.79,
+  target y 5.45 / 5.43): the date face is still whole at the top and the carriage's plates ride above the caption for the whole phrase.
+  Seven stills (1204 … 1280); camjerk 0 abrupt at limit 7 (max 6.6), no new fast move, camflow unchanged. Chunk 1200 re-rendered.

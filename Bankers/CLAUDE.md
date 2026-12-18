@@ -441,6 +441,17 @@ reasons. Where they disagree, the later rule won; this is the result, and it is 
    - **A stopped render can still hold its port.** `pkill -f render45.mjs` did not end the old node process; the restarted wrapper then
      burnt all 12 tries in 80 s on "port 5950 … not available". Stop the wrapper first, then the node pid (`kill`, then `kill -9`),
      then its leftover `chrome-headless-shell` pids; check `pgrep -fa render45` and `ss -ltnp | grep :59` before starting again.
+   - **The caption-vs-hero check covers every room's OPENING framing too, not only its settled one.** V45's December 17 room opened
+     high on the date face at fov 34, and for its first 1.7 s the caption sat over the carriage's plates (the per-sentence still pass
+     had looked at the settled counter framing only; the chunk's contact sheet in the render sweep caught it). For each room, stills at
+     start + 1, start + 10, start + 25 and start + 50 with the caption on; fix by re-aiming or widening that opening shot, never by
+     moving the caption.
+   - **A container restart keeps the disk.** Background tasks die, but `out/r45` chunks, decoded sweep frames and logs survive: after a
+     restart, check `pgrep`, the port and the chunk files, then simply start `render_final45.sh` and the sweep watcher again — the render
+     skips every finished chunk.
+   - **A fix found while the render runs waits for the render to end:** edit and verify on stills (a different port), let the running
+     render finish its remaining chunks from its own bundle, then delete only the affected chunk file and run the wrapper again (it
+     re-bundles the new code, renders that one chunk and rebuilds the master). Never run the Studio script while a render may re-bundle.
 
 ## ★★★★★★ 2026-12-03 — THE BANKERS EDITORIAL REEL STYLE (Videos 42–44; superseded 2026-12-18 by the 3-D World section above)
 
