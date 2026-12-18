@@ -13,8 +13,9 @@ export const T45 = () => {
     s0, end: w.end, june, spacex, started, trading, nasdaq, that, bloom, forbes, tril, trilE,
     K: started,                 // the hammer meets the bell ON "started"
     drop: started - 4,          // the cam's step lets the follower go: 4 frames of spring-driven flight
-    // the calendar: THURSDAY JUNE 11 is already past the horizontal at the cut and over the top as "June 12," starts
-    flip: [june - 14, june + 8],
+    // the calendar: THURSDAY JUNE 11 is almost down on the back board at the cut (180) and pats down as "June 12," starts — the cut never
+    // lands on the leaf standing on edge (in the first render its white back stood over the page for four frames and dropped in two)
+    flip: [june - 21, june + 2],
     // the last flap of each row lands on (just after the first frame of) its word
     // ★ upgrade: BOTH figure rows finish inside "$1.1 trillion." + 0…2 f (v1 landed the second row 7 f late)
     land: { spacex: spacex + 1, nasdaq: nasdaq + 2, bloom: bloom + 1, forbes: forbes + 2, fig1: tril + 1, fig2: tril + 2 },

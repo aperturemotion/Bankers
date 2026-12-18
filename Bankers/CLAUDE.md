@@ -414,6 +414,20 @@ reasons. Where they disagree, the later rule won; this is the result, and it is 
    - **No decorative separator glyphs either** (♦ between two phrases reads like the banned "·"): a gap, a rule or two plates.
    - **A card or plate the voice dwells on gets a settled hold for the whole phrase** (V45 v1: the stamped card was whole for 20 frames of a
      62-frame line) — list every held object with its phrase's first and last frame and check the camera is settled between them.
+   - **Stills and renders can die on the font gate ("world waits for fonts" not cleared after 298 s / 238 s):** the fonts come from
+     fonts.gstatic.com through the proxy and the fetch sometimes stalls. It is not a code fault — the same frame renders on the next try.
+     Run stills through `scratchpad/stills_retry.sh <outdir> <port> <scale> f1 f2 …` (up to 4 passes for the missing frames) and the
+     final through `scratchpad/render_final45.sh` (render45.mjs is resumable per chunk; the loop re-runs it until the master exists).
+     A killed still job can leave its port taken and its browser processes alive: use a fresh port, and stop the leftover browsers by pid.
+   - **A tally of "1 2 3" beside a unit word reads as one number** (V45: three tiles 1 · 2 · 3 over DAYS read "123 DAYS") — count with
+     the things themselves (the tiles became OCT 5 / OCT 6 / OCT 7), and a counter that belongs to one sentence clears before the next
+     date lands (the tiles turn back before DECEMBER 4).
+   - **The caption is checked against the MOVING hero, not only the settled frame** (V45's hook: the climbing carriage's plates passed
+     behind the caption for a second) — stills every ~10 frames through a climb or a travel, caption on.
+   - **A line of small print never touches a border rule** (V45's brass flags: "JULY 27" crossed by the inner border looked struck
+     out): when a builder fits type into a plate, compute the last baseline against the inner border and leave ≥ 30 px.
+   - **The integrator's last pass is a still of every sentence of the INTEGRATED film** (≈ 60 frames at 0.4 scale, in strips per room):
+     the builders' own sheets were all clean and this pass still found the four items above.
 
 ## ★★★★★★ 2026-12-03 — THE BANKERS EDITORIAL REEL STYLE (Videos 42–44; superseded 2026-12-18 by the 3-D World section above)
 

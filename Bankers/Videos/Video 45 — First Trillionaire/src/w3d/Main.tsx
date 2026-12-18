@@ -74,6 +74,15 @@ const HALF = 7;
 // Bankers style rule 2 (Timur, 2026-11-27, V38: "seamless transitions … preferably no fade outs"): NO cross-dissolves — every station designs
 // its own arrival (a continuous camera move, or a motivated match cut on a shared/filling surface). The old every-boundary dissolve is off.
 // rev 2 (Timur, 2026-11-30: no lamp/glow push, "just make like a normal smooth transition"): Nasdaq → Pahrump and Pahrump → the dealer
+// ★ V45 final pass: a new room lands 4 frames before its sentence's first word, so the PREVIOUS sentence's caption used to sit over the new
+//   room for those frames (nine times a film). The caption now changes ON the cut: where a chunk would end up to 8 frames after a room's
+//   first frame, it ends at that frame and the next chunk starts there.
+const CUT_CHIPS = (() => {
+  const starts = Object.values(WIN()).map((w: any) => w.start).filter((x) => x > 0);
+  const out = CHIPS.map((c) => ({ ...c }));
+  out.forEach((c, i) => { const cut = starts.find((x) => x > c.at && x < c.until && c.until - x <= 8); const n = out[i + 1]; if (cut != null && n && n.at === c.until) { c.until = cut; n.at = cut; } });
+  return out;
+})();
 export const DISSOLVES = STATIONS.filter((s) => false /* V41: no cross-dissolves */).map((s) => ({ at: WIN()[s.id].start, pre: STATIONS[STATIONS.indexOf(s) - 1].id, post: s.id })).map((d) => ({
   ...d, camPre: makeCam([...shotsAll.filter((s) => s.a < d.at), OUTRO].filter((s) => s.a < d.at)), camPost: makeCam(shotsAll.filter((s) => s.a >= d.at))
 }));
@@ -166,7 +175,7 @@ const RonaldWayneWorld = ({ solo }) => {
       {CUT_FLASH.map((c) => f >= c.at && f < c.at + c.dur && <AbsoluteFill key={c.at} style={{ background: c.color, opacity: c.o * (1 - ease(f, c.at, c.at + c.dur)) }} />)}
       {HAZE.map((h) => f > h.a && f < h.b && <AbsoluteFill key={h.a} style={{ background: "#0A2A52", opacity: ease(f, h.a, h.peak) * (1 - ease(f, h.peak, h.b)) }} />)}
       <AbsoluteFill style={{ background: "#001C3C", opacity: 0.86 * veil }} />
-      <Karaoke chips={CHIPS} hideFrom={CLOSE_AT + 4} />
+      <Karaoke chips={CUT_CHIPS} hideFrom={CLOSE_AT + 4} />
       {f >= CLOSE_AT && <BrandClose at={CLOSE_AT + 22} y={960} />}
       <Watermark lit={1} outAt={CLOSE_AT + 10} />
       {solo !== "picture" && <AudioLayers />}
