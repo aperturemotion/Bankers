@@ -1,61 +1,63 @@
 // @ts-nocheck
-// ★ V41 station HOOK (0 → news's cut at 210, origin [0,0,0]; builder H, rev 1) — THE DOMINO LINE. (The calendar vault it replaces is kept,
-//   unregistered, as st_hook_calendar_v1.tsx.)  "Warren Buffett's three children now have to give away about $53 million. Every day.
-//   For 8 years."
-//   · frame 0, already moving: a tight low glide on ONE heavy block of banded $100 notes standing on its end on polished black-and-navy
-//     marble, its gold strap printed DEC 3 · 2026 / $53,000,000; it trembles and tips onto its front edge (anticipation);
-//   · "give away" (65): it teeters over its balance point and falls into the next — first clack ≈ 77 — and the chain runs away from the
-//     camera (h_chain.ts: a constrained-chain solver; every block pivots on its front edge, strikes, rebounds a hair and comes to rest
-//     LEANING on the next, θ* 67.7°); "$53 million." (83): the near straps' $53,000,000 square to the lens;
-//   · "Every day." (140): the camera rises and tracks over the accelerating chain — the fallen blocks show their straps to the lens,
-//     DEC 4 · 2026, DEC 5 · 2026 … legible on the near ones;
-//   · "For 8 years." (169): a slow rise and pull-back of the view reveals the line snaking away into the blue fog and the long rows of
-//     standing blocks (2,951 in all: one a day to DEC 31 · 2034) — and at the line's end, beside the lane, the GOLD block on its plinth
-//     under a small warm light; settled by ≈ 200 (the film hard-cuts to the newspaper at 210; rule 19: settled framing → settled framing).
+// ★ V45 station HOOK (0 → 180, origin [0,0,0]; builder A) — THE TRILLION LINE.
+//   "In June, Elon Musk became the first trillionaire in history. Six months later, he isn't one."
+//   · frame 0, already moving: a white rocket on the brass rack-and-pinion carriage of a great gauge tower, engine burning, climbing
+//     toward a glowing glass line under the engraved plaque $1,000,000,000,000 — one metre to go, the pinions rolling up the racks, the
+//     pawl riding the ratchet, the climb SLOWING as it nears the line (the wait);
+//   · "first" (62): the surge — the nose goes through the line on frame ≈ 66; the line flares, the headline prism above the plaque
+//     springs a third of a turn to FIRST TRILLIONAIRE / JUNE 12, 2026 (its letters light), paper slips burst from the two posts;
+//   · the carriage overshoots, sags, HANGS at $1,100 BILLION; "Six months later," (127): the engine dies, the month drum on the
+//     cross-head steps JUN → DEC, six detents;
+//   · "he" (158): the pawl lifts (the wind-up) and the carriage DROPS under gravity, pinions spinning back down the racks — caught on
+//     "one." (169) at $946 BILLION, 27 cm under the line, with a damped bounce; the prism has turned back to ONE TRILLION DOLLARS.
+//   Camera: one glide — from low on the left, looking up the tower at the line, round to square-on and centred by ≈ 112, then a creep.
 import React from "react";
-import { WIN, wAt } from "./windows";
+import { WIN } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
-import { Hall } from "./h_hall";
-import { Blocks, HKEY, goldCentre } from "./h_blocks";
-import { hitFrame } from "./h_chain";
+import { DustMotes } from "./mx";
+import { Room45 } from "./a45_room";
+import { Tower45, Carriage45, Caliper45, Confetti45 } from "./a45_tower";
+import { T45, hookNose, hookFlame, hookGlow, hookPrism, hookPlate, hookMonth, hookPawl, hookCross, hookCatch } from "./a45_geo";
 
-const T = () => ({ give: wAt("give"), d53: wAt("$53 million."), every: wAt("every"), day: wAt("day."), fr: wAt("for", 160), yrs: wAt("8 years."), end: WIN().hook.end });
-const Scene = ({ f }) => (
-  <group>
-    <Hall />
-    <Blocks f={f} lightsOn={f <= WIN().hook.end} />
-  </group>
-);
+const Scene = ({ f }) => {
+  const g = hookGlow(f), pb = hookPlate(f);
+  return (
+    <group>
+      <Room45 />
+      <Tower45 glow={g} plaque={0.62 * g} prism={hookPrism(f)} faces={{ a: 0.4 * (1 - pb), b: 1.05 * pb }} />
+      <Carriage45 f={f} nose={hookNose(f)} flame={hookFlame(f)} shutter={0} month={hookMonth(f)} pawl={hookPawl(f)} />
+      <Caliper45 />
+      <Confetti45 f={f} t0={hookCross() + 1} />
+      <DustMotes f={f} position={[0, 5.4, 0.9]} box={[2.8, 3.8, 1.8]} n={140} size={0.014} opacity={0.42} seed={3} />
+    </group>
+  );
+};
 const shots = () => {
-  const t = T(), g = goldCentre();
+  const t = T45(), e = t.hook.end;
   return [
-    // frame 0: low and close on block 0's back face (its strap square to the lens) from the right of the line — the hall's left wall,
-    // its pilasters, arches and warm sconces behind — already gliding in
-    { a: -10, b: -10, pos: [0.6, 0.36, 1.36], target: [-0.06, 0.31, -0.3], fov: 32 },
-    { a: -10, b: t.d53 + 2, pos: [0.47, 0.39, 1.1], target: [-0.07, 0.3, -0.42], fov: 32 },
-    // "… $53 million." (83) still close: block 0 tips away onto block 1 (first clack 77), its strap still square to the lens. Then the
-    // camera rises up behind the line and looks along it as the chain runs away from it …
-    { a: t.d53 + 1, b: t.every - 10, pos: [0.12, 1.4, -0.4], target: [-0.06, 0.28, -4.8], fov: 32 },
-    // … and glides on out to the left, forward and up, onto a long lens ≈ 44° off the line (the angle at which no block hides the next
-    // one's strap): "Every day." (140) — the standing blocks just ahead of the wave show their dated straps (DEC 24 · 2026, DEC 25 · 2026 …)
-    // as the wave runs into them, the long rows of waiting blocks behind
-    { a: t.every - 30, b: t.every + 22, pos: [-3.3, 1.3, -5.0], target: [0.0, 0.32, -8.4], fov: 26 },
-    // "For 8 years." — one slow rise and pull-back, the final move: the view opens down the hall — the line snaking into the fog, the
-    // rows, and the gold block at the line's end (DEC 31 · 2034, right of centre), settled by ≈ 198
-    { a: t.fr - 12, b: t.end - 12, pos: [-0.6, 4.0, -1.2], target: [0.75, -0.2, -9.8], fov: 42 },
-    // the last shot creeps on gently through the cut (end + 8)
-    { a: t.end - 12, b: t.end + 40, pos: [-0.62, 4.05, -1.26], target: [0.75, -0.2, -9.86], fov: 42 },
+    // frame 0: low on the left, looking up past the climbing rocket at the glowing line
+    { a: -10, b: -10, pos: [-1.25, 4.0, 4.3], target: [0, 4.78, 0.15], fov: 46 },
+    // the climb: rising with the carriage and swinging toward the front as the nose nears the line
+    { a: -10, b: t.first, pos: [-0.7, 5.6, 5.3], target: [0, 5.85, 0], fov: 38 },
+    // "…the first trillionaire in history." — square on and centred, a little above: the line, the plaque and the prism in the upper half
+    { a: t.first - 14, b: t.tril + 16, pos: [0, 6.12, 5.9], target: [0, 5.76, 0], fov: 34 },
+    // a creep in through the hang, the drop and the cut
+    { a: t.tril + 16, b: e + 40, pos: [0, 6.1, 5.66], target: [0, 5.74, 0], fov: 34 },
   ];
 };
-// sound: a heavy, soft clack for each NEAR fall (block k striking k+1, on its solver frame), quieter as the wave runs away
 const sfx = () => {
-  const out = [];
-  for (let k = 0; k < 9; k++) {
-    const h = hitFrame(k); if (h === undefined) continue;
-    out.push(cueAt("thud", Math.round(h), 8, Math.max(0.12, 0.42 * Math.pow(0.84, k))));
-  }
-  return out;
+  const t = T45(), c = hookCross(), k = Math.round(hookCatch());
+  return [
+    // the engine: a low rumble from frame 0, cross-faded to cover the burn, out as the flame dies on "Six"
+    { ...cueAt("a45_rumble", 0, 84, 0.2), fade: 22 },
+    { ...cueAt("a45_rumble", 62, t.six + 9 - 62, 0.2), fadeIn: 22, fade: 12, skip: 12 },
+    cueAt("sub", c, 20, 0.3),                                   // the nose through the line
+    cueAt("thud", c + 5, 8, 0.2),                               // the prism landing on FIRST TRILLIONAIRE
+    cueAt("ov_paper_flutter", c + 3, 24, 0.2),                  // the paper slips
+    { ...cueAt("a45_whirr", t.he - 5, k - (t.he - 5), 0.3), fadeIn: 5, fade: 3 },   // the pinions spinning down the racks
+    cueAt("thud", k, 10, 0.42),                                 // the catch
+  ];
 };
 const W0 = () => WIN().hook;
 export const ST = { id: "hook", origin: [0, 0, 0], get from() { return 0; }, get to() { return W0().end + 8; },
-  light: { target: HKEY.target, shadowBox: HKEY.box, keyI: 3.3, fillI: 0.26, rimI: 1.7, key: HKEY.key, rim: [5, 4.5, -9] }, shots, Scene, sfx };
+  light: { target: [0, 5.6, 0.2], shadowBox: 2.5, keyI: 2.8, fillI: 0.5, rimI: 1.6 }, shots, Scene, sfx };
