@@ -14,12 +14,29 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Glow, rnd, clamp01 } from "./kit";
+import { Glow, rnd, clamp01, canvasTex } from "./kit";
 import { bevelBox } from "./mx";
 import { Rocket45, LOOK, brass, steel, darkSteel } from "./p45_props";
 import { marbleTex } from "./h_tex";
-import { D, Y_LINE } from "./a45_geo";
+import { D, Y_LINE, EMBER } from "./a45_geo";
 import { PL, colScaleTex, ruleTex, digitTex, monthTex, vernierTex, tagTex } from "./a45_tex";
+
+const softTex = () => canvasTex("a45_soft", 128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.3, "rgba(255,255,255,0.5)"); g.addColorStop(0.65, "rgba(255,255,255,0.12)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.clearRect(0, 0, w, h); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+// a soft additive sprite with its own width and height (order-independent: additive, no depth write)
+const Soft = ({ position, w = 1, h = 1, color = "#FFC97A", opacity = 0.5, normal = false, order = 6 }) => {
+  const tex = useMemo(softTex, []);
+  return <sprite position={position} scale={[w, h, 1]} renderOrder={order}><spriteMaterial map={tex} color={color} transparent opacity={opacity} blending={normal ? THREE.NormalBlending : THREE.AdditiveBlending} depthWrite={false} fog={false} /></sprite>;
+};
+// the plume as a soft teardrop (a blurred taper, full at the nozzle, gone at the tip) — drawn on camera-facing sprites
+const plumeTex = () => canvasTex("a45_plume2", 128, 512, (c, w, h) => {
+  c.clearRect(0, 0, w, h); c.save(); c.filter = "blur(7px)";
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.5, "rgba(255,255,255,0.7)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = g; c.beginPath(); c.moveTo(w * 0.16, 10); c.quadraticCurveTo(w * 0.5, -6, w * 0.84, 10); c.quadraticCurveTo(w * 0.66, h * 0.5, w * 0.5, h - 14); c.quadraticCurveTo(w * 0.34, h * 0.5, w * 0.16, 10); c.closePath(); c.fill(); c.restore();
+});
+const Plume = ({ y, w, h, color, opacity, order }) => {
+  const tex = useMemo(plumeTex, []);
+  return <sprite position={[0, y - h / 2, 0]} scale={[w, h, 1]} renderOrder={order}><spriteMaterial map={tex} color={color} transparent opacity={opacity} depthWrite={false} fog={false} toneMapped={false} /></sprite>;
+};
 
 const TAU = Math.PI * 2, HP = Math.PI / 2;
 const prep = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!["position", "normal", "uv"].includes(k)) n.deleteAttribute(k); return n; };
@@ -113,7 +130,7 @@ const Rivets = ({ pts, material }) => {
 // ── THE TOWER (static) + the line, the plaque and the prism ────────────────────────────────────────────────────────────────────
 /** glow: the line's light (1 = its steady level); plaque: the plaque's letters (0…); prism: its angle (0 = face A, +120° = B, −120° = C);
  *  faces: the letter light of each face { a, b, date, bloom } */
-export const Tower45 = ({ glow = 1, plaque = 0.9, prism = 0, faces = {} }) => {
+export const Tower45 = ({ glow = 1, segs = null, plaque = 0.9, prism = 0, faces = {}, glint = null }) => {
   const G = GEO(), M = MAT();
   const racks = useMemo(() => {
     const n = Math.floor((8.92 - 0.9) / D.rackP), k0 = Math.ceil(0.9 / D.rackP), im = new THREE.InstancedMesh(G.tooth, M.steel, n * 2), A = new THREE.Matrix4(), Rm = new THREE.Matrix4().makeRotationY(Math.PI);
@@ -124,17 +141,19 @@ export const Tower45 = ({ glow = 1, plaque = 0.9, prism = 0, faces = {} }) => {
     scaleR: new THREE.MeshStandardMaterial({ map: colScaleTex(false), metalness: 0.55, roughness: 0.42 }), scaleL: new THREE.MeshStandardMaterial({ map: colScaleTex(true), metalness: 0.55, roughness: 0.42 }),
     rule0: new THREE.MeshStandardMaterial({ map: ruleTex(0, 500, 1024), metalness: 0.55, roughness: 0.42 }), rule1: new THREE.MeshStandardMaterial({ map: ruleTex(500, 997, 2048), metalness: 0.55, roughness: 0.42 }), rule2: new THREE.MeshStandardMaterial({ map: ruleTex(1320, 1500, 640), metalness: 0.55, roughness: 0.42 }), rule3: new THREE.MeshStandardMaterial({ map: ruleTex(1036, 1136, 512), metalness: 0.55, roughness: 0.42 }),
     plaque: plateMat(PL.plaque()), a: plateMat(PL.faceA()), b: plateMat(PL.faceB()), date: plateMat(PL.date()), bloom: plateMat(PL.bloom()), fortune: plateMat(PL.fortune(), 0.25),
-    core: new THREE.MeshBasicMaterial({ color: "#FFD9A0", toneMapped: false }),
+    cores: D.segX.map(() => new THREE.MeshBasicMaterial({ color: "#FFD9A0", toneMapped: false })),
   }));
   m.plaque.emissiveIntensity = plaque; m.a.emissiveIntensity = faces.a ?? 0.35; m.b.emissiveIntensity = faces.b ?? 0; m.date.emissiveIntensity = faces.date ?? 0; m.bloom.emissiveIntensity = faces.bloom ?? 0;
-  const gk = Math.max(0, glow);
-  m.core.color.setRGB(1.0 * (0.55 + 0.6 * gk), 0.8 * (0.5 + 0.6 * gk), 0.52 * (0.4 + 0.6 * gk));
+  // the line's five tubes, each with its own level (upgrade): an amber ember at rest, warm white at 1, blown out on the flare
+  const sg = (segs ?? D.segX.map(() => glow)).map((x) => Math.max(0, x)), gk = sg.reduce((a, b) => a + b, 0) / sg.length;
+  sg.forEach((g, i) => m.cores[i].color.setRGB(Math.min(1.7, 0.2 + 0.9 * g), Math.min(1.5, 0.08 + 0.72 * g), Math.min(1.3, 0.01 + 0.47 * g)));
+  const ph = D.prismS - 0.015, pk = ph / 0.385;   // the prism's face height (the faces were laid out for 0.385)
   const rivets = useMemo(() => {
     const o = [];
     for (const s of [-1, 1]) {
       for (let y = 1.0; y < 8.95; y += 0.25) o.push([s * 1.047, y, 0.06]);
       for (const dx of [-0.14, 0, 0.14]) o.push([s * D.colX + dx, 0.86, 0.0005]);
-      for (const dy of [-0.118, 0.118]) o.push([s * 0.815, D.plaqueY + dy, D.plaqueZ + 0.0005]);
+      for (const dy of [-(D.plaqueH / 2 - 0.03), D.plaqueH / 2 - 0.03]) o.push([s * 0.822, D.plaqueY + dy, D.plaqueZ + 0.0005]);
     }
     for (let x = -1.3; x <= 1.31; x += 0.2) o.push([x, 9.045, 0.0805], [x, 9.455, 0.0805]);
     return o;
@@ -158,10 +177,10 @@ export const Tower45 = ({ glow = 1, plaque = 0.9, prism = 0, faces = {} }) => {
           <mesh material={M.brassPol} position={[s * 1.88, D.beamY, -0.35]}><sphereGeometry args={[0.075, 32, 20]} /></mesh>
           <mesh geometry={G.urn} material={M.brassPol} position={[s * D.colX, 9.58, -0.2]} />
           {/* the prism's post with its pivot boss */}
-          <mesh geometry={bevelBox(0.05, 0.78, 0.07, 0.008)} material={M.brassSat} position={[s * 0.9, 6.57, D.prismZ]} />
+          <mesh geometry={bevelBox(0.05, D.prismY + 0.07 - 6.18, 0.07, 0.008)} material={M.brassSat} position={[s * 0.9, (D.prismY + 0.07 + 6.18) / 2, D.prismZ]} />
           <mesh material={M.brassPol} position={[s * 0.9, D.prismY, D.prismZ]} rotation={[0, 0, HP]}><cylinderGeometry args={[0.045, 0.045, 0.07, 32]} /></mesh>
           <mesh material={M.steel} position={[s * 0.868, D.prismY, D.prismZ]} rotation={[0, 0, HP]}><cylinderGeometry args={[0.016, 0.016, 0.04, 20]} /></mesh>
-          <mesh material={M.brassPol} position={[s * 0.9, 6.99, D.prismZ]}><cylinderGeometry args={[0.042, 0.026, 0.06, 32, 1, true]} /></mesh>
+          <mesh material={M.brassPol} position={[s * 0.9, D.prismY + 0.1, D.prismZ]}><cylinderGeometry args={[0.042, 0.026, 0.06, 32, 1, true]} /></mesh>
           {/* the tube's end ferrule */}
           <mesh material={M.brassPol} position={[s * 0.99, D.tubeY, D.tubeZ]} rotation={[0, 0, HP]}><cylinderGeometry args={[0.03, 0.03, 0.06, 32]} /></mesh>
         </group>
@@ -188,7 +207,7 @@ export const Tower45 = ({ glow = 1, plaque = 0.9, prism = 0, faces = {} }) => {
       {[1.2, 2.4, 3.6, 4.8, 5.9, 7.75, 8.4].map((y) => <mesh key={y} geometry={box(0.03, 0.03, 0.17, 0.17, y, -0.29)} material={M.brassD} />)}
       {/* THE LINE: the beam, the glowing tube slung under it, the plaque */}
       <mesh geometry={bevelBox(2.04, 0.12, 0.12, 0.012)} material={M.brassPol} position={[0, D.beamY, -0.35]} />
-      <mesh material={m.core} position={[0, D.tubeY, D.tubeZ]} rotation={[0, 0, HP]} userData={{ noShadow: true }}><cylinderGeometry args={[0.011, 0.011, 1.96, 24]} /></mesh>
+      {D.segX.map(([x0, x1], i) => <mesh key={i} material={m.cores[i]} position={[(x0 + x1) / 2, D.tubeY, D.tubeZ]} rotation={[0, 0, HP]} userData={{ noShadow: true }}><cylinderGeometry args={[0.0125, 0.0125, x1 - x0 - 0.012, 24]} /></mesh>)}
       <mesh material={M.glass} position={[0, D.tubeY, D.tubeZ]} rotation={[0, 0, HP]} renderOrder={3}><cylinderGeometry args={[D.tubeR, D.tubeR, 1.96, 48]} /></mesh>
       {[-0.66, -0.22, 0.22, 0.66].map((x) => (
         <group key={x} position={[x, D.tubeY, D.tubeZ]}>
@@ -196,19 +215,20 @@ export const Tower45 = ({ glow = 1, plaque = 0.9, prism = 0, faces = {} }) => {
           <mesh geometry={box(0.012, 0.02, 0.012, 0, 0.034, 0)} material={M.brassPol} />
         </group>
       ))}
-      {[-0.7, -0.35, 0, 0.35, 0.7].map((x) => <Glow key={x} position={[x, D.tubeY, D.tubeZ + 0.03]} size={0.5 + 0.12 * gk} color="#FFB45C" opacity={Math.min(0.75, 0.2 * gk)} />)}
+      {D.segX.map(([x0, x1], i) => { const g = sg[i], k = Math.max(0, g - EMBER); return <Soft key={i} position={[(x0 + x1) / 2, D.tubeY, D.tubeZ + 0.03]} w={(x1 - x0) * 1.9} h={0.2 + 0.2 * Math.min(3, g)} color="#FFAE55" opacity={Math.min(0.85, 0.3 * k)} />; })}
       <pointLight position={[0, Y_LINE - 0.1, 0.25]} color="#FFC27A" intensity={0.55 * gk} distance={2.6} decay={2} />
+      {glint && <Soft position={[glint.x * D.plaqueW * 0.46, D.plaqueY, D.plaqueZ + 0.02]} w={0.5} h={0.5} color="#FFE2A8" opacity={0.5 * glint.k} />}
       <Plate mat={m.plaque} w={D.plaqueW} h={D.plaqueH} t={0.03} position={[0, D.plaqueY, D.plaqueZ - 0.015]} edge={M.brassPol} />
       {[-0.6, 0.6].map((x) => <group key={x}><mesh geometry={box(0.1, 0.022, 0.05, x, 6.19, D.plaqueZ - 0.015)} material={M.brassD} /><mesh material={M.brassPol} position={[x, (6.18 + D.plaqueY - D.plaqueH / 2) / 2, D.plaqueZ - 0.015]}><cylinderGeometry args={[0.013, 0.013, D.plaqueY - D.plaqueH / 2 - 6.18, 24]} /></mesh><mesh geometry={box(0.1, 0.022, 0.05, x, D.plaqueY - D.plaqueH / 2 - 0.012, D.plaqueZ - 0.015)} material={M.brassD} /></group>)}
       {/* the headline prism */}
       <group position={[0, D.prismY, D.prismZ]} rotation={[prism, 0, 0]}>
         <group rotation={[Math.PI / 3, 0, 0]}><mesh material={M.brassD} rotation={[0, 0, HP]}><cylinderGeometry args={[D.prismS / Math.sqrt(3) - 0.004, D.prismS / Math.sqrt(3) - 0.004, 1.7, 3]} /></mesh></group>
         <mesh material={M.steel} rotation={[0, 0, HP]}><cylinderGeometry args={[0.014, 0.014, 1.74, 20]} /></mesh>
-        <group><Plate mat={m.a} w={1.7} h={0.385} t={0.006} position={[0, 0, rho + 0.002]} /></group>
-        <group rotation={[-TAU / 3, 0, 0]}><Plate mat={m.b} w={1.7} h={0.385} t={0.006} position={[0, 0, rho + 0.002]} /></group>
+        <group><Plate mat={m.a} w={1.7} h={ph} t={0.006} position={[0, 0, rho + 0.002]} /></group>
+        <group rotation={[-TAU / 3, 0, 0]}><Plate mat={m.b} w={1.7} h={ph} t={0.006} position={[0, 0, rho + 0.002]} /></group>
         <group rotation={[TAU / 3, 0, 0]}>
-          <Plate mat={m.date} w={1.656} h={0.275} t={0.006} position={[0, 0.0585, rho + 0.002]} />
-          <Plate mat={m.bloom} w={1.654} h={0.105} t={0.006} position={[0, -0.1435, rho + 0.002]} />
+          <Plate mat={m.date} w={1.656} h={0.31} t={0.006} position={[0, ph / 2 - 0.155 - 0.005, rho + 0.002]} />
+          <Plate mat={m.bloom} w={1.654} h={ph - 0.31 - 0.015} t={0.006} position={[0, -ph / 2 + (ph - 0.325) / 2 + 0.005, rho + 0.002]} />
         </group>
       </group>
     </group>
@@ -219,32 +239,39 @@ export const Tower45 = ({ glow = 1, plaque = 0.9, prism = 0, faces = {} }) => {
 const wheelGeo = (() => { let g; return () => (g ??= arcShell(D.wheelR, -D.wheelW / 2, D.wheelW / 2, 0, TAU, 96, (u, t) => [u, 0.5 + t])); })();
 /** nose: the reading (the nose tip's height); flame 0…1; shutter 0 (closed) … 1; wheels: the three digit values; month: steps from JUN;
  *  pawl 0 (riding the ratchet) … 1 (lifted clear); fig: the counter's light; caliperSide: leave the right clear */
-export const Carriage45 = ({ f, nose, flame = 0, shutter = 0, wheels = [9, 4, 6], month = 0, pawl = 0, fig = 0, monthDim = 0 }) => {
+export const Carriage45 = ({ f, nose, flame = 0, shutter = 0, wheels = [0, 9, 4, 6], month = 0, pawl = 0, fig = 0, monthDim = 0, warm = 0, shake = 0 }) => {
   const G = GEO(), M = MAT();
   const m = useM(() => {
     const dt = digitTex(); dt.wrapT = THREE.RepeatWrapping; dt.anisotropy = 8;
+    const dk = digitTex(true); dk.wrapT = THREE.RepeatWrapping; dk.anisotropy = 8;
     return {
       wheel: new THREE.MeshPhysicalMaterial({ map: dt, emissiveMap: dt, emissive: new THREE.Color("#FFDFA8"), emissiveIntensity: 0, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
+      wheelK: new THREE.MeshPhysicalMaterial({ map: dk, emissiveMap: dk, emissive: new THREE.Color("#FFDFA8"), emissiveIntensity: 0, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
       shutter: (() => { const p = PL.shutter(); const mm = plateMat(p, 0.2); mm.side = THREE.DoubleSide; return mm; })(),
       shell: new THREE.MeshStandardMaterial({ color: LOOK.brass, metalness: 1, roughness: 0.36, side: THREE.DoubleSide }),
       dollar: plateMat(PL.dollar(), 0.15), billion: plateMat(PL.billion(), 0.15), yr: plateMat(PL.yr(), 0.2),
       months: Array.from({ length: 8 }, (_, k) => new THREE.MeshPhysicalMaterial({ map: monthTex(k), roughness: 0.4, clearcoat: 0.4 })),
     };
   });
-  m.wheel.emissiveIntensity = 0.1 + 0.3 * fig; m.dollar.emissiveIntensity = 0.15 + 0.75 * fig; m.billion.emissiveIntensity = 0.15 + 0.75 * fig;
+  m.wheel.emissiveIntensity = 0.1 + 0.3 * fig; m.wheelK.emissiveIntensity = 0.1 + 0.3 * fig; m.dollar.emissiveIntensity = 0.15 + 0.75 * fig; m.billion.emissiveIntensity = 0.15 + 0.75 * fig;
   const yc = nose + D.crossDY, th = (yc - 0.5 * D.rackP) / D.pinR;
   // the pawl rides the ratchet: lifted by the tooth under its tip, clear when `pawl` is 1
   const st = TAU / RAT.n, frac = ((((RAT.phi - (th + Math.PI)) / st) % 1) + 1) % 1;
   const lift = (0.02 * (frac > 0.88 ? (frac - 0.88) / 0.12 : 1 - frac / 0.88)) / RAT.L + 0.32 * pawl;
   const shell = useMemo(() => arcShell(D.hubR, -0.295, 0.295, (28 * Math.PI) / 180, (332 * Math.PI) / 180, 72), []);
-  const shut = useMemo(() => arcShell(0.385, -0.215, 0.215, (-25 * Math.PI) / 180, (25 * Math.PI) / 180, 24, (u, t) => [u, t]), []);
-  const slat = useMemo(() => merge(Array.from({ length: 9 }, (_, k) => { const p = ((-25 + k * 6.25) * Math.PI) / 180, g = new THREE.BoxGeometry(0.43, 0.004, 0.004); g.translate(0, 0.3875 * Math.sin(p), 0.3875 * Math.cos(p)); return g; })), []);
-  const drum = useMemo(() => { const g = new THREE.CylinderGeometry(0.122, 0.122, 0.3, 8); g.rotateZ(HP); g.rotateX(Math.PI / 8); return g; }, []);
+  const shut = useMemo(() => arcShell(0.385, -0.2435, 0.2435, (-25 * Math.PI) / 180, (25 * Math.PI) / 180, 24, (u, t) => [u, t]), []);
+  const slat = useMemo(() => merge(Array.from({ length: 9 }, (_, k) => { const p = ((-25 + k * 6.25) * Math.PI) / 180, g = new THREE.BoxGeometry(0.487, 0.004, 0.004); g.translate(0, 0.3875 * Math.sin(p), 0.3875 * Math.cos(p)); return g; })), []);
+  const drum = useMemo(() => { const g = new THREE.CylinderGeometry(D.mdR - 0.006, D.mdR - 0.006, 0.34, 8); g.rotateZ(HP); g.rotateX(Math.PI / 8); return g; }, []);
+  
   const rv = useMemo(() => { const o = []; for (let x = -0.9; x <= 0.91; x += 0.15) o.push([x, -0.03, -0.029]); for (const x of [-0.78, -0.62, 0.62, 0.78]) for (const dy of [-0.05, 0.05]) o.push([x, D.crossDY + dy, 0.001]); return o; }, []);
   const hx = D.hubX, hy = D.hubDY, hz = D.hubZ, bz = 0.705;
-  const mR = 0.128 * Math.cos(Math.PI / 8);   // the month drum's inradius
+  const mR = D.mdR * Math.cos(Math.PI / 8);   // the month drum's inradius
+  const mH = 2 * D.mdR * Math.sin(Math.PI / 8) - 0.004, mdY = D.mdDY;
+  // the strain of the burn (upgrade): the whole carriage trembles a hair on its rollers while the engine drives it (two incommensurate sines)
+  const shx = shake * (0.0016 * Math.sin(f * 2.3) + 0.0011 * Math.sin(f * 3.7 + 1)), shr = shake * 0.0011 * Math.sin(f * 2.9 + 0.5);
+  const flick = 1 + 0.05 * Math.sin(f * 1.31) + 0.035 * Math.sin(f * 2.17 + 1.3);
   return (
-    <group position={[0, nose, 0]}>
+    <group position={[shx, nose, 0]} rotation={[0, 0, shr]}>
       {/* the yoke (its top edge is the reading), the pointer blades over the column scales */}
       <mesh geometry={bevelBox(1.98, 0.055, 0.05, 0.006)} material={M.brassPol} position={[0, -0.0325, -0.055]} />
       <mesh geometry={box(1.96, 0.005, 0.03, 0, -0.0025, -0.055)} material={M.steel} />
@@ -283,24 +310,29 @@ export const Carriage45 = ({ f, nose, flame = 0, shutter = 0, wheels = [9, 4, 6]
       <mesh geometry={bevelBox(1.8, 0.16, 0.1, 0.012)} material={M.steelD} position={[0, D.crossDY, -0.05]} />
       <mesh geometry={bevelBox(1.5, 0.05, 0.012, 0.004, 2)} material={M.brassSat} position={[0, D.crossDY + 0.045, 0.004]} />
       <Rivets pts={rv} />
-      {/* the month drum in its housing, the year beside it */}
-      <group position={[0, D.crossDY - 0.03, 0.15]}>
-        <mesh geometry={merge([box(0.4, 0.03, 0.3, 0, 0.15, 0), box(0.4, 0.03, 0.3, 0, -0.15, 0), box(0.03, 0.27, 0.3, -0.185, 0, 0), box(0.03, 0.27, 0.3, 0.185, 0, 0), box(0.34, 0.085, 0.012, 0, 0.0925, 0.144), box(0.34, 0.085, 0.012, 0, -0.0925, 0.144)])} material={M.steelD} />
-        <mesh geometry={merge([box(0.31, 0.006, 0.006, 0, 0.053, 0.152), box(0.31, 0.006, 0.006, 0, -0.053, 0.152), box(0.006, 0.112, 0.006, -0.155, 0, 0.152), box(0.006, 0.112, 0.006, 0.155, 0, 0.152)])} material={M.brassPol} />
-        {(() => { const k = 1 - 0.8 * monthDim; for (const mm of m.months) mm.color.setScalar(k); return null; })() /* integrator: the ivory month plate goes dark where the captions run over it */}
+      {/* the month drum (upgrade: moved clear of the plume and up out of the caption zone): hung from the yoke on two rods to the right
+          of the rocket, a steel housing with a brass-framed window, the year on a plate under the window */}
+      {[-0.16, 0.16].map((dx) => <mesh key={dx} material={M.steel} position={[D.mdX + dx, (-0.06 + mdY + 0.175) / 2, -0.055]}><cylinderGeometry args={[0.008, 0.008, -0.06 - mdY - 0.175, 16]} /></mesh>)}
+      {[-0.16, 0.16].map((dx) => <mesh key={dx} material={M.brassPol} position={[D.mdX + dx, -0.068, -0.055]}><cylinderGeometry args={[0.018, 0.018, 0.016, 20]} /></mesh>)}
+      <group position={[D.mdX, mdY, D.mdZ]}>
+        <mesh geometry={merge([box(0.44, 0.03, 0.33, 0, 0.16, 0), box(0.44, 0.03, 0.33, 0, -0.16, 0), box(0.03, 0.29, 0.33, -0.205, 0, 0), box(0.03, 0.29, 0.33, 0.205, 0, 0), box(0.38, 0.081, 0.012, 0, 0.1045, 0.159), box(0.38, 0.081, 0.012, 0, -0.1045, 0.159), box(0.44, 0.03, 0.17, 0, 0.16, -0.25)])} material={M.steelD} />
+        <mesh geometry={merge([box(0.35, 0.007, 0.007, 0, 0.0605, 0.168), box(0.35, 0.007, 0.007, 0, -0.0605, 0.168), box(0.007, 0.128, 0.007, -0.175, 0, 0.168), box(0.007, 0.128, 0.007, 0.175, 0, 0.168)])} material={M.brassPol} />
+        {[[-0.19, 0.16], [0.19, 0.16], [-0.19, -0.16], [0.19, -0.16]].map(([x, y]) => <mesh key={x + "m" + y} geometry={GEO().rivet} material={M.brassPol} position={[x, y, 0.1655]} />)}
+        {(() => { const k = 1 - 0.8 * monthDim; for (const mm of m.months) mm.color.setScalar(k); return null; })() /* integrator: the ivory month plate can go dark where captions run over it (not needed any more: it now sits above them) */}
         <group rotation={[month * (TAU / 8), 0, 0]}>
           <mesh geometry={drum} material={M.ivory} />
+          <mesh material={M.steel} rotation={[0, 0, HP]}><cylinderGeometry args={[0.012, 0.012, 0.38, 16]} /></mesh>
           {m.months.map((mm, k) => (
-            <group key={k} rotation={[-k * (TAU / 8), 0, 0]}><mesh material={mm} position={[0, 0, mR + 0.001]}><planeGeometry args={[0.296, 2 * 0.128 * Math.sin(Math.PI / 8) - 0.004]} /></mesh></group>
+            <group key={k} rotation={[-k * (TAU / 8), 0, 0]}><mesh material={mm} position={[0, 0, mR + 0.001]}><planeGeometry args={[0.336, mH]} /></mesh></group>
           ))}
         </group>
-        {/* the hook the price tag hangs from */}
-        <mesh material={M.brassPol} position={[0, -0.181, 0.19]} rotation={[0, HP, 0]}><torusGeometry args={[0.016, 0.004, 10, 32]} /></mesh>
-        <mesh geometry={box(0.016, 0.012, 0.08, 0, -0.171, 0.16)} material={M.brassPol} />
+        <Plate mat={m.yr} w={0.2} h={0.062} t={0.006} position={[0, -0.104, 0.1685]} />
       </group>
-      <Plate mat={m.yr} w={0.24} h={0.08} t={0.008} position={[0.38, D.crossDY - 0.03, 0.005]} />
       {/* the rocket in its cradle */}
-      <mesh material={M.steel} position={[0, (D.crossDY + 0.12 - 0.4) / 2, 0.25]}><cylinderGeometry args={[0.013, 0.013, -D.crossDY - 0.12 - 0.4 + 0.0, 20]} /></mesh>
+      {/* upgrade: the cradle's spine hangs from the yoke (it stood on the month drum's housing): an arm forward from the yoke, the rod down to the lower ring */}
+      <mesh geometry={bevelBox(0.05, 0.026, 0.36, 0.005)} material={M.brassPol} position={[0, -0.045, 0.1]} />
+      <mesh material={M.steel} position={[0, (-0.058 - 0.87) / 2, 0.25]}><cylinderGeometry args={[0.013, 0.013, 0.87 - 0.058, 20]} /></mesh>
+      <mesh material={M.brassPol} position={[0, -0.875, 0.25]}><sphereGeometry args={[0.02, 20, 12]} /></mesh>
       {[-0.84, -0.4].map((y) => (
         <group key={y} position={[0, y, 0]}>
           <mesh material={M.brassPol} position={[0, 0, D.rocketZ]} rotation={[HP, 0, 0]}><torusGeometry args={[0.062, 0.008, 14, 48]} /></mesh>
@@ -308,8 +340,20 @@ export const Carriage45 = ({ f, nose, flame = 0, shutter = 0, wheels = [9, 4, 6]
         </group>
       ))}
       <Rocket45 scale={D.rocketS} position={[0, -D.rocketS, D.rocketZ]} flame={flame} f={f} />
-      {flame > 0.01 && <Glow position={[0, -D.rocketS - 0.12, D.rocketZ + 0.06]} size={0.42 + 0.02 * Math.sin(f * 1.31)} color="#FFB15A" opacity={0.4 * flame} />}
-      {flame > 0.01 && <Glow position={[0, -D.rocketS - 0.32, D.rocketZ + 0.06]} size={0.9} color="#FF9A4A" opacity={0.16 * flame} />}
+      {/* upgrade: the plume's warm core and mantle (additive cones round the shared rocket's white streak), its glow, and the engine's
+          warm practical on the carriage brass (no shadow; it follows the burn, eased) */}
+      {flame > 0.01 && (
+        <group position={[0, -D.rocketS, D.rocketZ]} scale={[0.6 + 0.4 * flame, flame * flick, 0.6 + 0.4 * flame]}>
+          {/* an additive orange turns grey-violet over the blue hall, so the plume's body is three ordinary (alpha) soft teardrops in a FIXED order */}
+          <Plume y={0.01} w={0.21} h={0.84} color="#FF6410" opacity={0.92} order={7} />
+          <Plume y={0.005} w={0.125} h={0.6} color="#FFBE3A" opacity={0.95} order={8} />
+          <Plume y={0} w={0.06} h={0.34} color="#FFF4D2" opacity={1} order={9} />
+        </group>
+      )}
+      {flame > 0.01 && <Soft normal order={5} position={[0, -D.rocketS - 0.27, D.rocketZ - 0.03]} w={0.86} h={1.15 + 0.04 * Math.sin(f * 1.31)} color="#FF6410" opacity={0.62 * flame} />}
+      {flame > 0.01 && <Soft position={[0, -D.rocketS - 0.18, D.rocketZ + 0.07]} w={0.5} h={0.66 + 0.03 * Math.sin(f * 1.31)} color="#FF8A30" opacity={0.8 * flame} />}
+      {flame > 0.01 && <Soft position={[0, -D.rocketS - 0.05, D.rocketZ + 0.08]} w={0.3} h={0.26} color="#FFD9A0" opacity={0.8 * flame} />}
+      <pointLight position={[0, -D.rocketS - 0.22, D.rocketZ + 0.25]} color="#FF8E3C" intensity={3.4 * warm} distance={2.6} decay={2} />
       {/* the FORTUNE counter under the yoke */}
       {[-0.2, 0.2].map((dx) => (
         <group key={dx}>
@@ -328,16 +372,16 @@ export const Carriage45 = ({ f, nose, flame = 0, shutter = 0, wheels = [9, 4, 6]
             <mesh material={M.steel} position={[0, 0, 0.012]} rotation={[HP, 0, 0]}><cylinderGeometry args={[0.05, 0.06, 0.024, 6]} /></mesh>
           </group>
         ))}
-        {D.wheelX.map((x, i) => <mesh key={i} geometry={wheelGeo()} material={m.wheel} position={[x - hx, 0, 0]} rotation={[(wheels[i] / 10) * TAU, 0, 0]} />)}
-        {[D.wheelX[0] - 0.071, D.wheelX[0] + 0.071, D.wheelX[1] + 0.071, D.wheelX[2] + 0.071].map((x) => <mesh key={x} material={M.brassD} position={[x - hx, 0, 0]} rotation={[0, 0, HP]}><cylinderGeometry args={[0.37, 0.37, 0.004, 64]} /></mesh>)}
-        <group position={[D.wheelX[1] - hx, 0, 0]} rotation={[-0.96 * clamp01(shutter), 0, 0]}>
+        {D.wheelX.map((x, i) => <mesh key={i} geometry={wheelGeo()} material={i === 0 ? m.wheelK : m.wheel} position={[x - hx, 0, 0]} rotation={[(wheels[i] / 10) * TAU, 0, 0]} />)}
+        {[D.wheelX[0] - D.wheelP / 2, ...D.wheelX.map((x) => x + D.wheelP / 2)].map((x) => <mesh key={x} material={M.brassD} position={[x - hx, 0, 0]} rotation={[0, 0, HP]}><cylinderGeometry args={[0.37, 0.37, 0.004, 64]} /></mesh>)}
+        <group position={[0.0455, 0, 0]} rotation={[-0.96 * clamp01(shutter), 0, 0]}>
           <mesh geometry={shut} material={m.shutter} />
           <mesh geometry={slat} material={M.brassD} />
           <mesh geometry={box(0.2, 0.014, 0.012, 0, -0.385 * Math.sin(0.4), 0.39 * Math.cos(0.4))} material={M.brassPol} />
         </group>
         {/* the bezel: a flat brass frame, "$" to the left of the window, BILLION under it */}
-        <mesh geometry={merge([box(0.62, 0.095, 0.02, 0.005, 0.1825, bz - hz - 0.01), box(0.62, 0.165, 0.02, 0.005, -0.2175, bz - hz - 0.01), box(0.165, 0.27, 0.02, -0.2225, 0, bz - hz - 0.01), box(0.024, 0.27, 0.02, 0.303, 0, bz - hz - 0.01)])} material={M.brassSat} />
-        <Plate mat={m.dollar} w={0.12} h={0.24} t={0.008} position={[-0.2225, 0, bz - hz + 0.003]} />
+        <mesh geometry={merge([box(0.62, 0.095, 0.02, 0.005, 0.1825, bz - hz - 0.01), box(0.62, 0.165, 0.02, 0.005, -0.2175, bz - hz - 0.01), box(0.105, 0.27, 0.02, -0.2525, 0, bz - hz - 0.01), box(0.024, 0.27, 0.02, 0.303, 0, bz - hz - 0.01)])} material={M.brassSat} />
+        <Plate mat={m.dollar} w={0.09} h={0.24} t={0.008} position={[-0.2525, 0, bz - hz + 0.003]} />
         <Plate mat={m.billion} w={0.4} h={0.121} t={0.008} position={[0.065, -0.2175, bz - hz + 0.003]} />
         {[[-0.29, 0.2], [0.3, 0.2], [-0.29, -0.27], [0.3, -0.27]].map(([x, y]) => <mesh key={x + "" + y} geometry={GEO().rivet} material={M.brassPol} position={[x, y, bz - hz]} />)}
         {/* standoffs from the drum to the bezel */}
@@ -351,7 +395,8 @@ export const Carriage45 = ({ f, nose, flame = 0, shutter = 0, wheels = [9, 4, 6]
 /** swing π (parked outboard) → 0 (measuring); seat 0…1 (up under the tube); jaw 0 (closed) … 1 (down on the pointer at `floorY`); glow: the plate's letters */
 export const Caliper45 = ({ swing = Math.PI, seat = 0, jaw = 0, glow = 0, floorY = 5.73 }) => {
   const M = MAT();
-  const m = useM(() => ({ short: plateMat(PL.short(), 0), vern: new THREE.MeshStandardMaterial({ map: vernierTex(), metalness: 0.6, roughness: 0.35 }) }));
+  const m = useM(() => ({ short: plateMat(PL.short(), 0), vern: new THREE.MeshStandardMaterial({ map: vernierTex(), metalness: 0.6, roughness: 0.35 }), vern2: new THREE.MeshStandardMaterial({ map: vernierTex(true), metalness: 0.6, roughness: 0.35 }) }));
+  const knurl = useMemo(() => { const gs = [cyl(0.024, 0.026, 32)]; for (let k = 0; k < 36; k++) { const a = (k / 36) * TAU, g = new THREE.BoxGeometry(0.004, 0.022, 0.003); g.rotateY(-a); g.translate(Math.cos(a) * 0.0255, 0, Math.sin(a) * 0.0255); gs.push(g); } return merge(gs); }, []);
   m.short.emissiveIntensity = 0.08 + 0.95 * glow;
   const top = Y_LINE - 0.025 * (1 - seat), jy = top - 0.043 - (top - 0.043 - floorY) * jaw, ax = -(D.calHingeX - D.calX);
   return (
@@ -375,10 +420,14 @@ export const Caliper45 = ({ swing = Math.PI, seat = 0, jaw = 0, glow = 0, floorY
         <group position={[ax, jy, 0]}>
           <mesh geometry={bevelBox(0.09, 0.07, 0.075, 0.006)} material={M.brassPol} position={[0, -0.015, 0]} />
           <mesh geometry={box(0.03, 0.02, 0.45, 0, 0.01, -0.225)} material={M.steel} />
-          <mesh material={M.steel} position={[0.06, -0.015, 0]} rotation={[0, 0, HP]}><cylinderGeometry args={[0.022, 0.022, 0.03, 24]} /></mesh>
-          {[-0.19, 0.33].map((dx) => <mesh key={dx} material={M.steel} position={[dx, -0.152, 0.03]}><cylinderGeometry args={[0.005, 0.005, 0.18, 10]} /></mesh>)}
+          <mesh material={M.steel} position={[0.056, -0.015, 0]} rotation={[0, 0, HP]}><cylinderGeometry args={[0.008, 0.008, 0.03, 16]} /></mesh>
+          {/* upgrade: a knurled thumb wheel, a lock screw, a hardened steel tip under the finger, the vernier window on the slider */}
+          <mesh geometry={knurl} material={M.brassPol} position={[0.082, -0.015, 0]} rotation={[0, 0, HP]} />
+          <mesh material={M.steel} position={[0, -0.034, 0.042]} rotation={[HP, 0, 0]}><cylinderGeometry args={[0.011, 0.011, 0.012, 6]} /></mesh>
+          <Plate mat={m.vern2} w={0.07} h={0.022} t={0.006} position={[0, 0.006, 0.0405]} edge={M.steel} />
+          {[-0.19, 0.33].map((dx) => <mesh key={dx} material={M.steel} position={[dx, -0.128, 0.03]}><cylinderGeometry args={[0.005, 0.005, 0.135, 10]} /></mesh>)}
           <mesh geometry={box(0.58, 0.014, 0.014, 0.07, -0.057, 0.03)} material={M.brassD} />
-          <Plate mat={m.short} w={0.66} h={0.58} t={0.012} position={[0.07, -0.24 - 0.29, 0.03]} edge={M.brassPol} />
+          <Plate mat={m.short} w={0.66} h={0.62} t={0.012} position={[0.07, -0.19 - 0.31, 0.03]} edge={M.brassPol} />
         </group>
       </group>
     </group>
@@ -386,19 +435,75 @@ export const Caliper45 = ({ swing = Math.PI, seat = 0, jaw = 0, glow = 0, floorY
 };
 
 // ── THE PRICE TAG (LINE) ───────────────────────────────────────────────────────────────────────────────────────────────────────
+/** upgrade: tied to the rocket — a loop of string round its tail (just above the fins), two strands down in front of the engine to the
+ *  reinforced hole, the tag hanging under the rocket and turning about the string (twist) and swinging in its own plane (swing) */
 export const Tag45 = ({ nose, twist = 0, swing = 0 }) => {
   const M = MAT();
   const m = useM(() => { const e = new THREE.MeshStandardMaterial({ color: "#E6D9B8", roughness: 0.85 }); return [e, e, e, e, new THREE.MeshStandardMaterial({ map: tagTex(false), roughness: 0.78 }), new THREE.MeshStandardMaterial({ map: tagTex(true), roughness: 0.78 })]; });
-  const hole = 0.31 - 0.62 * (150 / 1270);   // the hole's height above the tag's centre
+  const hole = D.tagH / 2 - D.tagH * (150 / 1270);   // the hole's height above the tag's centre
+  const tieY = nose + D.tagTieDY, L = D.tagTieDY - D.tagHoleDY, rr = 0.045 * D.rocketS + 0.004;
   return (
-    <group position={[0, nose + D.crossDY - 0.03 - 0.181, 0.34]} rotation={[0, 0, swing]}>
-      <group rotation={[0, twist, 0]}>
-        {[-1, 1].map((s) => <mesh key={s} material={M.rope} position={[s * 0.004, -0.045, 0]} rotation={[0, 0, s * 0.06]}><cylinderGeometry args={[0.0025, 0.0025, 0.09, 8]} /></mesh>)}
-        <mesh geometry={bevelBox(1.0, 0.62, 0.005, 0.0015, 1)} material={m} position={[0, -0.085 - hole, 0]} />
-        {[-1, 1].map((s) => <mesh key={s} material={M.brassPol} position={[0, -0.085, s * 0.0032]}><torusGeometry args={[0.02, 0.005, 10, 40]} /></mesh>)}
+    <group>
+      {/* the loop round the tail and its knot at the front */}
+      <mesh material={M.rope} position={[0, tieY, D.rocketZ]} rotation={[HP, 0, 0]}><torusGeometry args={[rr, 0.003, 8, 40]} /></mesh>
+      <mesh material={M.rope} position={[0, tieY, D.tagZ - 0.006]}><sphereGeometry args={[0.007, 12, 8]} /></mesh>
+      <group position={[0, tieY, D.tagZ]} rotation={[0, 0, swing]}>
+        <group rotation={[0, twist, 0]}>
+          {[-1, 1].map((s) => <mesh key={s} material={M.rope} position={[s * 0.004, -L / 2, 0]} rotation={[0, 0, s * 0.03]}><cylinderGeometry args={[0.0025, 0.0025, L, 8]} /></mesh>)}
+          <mesh geometry={bevelBox(D.tagW, D.tagH, 0.005, 0.0015, 1)} material={m} position={[0, -L - hole, 0]} />
+          {[-1, 1].map((s) => <mesh key={s} material={M.brassPol} position={[0, -L, s * 0.0032]}><torusGeometry args={[0.019, 0.005, 10, 40]} /></mesh>)}
+        </group>
       </group>
     </group>
   );
+};
+
+// ── THE EXHAUST HAZE (hook, upgrade): soft warm puffs shed by the plume, drifting down and thinning (additive sprites, deterministic) ──
+export const Haze45 = ({ f, noseAt, flameAt, n = 14 }) => {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const life = 30 + 16 * rnd(i * 3.3 + 1), ph = rnd(i * 7.1 + 2) * life, age = (((f + ph) % life) + life) % life, born = f - age, fl = flameAt(born);
+    if (fl < 0.05) continue;
+    const a = age / life, y0 = noseAt(born) - D.rocketS - 0.3, dx = (rnd(i * 5.7 + 3) - 0.5) * 0.5 * a + 0.05 * Math.sin(age * 0.11 + i), y = y0 - 0.9 * a - 0.25 * a * a;
+    const op = 0.3 * fl * Math.sin(Math.PI * Math.min(1, a * 1.15)) * (1 - 0.3 * a);
+    out.push(<Soft key={i} position={[dx, y, D.rocketZ + 0.04 + 0.2 * a * (rnd(i * 2.9) - 0.3)]} w={0.3 + 0.7 * a} h={0.34 + 0.8 * a} color="#FFC08A" opacity={op} />);
+  }
+  return <group>{out}</group>;
+};
+
+// ── SPARKS AND DUST (hook, upgrade) ───────────────────────────────────────────────────────────────────────────────────────────
+/** a short shower of sparks from a point (the pawl catching the ratchet): tiny hot streaks on ballistic paths, fading */
+export const Sparks45 = ({ f, t0, origin, n = 26, dir = 1 }) => {
+  const im = useMemo(() => { const o = new THREE.InstancedMesh(new THREE.BoxGeometry(0.004, 0.022, 0.004), new THREE.MeshBasicMaterial({ color: "#FFC56E", toneMapped: false }), n); o.frustumCulled = false; o.userData.noShadow = true; return o; }, [n]);
+  const tau = f - t0; if (tau < 0 || tau > 26) return null;
+  const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    const tt = tau - rnd(i * 4.1) * 3, life = 9 + 12 * rnd(i * 2.3 + 5);
+    if (tt <= 0 || tt > life) { sc.set(0, 0, 0); p.set(origin[0], origin[1], origin[2]); q.identity(); }
+    else {
+      const a = (rnd(i * 6.7 + 1) - 0.5) * 2.4, sp = 0.02 + 0.035 * rnd(i * 3.9 + 2), vx = dir * Math.cos(a) * sp, vy0 = Math.sin(a) * sp + 0.012, vz = 0.006 + 0.02 * rnd(i * 8.3), g = 0.0032;
+      p.set(origin[0] + vx * tt, origin[1] + vy0 * tt - 0.5 * g * tt * tt, origin[2] + vz * tt);
+      v.set(vx, vy0 - g * tt, vz).normalize(); q.setFromUnitVectors(up, v);
+      const k = 1 - tt / life; sc.set(k, 0.6 + 1.2 * k, k);
+    }
+    M4.compose(p, q, sc); im.setMatrixAt(i, M4);
+  }
+  im.instanceMatrix.needsUpdate = true;
+  return <primitive object={im} />;
+};
+/** dust shaken off the beam by the catch: pale motes sifting down from under the line, spreading and thinning */
+export const BeamDust45 = ({ f, t0, n = 90 }) => {
+  const geo = useMemo(() => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); return g; }, [n]);
+  const tex = useMemo(softTex, []);
+  const tau = f - t0; if (tau < 0 || tau > 70) return null;
+  const P = geo.attributes.position.array;
+  for (let i = 0; i < n; i++) {
+    const tt = Math.max(0, tau - rnd(i * 3.1) * 5), x = (rnd(i * 7.7 + 1) - 0.5) * 2.0, vt = 0.012 + 0.014 * rnd(i * 5.3 + 2), k = 0.09;
+    P[i * 3] = x + 0.03 * Math.sin(tt * 0.2 + i); P[i * 3 + 1] = D.beamY - 0.06 - (vt * tt - (vt / k) * (1 - Math.exp(-k * tt)) * 0.35); P[i * 3 + 2] = -0.3 + (rnd(i * 9.1) - 0.3) * 0.12 + 0.004 * tt * (rnd(i * 1.9) - 0.2);
+  }
+  geo.attributes.position.needsUpdate = true;
+  const op = 0.5 * Math.min(1, tau / 3) * (1 - Math.min(1, Math.max(0, (tau - 22) / 48)));
+  return <points geometry={geo} frustumCulled={false} renderOrder={5}><pointsMaterial map={tex} size={0.03} sizeAttenuation transparent opacity={op} color="#DCE8FF" depthWrite={false} blending={THREE.AdditiveBlending} fog /></points>;
 };
 
 // ── THE CONFETTI (the crossing): paper slips thrown from the two posts' tops, tumbling down through the frame ─────────────────────

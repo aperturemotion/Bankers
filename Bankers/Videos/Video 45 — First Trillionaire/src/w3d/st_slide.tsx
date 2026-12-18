@@ -20,7 +20,7 @@ const sfx = () => {
   const t = T();
   return [
     { ...cueAt("ov_paper_unfold", t.then - 1, 62, 0.2), fade: 10 },                               // the strip running on as the line falls
-    cueAt("thud", t.hit, 26, 0.5),                                                               // the die meets the card
+    cueAt("thud", t.hit, 26, 0.27),                                                               // the die meets the card
     { ...cueAt("ov_chalk", t.by, t.b700 + 6 - t.by, 0.14), fade: 8 },                             // the pen creeping down to the $700 BILLION line
     cueAt("flick", t.flag2 - 1, 14, 0.4),                                                        // the limit flag meets its stop
   ];

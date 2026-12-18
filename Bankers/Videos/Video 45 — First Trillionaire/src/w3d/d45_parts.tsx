@@ -3,7 +3,7 @@
 //   (origin = the station origin; the leather inlay's surface is y = DESK_Y) and driven by d45_time (one clock).
 //   · PlatformScale   a sprung brass platform scale with a price dial (LOWER … HIGHER), a drag hand, a hinged flag; its certificate
 //                     stack (the shared CertStack45, wrapped: the loose top sheets are this file's, they quiver) and its model
-//   · TotalGauge      the TOTAL FORTUNE totalising gauge on its twin-column stand: the $1 TRILLION mark, the jewel lamp, the 3-day tally,
+//   · TotalGauge      the TOTAL FORTUNE totalising gauge on its twin-column stand: the $1 TRILLION mark and its lit plaque, the 3-day tally,
 //                     the hinged plate TRILLIONAIRE AGAIN
 //   · FlipCalendar    a ring-bound day calendar whose pages really travel over the rings
 //   · NamePlates      SPACEX / TESLA
@@ -60,7 +60,10 @@ const needleGeo = (len, w, tail) => G(`nd${len}|${w}|${tail}`, () => {
 // ── materials ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const navyEn = () => enamel("#0F2C5A", 0.34);
 const blued = () => M("blued", () => new THREE.MeshStandardMaterial({ color: "#16386F", metalness: 1, roughness: 0.22 }));
-const brassTex = (t, lit, key) => M("bt" + key, () => new THREE.MeshStandardMaterial({ map: t, metalness: 0.85, roughness: 0.34, ...(lit ? { emissiveMap: lit, emissive: new THREE.Color("#FFE2A8"), emissiveIntensity: 0 } : {}) }));
+const brassTex = (t, lit, key, o = {}) => M("bt" + key, () => { const m = new THREE.MeshStandardMaterial({ map: t, metalness: o.metal ?? 0.85, roughness: o.rough ?? 0.34, ...(lit ? { emissiveMap: lit, emissive: new THREE.Color("#FFE2A8"), emissiveIntensity: 0 } : {}) }); if (o.env != null) m.envMapIntensity = o.env; return m; });
+// ★ upgrade (v1 defect: the drop leaf's rebound flashed near-white ≈ 1131): the two $36 leaves are SATIN brass — a broad, low highlight
+//   at every angle of the swing instead of a mirror flash of the key / the room's environment
+const SATIN = { rough: 0.62, metal: 0.6, env: 0.45 };
 const printed = (t, key, rough = 0.6) => M("pr" + key, () => new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness: 0 }));
 const glassM = () => M("glass", () => new THREE.MeshPhysicalMaterial({ color: "#DDEBFF", transparent: true, opacity: 0.1, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false }));
 const bandM = () => M("band", () => new THREE.MeshStandardMaterial({ map: TX.rep(TX.bandTex(), 3, 1, "band3"), roughness: 0.75 }));
@@ -99,11 +102,11 @@ const Dial = ({ f, co }) => {
       <mesh geometry={torus(0.105, 0.004, 96, 10)} material={brass(0.3)} position={[0, 0, -0.024]} />
       {/* the drag hand (thin brass), the needle (blued steel) with its counterweight, the hub */}
       <group position={[0, 0, 0.0245]} rotation={[0, 0, -(dragAt(f, k) + 0.035) * TX.ARC]}>
-        <mesh geometry={needleGeo(0.07, 0.0028, 0.0)} material={brass(0.3)} />
-        <mesh geometry={cylZ(0.0025, 0.004, 12)} material={brass(0.3)} position={[0, 0.06, 0.003]} />
+        <mesh geometry={needleGeo(0.064, 0.0028, 0.0)} material={brass(0.3)} />
+        <mesh geometry={cylZ(0.0025, 0.004, 12)} material={brass(0.3)} position={[0, 0.055, 0.003]} />
       </group>
       <group position={[0, 0, 0.0285]} rotation={[0, 0, -v * TX.ARC]}>
-        <mesh geometry={needleGeo(0.079, 0.0075, 0.022)} material={blued()} />
+        <mesh geometry={needleGeo(0.0705, 0.0075, 0.022)} material={blued()} />
         <mesh geometry={cylZ(0.0095, 0.0016, 24)} material={blued()} position={[0, -0.024, 0.0008]} />
       </group>
       <mesh geometry={cylZ(0.0085, 0.008, 32)} material={brass(0.2)} position={[0, 0, 0.031]} />
@@ -202,8 +205,11 @@ export const TotalGauge = ({ f }) => {
   const tiles = useMemo(() => [1, 2, 3].map((n) => faces(printed(TX.tallyBlankTex(), "tblank", 0.35), brass(0.3), printed(TX.tallyNumTex(n), "tnum" + n, 0.4))), []);
   const days = useMemo(() => faces(brassTex(TX.plateTex("days", 1024, 96, [{ s: "DAYS", px: 70, y: 0.8, tr: 44 }], "face", { ins: 7 }), null, "days"), brass(0.3)), []);
   const again = useMemo(() => faces(brassTex(TX.plateTex("again", 2048, 614, [{ s: "TRILLIONAIRE", px: 236, y: 0.46, tr: 10 }, { s: "AGAIN", px: 236, y: 0.875, tr: 16 }], "face"), null, "again"), brass(0.3)), []);
-  const jewel = useMemo(() => new THREE.MeshStandardMaterial({ color: "#FFD9A0", roughness: 0.15, metalness: 0, emissive: new THREE.Color("#FFB14A"), emissiveIntensity: 0, flatShading: true }), []);
-  jewel.emissiveIntensity = 0.06 + 3.2 * on;
+  const MARK_L = [{ s: "$1 TRILLION", px: 352, y: 0.815, tr: 10 }];
+  // gilt letters let into navy enamel (the name plates' make): dark-on-light never, so the mark reads lit AND unlit
+  const mark = useMemo(() => faces(new THREE.MeshStandardMaterial({ map: TX.enamelPlateTex("mark1t", 2048, 424, MARK_L), metalness: 0.1, roughness: 0.5, envMapIntensity: 0.5,
+    emissiveMap: TX.enamelPlateTex("mark1t", 2048, 424, MARK_L, "lit"), emissive: new THREE.Color("#FFD79A"), emissiveIntensity: 0 }), brass(0.3)), []);
+  mark[4].emissiveIntensity = 1.5 * on;
   const tStart = TM.TALLY();
   const a0 = TM.AGAIN(), up = ease(f, a0, a0 + 8) - Math.abs(wobble(f, a0 + 7, 0.05, 8, 0.22));
   // … and on OCT 8 it is let go: it falls forward onto its arms (gravity: slow, then fast) and knocks once
@@ -241,18 +247,24 @@ export const TotalGauge = ({ f }) => {
         <mesh geometry={torus(0.167, 0.005, 128, 10)} material={brass(0.3)} position={[0, 0, -0.034]} />
         {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2 + 0.26; return <mesh key={i} geometry={sphere(0.0034, 10)} material={steel(0.3)} position={[Math.sin(a) * 0.168, Math.cos(a) * 0.168, 0.0475]} />; })}
         <group position={[0, 0, 0.036]} rotation={[0, 0, -v * 1.5 * TX.ARC_T]}>
-          <mesh geometry={needleGeo(0.128, 0.011, 0.034)} material={blued()} />
+          <mesh geometry={needleGeo(0.1135, 0.011, 0.034)} material={blued()} />
           <mesh geometry={cylZ(0.015, 0.0016, 32)} material={blued()} position={[0, -0.037, 0.0008]} />
         </group>
         <mesh geometry={cylZ(0.013, 0.01, 40)} material={brass(0.2)} position={[0, 0, 0.04]} />
         <mesh geometry={sphere(0.005, 16)} material={steel(0.2)} position={[0, 0, 0.0455]} />
         <mesh geometry={circle(0.156, 96)} material={glassM()} position={[0, 0, 0.049]} userData={{ noShadow: true }} />
-        {/* the jewel lamp over the $1 TRILLION mark */}
-        <group position={[0, 0.168 + 0.012, 0.036]}>
-          <mesh geometry={cylY(0.017, 0.012, 32, false, 0.014)} material={brass(0.22)} position={[0, 0.004, 0]} />
-          <mesh geometry={G("jewel", () => new THREE.IcosahedronGeometry(0.0135, 1))} material={jewel} position={[0, 0.019, 0]} />
-          {on > 0.01 && <Glow position={[0, 0.02, 0.012]} size={0.26 * (0.6 + 0.4 * on)} color="#FFC97A" opacity={0.75 * on} />}
-          <pointLight position={[0, 0.02, 0.07]} color="#FFC27A" intensity={0.5 * on} distance={0.9} decay={2} />
+        {/* ★ upgrade (integrator's note 2): THE MARK is a feature now — a brass-framed enamel plaque `$1 TRILLION` standing on the gauge, its
+            blued index coming down over the bezel onto the dial's heavy 12 o'clock mark; while the needle is ABOVE the mark the gilt
+            letters burn warm (eased with the needle's crossing, never a pop), and go dark again on OCT 8 */}
+        <group position={[0, 0.186, 0.03]}>
+          {[-0.105, 0.105].map((a) => <mesh key={a} geometry={cylY(0.005, 0.07, 16)} material={brass(0.26)} position={[a, -0.03, -0.018]} />)}
+          <mesh geometry={box(0.32, 0.066, 0.006)} material={mark} position={[0, 0.033, 0]} />
+          <mesh geometry={bevelBox(0.336, 0.006, 0.014, 0.002)} material={brass(0.24)} position={[0, -0.003, 0]} />
+          <mesh geometry={bevelBox(0.336, 0.006, 0.014, 0.002)} material={brass(0.24)} position={[0, 0.069, 0]} />
+          {[-0.165, 0.165].map((a) => <mesh key={a} geometry={bevelBox(0.006, 0.078, 0.014, 0.002)} material={brass(0.24)} position={[a, 0.033, 0]} />)}
+          <mesh geometry={box(0.018, 0.005, 0.024)} material={brass(0.26)} position={[0, -0.003, 0.019]} />
+          <mesh geometry={G("markIdx", () => { const g = new THREE.ConeGeometry(0.0085, 0.036, 4); g.rotateX(Math.PI); g.rotateY(Math.PI / 4); g.scale(1, 1, 0.3); return g; })} material={blued()} position={[0, -0.024, 0.027]} />
+          {/* (no lamp in front of the plaque: a light 9 cm off its face washed the lettering out — the letters themselves are the light) */}
         </group>
       </group>
       {/* the tally: three enamel tiles on their pivots in an open brass frame, DAYS engraved on its foot rail */}
@@ -351,11 +363,11 @@ export const EASEL_Z = 0.346;
 export const NamePlates = ({ f }) => {
   const t = TM.T();
   const mk = (key, a, b) => {
-    const lines = [{ s: a, px: 178, y: 0.62, tr: 18 }, { s: b, px: 50, y: 0.86, fam: TX.FONTS.SERIF, wgt: 700, tr: 9 }];
+    const lines = [{ s: a, px: 232, y: 0.795, tr: 16 }];   // ★ upgrade: the name alone, a third bigger (the exchange line is on the dial above it)
     const m = new THREE.MeshStandardMaterial({ map: TX.enamelPlateTex(key, 1024, 326, lines), metalness: 0.15, roughness: 0.3, emissiveMap: TX.enamelPlateTex(key, 1024, 326, lines, "lit"), emissive: new THREE.Color("#FFD79A"), emissiveIntensity: 0 });
     return { m, arr: faces(m, brass(0.3)) };
   };
-  const P = useMemo(() => [mk("np_spacex", "SPACEX", "NASDAQ: SPCX"), mk("np_tesla", "TESLA", "NASDAQ: TSLA")], []);
+  const P = useMemo(() => [mk("np2_spacex", "SPACEX", "NASDAQ: SPCX"), mk("np2_tesla", "TESLA", "NASDAQ: TSLA")], []);
   const tiles = useMemo(() => [5, 3].map((n) => faces(printed(TX.changeTex(n), "ch" + n, 0.4), brass(0.3))), []);
   // the gilt letters fill with light as the voice names each company, then rest at a low glow
   const lit = (a) => 1.5 * ease(f, a - 3, a + 5) * (1 - 0.72 * ease(f, a + 24, a + 48));
@@ -393,12 +405,13 @@ export const NamePlates = ({ f }) => {
 const CX0 = -0.045, STRIP_X = 0.07, STRIP_H = 0.324, STRIP_TOP = C_OPEN + TX.SCALE_FR[0] * STRIP_H;
 const flameGeo = (key, h, r) => lathe("fl" + key, Array.from({ length: 15 }, (_, i) => { const t = i / 14; return [r * Math.sin(Math.PI * Math.pow(t, 0.62)) * (1 - 0.35 * t) + 0.00001, t * h]; }), 24);
 const flameM = (color, o) => M("flm" + color + o, () => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+const RUNS = [[72, 0.22, 0.012], [118, 0.36, 0.016], [44, 0.5, 0.01], [96, 0.62, 0.014], [138, 0.74, 0.011], [62, 0.86, 0.009]];   // [angle°, the burn fraction it reaches the rim, the set drop's length]
 export const DayCandle = ({ f }) => {
   const b = TM.burn(f), top = lerp(C_OPEN, C_CLOSE, b), fk = TM.flameK(f);
   const [b0, b1] = TM.BURN(), [g0, g1] = TM.GUTTER();
   const rate = Math.sin(Math.PI * clamp01((f - b0) / (b1 - b0)));                  // 0 → 1 → 0 through the burn (the flame streams while it races)
-  const leafA = useMemo(() => faces(brassTex(TX.plateTex("p36a", 2048, 284, [{ s: "MORE THAN", px: 176, y: 0.75, tr: 44 }], "face", { ins: 22 }), null, "p36a"), brass(0.3)), []);
-  const leafB = useMemo(() => faces(brassTex(TX.plateTex("p36b", 2048, 484, [{ s: "$36 BILLION", px: 372, y: 0.8, tr: 8 }], "face", { ins: 30 }), null, "p36b"), brass(0.3), brassTex(TX.plateTex("p36back", 2048, 484, [], "face", { ins: 30 }), null, "p36back")), []);
+  const leafA = useMemo(() => faces(brassTex(TX.plateTex("p36a", 2048, 284, [{ s: "MORE THAN", px: 176, y: 0.75, tr: 44 }], "face", { ins: 22 }), null, "p36a", SATIN), brass(0.3)), []);
+  const leafB = useMemo(() => faces(brassTex(TX.plateTex("p36b", 2048, 484, [{ s: "$36 BILLION", px: 372, y: 0.8, tr: 8 }], "face", { ins: 30 }), null, "p36b", SATIN), brass(0.3), brassTex(TX.plateTex("p36back", 2048, 484, [], "face", { ins: 30 }), null, "p36back", SATIN)), []);
   const strip = useMemo(() => faces(brassTex(TX.scaleTex(), null, "cscale"), brass(0.3)), []);
   const th = TM.plate36(f), lt = clamp01((f - (TM.PLATE36() - 5)) / 9), latch = 2.78 * lt * lt * (3 - 2 * lt);   // the two catches flip back and lie on the cornice (≤ 27°/f)
   const pool = useMemo(() => new THREE.MeshStandardMaterial({ color: "#5E9BEA", roughness: 0.12, emissive: new THREE.Color("#FFB869"), emissiveIntensity: 0.5 }), []);
@@ -406,6 +419,8 @@ export const DayCandle = ({ f }) => {
   const ember = useMemo(() => new THREE.MeshBasicMaterial({ color: "#FF8A3C", transparent: true, opacity: 0, fog: false }), []);
   ember.opacity = (1 - fk) * (1 - 0.7 * ease(f, g1, g1 + 26));
   const smoke = TX.smokeTex();
+  const panGlow = useMemo(() => new THREE.MeshBasicMaterial({ map: TX.smokeTex(), color: "#FFB05A", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), []);
+  panGlow.opacity = 0.5 * fk * (0.4 + 0.6 * b);
   // the flame: alive from the first frame (two slow incommensurate sways), taller and streaming while the day burns, sinking on "day."
   const sway = 0.07 * breathe(f * 2.3, 7) + 0.03 * Math.sin(f * 0.83), tall = (1 + 0.06 * breathe(f * 3.7, 3) + 0.03 * Math.sin(f * 1.21) + 0.3 * rate) * (0.12 + 0.88 * fk);
   const wide = (1 + 0.04 * Math.sin(f * 0.57 + 1) - 0.12 * rate) * (0.25 + 0.75 * fk) * (1 + 0.18 * (1 - fk) * fk * 4 * Math.sin(f * 2.1));
@@ -477,6 +492,22 @@ export const DayCandle = ({ f }) => {
           const L = (0.006 + 0.014 * rnd(i * 5.3)) * g;
           return <mesh key={i} geometry={sphere(1, 12)} material={wax()} position={[Math.cos(a) * 0.0297, cup - L * 0.8, Math.sin(a) * 0.0297]} scale={[0.0032 * (0.5 + 0.5 * g), L, 0.0026 * (0.5 + 0.5 * g)]} />;
         })}
+        {/* ★ upgrade: wax RUNNING — beads leave the follower's lip, run down the candle (a thin run behind each), reach the socket's rim and
+            set there in a hanging drop; one after another through the burn (angles on the camera's side) */}
+        {RUNS.map(([deg, st, len], i) => {
+          const p = clamp01((b - (st - 0.17)) / 0.17); if (p <= 0) return null;
+          const a = (deg * Math.PI) / 180, e = p * p * (3 - 2 * p), yT = top - 0.0165, yb = lerp(yT, cup + 0.0012, e);
+          const x = Math.cos(a) * 0.0216, z = Math.sin(a) * 0.0216, g = ease(b, st - 0.02, Math.min(1.02, st + 0.2));
+          return (
+            <group key={"run" + i}>
+              <mesh geometry={cylY(1, 1, 8)} material={wax()} position={[x, (yT + yb) / 2, z]} scale={[0.0012, Math.max(0.0004, yT - yb), 0.0012]} />
+              <mesh geometry={sphere(1, 12)} material={wax()} position={[x, yb, z]} scale={[0.0023, 0.0032 * (1 + 0.7 * Math.sin(Math.PI * p)), 0.0021]} />
+              {g > 0.001 && <mesh geometry={sphere(1, 12)} material={wax()} position={[Math.cos(a) * 0.0299, cup - len * g * 0.8, Math.sin(a) * 0.0299]} scale={[0.003 * (0.5 + 0.5 * g), len * g, 0.0026 * (0.5 + 0.5 * g)]} />}
+            </group>
+          );
+        })}
+        {/* ★ upgrade: the flame's warm pool on the brass drip pan (additive; brighter as the flame comes down to it) */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.2096, 0]} material={panGlow} renderOrder={6} userData={{ noShadow: true }}><circleGeometry args={[0.067, 48]} /></mesh>
         {b > 0.3 && <mesh geometry={lathe("puddle", [[1, 0], [0.9, 0.0014], [0.6, 0.0024], [0, 0.0026]], 40)} material={wax()} position={[0.012, 0.1985, 0.01]} scale={[0.03 * ease(b, 0.3, 1), ease(b, 0.3, 0.7), 0.024 * ease(b, 0.3, 1)]} />}
       </group>
       {/* the engraved scale on its post, a ball finial */}

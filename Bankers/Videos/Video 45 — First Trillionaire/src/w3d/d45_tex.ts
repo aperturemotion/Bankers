@@ -80,40 +80,50 @@ const ticks = (c, cx, cy, r0, arc, n, major, col = "#14213A") => {
   c.lineWidth = r0 * 0.008; c.beginPath(); c.arc(cx, cy, r0, -Math.PI / 2 - arc, -Math.PI / 2 + arc); c.stroke();
   c.lineWidth = r0 * 0.004; c.beginPath(); c.arc(cx, cy, r0 * 1.03, -Math.PI / 2 - arc, -Math.PI / 2 + arc); c.stroke();
 };
-/** a price dial (the two platform scales): LOWER — SHARE PRICE — HIGHER, fine ticks, no numbers, the maker's line */
-export const dialTex = (co) => canvasTex("d45_dial_" + co, 1024, 1024, (c, w, h) => {
+/** a price dial (the two platform scales): LOWER — SHARE PRICE — HIGHER, fine ticks, no numbers, the maker's line.
+ *  ★ upgrade (v1 defect: the needle rested over SHARE PRICE): the needle's sweep (the upper sector out to the tick ring, r ≤ 0.69 R) and
+ *  its tail's (the lower sector, r ≤ 0.32 R) carry NO lettering — the legend runs round the OUTSIDE of the tick ring, the exchange line
+ *  sits below the tail's reach. */
+export const DIAL_TICK = 0.69;                 // the tick ring's radius / R (the needle's tip stops just inside it)
+export const dialTex = (co) => canvasTex("d45_dial2_" + co, 1024, 1024, (c, w, h) => {
   const cx = w / 2, cy = h / 2, R = w / 2;
   enamelFace(c, w, h, co === "tesla" ? 31 : 7);
   c.strokeStyle = "#14213A"; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, R * 0.955, 0, 6.3); c.stroke(); c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, R * 0.93, 0, 6.3); c.stroke();
-  ticks(c, cx, cy, R * 0.80, ARC, 60, 10);
-  arcText(c, "LOWER", cx, cy, R * 0.585, -ARC * 0.74, 50, { fam: FIG, wgt: 800, sp: 1.08 });
-  arcText(c, "HIGHER", cx, cy, R * 0.585, ARC * 0.72, 50, { fam: FIG, wgt: 800, sp: 1.08 });
-  // the arrows of the scale's sense
-  for (const s of [-1, 1]) { const a = s * ARC * 1.11, r = R * 0.74; c.save(); c.translate(cx + r * Math.sin(a), cy - r * Math.cos(a)); c.rotate(a); c.fillStyle = "#1B4F8F"; c.beginPath(); c.moveTo(s * 22, 0); c.lineTo(-s * 8, -13); c.lineTo(-s * 8, 13); c.closePath(); c.fill(); c.restore(); }
-  // the legend sits ABOVE the hub (the day-change tile of the name easel stands in front of the dial's foot)
-  c.font = `400 70px ${ANTON}`; c.textAlign = "center"; c.fillStyle = "#14213A"; track(c, 6); c.fillText("SHARE PRICE", cx + 3, cy - R * 0.2); track(c, 0);
-  c.fillStyle = "#1B4F8F"; c.fillRect(cx - 130, cy - R * 0.165, 260, 4);
-  c.font = `700 30px ${SERIF}`; c.fillStyle = "#14213A"; track(c, 5); c.fillText(co === "tesla" ? "NASDAQ: TSLA" : "NASDAQ: SPCX", cx + 2, cy + R * 0.36); track(c, 0);
+  // the half of the arc above the middle is tinted (HIGHER), hatched fine
+  c.save(); c.beginPath(); c.arc(cx, cy, R * DIAL_TICK, -Math.PI / 2, -Math.PI / 2 + ARC); c.arc(cx, cy, R * (DIAL_TICK - 0.075), -Math.PI / 2 + ARC, -Math.PI / 2, true); c.closePath(); c.fillStyle = "rgba(0,93,200,0.16)"; c.fill(); c.restore();
+  ticks(c, cx, cy, R * DIAL_TICK, ARC, 60, 10);
+  arcText(c, "LOWER", cx, cy, R * 0.745, -ARC * 0.9, 74, { fam: ANTON, wgt: 400, sp: 1.12 });
+  arcText(c, "SHARE PRICE", cx, cy, R * 0.745, 0, 78, { fam: ANTON, wgt: 400, sp: 1.1 });
+  arcText(c, "HIGHER", cx, cy, R * 0.745, ARC * 0.9, 74, { fam: ANTON, wgt: 400, sp: 1.12 });
+  // the arrows of the scale's sense, at the two ends of the arc
+  for (const s of [-1, 1]) { const a = s * ARC * 1.13, r = R * (DIAL_TICK - 0.04); c.save(); c.translate(cx + r * Math.sin(a), cy - r * Math.cos(a)); c.rotate(a); c.fillStyle = "#1B4F8F"; c.beginPath(); c.moveTo(s * 22, 0); c.lineTo(-s * 8, -13); c.lineTo(-s * 8, 13); c.closePath(); c.fill(); c.restore(); }
+  // below the tail's reach: the exchange line between two rules, the maker's line round the foot
+  c.textAlign = "center"; c.fillStyle = "#1B4F8F"; c.fillRect(cx - 150, cy + R * 0.40, 300, 4);
+  c.font = `400 58px ${ANTON}`; c.fillStyle = "#14213A"; track(c, 6); c.fillText(co === "tesla" ? "NASDAQ: TSLA" : "NASDAQ: SPCX", cx + 3, cy + R * 0.545); track(c, 0);
+  c.fillStyle = "#1B4F8F"; c.fillRect(cx - 110, cy + R * 0.585, 220, 3);
   arcText(c, "THE EXCHANGE  PLATFORM SCALE", cx, cy, R * 0.865, Math.PI, 26, { fam: SERIF, wgt: 700, sp: 1.25, inside: true });
 });
-/** the TOTAL gauge: TOTAL FORTUNE, one engraved mark — $1 TRILLION — at the top of its arc */
-export const totalTex = () => canvasTex("d45_total", 2048, 2048, (c, w, h) => {
+/** the TOTAL gauge: TOTAL FORTUNE, one engraved mark — $1 TRILLION — at the top of its arc.
+ *  ★ upgrade (v1 defect: the needle rested over $1 TRILLION): the mark's legend now sits OUTSIDE the tick ring, over the mark, where the
+ *  needle (tip at 0.69 R) never reaches; TOTAL FORTUNE stays below the tail's reach. */
+export const TOT_TICK = 0.70;
+export const totalTex = () => canvasTex("d45_total3", 2048, 2048, (c, w, h) => {
   const cx = w / 2, cy = h / 2, R = w / 2;
   enamelFace(c, w, h, 53);
   c.strokeStyle = "#14213A"; c.lineWidth = 10; c.beginPath(); c.arc(cx, cy, R * 0.955, 0, 6.3); c.stroke(); c.lineWidth = 4; c.beginPath(); c.arc(cx, cy, R * 0.93, 0, 6.3); c.stroke();
-  // the band above the mark (where a trillionaire lives) is tinted in the logo blue, hatched fine
-  c.save(); c.beginPath(); c.arc(cx, cy, R * 0.80, -Math.PI / 2, -Math.PI / 2 + ARC_T); c.arc(cx, cy, R * 0.70, -Math.PI / 2 + ARC_T, -Math.PI / 2, true); c.closePath(); c.fillStyle = "rgba(0,93,200,0.20)"; c.fill(); c.restore();
-  ticks(c, cx, cy, R * 0.80, ARC_T, 62, 10);
-  // THE MARK: a heavy line through the arc at 12 o'clock with a diamond
-  c.fillStyle = "#0B3F8A"; c.fillRect(cx - 9, cy - R * 0.86, 18, R * 0.22);
-  c.beginPath(); c.moveTo(cx, cy - R * 0.90); c.lineTo(cx + 26, cy - R * 0.865); c.lineTo(cx, cy - R * 0.83); c.lineTo(cx - 26, cy - R * 0.865); c.closePath(); c.fill();
-  c.font = `400 176px ${ANTON}`; c.textAlign = "center"; c.fillStyle = "#0B3F8A"; track(c, 4); c.fillText("$1 TRILLION", cx + 2, cy - R * 0.385); track(c, 0);
-  c.fillStyle = "#0B3F8A"; c.fillRect(cx - 300, cy - R * 0.345, 600, 6);
-  arcText(c, "LOWER", cx, cy, R * 0.61, -ARC_T * 0.80, 64, { fam: FIG, wgt: 800, sp: 1.08 });
-  arcText(c, "HIGHER", cx, cy, R * 0.61, ARC_T * 0.79, 64, { fam: FIG, wgt: 800, sp: 1.08 });
-  c.font = `400 150px ${ANTON}`; c.fillStyle = "#14213A"; track(c, 10); c.fillText("TOTAL FORTUNE", cx + 5, cy + R * 0.50); track(c, 0);
-  c.fillStyle = "#14213A"; c.fillRect(cx - 420, cy + R * 0.555, 840, 5); c.fillRect(cx - 420, cy + R * 0.575, 840, 2);
-  c.font = `700 52px ${SERIF}`; track(c, 8); c.fillText("SPACEX  +  TESLA", cx + 4, cy + R * 0.67); track(c, 0);
+  // the band above the mark (where a trillionaire lives) is tinted in the logo blue
+  c.save(); c.beginPath(); c.arc(cx, cy, R * TOT_TICK, -Math.PI / 2, -Math.PI / 2 + ARC_T); c.arc(cx, cy, R * (TOT_TICK - 0.1), -Math.PI / 2 + ARC_T, -Math.PI / 2, true); c.closePath(); c.fillStyle = "rgba(0,93,200,0.22)"; c.fill(); c.restore();
+  ticks(c, cx, cy, R * TOT_TICK, ARC_T, 62, 10);
+  // THE MARK: a heavy line through the arc at 12 o'clock, a diamond on its head
+  c.fillStyle = "#0B3F8A"; c.fillRect(cx - 9, cy - R * (TOT_TICK + 0.035), 18, R * 0.2);
+  c.beginPath(); c.moveTo(cx, cy - R * (TOT_TICK + 0.062)); c.lineTo(cx + 24, cy - R * (TOT_TICK + 0.032)); c.lineTo(cx, cy - R * (TOT_TICK + 0.002)); c.lineTo(cx - 24, cy - R * (TOT_TICK + 0.032)); c.closePath(); c.fill();
+  // (the mark's name is the engraved, lit plaque standing over the gauge — d45_parts TotalGauge — whose pointer comes down onto this diamond)
+  for (const sg of [-1, 1]) { c.fillStyle = "#0B3F8A"; c.beginPath(); c.arc(cx + sg * 52, cy - R * (TOT_TICK + 0.032), 9, 0, 6.3); c.fill(); }
+  arcText(c, "LOWER", cx, cy, R * 0.775, -ARC_T * 0.93, 88, { fam: ANTON, wgt: 400, sp: 1.14 });
+  arcText(c, "HIGHER", cx, cy, R * 0.775, ARC_T * 0.93, 88, { fam: ANTON, wgt: 400, sp: 1.14 });
+  c.textAlign = "center"; c.font = `400 168px ${ANTON}`; c.fillStyle = "#14213A"; track(c, 10); c.fillText("TOTAL FORTUNE", cx + 5, cy + R * 0.52); track(c, 0);
+  c.fillStyle = "#14213A"; c.fillRect(cx - 440, cy + R * 0.575, 880, 5); c.fillRect(cx - 440, cy + R * 0.595, 880, 2);
+  c.font = `700 52px ${SERIF}`; track(c, 8); c.fillText("SPACEX  +  TESLA", cx + 4, cy + R * 0.685); track(c, 0);
   arcText(c, "THE EXCHANGE  TOTALISING GAUGE", cx, cy, R * 0.865, Math.PI, 44, { fam: SERIF, wgt: 700, sp: 1.25, inside: true });
 });
 
@@ -191,7 +201,8 @@ export const walnut = (seed = 3) => canvasTex("d45_walnut" + seed, 1024, 512, (c
   for (let i = 0; i < 7000; i++) { c.fillStyle = `rgba(${rnd(i + seed) < 0.6 ? "18,9,3" : "255,225,190"},${0.03 + rnd(i + 2) * 0.05})`; c.fillRect(rnd(i + 3 + seed) * w, rnd(i + 5) * h, 2 + rnd(i) * 7, 1); }
 });
 /** the desk's ONE navy leather inlay with its gilt tooling (a double fillet, a roulette of dots, corner fleurons) — one mesh, no seams */
-export const INLAY = { w: 1.72, d: 0.71, px: [2048, 846] };
+// ★ upgrade: the desk is a deep library table now (its top runs on toward the lens and is the foot of every framing) — the inlay with it
+export const INLAY = { w: 1.72, d: 2.235, px: [2048, 2662] };
 const tooling = (c, w, h, col, wid = 1) => {
   const mm = w / (INLAY.w * 1000); c.strokeStyle = col; c.fillStyle = col;
   for (const [ins, lw] of [[22, 3.2], [29, 1.4]]) { const i = ins * mm; c.lineWidth = lw * mm * wid; c.strokeRect(i, i, w - 2 * i, h - 2 * i); }
@@ -201,15 +212,15 @@ const tooling = (c, w, h, col, wid = 1) => {
   for (const [sx, sy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const X = sx ? w - 50 * mm : 50 * mm, Y = sy ? h - 50 * mm : 50 * mm; c.lineWidth = 1.4 * mm * wid; for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; c.beginPath(); c.arc(X + Math.cos(a) * 4.2 * mm, Y + Math.sin(a) * 4.2 * mm, 4.2 * mm, 0, 6.3); c.stroke(); } c.beginPath(); c.arc(X, Y, 1.6 * mm, 0, 6.3); c.fill(); }
 };
 const pebble = (c, w, h, n, light, dark) => { for (let i = 0; i < n; i++) { const x = rnd(i * 3 + 1) * w, y = rnd(i * 7 + 2) * h; c.fillStyle = rnd(i) < 0.5 ? dark : light; c.beginPath(); c.arc(x, y, 0.8 + rnd(i + 9) * 1.7, 0, 6.3); c.fill(); } };
-export const inlayTex = () => canvasTex("d45_inlay", INLAY.px[0], INLAY.px[1], (c, w, h) => {
+export const inlayTex = () => canvasTex("d45_inlay2", INLAY.px[0], INLAY.px[1], (c, w, h) => {
   c.fillStyle = "#12284E"; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 70; i++) { const x = rnd(i * 3 + 7) * w, y = rnd(i * 5 + 1) * h, r = 80 + rnd(i) * 300; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rnd(i + 2) < 0.55 ? "rgba(0,0,0,0.13)" : "rgba(120,160,230,0.05)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
-  pebble(c, w, h, 52000, "rgba(140,170,230,0.03)", "rgba(0,0,0,0.07)");
+  for (let i = 0; i < 220; i++) { const x = rnd(i * 3 + 7) * w, y = rnd(i * 5 + 1) * h, r = 80 + rnd(i) * 300; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rnd(i + 2) < 0.55 ? "rgba(0,0,0,0.13)" : "rgba(120,160,230,0.05)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  pebble(c, w, h, 164000, "rgba(140,170,230,0.03)", "rgba(0,0,0,0.07)");
   c.globalAlpha = 0.3; c.translate(1.5, 1.5); tooling(c, w, h, "#050D1C"); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
   tooling(c, w, h, "#C9A55A");
 });
-export const inlayMR = () => lin(canvasTex("d45_inlaymr", 1024, 423, (c, w, h) => { c.fillStyle = "rgb(0,150,0)"; c.fillRect(0, 0, w, h); tooling(c, w, h, "rgb(0,70,255)", 1.5); }));
-export const inlayBump = () => lin(canvasTex("d45_inlaybump", 1024, 423, (c, w, h) => { c.fillStyle = "#808080"; c.fillRect(0, 0, w, h); pebble(c, w, h, 16000, "rgba(255,255,255,0.22)", "rgba(0,0,0,0.22)"); tooling(c, w, h, "rgba(0,0,0,0.85)", 1.3); }));
+export const inlayMR = () => lin(canvasTex("d45_inlaymr2", 1024, 1331, (c, w, h) => { c.fillStyle = "rgb(0,150,0)"; c.fillRect(0, 0, w, h); tooling(c, w, h, "rgb(0,70,255)", 1.5); }));
+export const inlayBump = () => lin(canvasTex("d45_inlaybump2", 1024, 1331, (c, w, h) => { c.fillStyle = "#808080"; c.fillRect(0, 0, w, h); pebble(c, w, h, 50000, "rgba(255,255,255,0.22)", "rgba(0,0,0,0.22)"); tooling(c, w, h, "rgba(0,0,0,0.85)", 1.3); }));
 export const leather = (key, base) => canvasTex("d45_leather_" + key, 512, 512, (c, w, h) => {
   c.fillStyle = base; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 24; i++) { const x = rnd(i * 3 + 7) * w, y = rnd(i * 5 + 1) * h, r = 50 + rnd(i) * 140; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rnd(i + 2) < 0.5 ? "rgba(0,0,0,0.16)" : "rgba(160,190,240,0.05)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
@@ -303,4 +314,16 @@ export const bandTex = () => canvasTex("d45_band", 512, 64, (c, w, h) => {
   for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "0,0,0" : "150,185,240"},${0.03 + rnd(i + 1) * 0.05})`; c.fillRect(rnd(i + 2) * w, rnd(i + 3) * h, 2, 1.5); }
   c.fillStyle = "#D8B462"; c.fillRect(0, 6, w, 3); c.fillRect(0, h - 9, w, 3);
   for (let x = 16; x < w; x += 32) { c.beginPath(); c.moveTo(x, h / 2 - 9); c.lineTo(x + 7, h / 2); c.lineTo(x, h / 2 + 9); c.lineTo(x - 7, h / 2); c.closePath(); c.fill(); }
+});
+
+/** ★ upgrade: the bracket clock on the credenza — an enamel chapter ring (Roman hours, minute track, the maker's line) */
+export const clockTex = () => canvasTex("d45_clock", 512, 512, (c, w, h) => {
+  const cx = w / 2, cy = h / 2, R = w / 2;
+  enamelFace(c, w, h, 77);
+  c.strokeStyle = "#14213A"; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, R * 0.95, 0, 6.3); c.stroke(); c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, R * 0.9, 0, 6.3); c.stroke(); c.beginPath(); c.arc(cx, cy, R * 0.84, 0, 6.3); c.stroke();
+  for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2, r0 = R * 0.9, r1 = R * (i % 5 ? 0.86 : 0.84); c.lineWidth = i % 5 ? 2 : 5; c.beginPath(); c.moveTo(cx + r0 * Math.sin(a), cy - r0 * Math.cos(a)); c.lineTo(cx + r1 * Math.sin(a), cy - r1 * Math.cos(a)); c.stroke(); }
+  const H = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  c.font = `700 62px ${SERIF}`; c.fillStyle = "#14213A"; c.textAlign = "center"; c.textBaseline = "middle";
+  H.forEach((s, i) => { const a = (i / 12) * Math.PI * 2; c.save(); c.translate(cx + R * 0.66 * Math.sin(a), cy - R * 0.66 * Math.cos(a)); c.rotate(a); c.fillText(s, 0, 0, 78); c.restore(); });
+  c.textBaseline = "alphabetic"; c.font = `700 22px ${SERIF}`; track(c, 3); c.fillText("THE EXCHANGE", cx + 1, cy + R * 0.3); track(c, 0);
 });

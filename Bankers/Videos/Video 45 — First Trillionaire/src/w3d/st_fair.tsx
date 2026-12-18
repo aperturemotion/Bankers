@@ -58,7 +58,7 @@ const shots = () => {
     { a: t.s0, b: t.worth - 1, ...frame(-0.1, 272, 38, 0.9) },
     // "worth more than Jeff Bezos, Mark Zuckerberg and Larry Page" — the camera travels along the row at one steady pace; each lift comes
     // up through the floor as the lens reaches it, its name plate large in the frame on its word
-    { a: t.jeff - 2, b: t.page - 3, ...frame(2.22, 272, 38, 0.8) },
+    { a: t.jeff - 2, b: t.page - 3, ...frame(2.0, 272, 38, 0.8) },
     // "put together." — one pull-back, anchored on the right-hand lifts: the frame opens to the left and upward until both columns stand
     // whole, his top above the stack, the two boards coming down to hang between the levels
     { a: t.larry - 5, b: t.put + 1, ...frame(1.28, 176, 40, 0.5) },
@@ -72,7 +72,7 @@ const sfx = () => {
   // upgrade round: five cues carry the action (ten were too many inside 100 frames) — each of the three lifts running out on its name,
   // the last trolley's crossing, and the last section set down on "together."
   const a = ACT(), out = [];
-  for (const k of ["bezos", "zuck", "page"]) out.push({ s: "f45_lift", at: a[k].rise[0], dur: a[k].rise[1] - a[k].rise[0] + 3, fadeIn: 4, fade: 7, vol: k === "bezos" ? 0.2 : 0.16 });   // the ram runs out … stops
+  for (const k of ["bezos", "zuck", "page"]) out.push({ s: "f45_lift", at: a[k].rise[0], dur: a[k].rise[1] - a[k].rise[0] + 3, fadeIn: 4, fade: 7, vol: k === "bezos" ? 0.38 : 0.32 });   // the ram runs out … stops
   out.push({ s: "f45_roll", at: a.page.move[0], dur: a.page.move[1] - a.page.move[0] + 2, fadeIn: 3, fade: 6, vol: 0.22 });   // the trolley crosses
   out.push({ s: "f45_set", at: a.page.drop[0] + 3, dur: 14, fadeIn: 0, fade: 5, vol: 0.34 });                                 // the section is set down
   return out;

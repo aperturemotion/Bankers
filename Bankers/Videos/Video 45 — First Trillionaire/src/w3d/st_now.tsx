@@ -17,15 +17,15 @@ import { ease } from "./kit";
 import { DustMotes } from "./mx";
 import { Room45 } from "./a45_room";
 import { Tower45, Carriage45, Caliper45 } from "./a45_tower";
-import { T45, Y946, nowPrism, nowDate, nowBloom, nowShutter, wheelVal, nowFig, nowCal } from "./a45_geo";
+import { T45, Y946, nowPrism, nowDate, nowBloom, nowShutter, nowWheels, nowFig, nowCal } from "./a45_geo";
 
 const Scene = ({ f }) => {
   const t = T45(), c = nowCal(f);
   return (
     <group>
       <Room45 />
-      <Tower45 glow={1} plaque={0.62} prism={nowPrism(f)} faces={{ a: 0.4 * (1 - ease(f, t.dec17 - 2, t.dec17 + 4)), date: 1.05 * nowDate(f), bloom: 1.0 * nowBloom(f) }} />
-      <Carriage45 f={f} nose={Y946} flame={0} shutter={nowShutter(f)} wheels={[0, 1, 2].map((i) => wheelVal(f, i))} month={6} pawl={0} fig={nowFig(f)} monthDim={1} />
+      <Tower45 glow={0.4} plaque={0.62} prism={nowPrism(f)} faces={{ a: 0.4 * (1 - ease(f, t.dec17 - 2, t.dec17 + 4)), date: 1.05 * nowDate(f), bloom: 1.0 * nowBloom(f) }} />
+      <Carriage45 f={f} nose={Y946} flame={0} shutter={nowShutter(f)} wheels={nowWheels(f)} month={6} pawl={0} fig={nowFig(f)} />
       <Caliper45 swing={c.swing} seat={c.seat} jaw={c.jaw} glow={c.glow} floorY={Y946} />
       <DustMotes f={f} position={[0, 5.4, 0.9]} box={[2.8, 3.8, 1.8]} n={140} size={0.014} opacity={0.42} seed={5} />
     </group>
@@ -38,15 +38,15 @@ const shots = () => {
     { a: s, b: s, cut: true, pos: [0, 6.1, 5.95], target: [0, 5.74, 0], fov: 34 },
     { a: s, b: t.bloom + 2, pos: [0, 6.08, 5.9], target: [0, 5.72, 0], fov: 34 },
     // "…had him at about $946 billion." — one slow glide down to the counter: the plaque at the top, the wheels and the caliper big
-    { a: t.bloom - 10, b: t.d946 - 6, pos: [0, 5.55, 5.95], target: [0, 5.19, 0], fov: 34 },
-    { a: t.d946 - 14, b: e + 8, pos: [0, 5.56, 5.85], target: [0, 5.2, 0], fov: 34 },
+    { a: t.bloom - 10, b: t.d946 - 10, pos: [0, 5.59, 5.95], target: [0, 5.23, 0], fov: 34 },
+    { a: t.d946 - 18, b: e + 8, pos: [0, 5.6, 5.85], target: [0, 5.24, 0], fov: 34 },
   ];
 };
 const sfx = () => {
   const t = T45(), c0 = t.about2 - 21;
   return [
-    cueAt("thud", t.dec17 + 3, 8, 0.2),                                         // the prism landing on the date
-    cueAt("ov_drawer", t.had - 2, 14, 0.2),                                     // the shutter sliding up
+    cueAt("thud", t.dec17 + 3, 8, 0.3),                                         // the prism landing on the date
+    cueAt("ov_drawer", t.had - 2, 14, 0.34),                                     // the shutter sliding up
     { ...cueAt("a45_whirr", t.had - 2, t.d946 - t.had + 2, 0.24), fade: 6 },    // the number wheels
     cueAt("thud", t.d946, 8, 0.24),                                             // the last wheel's detent
     { ...cueAt("a45_whirr", c0 + 2, 18, 0.2), fade: 6 },                        // the caliper swinging in

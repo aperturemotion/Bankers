@@ -88,3 +88,24 @@ the final and sweeps the MP4.
   enlarged (73–144 px caps on their words); the straightedge waits at 368 → 616 → 857; pendants re-hung; ten sound cues → five; the stack
   lands on 1858 with a shudder, hand chains and a dust puff. Integrator: the last two framings widened (176 and 166 px/m, centre 1.27) so
   the $89 / $857 boards keep a margin from the right edge.
+- **hook + now + line (A):** the carriage's FORTUNE drum is a live counter (800 at frame 0 → 1,0xx on the crossing at 66 → 1,100 held from
+  ≈ 100 → rolls down with the drop → 946 by ≈ 176, a fourth wheel added); the month drum hangs to the RIGHT of the rocket, clear of the
+  plume and above the caption; a warm three-layer plume with haze and a warm light on the brass; the $1 TRILLION line's tube builds, flares
+  on the crossing and goes out ends-inward from "isn't"; FIRST TRILLIONAIRE and $1,000,000,000,000 at ≈ 105 px caps; NOW's caliper plate
+  ($54 BILLION SHORT) enlarged with a knurled thumb wheel and vernier; LINE's TODAY'S PRICE tag hangs on a string, turned away from the
+  cut, and turns face-on ON "price" with a damped swing; a glint across the plaque on "a trillion dollars."; two chandeliers in the wide.
+- **swings + dec4 (D):** both dials re-laid so no needle rests over lettering; the instrument group now fills ≈ 67 % of the frame height
+  over a deep leather desk top with dressing near the lens (certificates under a paperweight, a pen tray) in a warm lamp pool; the
+  `$1 TRILLION` mark is a navy-enamel plaque on the TOTAL gauge whose gilt letters glow while the needle is above it (OCT 5–7); ONE
+  pull-back then a slow creep (the pull-out-then-push-in is gone); the candle glide settles 6 f before MORE THAN $36 BILLION lands; the
+  $36 leaf's rebound no longer flashes white; wax runs and a smoke wisp on the candle, a bracket clock with a pendulum behind it.
+
+## Integrator's pass after the six rooms (2026-12-18)
+- tsc clean; camjerk 0 abrupt at limit 7 (film max 6.6 px/f²); raw-vs-smoothed view deviation median 0.02°, max 3.6°; every hard cut exact.
+- FAST_MOVES re-measured: 185–212 (94 px/f), 587–640 (44), 710–754 (51), 781–801 (89), 815–861 (104), 1094–1116 (65).
+- camflow flags ONE spot, 1795–1835 in the fair hall: the camera travels right along the three plinths, then pulls back and left to the
+  wide that brings his column in (≈ 13 px/f the other way). Kept as a travel-then-reveal (the travelling framing was moved 0.22 m left to
+  shorten the way back); it is not an in-and-out on one subject.
+- Sound: 53 cues, every name in the EVEN/LEN/ONSET tables, no click/tick/ping kinds. Audit vs bed + voice: the stamp's thud was −10.7 dB
+  (→ 0.27, −16.1) and the hook's catch −14.1 (→ 0.32); four cues under −31 dB raised (the rams, the shutter, the candle's hiss, the date
+  prism). Voice −20.6 LUFS, bed −25.1 LUFS over the film (V41: −21.0 / same bed at 1.0).

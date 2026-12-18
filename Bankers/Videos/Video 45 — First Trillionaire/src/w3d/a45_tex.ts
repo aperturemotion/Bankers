@@ -59,15 +59,15 @@ export const plate = (key, w, h, lines, { rule = [], dark = false, m = 0.07, lw,
   return { col, mask };
 };
 export const PL = {
-  plaque: () => plate("plaque", 2048, 362, [{ s: "$1,000,000,000,000", cap: 0.56, y: 0.79, maxW: 0.9, minSq: 0.78 }], { m: 0.075 }),
-  faceA: () => plate("faceA", 2048, 464, [{ s: "ONE TRILLION DOLLARS", cap: 0.3, y: 0.66, maxW: 0.84, fam: SERIF, weight: 700, track: 0.05 }], { rule: [[0.2, 0.8, 0.8], [0.2, 0.8, 0.2]] }),
-  faceB: () => plate("faceB", 2048, 464, [{ s: "FIRST TRILLIONAIRE", cap: 0.43, y: 0.6, maxW: 0.9 }, { s: "JUNE 12, 2026", cap: 0.14, y: 0.86, maxW: 0.5, fam: BODY, weight: 800, track: 0.05 }]),
-  date: () => plate("date", 2048, 340, [{ s: "DECEMBER 17, 2026", cap: 0.6, y: 0.81, maxW: 0.9 }], { m: 0.08 }),
-  bloom: () => plate("bloom", 2048, 130, [{ s: "BLOOMBERG BILLIONAIRES INDEX", cap: 0.44, y: 0.72, maxW: 0.86, fam: BODY, weight: 800, track: 0.08 }], { m: 0.1, dark: true }),
-  dollar: () => plate("dollar", 256, 512, [{ s: "$", cap: 0.37, y: 0.69, maxW: 0.7 }], { m: 0.04 }),
+  plaque: () => plate("plaque2", 2048, 410, [{ s: "$1,000,000,000,000", cap: 0.58, y: 0.79, maxW: 0.92, minSq: 0.7 }], { m: 0.07 }),
+  faceA: () => plate("faceA2", 2048, 512, [{ s: "ONE TRILLION DOLLARS", cap: 0.33, y: 0.67, maxW: 0.86, fam: SERIF, weight: 700, track: 0.04 }], { rule: [[0.2, 0.8, 0.82], [0.2, 0.8, 0.18]] }),
+  faceB: () => plate("faceB2", 2048, 512, [{ s: "FIRST TRILLIONAIRE", cap: 0.46, y: 0.61, maxW: 0.91, minSq: 0.72 }, { s: "JUNE 12, 2026", cap: 0.13, y: 0.855, maxW: 0.5, fam: BODY, weight: 800, track: 0.05 }]),
+  date: () => plate("date2", 2048, 384, [{ s: "DECEMBER 17, 2026", cap: 0.63, y: 0.815, maxW: 0.91, minSq: 0.72 }], { m: 0.07 }),
+  bloom: () => plate("bloom2", 2048, 124, [{ s: "BLOOMBERG BILLIONAIRES INDEX", cap: 0.44, y: 0.72, maxW: 0.86, fam: BODY, weight: 800, track: 0.08 }], { m: 0.1, dark: true }),
+  dollar: () => plate("dollar2", 192, 512, [{ s: "$", cap: 0.36, y: 0.685, maxW: 0.74, minSq: 0.7 }], { m: 0.04 }),
   billion: () => plate("billion", 1024, 310, [{ s: "BILLION", cap: 0.5, y: 0.76, maxW: 0.86 }], { m: 0.08 }),
   yr: () => plate("yr", 512, 170, [{ s: "2026", cap: 0.5, y: 0.76, maxW: 0.8 }], { m: 0.1, dark: true }),
-  short: () => plate("short", 1024, 900, [{ s: "$54", cap: 0.3, y: 0.4, maxW: 0.8 }, { s: "BILLION", cap: 0.19, y: 0.67, maxW: 0.8 }, { s: "SHORT", cap: 0.19, y: 0.92, maxW: 0.8 }], { m: 0.035, rule: [[0.14, 0.86, 0.455]] }),
+  short: () => plate("short2", 1024, 962, [{ s: "$54", cap: 0.33, y: 0.425, maxW: 0.8 }, { s: "BILLION", cap: 0.175, y: 0.675, maxW: 0.8 }, { s: "SHORT", cap: 0.175, y: 0.915, maxW: 0.8 }], { m: 0.035, rule: [[0.14, 0.86, 0.472]] }),
   fortune: () => plate("fortune", 2048, 300, [{ s: "FORTUNE", cap: 0.5, y: 0.76, maxW: 0.7, fam: SERIF, weight: 700, track: 0.3 }], { m: 0.09 }),
   shutter: () => plate("shutter", 1024, 800, [{ s: "FORTUNE", cap: 0.14, y: 0.57, maxW: 0.8, fam: SERIF, weight: 700, track: 0.06 }], { m: 0.05, rule: [[0.2, 0.8, 0.36], [0.2, 0.8, 0.66]], dark: true, enamel: false }),
 };
@@ -102,28 +102,42 @@ export const ruleTex = (B0, B1, hpx) => canvasTex(`a45_rule_${B0}_${B1}`, 164, h
   }
 });
 // a number wheel's strip: the ten digits on ivory enamel (digit k centred at v = 0.5 + k/10), fine brass rims
-export const digitTex = () => canvasTex("a45_digits2", 256, 2048, (c, w, h) => {
+// (upgrade) `thousands`: the fourth wheel's strip — a "1" and nine blank engraved brass shutter faces (it shows blank below 1,000)
+export const digitTex = (thousands = false) => canvasTex(thousands ? "a45_digitsK" : "a45_digits3", 256, 2048, (c, w, h) => {
   const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#D9D2BC"); g.addColorStop(0.12, "#F3EEDD"); g.addColorStop(0.88, "#F3EEDD"); g.addColorStop(1, "#D2CAB2");
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let k = 0; k <= 10; k++) {
-    const yc = h * (0.5 - (k % 10) / 10), put = (y) => caps(c, String(k % 10), w / 2, y + h * 0.044, h * 0.088, w * 0.86, { color: "#101722" });
-    put(((yc % h) + h) % h); if (k === 5) { put(0); put(h); }
-    c.fillStyle = "rgba(40,48,66,0.35)"; c.fillRect(w * 0.1, (((yc - h * 0.05) % h) + h) % h, w * 0.8, 1);
+    const yc = h * (0.5 - (k % 10) / 10), wrap = (y) => ((y % h) + h) % h;
+    const put = (y) => caps(c, String(k % 10), w / 2, y + h * 0.044, h * 0.088, w * 0.86, { color: "#101722", minSq: 0.66 });
+    if (!thousands || k % 10 === 1) { put(wrap(yc)); if (k === 5) { put(0); put(h); } }
+    else {   // a blank shutter face: satin brass with a fine engraved frame
+      const y0 = wrap(yc) - h * 0.049, draw = (yy) => { c.save(); c.beginPath(); c.rect(0, yy, w, h * 0.098); c.clip(); c.translate(0, yy); brassGround(c, w, h * 0.098, 31 + k, true); c.strokeStyle = "rgba(52,34,6,0.7)"; c.lineWidth = 3; c.strokeRect(w * 0.14, h * 0.014, w * 0.72, h * 0.07); c.lineWidth = 1.5; c.strokeRect(w * 0.2, h * 0.021, w * 0.6, h * 0.056); c.restore(); };
+      draw(y0); if (y0 < 0) draw(y0 + h); if (y0 + h * 0.098 > h) draw(y0 - h);
+    }
+    c.fillStyle = "rgba(40,48,66,0.35)"; c.fillRect(w * 0.1, wrap(yc - h * 0.05), w * 0.8, 1);
   }
   c.fillStyle = "#B08A3A"; c.fillRect(0, 0, w * 0.035, h); c.fillRect(w * 0.965, 0, w * 0.035, h);
 });
 const MONTHS = ["JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC", "MAY"];
-export const monthTex = (k) => canvasTex("a45_month_" + k, 512, 212, (c, w, h) => {
+export const monthTex = (k) => canvasTex("a45_month2_" + k, 768, 236, (c, w, h) => {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#E4DDC8"); g.addColorStop(0.5, "#F5F0E0"); g.addColorStop(1, "#DDD5BE");
   c.fillStyle = g; c.fillRect(0, 0, w, h);
-  caps(c, MONTHS[k], w / 2, h * 0.82, h * 0.64, w * 0.84, { color: "#101722" });
+  caps(c, MONTHS[k], w / 2, h * 0.84, h * 0.68, w * 0.84, { color: "#101722" });
   c.fillStyle = "rgba(40,48,66,0.4)"; c.fillRect(0, 0, w, 3); c.fillRect(0, h - 3, w, 3);
 });
-// the caliper's beam: a fine vernier scale (ticks only)
-export const vernierTex = () => canvasTex("a45_vernier", 96, 1024, (c, w, h) => {
-  const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#AEBBCB"); g.addColorStop(0.5, "#DDE5EE"); g.addColorStop(1, "#9FAEC0"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-  c.fillStyle = "#17202E"; for (let i = 0; i <= 128; i++) { const y = (i / 128) * h; c.fillRect(0, y, w * (i % 10 === 0 ? 0.62 : i % 5 === 0 ? 0.45 : 0.28), i % 10 === 0 ? 3 : 2); }
-});
+// the caliper's beam: an engraved steel rule — fine ticks, a longer one every 5, a numeral every 10 (upgrade); `slider`: the short
+// vernier scale in the sliding jaw's window (ten divisions, 0 – 5 – 10)
+export const vernierTex = (slider = false) => slider
+  ? canvasTex("a45_vernier_s", 448, 140, (c, w, h) => {
+      const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#C9D3DF"); g.addColorStop(1, "#AEBBCB"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      c.fillStyle = "#17202E"; for (let i = 0; i <= 10; i++) { const x = w * (0.08 + 0.084 * i); c.fillRect(x - 1.5, 0, 3, h * (i % 5 === 0 ? 0.5 : 0.32)); if (i % 5 === 0) caps(c, String(i), x, h * 0.92, h * 0.3, 60, { color: "#17202E", fam: BODY, weight: 800 }); }
+    })
+  : canvasTex("a45_vernier2", 160, 2048, (c, w, h) => {
+      const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#AEBBCB"); g.addColorStop(0.5, "#DDE5EE"); g.addColorStop(1, "#9FAEC0"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "255,255,255" : "40,52,70"},${rnd(i + 3) * 0.05})`; c.fillRect(0, rnd(i * 7) * h, w, 1); }
+      c.fillStyle = "#17202E";
+      for (let i = 0; i <= 80; i++) { const y = h - 8 - (i / 80) * (h - 16); c.fillRect(0, y - (i % 10 === 0 ? 2 : 1.5), w * (i % 10 === 0 ? 0.5 : i % 5 === 0 ? 0.36 : 0.22), i % 10 === 0 ? 4 : 3); if (i % 10 === 0 && i > 0 && i < 80) caps(c, String(i), w * 0.76, y + 14, 28, w * 0.4, { color: "#17202E", fam: BODY, weight: 800 }); }
+    });
 
 // ── the price tag (LINE): a real swing tag — manila stock, a printed double frame, a reinforced hole, PRICE in big type ─────────
 export const tagTex = (back = false) => canvasTex("a45_tag" + (back ? "_b" : ""), back ? 1024 : 2048, back ? 635 : 1270, (c, w, h) => {

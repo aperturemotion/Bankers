@@ -101,12 +101,13 @@ const mats = () => {
     rope: new THREE.MeshStandardMaterial({ color: "#16306A", roughness: 0.85, envMapIntensity: 0.4 }),
     ceil: new THREE.MeshBasicMaterial({ color: "#061A3A" }),
     shade: new THREE.MeshStandardMaterial({ color: "#E0B070", roughness: 0.9, emissive: new THREE.Color("#FF9A3C"), emissiveIntensity: 1.6 }),
+    globe: new THREE.MeshStandardMaterial({ color: "#FFE2B0", roughness: 0.4, emissive: new THREE.Color("#FFB45C"), emissiveIntensity: 1.5 }),
     wash: new THREE.MeshBasicMaterial({ map: washTex(), color: "#FFB46A", transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   };
   return MT;
 };
 
-const Wall = ({ L, position, rotation, sconceEvery = 1 }) => {
+const Wall = ({ L, position, rotation, sconceEvery = 1, sconce = 1 }) => {
   const m = mats(), { geo, pil } = wall(L);
   const bal = useMemo(() => {
     const us = []; for (let k = 0; k < pil.length - 1; k++) for (let j = 1; j < 16; j++) us.push(pil[k] + (j * ROOM.bay) / 16);
@@ -124,7 +125,7 @@ const Wall = ({ L, position, rotation, sconceEvery = 1 }) => {
           <mesh material={m.brass} position={[0, -0.02, 0.12]} rotation={[Math.PI / 2, 0, 0]} userData={ns}><cylinderGeometry args={[0.014, 0.014, 0.2, 12]} /></mesh>
           <mesh material={m.brass} position={[0, 0.03, 0.22]} userData={ns}><cylinderGeometry args={[0.05, 0.03, 0.05, 24]} /></mesh>
           <mesh material={m.shade} position={[0, 0.2, 0.22]} userData={ns}><cylinderGeometry args={[0.075, 0.105, 0.26, 32, 1, true]} /></mesh>
-          <Glow position={[0, 0.22, 0.26]} size={1.5} color="#FFB060" opacity={0.42} />
+          <Glow position={[0, 0.22, 0.26]} size={1.5 + 0.5 * (sconce - 1)} color="#FFB060" opacity={Math.min(0.9, 0.42 * sconce)} />
           <mesh material={m.wash} position={[0, 0.5, 0.012]} userData={ns}><planeGeometry args={[1.5, 3.2]} /></mesh>
         </group>
       ))}
@@ -155,8 +156,38 @@ const Stanchions = () => {
   );
 };
 
-export const Room45 = () => {
+// (upgrade) a brass chandelier for the hall's wide: a chain from the dark above, a turned stem, two rings of warm glass globes on
+// scrolled arms, a finial — small warm practicals (emissive glass + a soft glow; no light of their own, no shadow)
+const Chandelier = ({ position, drop = 3.2 }) => {
+  const m = mats();
+  const g = useMemo(() => {
+    const stem = new THREE.LatheGeometry([[0, 0.9], [0.03, 0.9], [0.035, 0.6], [0.09, 0.5], [0.11, 0.36], [0.05, 0.24], [0.04, 0.05], [0.13, -0.05], [0.16, -0.18], [0.1, -0.3], [0.03, -0.36], [0.05, -0.43], [0, -0.5]].map(([r, y]) => new THREE.Vector2(r, y)), 32);
+    const parts = [stem], globes = [], pts = [];
+    for (const [n, R, y, a0] of [[8, 0.95, 0, 0], [4, 0.5, 0.42, Math.PI / 4]]) {
+      const ring = new THREE.TorusGeometry(R, 0.018, 10, 64); ring.rotateX(Math.PI / 2); ring.translate(0, y - 0.1, 0); parts.push(ring);
+      for (let k = 0; k < n; k++) {
+        const a = a0 + (k / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+        const arm = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.06 * c, y - 0.16, 0.06 * s), new THREE.Vector3(0.45 * R * c, y - 0.3, 0.45 * R * s), new THREE.Vector3(0.85 * R * c, y - 0.22, 0.85 * R * s), new THREE.Vector3(R * c, y - 0.02, R * s)]), 16, 0.014, 8, false); parts.push(arm);
+        const cup = new THREE.CylinderGeometry(0.06, 0.03, 0.05, 20); cup.translate(R * c, y + 0.0, R * s); parts.push(cup);
+        const gl = new THREE.SphereGeometry(0.085, 20, 14); gl.translate(R * c, y + 0.1, R * s); globes.push(gl); pts.push([R * c, y + 0.1, R * s]);
+      }
+    }
+    const chain = new THREE.CylinderGeometry(0.012, 0.012, drop, 8); chain.translate(0, 0.9 + drop / 2, 0); parts.push(chain);
+    return { brass: merge(parts), globes: merge(globes), pts };
+  }, [drop]);
+  return (
+    <group position={position}>
+      <mesh geometry={g.brass} material={m.brass} userData={ns} />
+      <mesh geometry={g.globes} material={m.globe} userData={ns} />
+      {g.pts.filter((_, i) => i % 2 === 0).map((p, i) => <Glow key={i} position={p} size={0.9} color="#FFB868" opacity={0.3} />)}
+      <Glow position={[0, 0.1, 0]} size={3.4} color="#FFA858" opacity={0.2} />
+    </group>
+  );
+};
+
+export const Room45 = ({ sconce = 1 }) => {
   const m = mats(), R = ROOM;
+  m.shade.emissiveIntensity = 1.6 * sconce; m.wash.opacity = Math.min(0.5, 0.2 * sconce);
   const shade = useMemo(() => {
     const s = new Shade();
     s.floor("rect", [0, 0.003, -0.2], 4.6, 2.4, 0, 0.62);
@@ -176,9 +207,12 @@ export const Room45 = () => {
       <mesh geometry={bevelBox(4.2, 0.09, 1.9, 0.012)} material={m.dais} position={[0, 0.045, -0.2]} />
       <mesh geometry={bevelBox(3.7, 0.09, 1.4, 0.012)} material={m.dais} position={[0, 0.135, -0.2]} />
       <mesh geometry={bevelBox(3.74, 0.012, 1.44, 0.004)} material={m.brass} position={[0, 0.094, -0.2]} />
-      <Wall L={2 * R.xs} position={[0, 0, R.zb]} rotation={[0, 0, 0]} />
-      <Wall L={sideL} position={[-R.xs, 0, zc]} rotation={[0, Math.PI / 2, 0]} sconceEvery={2} />
-      <Wall L={sideL} position={[R.xs, 0, zc]} rotation={[0, -Math.PI / 2, 0]} sconceEvery={2} />
+      <Wall L={2 * R.xs} position={[0, 0, R.zb]} rotation={[0, 0, 0]} sconce={sconce} />
+      <Wall L={sideL} position={[-R.xs, 0, zc]} rotation={[0, Math.PI / 2, 0]} sconceEvery={2} sconce={sconce} />
+      <Wall L={sideL} position={[R.xs, 0, zc]} rotation={[0, -Math.PI / 2, 0]} sconceEvery={2} sconce={sconce} />
+      {/* (upgrade) two chandeliers between the tower and the back wall — they come into the frame on the last pull-back */}
+      <Chandelier position={[-3.6, 9.6, -4.4]} drop={3.5} />
+      <Chandelier position={[3.6, 9.6, -4.4]} drop={3.5} />
       <Stanchions />
       {shade.map((o, i) => <primitive key={i} object={o} />)}
       <Shaft position={[0, 7, 0.2]} r0={0.6} r1={2.6} h={14} opacity={0.045} />

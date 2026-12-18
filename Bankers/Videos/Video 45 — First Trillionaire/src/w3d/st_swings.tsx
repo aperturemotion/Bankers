@@ -17,9 +17,11 @@ export const undrift = (p, f) => [p[0] - 0.06 * Math.sin(f / 97), p[1] - 0.04 * 
 export const LIGHT45D = { target: [0.25, 1.15, 0], key: [-2.7, 3.7, 2.5], keyColor: "#DCE8FA", shadowBox: 1.25, keyI: 2.3, fillI: 0.42, rimI: 1.0 };
 // the poses the two stations share (desk coordinates)
 export const POSE = {
-  wide: { pos: [0.2, 1.74, 4.2], target: [0.12, 1.24, 0] },
-  every: { pos: [0.08, 1.6, 3.4], target: [0.06, 1.2, 0] },
-  october: { pos: [0.02, 1.5, 2.82], target: [0.02, 1.2, 0] },
+  // ★ upgrade: ONE direction. The pull-back off the paper ends LOW and level on the whole instrument group (name plates above the caption
+  // zone, the $1 TRILLION plaque inside the top edge); from there the camera only creeps on outward and trucks slowly right — it never pushes back in.
+  // (re-aimed for the `$1 TRILLION` plaque standing on the gauge; the foot of the frame is the deep desk's lit leather and its dressing)
+  wide: { pos: [-0.06, 1.24, 3.0], target: [-0.02, 1.082, 0] },
+  october: { pos: [0.03, 1.22, 3.08], target: [0.01, 1.077, 0] },
 };
 const shots = () => {
   const t = TM.T(), s = t.s0;
@@ -27,12 +29,10 @@ const shots = () => {
   return [
     // PAPER → PAPER: the top SpaceX certificate fills the whole frame (0.09 m of its 0.30 m across the frame), seen from 0.26 m
     { a: s, b: s, cut: true, pos: toW(undrift([C[0], C[1] + 0.25, C[2] + 0.07], s + 1)), target: toW(C), fov: 34 },
-    // "Almost all of it is SpaceX and Tesla stock," — ONE pull-back off the paper: the rocket on its stack, the scale under it, then the whole desk
-    { a: s + 2, b: s + 62, pos: toW(POSE.wide.pos), target: toW(POSE.wide.target), fov: 34 },
-    // "so it moves every day." — a slow push on the two dials and the calendar between them
-    { a: t.spacex + 18, b: t.day + 12, pos: toW(POSE.every.pos), target: toW(POSE.every.target), fov: 34 },
-    // "In October, he was a trillionaire again, for 3 days." — still pushing: the TOTAL gauge, the tally and the plate over the October pages
-    { a: t.day + 2, b: t.tril - 2, pos: toW(POSE.october.pos), target: toW(POSE.october.target), fov: 34 },
+    // "Almost all of it is SpaceX and Tesla stock," — ONE pull-back off the paper and down: the rocket on its stack, the scale under it, both scales
+    { a: s + 2, b: s + 59, pos: toW(POSE.wide.pos), target: toW(POSE.wide.target), fov: 34 },
+    // "so it moves every day. In October, he was a trillionaire again, for 3 days." — the same framing, creeping out and to the right
+    { a: t.tesla - 2, b: t.d3 + 14, pos: toW(POSE.october.pos), target: toW(POSE.october.target), fov: 34 },
   ];
 };
 const sfx = () => {

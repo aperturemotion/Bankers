@@ -103,7 +103,7 @@ export const TALLY = () => { const t = T(); return [t.tril - 2, t.again - 1, t.d
 export const shutter = (f, a) => ease(f, a, a + TALLY_DUR) - Math.abs(wobble(f, a + TALLY_DUR - 1, 0.03, 7, 0.3));
 export const AGAIN = () => T().tril - 2;                 // TRILLIONAIRE AGAIN starts up here; upright by "trillionaire", quivering to "again,"
 export const FLAG_DUR = 12;                               // 180° in 12 f (≤ 28.2°/f)
-export const FLAGS = () => { const b = FALL()[1]; return [b - 6, b - 2]; };   // the DAY CHANGE tiles turn to ABOUT −5 % / ABOUT −3 % as "fell," is said
+export const FLAGS = () => { const t = T(); return [t.fell - TALLY_DUR, t.fell - TALLY_DUR + 2]; };   // ★ upgrade: each tile knocks home ON "fell," (+0 / +2 f)   // the DAY CHANGE tiles turn to ABOUT −5 % / ABOUT −3 % as "fell," is said
 /** TRILLIONAIRE AGAIN drops back onto its arms on OCT 8 (the needle is under the mark again) */
 export const AGAIN_DOWN = () => JUMP(I_OCT8) + 4;
 // MORE THAN $36 BILLION is a DROP LEAF: its lower leaf is folded up over the upper one (both faces hidden) and latched; the latch flips

@@ -12,9 +12,13 @@ import { marbleTex, marbleRough, damaskTex } from "./h_tex";
 import * as TX from "./d45_tex";
 import { TOP, DESK_Y, SX, TS, GX, GZ, CAL, CANDLE, EASEL_Z, Contact, PlatformScale, TotalGauge, FlipCalendar, NamePlates, DayCandle } from "./d45_parts";
 
-const DX = 0.15, DW = 2.0, DD = 0.95;          // the desk: centre x, width, depth
+// ★ upgrade (integrator's note: the foot of every framing was the desk's dark FRONT): the desk is a deep library table — its back edge
+//   where it was (z −0.475), its tooled leather running on toward the lens to z +2.0, so the foot of the picture is the lit desk TOP with
+//   the dressing lying on it near the lens. DZ = the desk's centre.
+const DX = 0.15, DW = 2.0, DD = 2.475, DZ = (DD - 0.95) / 2;          // the desk: centre x, width, depth, centre z
 const WALL_Z = -2.5;
-export const LAMP_AT = [-0.63, -0.27];
+// the banker's lamp stands at the near left corner (just outside the wide framing): its warm pool lies on the foreground leather
+export const LAMP_AT = [-0.7, 0.8];
 
 const useM = () => useMemo(() => {
   const wal = (rx, ry, seed = 3, rough = 0.38) => new THREE.MeshStandardMaterial({ map: TX.rep(TX.walnut(seed), rx, ry, "w" + seed), roughness: rough, metalness: 0.04 });
@@ -60,7 +64,7 @@ const BailPull = ({ position, w = 0.1 }) => (
 const Desk = ({ m }) => {
   const peds = [[-0.7, 0.6], [0.7, 0.6]];          // pedestal centres (desk-local x), width
   return (
-    <group position={[DX, 0, 0]}>
+    <group position={[DX, 0, DZ]}>
       {/* the top: a moulded walnut slab, the tooled leather let into it (one piece), a brass string line round the edge */}
       <mesh geometry={bevelBox(DW, 0.05, DD, 0.012, 5)} material={m.top} position={[0, TOP - 0.025, 0]} />
       <mesh geometry={bevelBox(DW - 0.03, 0.02, DD - 0.03, 0.006)} material={m.carcass} position={[0, TOP - 0.06, 0]} />
@@ -86,7 +90,7 @@ const Desk = ({ m }) => {
       <mesh geometry={bevelBox(0.82, 0.11, DD - 0.12, 0.005)} material={m.carcass} position={[0, 0.655, 0]} />
       <mesh geometry={bevelBox(0.74, 0.075, 0.02, 0.005)} material={m.drawer} position={[0, 0.655, (DD - 0.12) / 2 + 0.004]} />
       {[-0.2, 0.2].map((x) => <mesh key={x} geometry={G_KNOB()} material={brass(0.25)} position={[x, 0.655, (DD - 0.12) / 2 + 0.014]} />)}
-      <mesh geometry={bevelBox(0.82, 0.45, 0.02, 0.004)} material={m.drawer} position={[0, 0.4, -0.36]} />
+      <mesh geometry={bevelBox(0.82, 0.45, 0.02, 0.004)} material={m.drawer} position={[0, 0.4, -(DD / 2 - 0.115)]} />
     </group>
   );
 };
@@ -95,7 +99,7 @@ const G_KNOB = () => (_knob ??= (() => { const g = new THREE.LatheGeometry([[0, 
 
 const Lamp = ({ m }) => {
   const H = 0.37, X = LAMP_AT[0], Z = LAMP_AT[1];
-  const tgt = useMemo(() => { const o = new THREE.Object3D(); o.position.set(X + 0.2, DESK_Y, Z + 0.24); return o; }, []);
+  const tgt = useMemo(() => { const o = new THREE.Object3D(); o.position.set(X + 0.45, DESK_Y, Z + 0.45); return o; }, []);
   return (
     <group>
       <group position={[X, DESK_Y, Z]}>
@@ -114,7 +118,7 @@ const Lamp = ({ m }) => {
         </group>
       </group>
       <primitive object={tgt} />
-      <spotLight position={[X, DESK_Y + H - 0.04, Z + 0.05]} target={tgt} angle={0.9} penumbra={0.8} intensity={2.2} distance={1.5} decay={2} color="#FFC890" />
+      <spotLight position={[X, DESK_Y + H - 0.04, Z + 0.05]} target={tgt} angle={0.7} penumbra={0.9} intensity={15} distance={1.8} decay={2} color="#FFC890" />
       <pointLight position={[X, DESK_Y + H + 0.07, Z]} intensity={0.2} distance={0.8} decay={2} color="#FFD7A0" />
       <Glow position={[X, DESK_Y + H - 0.03, Z + 0.09]} size={0.34} color="#FFC97A" opacity={0.32} />
     </group>
@@ -213,11 +217,77 @@ const BackWall = ({ m }) => {
   );
 };
 
+const CLOCK_X = 0.37;
+/** ★ upgrade: a walnut bracket clock on the credenza (the candle framing's background): brass bezel, enamel dial, a sweeping seconds hand
+ *  and a pendulum bob swinging behind its glazed door — always alive, loop-free against the candle's flame (period 37 f) */
+const BracketClock = ({ m, f }) => {
+  const z = WALL_Z + 0.27 + 0.02, y0 = 0.74;
+  const dial = useMemo(() => new THREE.MeshStandardMaterial({ map: TX.clockTex(), roughness: 0.45, emissiveMap: TX.clockTex(), emissive: new THREE.Color("#FFE9C4"), emissiveIntensity: 0.22 }), []);
+  const hand = useMemo(() => new THREE.MeshStandardMaterial({ color: "#16386F", metalness: 1, roughness: 0.25 }), []);
+  const dark = useMemo(() => new THREE.MeshStandardMaterial({ color: "#0A1426", roughness: 0.6 }), []);
+  const sec = -(f / 30) * ((Math.PI * 2) / 60), sw = 0.27 * Math.sin((f * Math.PI * 2) / 37);
+  const HAND = (len, w, ang, zz, mat = hand) => <group rotation={[0, 0, ang]} position={[0, 0, zz]}><mesh material={mat} position={[0, len / 2 - 0.006, 0]}><boxGeometry args={[w, len, 0.0015]} /></mesh></group>;
+  return (
+    <group position={[CLOCK_X, y0, z]}>
+      {[[-0.085, -0.04], [0.085, -0.04], [-0.085, 0.04], [0.085, 0.04]].map(([a, b], i) => <mesh key={i} material={brass(0.26)} position={[a, 0.008, b]}><sphereGeometry args={[0.011, 16, 12]} /></mesh>)}
+      <mesh geometry={bevelBox(0.22, 0.02, 0.13, 0.005)} material={m.top} position={[0, 0.026, 0]} />
+      <mesh geometry={bevelBox(0.2, 0.25, 0.11, 0.006)} material={m.carcass} position={[0, 0.161, 0]} />
+      <mesh geometry={bevelBox(0.225, 0.018, 0.135, 0.005)} material={m.top} position={[0, 0.295, 0]} />
+      <mesh material={m.carcass} position={[0, 0.304, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 1, 0.42]}><cylinderGeometry args={[0.1, 0.1, 0.11, 48, 1, false, -Math.PI / 2, Math.PI]} /></mesh>
+      <mesh material={brass(0.22)} position={[0, 0.352, 0]}><sphereGeometry args={[0.012, 20, 14]} /></mesh>
+      {/* the dial under its brass bezel */}
+      <group position={[0, 0.2, 0.06]}>
+        <mesh material={m.carcass} position={[0, 0, -0.002]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.08, 0.08, 0.008, 64]} /></mesh>
+        <mesh material={dial} position={[0, 0, 0.007]}><circleGeometry args={[0.074, 64]} /></mesh>
+        <mesh material={brass(0.2)} position={[0, 0, 0.008]}><torusGeometry args={[0.077, 0.006, 14, 64]} /></mesh>
+        {HAND(0.04, 0.007, -2.02, 0.0115)}
+        {HAND(0.06, 0.005, 1.08, 0.0145)}
+        {HAND(0.064, 0.002, sec, 0.0175, brass(0.3))}
+        <mesh material={brass(0.2)} position={[0, 0, 0.0195]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.006, 0.006, 0.006, 20]} /></mesh>
+      </group>
+      {/* the glazed pendulum window: a dark recess, the rod and the bob swinging */}
+      <mesh material={dark} position={[0, 0.079, 0.0555]}><boxGeometry args={[0.12, 0.066, 0.009]} /></mesh>
+      {[[0, 0.115, 0.132, 0.006], [0, 0.043, 0.132, 0.006]].map(([a, b, w, hh], i) => <mesh key={i} material={brass(0.26)} position={[a, b, 0.066]}><boxGeometry args={[w, hh, 0.012]} /></mesh>)}
+      {[-0.063, 0.063].map((a) => <mesh key={a} material={brass(0.26)} position={[a, 0.079, 0.066]}><boxGeometry args={[0.006, 0.066, 0.012]} /></mesh>)}
+      <group position={[0, 0.2, 0.0665]} rotation={[0, 0, sw]}>
+        <mesh material={brass(0.3)} position={[0, -0.101, 0]}><boxGeometry args={[0.003, 0.03, 0.002]} /></mesh>
+        <mesh material={brass(0.18)} position={[0, -0.124, 0]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.015, 0.015, 0.004, 32]} /></mesh>
+      </group>
+    </group>
+  );
+};
+/** ★ upgrade: a second banker's lamp at the desk's right end, by the day candle — its cobalt shade's edge is the candle framing's
+ *  FOREGROUND near the lens (the stem stays out of frame), its warm pool lies on the leather in front of the pedestal */
+const Lamp2 = ({ m }) => {
+  const X = 1.078, Z = 0.3, H = 0.36, SC = 0.985;
+  const tgt = useMemo(() => { const o = new THREE.Object3D(); o.position.set(SC - 0.09, DESK_Y, Z + 0.02); return o; }, []);
+  return (
+    <group>
+      <group position={[X, TOP, Z]}>
+        <mesh material={brass(0.24)} position={[0, 0.008, 0]}><cylinderGeometry args={[0.046, 0.054, 0.016, 48]} /></mesh>
+        <mesh material={brass(0.24)} position={[0, 0.016, 0]} scale={[1, 0.5, 1]}><sphereGeometry args={[0.04, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
+        <mesh material={brass(0.24)} position={[0, 0.19, 0]}><cylinderGeometry args={[0.007, 0.0095, 0.35, 24]} /></mesh>
+        {[0.06, 0.2, 0.34].map((y) => <mesh key={y} material={brass(0.2)} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.012, 0.0036, 10, 28]} /></mesh>)}
+        <mesh material={brass(0.24)} position={[-(X - SC) / 2, H + 0.012, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.005, 0.005, X - SC + 0.02, 14]} /></mesh>
+      </group>
+      <group position={[SC, TOP + H - 0.012, Z + 0.035]} rotation={[0.22, 0, 0]}>
+        <mesh material={m.cobalt} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.062, 0.062, 0.24, 64, 1, true, 0, Math.PI]} /></mesh>
+        <mesh material={m.lining} rotation={[0, 0, Math.PI / 2]} userData={{ noShadow: true }}><cylinderGeometry args={[0.058, 0.058, 0.232, 64, 1, true, 0, Math.PI]} /></mesh>
+        {[-0.122, 0.122].map((x, i) => <mesh key={i} material={brass(0.24)} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.065, 0.065, 0.006, 64, 1, false, 0, Math.PI]} /></mesh>)}
+        <mesh material={m.bulb} rotation={[0, 0, Math.PI / 2]} position={[0, -0.016, 0]} userData={{ noShadow: true }}><cylinderGeometry args={[0.011, 0.011, 0.14, 20]} /></mesh>
+      </group>
+      <primitive object={tgt} />
+      <spotLight position={[SC, TOP + H - 0.045, Z + 0.04]} target={tgt} angle={0.85} penumbra={0.85} intensity={1.2} distance={0.8} decay={2} color="#FFC890" />
+      <Glow position={[SC - 0.1, TOP + H - 0.06, Z + 0.07]} size={0.24} color="#FFC97A" opacity={0.3} />
+    </group>
+  );
+};
+
 const Credenza = ({ m }) => {
   const sp = useMemo(() => Array.from({ length: 8 }, (_, i) => { const s = new THREE.MeshStandardMaterial({ map: TX.spineTex(i), roughness: 0.7 }); const c = new THREE.MeshStandardMaterial({ color: "#10264B", roughness: 0.7 }); const pg = new THREE.MeshStandardMaterial({ color: "#D9D2BC", roughness: 0.9 }); return [c, c, pg, c, s, c]; }), []);
   const X0 = -1.0, X1 = 1.3, z = WALL_Z + 0.27, top = 0.74;
   let x = -0.92;
-  const books = Array.from({ length: 30 }, (_, i) => { const w = 0.034 + 0.03 * rnd(i * 3.7 + 1), h = 0.2 + 0.07 * rnd(i * 5.1 + 2); const b = { x: x + w / 2, w, h, i }; x += w + 0.002; return b; }).filter((b) => b.x < 1.2 && !(b.x > -0.42 && b.x < -0.3));
+  const books = Array.from({ length: 30 }, (_, i) => { const w = 0.034 + 0.03 * rnd(i * 3.7 + 1), h = 0.2 + 0.07 * rnd(i * 5.1 + 2); const b = { x: x + w / 2, w, h, i }; x += w + 0.002; return b; }).filter((b) => b.x < 1.2 && !(b.x > -0.42 && b.x < -0.3) && !(b.x > CLOCK_X - 0.15 && b.x < CLOCK_X + 0.15));
   return (
     <group>
       <mesh geometry={bevelBox(X1 - X0, 0.08, 0.44, 0.006)} material={m.dark} position={[(X0 + X1) / 2, 0.04, z]} />
@@ -242,13 +312,15 @@ export const Room45 = ({ f }) => {
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} material={m.floor} position={[0.2, 0, 1.2]}><planeGeometry args={[14, 11]} /></mesh>
-      <mesh material={m.rug} position={[DX, 0.006, 0.1]}><boxGeometry args={[3.5, 0.012, 2.5]} /></mesh>
+      <mesh material={m.rug} position={[DX, 0.006, 0.1 + DZ]}><boxGeometry args={[3.5, 0.012, 2.5 + DD - 0.95]} /></mesh>
       <mesh position={[0.2, 4.2, 1.2]} rotation={[Math.PI / 2, 0, 0]} userData={{ noShadow: true }}><planeGeometry args={[14, 11]} /><meshStandardMaterial color="#0A1E3F" roughness={0.9} /></mesh>
       <BackWall m={m} />
       <Credenza m={m} />
       <Chair m={m} />
       <Desk m={m} />
       <Lamp m={m} />
+      <Lamp2 m={m} />
+      <BracketClock m={m} f={f} />
       {/* the instruments */}
       <group position={[0, DESK_Y, 0]}>
         <PlatformScale f={f} co="spacex" />
@@ -263,12 +335,13 @@ export const Room45 = ({ f }) => {
         <mesh material={brass(0.22)} position={[SX, 0.016, GZ]}><sphereGeometry args={[0.0095, 20, 14]} /></mesh>
         {[-0.08, 0.02].map((xx) => <mesh key={xx} geometry={bevelBox(0.014, 0.012, 0.024, 0.003)} material={brass(0.3)} position={[xx, 0.006, GZ]} />)}
         <mesh material={brass(0.26)} position={[TS, 0.016, (-0.17 + GZ + 0.06) / 2]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.006, 0.006, -0.17 - GZ - 0.06, 16]} /></mesh>
-        {/* pen tray, inkwell, a crystal paperweight on two loose certificates */}
-        <CertSheet45 co="tesla" position={[-0.66, 0.0012, 0.2]} rotation={[0, 0.42, 0]} />
-        <CertSheet45 co="spacex" position={[-0.6, 0.0024, 0.25]} rotation={[0, 0.16, 0]} />
-        <mesh material={m.crystal} position={[-0.68, 0.0024 + 0.021, 0.2]} userData={{ noShadow: true }}><sphereGeometry args={[0.04, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
-        <mesh material={brass(0.26)} position={[-0.68, 0.0045, 0.2]}><cylinderGeometry args={[0.041, 0.043, 0.004, 40]} /></mesh>
-        <group position={[-0.57, 0, -0.03]} rotation={[0, Math.PI / 2 - 0.06, 0]}>
+        {/* ★ upgrade: the dressing lies NEAR THE LENS on the foreground leather (the foot of the wide framings, clear of the caption's line):
+            two loose certificates under a crystal paperweight at the left, the brass pen tray with its pen and inkwell at the right */}
+        <CertSheet45 co="tesla" position={[-0.33, 0.0012, 1.4]} rotation={[0, 0.42, 0]} />
+        <CertSheet45 co="spacex" position={[-0.27, 0.0024, 1.47]} rotation={[0, 0.16, 0]} />
+        <mesh material={m.crystal} position={[-0.3, 0.0024 + 0.021, 1.43]} userData={{ noShadow: true }}><sphereGeometry args={[0.04, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
+        <mesh material={brass(0.26)} position={[-0.3, 0.0045, 1.43]}><cylinderGeometry args={[0.041, 0.043, 0.004, 40]} /></mesh>
+        <group position={[0.2, 0, 1.55]} rotation={[0, Math.PI / 2 - 0.38, 0]}>
           <mesh geometry={bevelBox(0.09, 0.012, 0.26, 0.004)} material={brass(0.28)} position={[0, 0.006, 0]} />
           <mesh material={m.ink} position={[0.012, 0.0185, 0.01]} rotation={[Math.PI / 2, 0, 0.03]}><cylinderGeometry args={[0.0062, 0.0052, 0.15, 20]} /></mesh>
           <mesh material={brass(0.2)} position={[0.012, 0.0185, 0.01]} rotation={[Math.PI / 2, 0, 0.03]}><cylinderGeometry args={[0.0066, 0.0066, 0.012, 20]} /></mesh>
@@ -284,8 +357,9 @@ export const Room45 = ({ f }) => {
         <Contact x={TS + 0.01} z={EASEL_Z - 0.015} w={0.3} d={0.12} o={0.5} />
         <Contact x={CANDLE[0]} z={CANDLE[1]} w={0.48} d={0.26} o={0.6} />
         <Contact x={LAMP_AT[0]} z={LAMP_AT[1]} w={0.3} d={0.24} o={0.55} round />
-        <Contact x={-0.63} z={0.225} w={0.4} d={0.3} o={0.3} ry={0.3} />
-        <Contact x={-0.57} z={-0.03} w={0.3} d={0.13} o={0.45} />
+        <Contact x={-0.3} z={1.435} w={0.4} d={0.3} o={0.3} ry={0.3} />
+        <Contact x={0.2} z={1.55} w={0.3} d={0.13} o={0.45} ry={0.38} />
+        <Contact x={1.078} z={0.3} w={0.13} d={0.14} y={-0.0012} o={0.5} round />
       </group>
       {/* a cool rim from behind right (edges of the rocket, the stacks, the candle) and motes drifting in the key */}
       <RimSpot />

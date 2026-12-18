@@ -16,18 +16,24 @@ import { WIN } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
 import { DustMotes } from "./mx";
 import { Room45 } from "./a45_room";
-import { Tower45, Carriage45, Caliper45, Confetti45 } from "./a45_tower";
-import { T45, hookNose, hookFlame, hookGlow, hookPrism, hookPlate, hookMonth, hookPawl, hookCross, hookCatch } from "./a45_geo";
+import { Tower45, Carriage45, Caliper45, Confetti45, Haze45, Sparks45, BeamDust45 } from "./a45_tower";
+import { T45, D, Y946, hookNose, hookFlame, hookGlow, hookSegs, segAvg, hookWheels, hookWarm, hookSconce, hookPrism, hookPlate, hookMonth, hookPawl, hookCross, hookCatch } from "./a45_geo";
 
 const Scene = ({ f }) => {
-  const g = hookGlow(f), pb = hookPlate(f);
+  const sg = hookSegs(f), g = segAvg(sg), pb = hookPlate(f), t = T45(), k = Math.round(hookCatch()), fl = hookFlame(f);
   return (
     <group>
-      <Room45 />
-      <Tower45 glow={g} plaque={0.62 * g} prism={hookPrism(f)} faces={{ a: 0.4 * (1 - pb), b: 1.05 * pb }} />
-      <Carriage45 f={f} nose={hookNose(f)} flame={hookFlame(f)} shutter={0} month={hookMonth(f)} pawl={hookPawl(f)} />
+      <Room45 sconce={hookSconce(f)} />
+      <Tower45 segs={sg} plaque={0.34 + 0.4 * Math.min(2.9, g)} prism={hookPrism(f)} faces={{ a: 0.4 * (1 - pb), b: 1.05 * pb }} />
+      {/* upgrade: the FORTUNE counter is open and lit from frame 0 and reads the pointer's own value; the engine's warm practical; the tremor of the burn */}
+      <Carriage45 f={f} nose={hookNose(f)} flame={fl} shutter={1} wheels={hookWheels(f)} fig={1} month={hookMonth(f)} pawl={hookPawl(f)} warm={hookWarm(f)} shake={fl} />
       <Caliper45 />
+      <Haze45 f={f} noseAt={hookNose} flameAt={hookFlame} />
       <Confetti45 f={f} t0={hookCross() + 1} />
+      {/* the surge: a few sparks where the pinions bite the racks; the catch: sparks at the pawl, dust shaken off the beam */}
+      {[-1, 1].map((sd) => <Sparks45 key={sd} f={f} t0={t.first} origin={[sd * 1.0, hookNose(t.first + 2) + D.crossDY, 0.06]} dir={-sd} n={16} />)}
+      <Sparks45 f={f} t0={k} origin={[-D.pinX + 0.05, Y946 + D.crossDY + 0.114, 0.07]} dir={1} n={26} />
+      <BeamDust45 f={f} t0={k} />
       <DustMotes f={f} position={[0, 5.4, 0.9]} box={[2.8, 3.8, 1.8]} n={140} size={0.014} opacity={0.42} seed={3} />
     </group>
   );
@@ -39,10 +45,14 @@ const shots = () => {
     { a: -10, b: -10, pos: [-1.25, 4.0, 4.3], target: [0, 4.78, 0.15], fov: 46 },
     // the climb: rising with the carriage and swinging toward the front as the nose nears the line
     { a: -10, b: t.first, pos: [-0.7, 5.6, 5.3], target: [0, 5.85, 0], fov: 38 },
-    // "…the first trillionaire in history." — square on and centred, a little above: the line, the plaque and the prism in the upper half
-    { a: t.first - 14, b: t.tril + 16, pos: [0, 6.12, 5.9], target: [0, 5.76, 0], fov: 34 },
-    // a creep in through the hang, the drop and the cut
-    { a: t.tril + 16, b: e + 40, pos: [0, 6.1, 5.66], target: [0, 5.74, 0], fov: 34 },
+    // "…the first trillionaire in history." — square on and centred: the prism and the plaque (both ≥ 5 % caps now) in the upper half,
+    // the counter and the month drum above the caption
+    { a: t.first - 14, b: t.tril + 16, pos: [0, 6.18, 5.8], target: [0, 5.85, 0], fov: 34 },
+    // the hang: a slow ease back (the same direction as the move that follows — no in-and-out)
+    { a: t.tril + 16, b: t.he - 4, pos: [0, 6.13, 6.02], target: [0, 5.81, 0], fov: 34 },
+    // the drop: back and down with the carriage, so the counter's 946 lands above the caption with the dark line and the prism over it
+    { a: t.he - 8, b: t.one + 8, pos: [0, 5.79, 7.2], target: [0, 5.51, 0], fov: 34 },
+    { a: t.one + 8, b: e + 40, pos: [0, 5.78, 7.34], target: [0, 5.5, 0], fov: 34 },
   ];
 };
 const sfx = () => {
@@ -55,7 +65,7 @@ const sfx = () => {
     cueAt("thud", c + 5, 8, 0.2),                               // the prism landing on FIRST TRILLIONAIRE
     cueAt("ov_paper_flutter", c + 3, 24, 0.2),                  // the paper slips
     { ...cueAt("a45_whirr", t.he - 5, k - (t.he - 5), 0.3), fadeIn: 5, fade: 3 },   // the pinions spinning down the racks
-    cueAt("thud", k, 10, 0.42),                                 // the catch
+    cueAt("thud", k, 10, 0.32),                                 // the catch
   ];
 };
 const W0 = () => WIN().hook;
