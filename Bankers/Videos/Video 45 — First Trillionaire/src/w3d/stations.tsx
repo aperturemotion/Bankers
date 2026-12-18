@@ -7,5 +7,6 @@ import { ST as swings } from "./st_swings";
 import { ST as dec4 } from "./st_dec4";
 import { ST as now } from "./st_now";
 import { ST as lesson } from "./st_lesson";
+import { ST as fair } from "./st_fair";
 import { ST as line } from "./st_line";
-export const STATIONS = [hook, day, top, slide, swings, dec4, now, lesson, line];
+export const STATIONS = [hook, day, top, slide, swings, dec4, now, lesson, fair, line];
