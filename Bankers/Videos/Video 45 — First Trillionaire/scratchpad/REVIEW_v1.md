@@ -134,3 +134,18 @@ the final and sweeps the MP4.
   the first frames of "Bloomberg had him at about $946 billion." → the two opening shots are wider and lower (fov 40, pos y 5.81 / 5.79,
   target y 5.45 / 5.43): the date face is still whole at the top and the carriage's plates ride above the caption for the whole phrase.
   Seven stills (1204 … 1280); camjerk 0 abrupt at limit 7 (max 6.6), no new fast move, camflow unchanged. Chunk 1200 re-rendered.
+
+## The final render's sweep (2026-12-18)
+- Nine chunks, each swept on its decoded frames as it finished: flash CLEAN in all (worst 23.3 at the 1202→1203 cut); every tabflicker
+  and popscan flag looked at in consecutive frames (designed cuts and moving parts). popscan refused on its own slide canary for four
+  chunks; those were judged on flash, tabflicker, a 12-frame contact sheet and strips.
+- **Seam 959/960, the gauge room's brass:** fresh stills vs the master showed frame 900 standing out (15.8, under the limit): the
+  gauge's pedestal and the plinth base were 16–17 levels brighter in the chunk rendered after the records room than in a cold render,
+  so they stepped darker in one frame at the next chunk's start. Cause: the records room's environment fix changed two SHARED brass
+  materials. Fixed (the change now ends with that room), chunk 720 re-rendered: 959 → 960 is 113.1 → 113.4 (was 130.0 → 113.4);
+  frames 720–802 match the old chunk (≤ 0.8). `scratchpad/seamstep.py` on all seams: CLEAN.
+- Master: 2098 frames, 69.93 s, −19.6 LUFS, peak −4.4 dBFS; the master's frames are the swept chunks' frames (md5 on five frames);
+  25 fresh stills vs the master: worst tile 4.7, 0 frames differ.
+- Accepted: the last ~0.7 s of "a pile of cash." passes over the pale certificate pile during the move up to the machine (the phrase is
+  on dark for its first 0.9 s; white on ~120 grey, readable); a faint glass highlight on the Tesla dial changes shape at 959/960
+  (3 tiles, 8 levels); the price tag flips in five frames on "price" (the designed snap).

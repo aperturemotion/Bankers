@@ -452,6 +452,25 @@ reasons. Where they disagree, the later rule won; this is the result, and it is 
    - **A fix found while the render runs waits for the render to end:** edit and verify on stills (a different port), let the running
      render finish its remaining chunks from its own bundle, then delete only the affected chunk file and run the wrapper again (it
      re-bundles the new code, renders that one chunk and rebuilds the master). Never run the Studio script while a render may re-bundle.
+   - **★ A ROOM NEVER CHANGES A SHARED MATERIAL FOR THE ROOMS AFTER IT.** The records room's `useEnvFix` gave p45_props' cached
+     `brass(0.28)` / `brass(0.42)` the scene's environment, so every later room's brass was brighter in a sequential render than in a
+     cold one: the chunk rendered after that room showed the gauge's pedestal 17 levels brighter than the next chunk, a one-frame step at
+     the 959/960 seam (and the Studio would have differed from stills). Found only by the fresh-stills-vs-MP4 compare (one frame at 15.8,
+     under the limit — look at any frame that stands out from the rest, not only at refusals). Fix: the change holds only while that
+     room is the picture and is undone after it and on unmount (c45_room.tsx). A builder that needs a tuned copy CLONES the shared material.
+   - **`scratchpad/seamstep.py` after every chunked render:** per seam, tiles that are steady on both sides and step at the seam
+     (0–5 = moving edges). flash, tabflicker and popscan do not see a small steady surface stepping.
+   - **A background job here is stopped after 2 hours.** A long render is started with the longest limit and restarted when it is
+     stopped (it resumes per chunk); the chunk in progress is lost, so chunks stay ≤ 240 frames.
+   - **V45 Studio:** https://claude.ai/artifact/9sKaE39vm71hbk8cJi8Lq1 (v1, 2026-12-18) with the swept review render
+     `delivered/Bankers_FirstTrillionaire_2026-12-18_v1_preview.mp4` (+ .srt; 2098 f, 69.93 s, 1080×1920/30, −19.6 LUFS, −4.4 dBFS
+     peak, crf 16). Sweep per chunk on the decoded frames: flash CLEAN in all nine (worst 23.3 at the 1202→1203 cut); tabflicker and
+     popscan flags all looked at in consecutive frames — the designed cuts and moving parts (slips, flap rows, flags, the stamp, the
+     calendar flips, the gears, the floor hatch and hoists, the price tag's turn); popscan refused on its own slide canary for four
+     chunks (judged on flash, tabflicker, contact sheets and strips). 25 fresh stills vs the master: worst tile 4.7. seamstep CLEAN.
+     Fixed from the sweep: the calendar leaf at the day cut, captions on the cut frame, the December 17 opening framing, the shared
+     brass. Accepted: the tail of "a pile of cash." passes over the pale certificate pile for ~0.7 s (readable, measured ~4.4:1);
+     a faint glass highlight on the Tesla dial changes shape at 959/960 (3 tiles, 8 levels). NOT handed in — Timur's review first.
 
 ## ★★★★★★ 2026-12-03 — THE BANKERS EDITORIAL REEL STYLE (Videos 42–44; superseded 2026-12-18 by the 3-D World section above)
 
