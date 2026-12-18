@@ -471,6 +471,17 @@ reasons. Where they disagree, the later rule won; this is the result, and it is 
      Fixed from the sweep: the calendar leaf at the day cut, captions on the cut frame, the December 17 opening framing, the shared
      brass. Accepted: the tail of "a pile of cash." passes over the pale certificate pile for ~0.7 s (readable, measured ~4.4:1);
      a faint glass highlight on the Tesla dial changes shape at 959/960 (3 tiles, 8 levels). NOT handed in — Timur's review first.
+   - **★ V45 FINAL, HANDED IN (Timur, 2026-12-18: "change the song to the one used in the selbees video, then do the final qualified
+     render and submit it to the workers app with the captions").** The song = Video 38's `711.mp3` (byte copy), played as V38 played
+     it: one volume 0.18, started at 111.333 s (BED_START 3340) so its drop (117.375 s, measured) lands on the first hard cut (frame
+     181, "On June 12,"); matched as heard to the FOCUS bed it replaces (−25.2 vs −25.1 LUFS over the film). An AUDIO-ONLY render
+     (`scratchpad/audio_only.mjs`) joined to the swept picture stream, copied bit for bit (same video MD5, so the picture sweep holds):
+     `delivered/Bankers_FirstTrillionaire_2026-12-18_v2.mp4` + .srt; −19.7 LUFS, −3.8 dBFS peak, no clipping, the song at lag 1 sample
+     from its offline place, the MP4's audio at lag 0 from the mix. **A 3-D film's review render is already the final picture quality**
+     (render45.mjs: full size, crf 16 — the setting V40's and V41's handed-in finals used), so "final render" after an audio-only
+     change is the audio render + join, not a new 3-hour picture render; say so in the report. HANDED IN as FINAL on the Worker app
+     ("Video 12 of 15", LFG Equities) with the .srt and the caption (no comment CTA), waiting for review. Studio v2 (same link) carries
+     the song (`studio45.sh` embeds 711.mp3).
 
 ## ★★★★★★ 2026-12-03 — THE BANKERS EDITORIAL REEL STYLE (Videos 42–44; superseded 2026-12-18 by the 3-D World section above)
 

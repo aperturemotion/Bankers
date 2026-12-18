@@ -39,12 +39,17 @@ export const CLOSE_AT = VO_END + 12;          // the close begins after the last
 //   from basically 0 seconds"): Video 37's bed = FOCUS as Video 37 played it (public/bed_theranos.mp3, a byte copy of V37's bed_focus.mp3:
 //   sub-bass shelved −24 dB, levelled to −25.3 LUFS, played at 1.0 from its top). Its first second at frame 0; at 1.0 it sits where the Devil
 //   bed sat (Devil at 0.19 ≈ −25 LUFS), so the mix is unchanged. (Devil settings were: "music_devil.mp3", BED_START 166, BED_VOL 0.19.)
-const BED_FILE = "bed_theranos.mp3";
+// ★ V45 FINAL (Timur, 2026-12-18: "change the song to the one used in the selbees video") = Video 38's song, public/711.mp3 (a byte copy,
+//   md5 07f395e8…), played as Video 38 played it: ONE volume, started so its big drop (117.375 s in the source, measured) lands on the first
+//   hard cut — the first frame of the exchange floor (frame 181, "On June 12,"); the build runs under the hook. Matched AS HEARD to the
+//   FOCUS bed it replaces over the film's 69.93 s: FOCUS at 1.0 = −25.1 LUFS; 711 from 111.33 s = −10.3 LUFS → 0.18 (−25.2 LUFS), which is
+//   also Video 38's own setting. (The FOCUS settings were: "bed_theranos.mp3", BED_START 0, BED_VOL 1.)
+const BED_FILE = "711.mp3";
 // rev 3b (Timur, 2026-12-01: "the song starts on the second … make it start right away from the very start"): the file opens with ~5.5 s of a
 // sparse riff broken by near-silent gaps (55 % of its 0.1 s windows under −40 dB); the full arrangement starts at 5.55 s. Start there (frame
 // 166 = 5.533 s) so the song is fully in from frame 0. Loudness over the film is the same from either point (−10.6 LUFS), so BED_VOL stays.
-const BED_START = 0;
-const BED_VOL = 1;
+const BED_START = 3340;   // 111.333 s: the drop (117.375 s) plays at 6.042 s, frame 181
+const BED_VOL = 0.18;
 // rev 4c: every station but the hook is authored in STORY time (real − S): its shots move by +S
 const real = (s) => (sh) => (s.id === HOOK_ID ? sh : { ...sh, a: sh.a + S, b: sh.b + S });
 const shotsAll = STATIONS.flatMap((s) => s.shots().map(real(s))).sort((p, q) => p.a - q.a);
