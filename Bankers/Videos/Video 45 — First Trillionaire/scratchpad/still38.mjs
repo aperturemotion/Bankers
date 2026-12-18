@@ -15,3 +15,5 @@ for (const frame of frames) {
     onBrowserLog: (l) => { if (l.type === "error") console.log("BROWSER", l.text.slice(0, 300)); } });
   console.log(`f${frame} ${((Date.now() - t) / 1000).toFixed(1)}s`);
 }
+try { if (serveUrl.includes("remotion-webpack-bundle")) fs.rmSync(serveUrl, { recursive: true, force: true }); } catch (e) {}   // V45: each call left a ~50 MB bundle in /tmp (disk)
+process.exit(0);

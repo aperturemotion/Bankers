@@ -1,0 +1,15 @@
+# V45 — SOURCES (read 2026-12-18)
+- Forbes (Matt Durot), "SpaceX: Elon Musk is now a trillionaire", 13 Jun 2026 — https://www.forbes.com.au/covers/billionaires/spacex-elon-musk-is-now-a-trillionaire/
+- AP (via KSAT), "What Elon Musk's trillion would mean in real terms", 12 Jun 2026 — https://www.ksat.com/business/2026/06/12/what-elon-musks-trillion-would-mean-in-real-terms/
+- Bloomberg (Bloomberg Law mirror), "Elon Musk Becomes World's First Trillionaire After SpaceX IPO", 12 Jun 2026 — https://news.bloomberglaw.com/capital-markets/elon-musk-becomes-worlds-first-trillionaire-after-spacex-ipo
+- Bloomberg (Bloomberg Law mirror), 16 Jun 2026 ($1.32 trillion) — https://news.bloomberglaw.com/capital-markets/elon-musk-is-nearly-a-third-of-the-way-to-his-second-trillion
+- Forbes (Matt Durot), "Elon Musk is no longer a trillionaire", 25 Jun 2026 — https://www.forbes.com.au/news/billionaires/elon-musk-is-no-longer-a-trillionaire/
+- Forbes (Ty Roush), "'Former' trillionaire Elon Musk's wealth sinks as SpaceX shares slide", 28 Jul 2026 — https://www.forbes.com.au/news/billionaires/former-trillionaire-elon-musks-wealth-sinks-as-spacex-shares-slide/
+- Khaleej Times, 29 Jul 2026 (the "(Former) Trillionaire" post, dated 24 Jul 2026)
+- Fortune, 24 Jun 2026 and 9 Oct 2026 — https://fortune.com/2026/10/09/elon-musk-lost-trillionaire-status-again-after-three-days-says-not-like-its-sitting-in-bank-account-anyway/
+- billionaires.africa (citing Forbes), 5 Dec 2026 — https://www.billionaires.africa/2026/12/05/worlds-richest-man-elon-musk-loses-36-billion-as-tesla-spacex-shares-fall/
+- Benzinga via Longbridge, 16 Dec 2026 ($925 billion on 15 Dec) — https://longbridge.com/en/news/308963192
+- Mashable / Yahoo, 17 Dec 2026 ($914 billion on 16 Dec)
+- Bloomberg Billionaires Index, US list, "last updated December 17, 2026" (Musk $946B, Bezos $368B, Zuckerberg $248B, Page $241B) — https://www.bloomberg.com/billionaires/region/united-states/ (seen through search; the site blocks fetching)
+- Motley Fool, 17 Dec 2026 (SPCX closed at $152.41, +3.53 %)
+- Our arithmetic: $1,000B − $946B = $54B; $368B + $248B + $241B = $857B; $946B − $857B = $89B.

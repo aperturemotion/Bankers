@@ -34,4 +34,5 @@ for (const f of frames) {
   for (const x of [...new Set(e)].slice(0, 6)) console.log("   ", x);
 }
 console.log(bad ? `texcheck: REFUSED — ${bad} canvas text draw(s) before their font loaded` : `texcheck: CLEAN — ${frames.length} scenes, every canvas print drawn with its font loaded`);
+try { if (serveUrl.includes("remotion-webpack-bundle")) fs.rmSync(serveUrl, { recursive: true, force: true }); } catch (e) {}
 process.exit(bad ? 1 : 0);
