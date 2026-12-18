@@ -1,0 +1,20 @@
+// @ts-nocheck
+// Recovered from the published Studio bundle (webpack-concatenated output; TS types were stripped by the build).
+import { loadFont } from "@remotion/google-fonts/Figtree";
+import { loadFont as Anton_loadFont } from "@remotion/google-fonts/Anton";
+import { loadFont as ArchivoBlack_loadFont } from "@remotion/google-fonts/ArchivoBlack";
+import { loadFont as Archivo_loadFont } from "@remotion/google-fonts/Archivo";
+import { loadFont as JetBrainsMono_loadFont } from "@remotion/google-fonts/JetBrainsMono";
+import { loadFont as InstrumentSerif_loadFont } from "@remotion/google-fonts/InstrumentSerif";
+
+const _F = [loadFont(), Anton_loadFont(), ArchivoBlack_loadFont(), Archivo_loadFont("normal", { weights: ["600", "700"] }), JetBrainsMono_loadFont(), InstrumentSerif_loadFont("italic", { weights: ["400"] })];
+// ★ V40 rev 3d: every font face as one promise. Canvas print (kit canvasTex, a_tower's strap) waits for it: a canvas drawn before the
+//   face loaded keeps the fallback font for the whole render in THAT tab, so tabs disagree and the print flickers frame to frame.
+export const FONTS_READY = Promise.all(_F.map((x) => x.waitUntilDone())).then(() => (typeof document !== "undefined" && document.fonts ? document.fonts.ready : undefined));
+export const VOICE = _F[0].fontFamily;
+export const SHOUT = _F[1].fontFamily;
+const DISPLAY = _F[2].fontFamily;
+export const DISPLAY_TEXT = _F[3].fontFamily;
+const DATA = _F[4].fontFamily;
+export const ACCENT = _F[5].fontFamily;
+const SHOUT_SQUEEZE = 0.78;
