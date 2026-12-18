@@ -428,6 +428,19 @@ reasons. Where they disagree, the later rule won; this is the result, and it is 
      out): when a builder fits type into a plate, compute the last baseline against the inner border and leave ≥ 30 px.
    - **The integrator's last pass is a still of every sentence of the INTEGRATED film** (≈ 60 frames at 0.4 scale, in strips per room):
      the builders' own sheets were all clean and this pass still found the four items above.
+   - **A hard cut never lands on an animation in mid-move** (V45: the cut into the day room caught the tear-off calendar's old leaf
+     standing half-flipped — a white sheet for four frames, a +30-level flash in the MP4). At every hard cut, the incoming room's first
+     frame is a settled picture or the START of a move; list each room's animations that straddle its window start and look at
+     start + 1 … start + 6 as consecutive stills.
+   - **The caption changes ON the cut.** The engine's chips follow the voice, so the old sentence's last chunk sat on the new room for
+     3–4 frames. `CUT_CHIPS` in Main.tsx moves a caption boundary that falls within 8 frames after a hard cut onto the first frame of the
+     new picture. ★ The new picture of a hard cut is first drawn on window start + 1 (camera dump and MP4 agree), not on start.
+   - **Sweep each chunk while the render runs** (`scratchpad/sweepwatch45.sh` → `sweepchunk45.sh <a>`: decode the finished chunk, then
+     flash / tabflicker / popscan on its frames plus the three before it). Chunk 0's sweep found the calendar leaf 20 minutes into a
+     2 h 45 min render instead of at its end.
+   - **A stopped render can still hold its port.** `pkill -f render45.mjs` did not end the old node process; the restarted wrapper then
+     burnt all 12 tries in 80 s on "port 5950 … not available". Stop the wrapper first, then the node pid (`kill`, then `kill -9`),
+     then its leftover `chrome-headless-shell` pids; check `pgrep -fa render45` and `ss -ltnp | grep :59` before starting again.
 
 ## ★★★★★★ 2026-12-03 — THE BANKERS EDITORIAL REEL STYLE (Videos 42–44; superseded 2026-12-18 by the 3-D World section above)
 

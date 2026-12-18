@@ -116,5 +116,16 @@ the final and sweeps the MP4.
     the days themselves (OCT 5 / OCT 6 / OCT 7, a navy month band over the day number) and turn back one by one once the needle falls
     under the mark (1017–1035).
 - Known and accepted: the day crane peaks at 94 px/f and the swings pull-back at 104 px/f (V40 shipped at 90; each has its whoosh); the
-  previous sentence's caption holds 2–3 frames after the cuts at 1658 and 1875 (the caption engine's behaviour in V39–V41 too); the
   TODAY'S PRICE tag shows its plain back from 1875 until it turns on "price" (1952) — that is the reveal.
+
+## Second pass on the integrated film and on the first rendered chunk (2026-12-18)
+- **top 520 / slide 765, the recorder's brass flags:** the last line of small print ("FORBES, JUNE 16", "JULY 27") was crossed by the
+  flag's inner border rule and read as struck out → both flags re-laid (figure a little smaller, gaps closed) so the last baseline clears
+  the rule by ≥ 30 px.
+- **day 180–188, the calendar:** the cut into the day room landed on the THURSDAY JUNE 11 leaf in mid-flip (a white sheet standing for
+  four frames, then dropping in two; flash +30 at the cut in the rendered chunk) → the flip runs 21 frames earlier, so FRIDAY JUNE 12 is
+  whole from the first frame of the room.
+- **captions at hard cuts:** the previous sentence's last caption sat on the NEW room for 3–4 frames after every hard cut (and my first
+  fix put the new caption on the last frame of the OLD room: the new picture is first drawn on window start + 1) → a caption boundary
+  that falls within 8 frames after a hard cut is moved onto the first frame of the new picture (181, 424, 803, 1203, 1415, 1659, 1876);
+  glides inside one room (573, 1022) are left alone. Checked on the rendered chunk: 180 = old room + old caption, 181 = new room + new caption.
