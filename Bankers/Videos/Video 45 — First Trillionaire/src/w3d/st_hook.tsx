@@ -44,7 +44,7 @@ const shots = () => {
     // frame 0: low on the left, looking up past the climbing rocket at the glowing line
     { a: -10, b: -10, pos: [-1.25, 4.0, 4.3], target: [0, 4.78, 0.15], fov: 46 },
     // the climb: rising with the carriage and swinging toward the front as the nose nears the line
-    { a: -10, b: t.first, pos: [-0.7, 5.6, 5.3], target: [0, 5.85, 0], fov: 38 },
+    { a: -10, b: t.first, pos: [-0.7, 5.3, 5.3], target: [0, 5.48, 0], fov: 38 },   // integrator: aimed 0.37 m lower, so the climbing carriage (counter, BILLION plate, month drum) stays above the caption
     // "…the first trillionaire in history." — square on and centred: the prism and the plaque (both ≥ 5 % caps now) in the upper half,
     // the counter and the month drum above the caption
     { a: t.first - 14, b: t.tril + 16, pos: [0, 6.18, 5.8], target: [0, 5.85, 0], fov: 34 },

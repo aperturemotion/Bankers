@@ -202,7 +202,7 @@ const tileGeo = (w = TILE[0], h = TILE[1], d = TILE[2]) => G(`tile${w}|${h}|${d}
 export const TotalGauge = ({ f }) => {
   const v = TM.needleTot(f), on = TM.lampOn(f);
   const face = printed(TX.totalTex(), "total", 0.45);
-  const tiles = useMemo(() => [1, 2, 3].map((n) => faces(printed(TX.tallyBlankTex(), "tblank", 0.35), brass(0.3), printed(TX.tallyNumTex(n), "tnum" + n, 0.4))), []);
+  const tiles = useMemo(() => [1, 2, 3].map((n) => faces(printed(TX.tallyBlankTex(), "tblank", 0.35), brass(0.3), printed(TX.tallyNumTex(n), "tday" + n, 0.4))), []);
   const days = useMemo(() => faces(brassTex(TX.plateTex("days", 1024, 96, [{ s: "DAYS", px: 70, y: 0.8, tr: 44 }], "face", { ins: 7 }), null, "days"), brass(0.3)), []);
   const again = useMemo(() => faces(brassTex(TX.plateTex("again", 2048, 614, [{ s: "TRILLIONAIRE", px: 236, y: 0.46, tr: 10 }, { s: "AGAIN", px: 236, y: 0.875, tr: 16 }], "face"), null, "again"), brass(0.3)), []);
   const MARK_L = [{ s: "$1 TRILLION", px: 352, y: 0.815, tr: 10 }];
@@ -275,7 +275,7 @@ export const TotalGauge = ({ f }) => {
         {[-0.114, 0, 0.114].map((a, i) => (
           <group key={a} position={[a, tyc, 0]}>
             <mesh geometry={cylX(0.0025, 0.112, 12)} material={steel(0.3)} />
-            <mesh geometry={tileGeo()} material={tiles[i]} rotation={[-Math.PI * TM.shutter(f, tStart[i]), 0, 0]} />
+            <mesh geometry={tileGeo()} material={tiles[i]} rotation={[-Math.PI * (TM.shutter(f, tStart[i]) - TM.tallyBack(f, i)), 0, 0]} />
           </group>
         ))}
         {/* TRILLIONAIRE AGAIN: hinged on its foot, lying forward on two arms until its word, then sprung upright against its stops */}

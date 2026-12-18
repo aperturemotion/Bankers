@@ -109,3 +109,12 @@ the final and sweeps the MP4.
 - Sound: 53 cues, every name in the EVEN/LEN/ONSET tables, no click/tick/ping kinds. Audit vs bed + voice: the stamp's thud was −10.7 dB
   (→ 0.27, −16.1) and the hook's catch −14.1 (→ 0.32); four cues under −31 dB raised (the rams, the shutter, the candle's hiss, the date
   prism). Voice −20.6 LUFS, bed −25.1 LUFS over the film (V41: −21.0 / same bed at 1.0).
+- Stills of the integrated film (56 frames, every room) found two more things, both fixed:
+  - **hook 30–66:** the caption sat over the climbing carriage's BILLION plate and the month drum → the climb shot is aimed 0.37 m lower
+    (pos y 5.3, target y 5.48), so the carriage rides above the caption the whole way up; camjerk unchanged (max 6.6).
+  - **swings 966–1035:** the three tally tiles "1 2 3" beside DAYS read as "123 DAYS", and stayed up next to DECEMBER 4 → the tiles are
+    the days themselves (OCT 5 / OCT 6 / OCT 7, a navy month band over the day number) and turn back one by one once the needle falls
+    under the mark (1017–1035).
+- Known and accepted: the day crane peaks at 94 px/f and the swings pull-back at 104 px/f (V40 shipped at 90; each has its whoosh); the
+  previous sentence's caption holds 2–3 frames after the cuts at 1658 and 1875 (the caption engine's behaviour in V39–V41 too); the
+  TODAY'S PRICE tag shows its plain back from 1875 until it turns on "price" (1952) — that is the reveal.

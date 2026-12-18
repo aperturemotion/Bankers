@@ -128,11 +128,17 @@ export const totalTex = () => canvasTex("d45_total3", 2048, 2048, (c, w, h) => {
 });
 
 // ── the tally's enamel numerals ──────────────────────────────────────────────────────────────────────────────────────────────
-export const tallyNumTex = (n) => canvasTex("d45_tally_" + n, 256, 320, (c, w, h) => {
+// ★ integrator: each tile is one DAY — "OCT" over 5 / 6 / 7 (the three sessions he was above $1 trillion). v1.5's bare 1 · 2 · 3 read as
+//   "123 DAYS" once all three were up.
+export const tallyNumTex = (n) => canvasTex("d45_tallyday_" + n, 256, 320, (c, w, h) => {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#FBF8EC"); g.addColorStop(1, "#E6DFC8"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-  c.font = `400 330px ${ANTON}`; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillStyle = "#0B3F8A";
-  const mt = c.measureText(String(n)), asc = mt.actualBoundingBoxAscent || 240;      // set by the glyph's own height: centred in the tile
-  c.fillText(String(n), w / 2, h / 2 + asc / 2);
+  c.fillStyle = "#0B3F8A"; c.fillRect(0, 0, w, 84);
+  c.textAlign = "center"; c.textBaseline = "alphabetic";
+  c.font = `400 64px ${ANTON}`; c.fillStyle = "#FBF8EC"; if ("letterSpacing" in c) c.letterSpacing = "10px"; c.fillText("OCT", w / 2 + 5, 66); if ("letterSpacing" in c) c.letterSpacing = "0px";
+  const d = String(4 + n);
+  c.font = `400 250px ${ANTON}`; c.fillStyle = "#0B3F8A";
+  const mt = c.measureText(d), asc = mt.actualBoundingBoxAscent || 185;              // set by the glyph's own height: centred under the band
+  c.fillText(d, w / 2, 84 + (h - 84) / 2 + asc / 2);
   c.strokeStyle = "rgba(20,33,58,0.35)"; c.lineWidth = 4; c.strokeRect(5, 5, w - 10, h - 10);
 });
 export const tallyBlankTex = () => canvasTex("d45_tally_blank", 256, 320, (c, w, h) => {

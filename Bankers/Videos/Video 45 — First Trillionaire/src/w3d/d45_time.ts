@@ -101,6 +101,9 @@ export const TALLY_DUR = 12;                              // a tile turns its 18
 export const TALLY = () => { const t = T(); return [t.tril - 2, t.again - 1, t.d3 - 11]; };   // each tile starts here; the third reads "3" ON "3 days."
 /** a tile's turn 0…1 (eased), with a small knock back off its stop as it lands (never through it) */
 export const shutter = (f, a) => ease(f, a, a + TALLY_DUR) - Math.abs(wobble(f, a + TALLY_DUR - 1, 0.03, 7, 0.3));
+/** ★ integrator: the three day tiles turn back to their blanks, one after another, once the calendar has left October (so OCT 5 · 6 · 7 do
+ *  not stand beside DECEMBER 4) — the same 12-f turn, eased, 3 f apart, as TRILLIONAIRE AGAIN drops back */
+export const tallyBack = (f, i) => { const a = AGAIN_DOWN() + 2 + 3 * i; return ease(f, a, a + TALLY_DUR); };
 export const AGAIN = () => T().tril - 2;                 // TRILLIONAIRE AGAIN starts up here; upright by "trillionaire", quivering to "again,"
 export const FLAG_DUR = 12;                               // 180° in 12 f (≤ 28.2°/f)
 export const FLAGS = () => { const t = T(); return [t.fell - TALLY_DUR, t.fell - TALLY_DUR + 2]; };   // ★ upgrade: each tile knocks home ON "fell," (+0 / +2 f)   // the DAY CHANGE tiles turn to ABOUT −5 % / ABOUT −3 % as "fell," is said
