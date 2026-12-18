@@ -52,3 +52,13 @@ reviews the dump as it arrives (notes appended below), integrates the six rooms,
 the final and sweeps the MP4.
 
 ## Notes from the 15-fps dump of v1 (appended as the frames arrive)
+- **hook 0–184 (out/rv/hook_a/b.jpg):** reads well and is already moving at frame 0; the plate flip, confetti and the drop's bounce land. New:
+  the carriage's FORTUNE drum is BLANK through the whole hook — a racing counter (…950 → 1,000 on the crossing → 1,100 by "history." → 946 on
+  the drop) is the missing anticipation device; the month drum sits at y ≈ 1670 under the caption and the plume crosses it; the plume is a thin
+  white streak (no warm focal point); the line's tube is a quiet stroke (no reaction to the approach). → sent to builder A.
+- **day 180–422 (day_a/b.jpg):** calendar, strike and flap rows read well. New: the rail plate has a "♦" separator (banned kind); from ≈ 300 the
+  lower 40 % of the frame is a near-black bell silhouette; 370–422 is nearly a still; two awkward frames in the calendar → bell move (200–215).
+  → sent to builder B.
+- **top/slide 424–718 (top_a, sl_a.jpg):** the arch opening and the PEAK flag are excellent. New: the card NEVER rests — entering at 646, whole
+  only ≈ 670–690, leaving by 694 (the voice holds it 638–700); the mid-move frame 634 passes over a void; 522–578 has blank paper in the lower
+  half; the wall behind the card is plain. → sent to builder C.

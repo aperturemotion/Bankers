@@ -393,6 +393,28 @@ reasons. Where they disagree, the later rule won; this is the result, and it is 
      (a richer hero object, a stronger showpiece, more depth, a better composition, a better transition), then DO the items — at least
      one real upgrade per scene and the hook's anticipation re-judged cold. Keep the list as `scratchpad/REVIEW_v1.md` in the video folder.
 
+9. **★★★ ONLY THE FINAL VERSION'S REVIEW RENDER IS SENT (Timur, 2026-12-18, same day):** *"only provide me with the review render of the
+   final final version that you will make."* Nothing intermediate goes to him: no v1, no stills, no check renders, no hook previews, no
+   Studio link without its swept render. One message at the end: the swept review render of the final version (+ its Studio link, the
+   script changes and the decisions made). It is still a review render — not handed in or submitted until he says so.
+10. **Lessons from V45's build (2026-12-18), each a standing rule:**
+   - **A render costs the same at any output size here (≈ 5 s a frame; the cost is CPU-side), and two tabs beat four.** A half- or
+     0.3-scale "check render" saves nothing. For a first-version check use `scratchpad/check15.mjs` (every 2nd frame as JPEGs, 15 fps): half
+     the cost, and the frames double as free consecutive-frame strips for every builder. Chunks ≥ 240 frames (each chunk pays a start-up).
+   - **The self-review round runs IN PARALLEL with the v1 dump:** one upgrade builder per room, briefed with the defect list from the
+     stills (`scratchpad/UPGRADE45.md` is the template), working in its mirror, stills only through a two-slot queue
+     (`/home/user/mirrors45/stq.sh`, flock) so the machine is not swamped; the integrator reviews the dump as it arrives and sends each
+     builder its room's extra notes.
+   - **A builder's new .wav needs level-table entries (EVEN / LEN / ONSET in `src/bnx/SfxLayer.tsx`) or it plays at NaN gain** — the
+     integrator checks every `cueAt` name against the tables at integration (−39 dB mean rule, ×0.71 for sustained sounds).
+   - **A hero figure is never hidden by the moving hero object** (V45: the rocket hanging at $1.1T hid the middle digits of the
+     `$1,000,000,000,000` plaque → the plaque was raised). Check the figure on stills at every rest position of the mover.
+   - **A device that can count, counts:** a blank counter window on the hero object in the hook is a missed anticipation device (V45's
+     FORTUNE drum was blank in v1).
+   - **No decorative separator glyphs either** (♦ between two phrases reads like the banned "·"): a gap, a rule or two plates.
+   - **A card or plate the voice dwells on gets a settled hold for the whole phrase** (V45 v1: the stamped card was whole for 20 frames of a
+     62-frame line) — list every held object with its phrase's first and last frame and check the camera is settled between them.
+
 ## ★★★★★★ 2026-12-03 — THE BANKERS EDITORIAL REEL STYLE (Videos 42–44; superseded 2026-12-18 by the 3-D World section above)
 
 > **Timur, 2026-12-03:** the client asked to experiment with new styles to get more views. He sent 5 reference reels and said:
