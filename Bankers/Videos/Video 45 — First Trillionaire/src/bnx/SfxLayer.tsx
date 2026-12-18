@@ -129,6 +129,8 @@ const EVEN = {
   // V41 builder D: the hourglass's sand (synthesized, band-passed pink noise with a grain flutter; 7.5 s; −34.9 dB mean, continuous)
   d41_sandhiss: 0.32,
   // V45 builder E (synthesized, numpy): the locking pin's soft latch (0.42 s, mean -25.4 dB), the gear train's purr (2.3 s, -21.7 dB, x 0.71), the number wheels' roll (1.5 s, -20.7 dB, x 0.71)
+  b45_flaps: 0.3,
+  b45_gear: 0.3,
   e45_latch: 0.208,
   e45_whirr: 0.096,
   e45_wheels: 0.086,
@@ -211,6 +213,8 @@ const LEN = {
   ee_click_marimba_click_01: 26,
   ee_clock_clock_ticking_01: 174,
   d41_sandhiss: 225,
+  b45_flaps: 60,
+  b45_gear: 39,
   e45_latch: 13,
   e45_whirr: 69,
   e45_wheels: 45,
@@ -289,6 +293,8 @@ const ONSET = {
   ee_click_marimba_click_01: 2,
   ee_clock_clock_ticking_01: 0,
   d41_sandhiss: 0,
+  b45_flaps: 0,
+  b45_gear: 0,
   e45_latch: 0,
   e45_whirr: 0,
   e45_wheels: 0,
