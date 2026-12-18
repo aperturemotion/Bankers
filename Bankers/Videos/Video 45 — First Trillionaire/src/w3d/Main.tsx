@@ -75,10 +75,12 @@ const HALF = 7;
 // its own arrival (a continuous camera move, or a motivated match cut on a shared/filling surface). The old every-boundary dissolve is off.
 // rev 2 (Timur, 2026-11-30: no lamp/glow push, "just make like a normal smooth transition"): Nasdaq → Pahrump and Pahrump → the dealer
 // ★ V45 final pass: a new room lands 4 frames before its sentence's first word, so the PREVIOUS sentence's caption used to sit over the new
-//   room for those frames (nine times a film). The caption now changes ON the cut: where a chunk would end up to 8 frames after a room's
-//   first frame, it ends at that frame and the next chunk starts there.
+//   room for those frames (at every hard cut). The caption now changes ON the cut: where a chunk would end up to 8 frames after the first
+//   frame of the new picture, it ends at that frame and the next chunk starts there. A hard cut = the next station stands at another origin;
+//   the new picture is first seen on start + 1 (measured on the camera dump and on the MP4: 180 → 181, 423 → 424 …).
 const CUT_CHIPS = (() => {
-  const starts = Object.values(WIN()).map((w: any) => w.start).filter((x) => x > 0);
+  const W = WIN();
+  const starts = STATIONS.filter((s, i) => i > 0 && W[s.id] && String(s.origin) !== String(STATIONS[i - 1].origin)).map((s) => W[s.id].start + 1);
   const out = CHIPS.map((c) => ({ ...c }));
   out.forEach((c, i) => { const cut = starts.find((x) => x > c.at && x < c.until && c.until - x <= 8); const n = out[i + 1]; if (cut != null && n && n.at === c.until) { c.until = cut; n.at = cut; } });
   return out;
