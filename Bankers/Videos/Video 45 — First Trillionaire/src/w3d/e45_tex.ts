@@ -220,3 +220,86 @@ export const linenTex = () => canvasTex("e45_linen", 256, 256, (c, w, h) => {
   for (let y = 0; y < h; y += 2) { c.fillStyle = `rgba(120,80,30,${0.06 + rnd(y) * 0.1})`; c.fillRect(0, y, w, 1); }
   for (let x = 0; x < w; x += 2) { c.fillStyle = `rgba(255,240,210,${0.05 + rnd(x + 99) * 0.1})`; c.fillRect(x, 0, 1, h); }
 });
+
+// ═══ upgrade round ═══════════════════════════════════════════════════════════════════════════════════════════════════════
+// the machine's FRONT PLATE (0.98 × 1.28 m ↔ 1536 × 2006): blued steel, brushed top to bottom, with gilt-filled engraving — a double
+// pinstripe border inside the screw line, a fine frame round the magazine and the dial, turned rings round the ×, the flow arrow from
+// the × down to the train, the unit beside the FORTUNE legend and the maker's line at the foot. Words only — no figure is printed here.
+export const FACE = { W: 0.98, y0: 0.08, H: 1.28 };
+export const faceTex = () => canvasTex("e45_face", 1536, 2006, (c, w, h) => {
+  const X = (x) => ((x + FACE.W / 2) / FACE.W) * w, Y = (y) => (1 - (y - FACE.y0) / FACE.H) * h, S = w / FACE.W;
+  const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#21416F"); g.addColorStop(0.5, "#1A3560"); g.addColorStop(1, "#142B50");
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { const x = rnd(i * 1.3 + 2) * w; c.fillStyle = `rgba(${rnd(i) < 0.5 ? "150,180,225" : "4,10,24"},${0.02 + rnd(i + 1) * 0.05})`; c.fillRect(x, rnd(i + 5) * h, 1 + rnd(i + 3) * 1.5, 60 + rnd(i + 4) * 420); }
+  for (let i = 0; i < 26000; i++) { c.fillStyle = `rgba(${rnd(i + 9) < 0.5 ? "0,0,0" : "170,195,235"},${rnd(i + 1) * 0.05})`; c.fillRect(rnd(i + 2) * w, rnd(i + 3) * h, 2, 2); }
+  const v = c.createRadialGradient(w / 2, h / 2, h * 0.25, w / 2, h / 2, h * 0.72); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(2,6,16,0.34)"); c.fillStyle = v; c.fillRect(0, 0, w, h);
+  const GILT = "#E2C272", CUT = "rgba(3,8,18,0.7)";
+  // an engraved stroke: the cut's shadow, then the gilt fill
+  const stroke = (draw, lw) => { c.lineWidth = lw + 2; c.strokeStyle = CUT; c.save(); c.translate(1.2, 1.6); draw(); c.stroke(); c.restore(); c.lineWidth = lw; c.strokeStyle = GILT; draw(); c.stroke(); };
+  const rr = (x0, y0, x1, y1, r) => () => { const a = X(x0), b = Y(y1), ww = X(x1) - a, hh = Y(y0) - b, q = r * S; c.beginPath(); c.moveTo(a + q, b); c.lineTo(a + ww - q, b); c.quadraticCurveTo(a + ww, b, a + ww, b + q); c.lineTo(a + ww, b + hh - q); c.quadraticCurveTo(a + ww, b + hh, a + ww - q, b + hh); c.lineTo(a + q, b + hh); c.quadraticCurveTo(a, b + hh, a, b + hh - q); c.lineTo(a, b + q); c.quadraticCurveTo(a, b, a + q, b); c.closePath(); };
+  // the double pinstripe border
+  stroke(rr(-0.435, 0.132, 0.435, 1.308, 0.014), 3.2); stroke(rr(-0.428, 0.139, 0.428, 1.301, 0.01), 1.4);
+  // fine frames: the magazine, the gear window, the register
+  stroke(rr(-0.285 - 0.163, 1.105 - 0.12, -0.285 + 0.163, 1.105 + 0.12, 0.008), 1.6);
+  stroke(rr(-0.452, 0.443, 0.452, 0.877, 0.008), 1.6);
+  // the turned rings round the × and round the dial
+  for (const r of [0.078, 0.083]) stroke(() => { c.beginPath(); c.arc(X(-0.012), Y(1.135), r * S, 0, 6.2832); }, r > 0.08 ? 2.6 : 1.3);
+  stroke(() => { c.beginPath(); c.arc(X(0.285), Y(1.16), 0.1945 * S, Math.PI * 0.62, Math.PI * 1.38); }, 1.4);
+  // the flow: from the × down between the two legends to the train
+  stroke(() => { c.beginPath(); c.moveTo(X(-0.012), Y(1.045)); c.lineTo(X(-0.012), Y(0.9)); }, 2.4);
+  c.fillStyle = GILT; c.beginPath(); c.moveTo(X(-0.012), Y(0.884)); c.lineTo(X(-0.012) - 13, Y(0.884) - 26); c.lineTo(X(-0.012) + 13, Y(0.884) - 26); c.closePath(); c.fill();
+  for (const dy of [0.012, 0.03, 0.048]) stroke(() => { c.beginPath(); c.moveTo(X(-0.036), Y(1.0 - dy)); c.lineTo(X(-0.012), Y(1.0 - dy - 0.012)); c.lineTo(X(0.012), Y(1.0 - dy)); }, 1.4);
+  // lettering (engraved, gilt-filled)
+  const text = (s, x, y, px, fam, track = 0, wt = 400, st = "") => {
+    c.font = `${st} ${wt} ${px}px ${fam}`; c.textAlign = "center"; c.textBaseline = "middle"; if ("letterSpacing" in c) c.letterSpacing = `${track}px`;
+    c.fillStyle = CUT; c.fillText(s, X(x) + track / 2 + 1.4, Y(y) + 2); c.fillStyle = GILT; c.fillText(s, X(x) + track / 2, Y(y)); if ("letterSpacing" in c) c.letterSpacing = "0px";
+  };
+  text("IN U.S.", 0.383, 0.425, 30, FIGURE, 5); text("DOLLARS", 0.383, 0.396, 30, FIGURE, 5);
+  stroke(() => { c.beginPath(); c.moveTo(X(0.335), Y(0.4105)); c.lineTo(X(0.431), Y(0.4105)); }, 1.2);
+  // the maker's line at the foot, between two rules with lozenges
+  text("THE EXCHANGE", 0, 0.118, 27, SERIF, 12, 700);
+  for (const sx of [-1, 1]) {
+    stroke(() => { c.beginPath(); c.moveTo(X(sx * 0.115), Y(0.118)); c.lineTo(X(sx * 0.3), Y(0.118)); }, 1.4);
+    c.fillStyle = GILT; c.beginPath(); const lx = X(sx * 0.31), ly = Y(0.118); c.moveTo(lx - 9, ly); c.lineTo(lx, ly - 6); c.lineTo(lx + 9, ly); c.lineTo(lx, ly + 6); c.closePath(); c.fill();
+  }
+  // a little honest wear: hairline scratches near the crank and the magazine
+  for (let i = 0; i < 46; i++) { const x = X(i % 2 ? 0.2 + rnd(i) * 0.22 : -0.42 + rnd(i) * 0.3), y = Y(i % 2 ? 0.5 + rnd(i + 3) * 0.36 : 0.96 + rnd(i + 3) * 0.3), a = rnd(i + 5) * 6.28, l = 14 + rnd(i + 7) * 50; c.strokeStyle = `rgba(190,210,240,${0.05 + rnd(i + 8) * 0.07})`; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+});
+// the pane over the train, as ONE alpha map (sampled linear: the greys below are sRGB values): a faint tint, a brighter ground edge,
+// and its fixed reflection — two soft diagonal streaks of window light in the upper left that die away down the pane
+export const glassTex = () => canvasTex("e45_glass3", 1024, 452, (c, w, h) => {
+  c.fillStyle = "#000"; c.fillRect(0, 0, w, h);
+  c.save(); c.translate(w * 0.2, h * 0.5); c.rotate(0.5);
+  for (const [x0, bw, pk] of [[-78, 150, 214], [96, 42, 186], [152, 13, 140]]) {
+    const g = c.createLinearGradient(x0, 0, x0 + bw, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.32, `rgba(${pk},${pk},${pk},1)`); g.addColorStop(0.68, `rgba(${pk},${pk},${pk},1)`); g.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = g; c.fillRect(x0, -h * 1.2, bw, h * 2.4);
+  }
+  c.restore();
+  // the streaks fade down the pane
+  const f = c.createLinearGradient(0, 0, w * 0.25, h); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(0.55, "rgba(0,0,0,0.1)"); f.addColorStop(1, "rgba(0,0,0,0.62)"); c.fillStyle = f; c.fillRect(0, 0, w, h);
+  c.globalCompositeOperation = "lighten";
+  c.fillStyle = "rgb(70,70,70)"; c.fillRect(0, 0, w, h);                                  // the pane's own faint tint (≈ 6 %)
+  c.fillStyle = "rgb(112,112,112)"; c.fillRect(0, 0, w, 5); c.fillRect(0, h - 5, w, 5); c.fillRect(0, 0, 5, h); c.fillRect(w - 5, 0, 5, h);   // the ground edge
+  c.globalCompositeOperation = "source-over";
+});
+// the blank SHUTTER of the FORTUNE row (0.088 × 0.124 m): brass, an engraved double border, a guilloche rosette, reeded bands — no characters
+export const shutterTex = () => canvasTex("e45_shutter", 512, 720, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#D9B768"); g.addColorStop(0.5, "#BC923E"); g.addColorStop(1, "#9A7430");
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1800; i++) { c.fillStyle = `rgba(${rnd(i) < 0.6 ? "255,240,200" : "70,46,10"},${rnd(i + 1) * 0.1})`; c.fillRect(rnd(i + 3) * w, rnd(i + 4) * h, 8 + rnd(i + 5) * 40, 1); }
+  const INK = "rgba(46,30,6,0.8)";
+  c.strokeStyle = INK; c.lineWidth = 6; c.strokeRect(30, 30, w - 60, h - 60); c.lineWidth = 2.5; c.strokeRect(46, 46, w - 92, h - 92);
+  for (const y0 of [66, h - 126]) for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? "rgba(255,244,210,0.4)" : INK; c.fillRect(62, y0 + k * 7.5, w - 124, 2.4); }
+  c.lineWidth = 1.6;
+  for (let k = 0; k < 18; k++) { c.strokeStyle = `rgba(46,30,6,${0.5 + 0.2 * (k % 2)})`; c.beginPath(); c.ellipse(w / 2, h / 2, 150, 58, (k * Math.PI) / 18, 0, 6.29); c.stroke(); }
+  c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.arc(w / 2, h / 2, 158, 0, 6.29); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.arc(w / 2, h / 2, 170, 0, 6.29); c.stroke();
+  c.fillStyle = "#C9A050"; c.beginPath(); c.arc(w / 2, h / 2, 22, 0, 6.29); c.fill(); c.strokeStyle = INK; c.lineWidth = 2.5; c.stroke();
+});
+// a ledger's spine (0.06 × 0.36 m): navy cloth, raised bands, gilt rules, a gilt-stamped title set down the spine
+export const spineTex = (key, title, col) => canvasTex("e45_spine_" + key, 128, 768, (c, w, h) => {
+  c.fillStyle = col; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "0,0,0" : "180,200,235"},${rnd(i + 1) * 0.07})`; c.fillRect(rnd(i + 2) * w, rnd(i + 3) * h, 2, 1); }
+  const gd = c.createLinearGradient(0, 0, w, 0); gd.addColorStop(0, "rgba(0,0,0,0.4)"); gd.addColorStop(0.3, "rgba(0,0,0,0)"); gd.addColorStop(0.7, "rgba(255,255,255,0.05)"); gd.addColorStop(1, "rgba(0,0,0,0.45)"); c.fillStyle = gd; c.fillRect(0, 0, w, h);
+  for (const y of [70, 150, h - 150, h - 70]) { c.fillStyle = "rgba(0,0,0,0.35)"; c.fillRect(0, y + 7, w, 4); c.fillStyle = "#D8B560"; c.fillRect(8, y, w - 16, 3); c.fillRect(8, y - 9, w - 16, 1.5); }
+  c.save(); c.translate(w / 2, h / 2); c.rotate(Math.PI / 2); c.font = `700 40px ${SERIF}`; c.textAlign = "center"; c.textBaseline = "middle"; if ("letterSpacing" in c) c.letterSpacing = "4px"; c.fillStyle = "#E3C474"; c.fillText(title, 0, 3); if ("letterSpacing" in c) c.letterSpacing = "0px"; c.restore();
+});

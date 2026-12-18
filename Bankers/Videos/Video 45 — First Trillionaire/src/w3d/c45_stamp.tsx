@@ -86,6 +86,10 @@ export const StampPress = ({ f }) => {
   }
   p.needsUpdate = true; G.pad.computeVertexNormals();
   const inked = f >= t.hit + 1;
+  // UPGRADE: the impression goes down WET (glossy, a shade deeper) and dries over ≈ 1.3 s — a new material each render, so the look is a
+  // pure function of the frame
+  const wet = Math.exp(-Math.max(0, f - (t.hit + 3)) / 16);
+  const inkMat = useMemo(() => { const m = M.ink.clone(); m.roughness = 0.72 - 0.5 * wet; m.color = new THREE.Color().setScalar(1 - 0.14 * wet); m.envMapIntensity = 0.6 + 1.2 * wet; return m; }, [Math.round(wet * 40)]);
   const tag = wobble(f, t.hit, 0.3, 19, 0.045);
   return (
     <group>
@@ -106,7 +110,7 @@ export const StampPress = ({ f }) => {
         <group position={[0, 0.035, 0]} rotation={[-PRESS.LEAN, 0, 0]}>
           <Meshes geos={G.bed} mats={M} />
           <mesh position={[0, CARD_Y0 + CARD.h / 2, FACE / 2]} material={[M.edge, M.edge, M.edge, M.edge, M.card, M.edge]} receiveShadow castShadow><boxGeometry args={[CARD.w, CARD.h, FACE]} /></mesh>
-          {inked && <mesh position={[0, PRESS.PIVY - PRESS.L, FACE + 0.0006]} material={M.ink} userData={{ noShadow: true }} renderOrder={2}><planeGeometry args={[INK.w, INK.h]} /></mesh>}
+          {inked && <mesh position={[0.002, PRESS.PIVY - PRESS.L, FACE + 0.0006]} rotation={[0, 0, -0.012]} material={inkMat} userData={{ noShadow: true }} renderOrder={2}><planeGeometry args={[INK.w, INK.h]} /></mesh>}
           <group position={[0, PRESS.PIVY, PRESS.PIVZ]} rotation={[phi, 0, 0]}>
             <Meshes geos={G.arm} mats={M} />
             <mesh geometry={G.pad} material={M.rubber} position={[0, -L, 0]} castShadow />

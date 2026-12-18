@@ -18,7 +18,7 @@ import { ease, clamp01, smoother } from "./kit";
 import { spring, wobble, bounce, breathe } from "./mx";
 import { WIN, wAt, wEndAt } from "./windows";
 import { Pile, LAST_LAND } from "./e45_pile";
-import { Machine } from "./e45_machine";
+import { Machine, REG } from "./e45_machine";
 import { Room, ROOM } from "./e45_room";
 import { DIAL } from "./e45_tex";
 import { KeyShadowTune } from "./e45_envfix";
@@ -39,7 +39,7 @@ export const CRANK = { back: 0.42, turn: 2 * Math.PI, over: 0.06 };          // 
 export const ACT = () => {
   const t = T();
   return {
-    wave: t.isnt - 4,                                  // the first slab's wind-up; it is tipping ON "isn't"
+    wave: t.isnt - 8,                                  // the first slab winds up just before the word and is tipping ON "isn't" (18° at 1445, 38° a frame later)
     pin: t.shares - 3,                                 // the pin lets go; it is home 5 f later, on "shares"
     c0: t.change - 4, c1: t.change + 3, c2: t.and + 24,   // the crank: wind-back, the turn (1586 → 1636), then its settle
     // the register counts DOWN like a real odometer, driven by the train: the tens-of-billions wheel runs 16 steps (0 → 9 … 0 → 9 … 4:
@@ -49,6 +49,9 @@ export const ACT = () => {
     w1: [t.change + 8, t.it - 4],                      // the tens wheel
     w2: [t.change + 6, t.it - 7],                      // the billions wheel
     ds1: t.it,                                         // the $ is home against the 9 on "it."
+    // upgrade round — the carry ripple: the three wheels under the billions each make one whole turn (0 → 9 … → 0), starting one after
+    // the other from the right and coming to rest one after the other, each with its own small overshoot, before the billions wheel does
+    w3: [t.change + 5, t.it - 10], w4: [t.change + 3.5, t.it - 13], w5: [t.change + 2, t.it - 16],
   };
 };
 // the frame the count passes under a trillion (the tens wheel half-way through its eleventh step)
@@ -73,9 +76,10 @@ export const stateAt = (f) => {
   const d = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   const R = ROLLOVER();
   d[1] = roll(f, a.w1, 16); d[2] = roll(f, a.w2, 14);
+  d[3] = roll(f, a.w3, 10, 0.08); d[4] = roll(f, a.w4, 10, 0.08); d[5] = roll(f, a.w5, 10, 0.08);
   d[0] = 1 - smoother(clamp01(-d[1])) + roll(f, [R - 5, R + 7], 1, 0.06);
   // the backlash settle: when the crank stops, each wheel down the train rocks once or twice inside its play (≤ 0.06 of a tooth pitch)
-  const wob = [0, 1, 2, 3, 4].map((i) => (i ? wobble(f, a.c2 + 1 + 2 * i, [0, 0.009, -0.006, 0.005, -0.006][i], 9, 0.2) : 0));
+  const wob = [0, 1, 2, 3, 4, 5, 6].map((i) => (i ? wobble(f, a.c2 + 1 + 2 * Math.min(i, 5), [0, 0.009, -0.006, 0.005, -0.006, 0.005, -0.008][i], 9, 0.2) : 0));
   return {
     f, crank, wob,
     needle: DIAL.jun + (DIAL.dec - DIAL.jun) * k + wobble(f, t.price1, 1.1, 9, 0.14) + 0.12 * breathe(f, 3),
@@ -88,6 +92,11 @@ export const stateAt = (f) => {
     },
     wheels: { lead: 1 + roll(f, [R - 3, R + 10], 1, 0.06), d },
     dollar: ease(f, R + 9, a.ds1),
+    // the blank shutter: it drops behind the front plate as the leading 1 turns away (home, after one small rebound, before the $ has
+    // left its window) — height above its seat
+    shutter: bounce(f, Math.round(R) + 4, REG.shUp, (2 * REG.shUp) / 64, 0.26),
+    // the UNCHANGED flag catches the light once as it snaps upright (a short bell curve on top of its own glow)
+    glint: Math.exp(-Math.pow((f - (t.shares + 10)) / 3.2, 2)),
   };
 };
 const Scene = ({ f }) => {
@@ -105,24 +114,27 @@ const Scene = ({ f }) => {
 const FACE_Z = ROOM.benchZ + 0.2, MY = ROOM.benchY;
 const shots = () => {
   const t = T();
+  // upgrade round: ONE direction for the whole room — the camera trucks slowly from right of centre to left of centre (0.26 → −0.11 m)
+  // while it pushes in, so the pile's steps, the oil can, the loupe and the machine's bezels slide against each other (depth), and the
+  // glide to the machine is longer (62 f) and lower-angled than v1's (peak ≤ 40 px/f).
   return [
-    // the cut in: settled on the pile from above, the bench and the machine's foot dark at the top of the frame
-    { a: t.s0, b: t.s0, cut: true, pos: Wp([0.14, 2.9, 4.16]), target: Wp([0, 0.42, ROOM.pileZ + 0.06]), fov: 34 },
+    // the cut in: settled on the pile from above — it fills the frame, the tray whole, the bench (safe door, foot rail) dark at the top
+    { a: t.s0, b: t.s0, cut: true, pos: Wp([0.26, 3.14, 4.14]), target: Wp([-0.04, 0.5, 1.2]), fov: 34 },
     // a slow push while the wave runs
-    { a: t.s0 + 1, b: t.cash + 8, pos: Wp([0.1, 2.74, 3.94]), target: Wp([0, 0.43, ROOM.pileZ + 0.04]), fov: 34 },
+    { a: t.s0 + 1, b: t.cash + 6, pos: Wp([0.22, 2.7, 3.98]), target: Wp([-0.04, 0.5, 1.2]), fov: 34 },
     // ONE glide: up off the pile and in to the machine (the pile drops out of the foot of the frame)
-    { a: t.cash + 1, b: t.shares + 8, pos: Wp([0.2, 1.6, 2.8]), target: Wp([0, MY + 0.59, FACE_Z]), fov: 34 },
+    { a: t.cash - 1, b: t.shares + 12, pos: Wp([0.02, 1.6, 2.8]), target: Wp([0, MY + 0.59, FACE_Z]), fov: 34 },
     // a slow push through the equation and the crank
-    { a: t.shares, b: t.and + 6, pos: Wp([0.1, 1.52, 2.44]), target: Wp([0, MY + 0.571, FACE_Z]), fov: 34 },
+    { a: t.shares, b: t.and + 6, pos: Wp([-0.06, 1.52, 2.48]), target: Wp([0, MY + 0.571, FACE_Z]), fov: 34 },
     // the settle: the whole machine, the FORTUNE row whole across the frame; it keeps creeping in to the cut
-    { a: t.and - 3, b: t.end + 10, pos: Wp([0.07, 1.49, 2.3]), target: Wp([0, MY + 0.567, FACE_Z]), fov: 34 },
+    { a: t.and - 3, b: t.end + 10, pos: Wp([-0.11, 1.49, 2.36]), target: Wp([0, MY + 0.567, FACE_Z]), fov: 34 },
   ];
 };
 // sound: four quiet cues, each on a thing the viewer sees move
 const sfx = () => {
   const t = T(), a = ACT();
   return [
-    { s: "ov_paper_flutter", at: a.wave + 3, dur: 28, fadeIn: 3, fade: 8, vol: 0.3 },                   // the slabs turning over (the wave)
+    { s: "ov_paper_flutter", at: a.wave + 3, dur: Math.round(LAST_LAND) - 2, fadeIn: 3, fade: 8, vol: 0.3 },                   // the slabs turning over (the wave)
     { s: "e45_latch", at: a.pin + 5, dur: 14, fade: 4, vol: 0.34 },                                      // the locking pin home in its lug
     { s: "e45_whirr", at: a.c1, dur: a.c2 + 6 - a.c1, fadeIn: 8, fade: 10, vol: 0.3 },                    // the train running under the crank
     { s: "e45_wheels", at: Math.round(ROLLOVER()) - 8, dur: a.ds1 + 3 - (Math.round(ROLLOVER()) - 8), fadeIn: 5, fade: 6, vol: 0.3 },   // the count rolling under a trillion: the big wheels, the $ sliding home

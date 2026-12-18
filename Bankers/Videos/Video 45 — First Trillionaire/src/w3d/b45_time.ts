@@ -16,7 +16,10 @@ export const T45 = () => {
     // the calendar: THURSDAY JUNE 11 is already past the horizontal at the cut and over the top as "June 12," starts
     flip: [june - 14, june + 8],
     // the last flap of each row lands on (just after the first frame of) its word
-    land: { spacex: spacex + 1, nasdaq: nasdaq + 2, bloom: bloom + 2, forbes: forbes + 2, fig1: tril + 2, fig2: tril + 7 },
+    // ★ upgrade: BOTH figure rows finish inside "$1.1 trillion." + 0…2 f (v1 landed the second row 7 f late)
+    land: { spacex: spacex + 1, nasdaq: nasdaq + 2, bloom: bloom + 1, forbes: forbes + 2, fig1: tril + 1, fig2: tril + 2 },
+    // ★ upgrade: a row runs for RUN frames only (first card let go → last card down), so the board is still — and silent — between rows
+    run: { spacex: 24, nasdaq: 25, bloom: 24, forbes: 19, fig1: 26, fig2: 26 },
     tape0: started + 2,         // the first ticker tape is let go as the bell is struck
   };
   return _t;
@@ -25,7 +28,9 @@ export const T45 = () => {
 // ── the striker's kinematics (pure functions of the frame; angles in radians) ─────────────────────────────────────────────────
 export const D2R = Math.PI / 180;
 const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
-export const STRIKE = { rest: 5 * D2R, max: 24 * D2R, camRate: 6, pick: 100, hang: 0.9 };
+// ★ upgrade: the cam picks the follower up LATER (190° past its step, was 100°): the hammer stands at rest until ≈ 28 f before the release and
+//   is drawn back over ≈ 25 f — the wind-up now happens IN the settled bell framing instead of during the move from the calendar
+export const STRIKE = { rest: 5 * D2R, max: 24 * D2R, camRate: 6, pick: 190, hang: 0.9 };
 /** the cam's angle in DEGREES past its step (0 = the step is at the follower): 6°/frame, then it runs out and locks 48° past the step */
 export const camDeg = (f) => {
   const t = T45(), s = f - t.drop;
@@ -47,5 +52,8 @@ export const hammerAng = (f) => {
   const s = f - t.K;
   return STRIKE.rest * (1 - Math.exp(-s / 1.5)) + 6 * D2R * Math.exp(-0.22 * s) * Math.sin((2 * Math.PI * s) / 10);
 };
-/** the bell's swing about its pin (radians; negative = its mouth pushed away from the hammer): a 3° damped pendulum, period 34 f */
-export const bellAng = (f) => { const s = f - T45().K; return s <= 0 ? 0 : -3 * D2R * Math.exp(-s / 55) * Math.sin((2 * Math.PI * s) / 34); };
+/** the bell's swing about its pin (radians; negative = its mouth pushed away from the hammer): a damped pendulum, period 34 f */
+/** ★ upgrade: 4.2° (its return swing stays 7 mm clear of the resting hammer) and a longer ring-down (τ 85 f), so the bell is still dying away under the settled board at the end of the scene */
+export const bellAng = (f) => { const s = f - T45().K; return s <= 0 ? 0 : -4.2 * D2R * Math.exp(-s / 85) * Math.sin((2 * Math.PI * s) / 34); };
+/** the first frame a row's first card is let go (the row's sound starts here) */
+export const rowStart = (id) => { const t = T45(); return t.land[id] - t.run[id]; };

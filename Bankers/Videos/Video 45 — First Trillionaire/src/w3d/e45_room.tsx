@@ -7,10 +7,19 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTex, rnd } from "./kit";
 import { bevelBox, DustMotes, Shaft } from "./mx";
-import { CertStack45, brass, LOOK } from "./p45_props";
-import { benchTex, paintTex } from "./e45_tex";
+import { CertStack45, brass, steel, darkSteel, LOOK } from "./p45_props";
+import { PLINTH } from "./e45_pile";
+import { benchTex, paintTex, spineTex, plateTex } from "./e45_tex";
 
 export const ROOM = { wallZ: -1.32, sideX: 2.7, benchY: 0.85, benchZ: -0.86, benchW: 2.3, benchD: 0.8, pileZ: 1.25, h: 3.6 };
+// the ledgers on the bench: title, cloth, height, thickness
+const LEDGERS = [["SHARE REGISTER", "#10294F", 0.4, 0.07], ["TRANSFER BOOK", "#0C2140", 0.37, 0.058], ["STOCK LEDGER", "#17365F", 0.4, 0.066], ["JOURNAL", "#0A1B36", 0.34, 0.05], ["CASH BOOK", "#122C54", 0.36, 0.06]];
+const safeDialTex = () => canvasTex("e45_safedial", 512, 512, (c, w, h) => {
+  const g = c.createRadialGradient(w / 2 - 60, h / 2 - 80, 20, w / 2, h / 2, w / 2); g.addColorStop(0, "#F4F0E2"); g.addColorStop(1, "#D8D0B8"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.strokeStyle = "#10203C"; c.translate(w / 2, h / 2);
+  for (let k = 0; k < 100; k++) { c.save(); c.rotate((k * 2 * Math.PI) / 100); c.lineWidth = k % 10 === 0 ? 7 : k % 5 === 0 ? 4 : 2; c.beginPath(); c.moveTo(0, -w * 0.47); c.lineTo(0, -w * (k % 10 === 0 ? 0.36 : k % 5 === 0 ? 0.4 : 0.43)); c.stroke(); c.restore(); }
+  c.lineWidth = 4; c.beginPath(); c.arc(0, 0, w * 0.475, 0, 6.29); c.stroke();
+});
 const floorTex = () => canvasTex("e45_floor", 1024, 1024, (c, w, h) => {
   const n = 2, s = w / n;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
@@ -38,6 +47,7 @@ const Panel = ({ x, y, w, h, z, M, ry = 0, px }) => (
 );
 export const Room = ({ f }) => {
   const M = useMemo(() => {
+    const M0 = { pg: new THREE.MeshStandardMaterial({ color: "#D9D2BC", roughness: 0.9 }) };
     const ft = floorTex().clone(); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(5, 5); ft.needsUpdate = true;
     const pt = paintTex().clone(); pt.wrapS = pt.wrapT = THREE.RepeatWrapping; pt.repeat.set(3, 3); pt.needsUpdate = true;
     const bt = benchTex().clone(); bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(2, 0.7); bt.needsUpdate = true;
@@ -51,9 +61,13 @@ export const Room = ({ f }) => {
       cab2: new THREE.MeshPhysicalMaterial({ color: "#10305F", roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.3 }),
       stone: new THREE.MeshPhysicalMaterial({ map: bt, roughness: 0.22, clearcoat: 0.7, clearcoatRoughness: 0.1 }),
       kick: new THREE.MeshStandardMaterial({ color: "#040912", roughness: 0.6 }),
+      safe: new THREE.MeshPhysicalMaterial({ color: "#1B3D6E", metalness: 0.75, roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.25 }),
+      safePlate: new THREE.MeshStandardMaterial({ map: plateTex("safe", [{ t: "THE EXCHANGE", px: 64, y: 0.7, track: 10 }], 768, 128), metalness: 0.9, roughness: 0.34 }),
+      dialS: new THREE.MeshStandardMaterial({ map: safeDialTex(), roughness: 0.4 }),
+      books: LEDGERS.map(([title, col], i) => { const c = new THREE.MeshStandardMaterial({ color: col, roughness: 0.82 }); return [c, c, M0.pg, c, new THREE.MeshStandardMaterial({ map: spineTex(i, title, col), roughness: 0.74 }), c]; }),
     };
   }, []);
-  const B = brass(0.3), R = ROOM, wz = R.wallZ;
+  const B = brass(0.3), R = ROOM, wz = R.wallZ, IN = PLINTH.d / 2 + 0.37, S = steel(0.3), DS = darkSteel(0.45);
   const spotT = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0.45, R.pileZ); return o; }, []);
   const pulls = useMemo(() => new THREE.TorusGeometry(0.026, 0.0045, 12, 40, Math.PI), []);
   const pilX = [-2.05, -0.92, 0.92, 2.05];
@@ -62,8 +76,8 @@ export const Room = ({ f }) => {
     <group>
       {/* the floor and its brass inlay (strips standing 3 mm proud of the marble) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 1.6]} material={M.floor}><planeGeometry args={[2 * R.sideX + 0.4, 6.4]} /></mesh>
-      {[[0, R.pileZ - 0.86, 1.9, 0.022], [0, R.pileZ + 0.86, 1.9, 0.022]].map(([x, z, w, d], i) => <mesh key={"ih" + i} geometry={bevelBox(w, 0.004, d, 0.001)} material={B} position={[x, 0.002, z]} />)}
-      {[-1, 1].map((sx) => <mesh key={"iv" + sx} geometry={bevelBox(0.022, 0.004, 1.698, 0.001)} material={B} position={[sx * 0.939, 0.002, R.pileZ]} />)}
+      {[[0, R.pileZ - IN, 1.9, 0.022], [0, R.pileZ + IN, 1.9, 0.022]].map(([x, z, w, d], i) => <mesh key={"ih" + i} geometry={bevelBox(w, 0.004, d, 0.001)} material={B} position={[x, 0.002, z]} />)}
+      {[-1, 1].map((sx) => <mesh key={"iv" + sx} geometry={bevelBox(0.022, 0.004, 2 * IN - 0.022, 0.001)} material={B} position={[sx * 0.939, 0.002, R.pileZ]} />)}
       {[-1, 1].map((sx) => <mesh key={"il" + sx} geometry={bevelBox(0.014, 0.004, 5.2, 0.001)} material={B} position={[sx * 1.62, 0.002, 1.5]} />)}
 
       {/* the back wall: skirting, wainscot panels, dado, tall panels, picture rail, frieze, cornice; four pilasters */}
@@ -101,11 +115,41 @@ export const Room = ({ f }) => {
       <group position={[0, 0, R.benchZ]}>
         <mesh geometry={bevelBox(R.benchW - 0.1, 0.09, R.benchD - 0.1, 0.004)} material={M.kick} position={[0, 0.045, 0]} />
         <mesh geometry={bevelBox(R.benchW - 0.04, R.benchY - 0.14, R.benchD - 0.05, 0.008)} material={M.cab} position={[0, 0.09 + (R.benchY - 0.14) / 2, -0.005]} />
-        {[-0.84, -0.28, 0.28, 0.84].map((x, i) => <group key={"dr" + i} position={[x, 0.445, (R.benchD - 0.05) / 2 - 0.005]}>
+        {[-0.84, 0.84].map((x, i) => <group key={"dr" + i} position={[x, 0.445, (R.benchD - 0.05) / 2 - 0.005]}>
           <mesh geometry={bevelBox(0.52, 0.62, 0.02, 0.008)} material={M.cab2} position={[0, 0, 0.01]} />
           <mesh geometry={bevelBox(0.4, 0.5, 0.016, 0.01)} material={M.cab} position={[0, 0, 0.026]} />
           <mesh geometry={pulls} material={B} position={[(i % 2 ? -1 : 1) * 0.2, 0.05, 0.036]} rotation={[Math.PI / 2, 0, Math.PI / 2]} />
         </group>)}
+        {/* upgrade round — the bench's SAFE, under the machine: a steel frame let into the cabinet, the door proud of it on two hinges,
+            brass inlay, a combination dial (ticks only), a three-spoke handle, the maker's plate */}
+        <group position={[0, 0.445, (R.benchD - 0.05) / 2 - 0.005]}>
+          <mesh geometry={bevelBox(1.06, 0.66, 0.02, 0.008)} material={DS} position={[0, 0, 0.007]} />
+          <mesh geometry={bevelBox(0.96, 0.56, 0.022, 0.01)} material={M.safe} position={[0.01, 0, 0.022]} castShadow />
+          {[[0.01, 0.215, 0.8, 0.008], [0.01, -0.215, 0.8, 0.008], [-0.39, 0, 0.008, 0.438], [0.41, 0, 0.008, 0.438]].map(([x, y, w, h], i) => <mesh key={"si" + i} geometry={bevelBox(w, h, 0.006, 0.002)} material={B} position={[x, y, 0.034]} />)}
+          {[-0.19, 0.19].map((y) => <group key={"hg" + y} position={[-0.495, y, 0.025]}><mesh material={S}><cylinderGeometry args={[0.017, 0.017, 0.11, 32]} /></mesh>{[-0.06, 0.06].map((d) => <mesh key={d} position={[0, d, 0]} material={B}><sphereGeometry args={[0.014, 20, 12]} /></mesh>)}</group>)}
+          <group position={[-0.17, 0, 0.033]}>
+            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.008]} material={B}><cylinderGeometry args={[0.07, 0.076, 0.016, 64]} /></mesh>
+            <mesh position={[0, 0, 0.0165]} material={M.dialS}><circleGeometry args={[0.064, 64]} /></mesh>
+            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.03]} material={S}><cylinderGeometry args={[0.026, 0.032, 0.026, 48]} /></mesh>
+          </group>
+          <group position={[0.2, 0, 0.033]} rotation={[0, 0, 0.35]}>
+            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.012]} material={B}><cylinderGeometry args={[0.034, 0.04, 0.024, 48]} /></mesh>
+            {[0, 1, 2].map((k) => <group key={k} rotation={[0, 0, (k * 2 * Math.PI) / 3]}><mesh position={[0, 0.07, 0.022]} material={S}><cylinderGeometry args={[0.008, 0.008, 0.14, 20]} /></mesh><mesh position={[0, 0.142, 0.022]} material={B}><sphereGeometry args={[0.016, 24, 16]} /></mesh></group>)}
+          </group>
+          <mesh geometry={bevelBox(0.3, 0.05, 0.005, 0.002)} material={[B, B, B, B, M.safePlate, B]} position={[-0.02, 0.165, 0.0355]} />
+        </group>
+        {/* the brass foot rail along the cabinet's foot, on five turned brackets */}
+        <mesh position={[0, 0.15, R.benchD / 2 + 0.06]} rotation={[0, 0, Math.PI / 2]} material={B} castShadow><cylinderGeometry args={[0.015, 0.015, R.benchW - 0.1, 32]} /></mesh>
+        {[-1, 1].map((sx) => <mesh key={"fe" + sx} position={[sx * (R.benchW / 2 - 0.05), 0.15, R.benchD / 2 + 0.06]} material={B}><sphereGeometry args={[0.022, 24, 16]} /></mesh>)}
+        {[-1.0, -0.56, 0.56, 1.0].map((x) => <group key={"fb" + x} position={[x, 0.15, 0]}>
+          <mesh position={[0, 0, R.benchD / 2 + 0.02]} rotation={[Math.PI / 2, 0, 0]} material={B}><cylinderGeometry args={[0.008, 0.011, 0.09, 20]} /></mesh>
+          <mesh position={[0, 0, R.benchD / 2 + 0.06]} rotation={[0, 0, Math.PI / 2]} material={B}><cylinderGeometry args={[0.02, 0.02, 0.022, 24]} /></mesh>
+        </group>)}
+        {/* the room's ledgers, standing on the bench against the wall either side of the machine (gilt-stamped spines) */}
+        {[-1, 1].map((sx) => LEDGERS.map(([title, col, hgt, th], i) => {
+          const x0 = LEDGERS.slice(0, i).reduce((a, q) => a + q[3] + 0.004, 0), last = i === LEDGERS.length - 1;
+          return <mesh key={sx + "lg" + i} geometry={bevelBox(th, hgt, 0.24, 0.006)} material={M.books[sx > 0 ? i : LEDGERS.length - 1 - i]} position={[sx * (0.57 + x0 + th / 2 + (last ? 0.022 : 0)), R.benchY + hgt / 2 + (last ? 0.0035 : 0), -0.26]} rotation={[0, 0, last ? sx * 0.11 : 0]} castShadow />;
+        }))}
         <mesh geometry={bevelBox(R.benchW - 0.02, 0.016, R.benchD - 0.03, 0.005)} material={B} position={[0, R.benchY - 0.058, 0]} />
         <mesh geometry={bevelBox(R.benchW, 0.05, R.benchD, 0.01)} material={M.stone} position={[0, R.benchY - 0.025, 0]} />
         {/* what the clerks left on the bench: two squared stacks of certificates */}

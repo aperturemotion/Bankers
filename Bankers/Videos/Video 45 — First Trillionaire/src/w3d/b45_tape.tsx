@@ -12,7 +12,10 @@ import { T45 } from "./b45_time";
 export const TOP = { x: 0.95, z0: -0.6, z1: 0.35, y: 1.05 };          // the rostrum's top slab
 const N = 260, L = 0.07, Wd = 0.014;
 const inRect = (x, z, r) => x > r[0] && x < r[1] && z > r[2] && z < r[3];
-const KEEP = [[-0.74, 0.64, -0.58, 0.07], [0.09, 0.51, -0.03, 0.31]];   // the bell's base and arch; the calendar (with the sway's margin)
+// the bell's base and arch; the calendar (now centred, with the sway's margin); ★ the two rostrum lamp standards
+const KEEP = [[-0.74, 0.64, -0.58, 0.07], [-0.27, 0.17, 0.02, 0.4], [-0.6, -0.34, 0.14, 0.42], [0.34, 0.6, 0.14, 0.42]];
+const soft = (x) => (x >= 1 ? x : x <= -1 ? 0 : ((x + 1) * (x + 1)) / 4);
+const CAMZ = 4.06;                                                   // the settled last framing's camera (st_day)
 let SL = null;
 const slips = () => {
   if (SL) return SL;
@@ -28,19 +31,33 @@ const slips = () => {
     if (!onTop && !off) continue;                                       // never half over the edge
     if (rest.some((p) => p[2] === onTop && Math.hypot(p[0] - x, p[1] - z) < 0.1)) continue;
     rest.push([x, z, onTop]);
-    const i = out.length, t0 = t.tape0 + Math.pow(c, 1.35) * 110;
+    // ★ upgrade: a BURST — a fifth of the slips are let go in the first 10 frames after the strike — then a thinning fall whose last slips
+    //   are still coming down under the settled board at the end of the scene
+    const i = out.length, t0 = t.tape0 + Math.pow(c, 1.6) * 122;
     // released above the frame: the camera frames lower before it rises to the board (the blend leads the move)
     const k = smoother((t0 - (t.nasdaq - 18)) / 60), y0 = lerp(2.95 + 0.3 * (0.9 - z), 4.0 + 0.5 * (0.9 - z), k) + 0.25 * e;
     const yl = (onTop ? TOP.y : 0) + 0.0024 + 0.00004 * i, v = 0.047 + 0.021 * d, Tl = (y0 - yl) / v;
     const turns = Math.max(1, Math.floor((0.36 * 0.85 * Tl) / Math.PI));
-    out.push({ x, z, t0, y0, yl, v, Tl, om: (turns * Math.PI) / (0.85 * Tl), dir: e < 0.5 ? 1 : -1,
+    const cand = { x, z, t0, y0, yl, v, Tl, om: (turns * Math.PI) / (0.85 * Tl), dir: e < 0.5 ? 1 : -1,
       sw: 0.02 + 0.045 * a, w1: 0.11 + 0.07 * b, w2: 0.08 + 0.06 * c, p1: 6.3 * d, p2: 6.3 * e, yaw0: 6.3 * rnd(i * 2.3 + 7), yawT: (rnd(i * 4.1 + 8) - 0.5) * 2.4,
-      pit: (rnd(i * 6.7 + 3) - 0.5) * 0.9, sc: 0.75 + 0.6 * rnd(i * 8.3 + 1), kind: i % 6 === 0 ? 1 : 0, col: rnd(i * 12.7 + 6) });
+      pit: (rnd(i * 6.7 + 3) - 0.5) * 0.9, sc: 0.75 + 0.6 * rnd(i * 8.3 + 1), kind: i % 6 === 0 ? 1 : 0, col: rnd(i * 12.7 + 6) };
+    // ★ integrator: as the two figures land (and the rail plate's $150 / $160.95 is first read) no slip may cross them — v1.5's still at
+    //   the landing frame had a slip lying across "$150" like a strike-through. Seen from the settled camera, a slip's place on the
+    //   board's plane must stay off the rail plate and the two gold rows from 5 f before the landing to 9 f after it.
+    let cross = false;
+    for (let ff = t.land.fig1 - 5; ff <= t.land.fig2 + 9 && !cross; ff++) {
+      const tt = ff - t0; if (tt < 0) continue;
+      const r = (Tl - tt) / 5, h = v * 5 * soft(r), env = Math.min(1, h / 0.55), env2 = env * env * (3 - 2 * env);
+      const px = x + cand.sw * env2 * Math.sin(cand.w1 * tt + cand.p1), py = yl + h, pz = z + 0.8 * cand.sw * env2 * Math.sin(cand.w2 * tt + cand.p2);
+      const k2 = (CAMZ + 2.8) / (CAMZ - pz), bx = 0.09 + (px - 0.09) * k2, by = 2.98 + (py - 2.98) * k2;
+      if (Math.abs(bx) < 0.84 && by > 2.96 && by < 4.36) cross = true;
+    }
+    if (cross) { rest.pop(); continue; }
+    out.push(cand);
   }
   SL = out; return out;
 };
 const COLS = ["#F6F2E4", "#FFFFFF", "#C4D8F4", "#3F7FDD", "#F6F2E4", "#DCE8FA"];
-const soft = (x) => (x >= 1 ? x : x <= -1 ? 0 : ((x + 1) * (x + 1)) / 4);
 const G = (qq) => (qq < 0.7 ? qq : 0.7 + (qq - 0.7) - ((qq - 0.7) * (qq - 0.7)) / 0.6);
 const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
 export const Tape = ({ f }) => {

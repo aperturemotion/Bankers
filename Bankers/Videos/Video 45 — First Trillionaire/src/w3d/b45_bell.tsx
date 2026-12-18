@@ -2,7 +2,7 @@
 // ★ V45 builder B — THE OPENING BELL and its CAM-DRIVEN STRIKER (the station's showpiece; local frame: origin on the rostrum top, under the bell).
 //   · a polished brass bell (a spline-turned profile, 96 segments: lip, sound bow, waist, shoulder, crown; moulding wires; a raised
 //     inscription band THE EXCHANGE ◆ OPENING BELL) hangs by its lug from a pin in a clevis — the yoke — under a brass arch on two turned
-//     columns; it swings about that pin when struck (b45_time.bellAng: a 3° damped pendulum, period 34 f = its real length);
+//     columns; it swings about that pin when struck (b45_time.bellAng: a 4.2° damped pendulum, period 34 f = its real length);
 //   · the striker: a ball hammer on an arm pivoted straight under the strike point, a follower tail with a roller, a coil spring pulling it
 //     onto the bell; a SNAIL CAM presses the roller down (the hammer winds back 24°), hangs, and its step lets go — 4 frames of flight, the
 //     strike ON the word, a rebound, a damped settle 5° clear;
@@ -15,7 +15,8 @@ import { LOOK, brass, steel, darkSteel } from "./p45_props";
 import { bevelBox } from "./mx";
 import { marbleTex } from "./h_tex";
 import { bellBand } from "./b45_tex";
-import { camDeg, liftOf, hammerAng, bellAng, STRIKE, D2R } from "./b45_time";
+import { camDeg, liftOf, hammerAng, bellAng, STRIKE, D2R, T45 } from "./b45_time";
+import { rnd } from "./kit";
 
 export const BELL = { pos: [-0.05, 1.05, -0.25], YB: 0.067, YP: 0.93, H: 0.335, drop: 0.075, colX: 0.36, colZ: -0.13 };
 export const LIP_Y = BELL.YP - BELL.drop - BELL.H;            // 0.52 above the rostrum top
@@ -145,6 +146,46 @@ const torsionGeo = () => {
   for (let k = 0; k <= N * 16; k++) { const a = 2.2 + (k / 16) * 2 * Math.PI; pts.push(new THREE.Vector3(R * Math.cos(a), R * Math.sin(a), 0.012 + (k / (N * 16)) * 0.012)); }
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.0011, 6, false);
 };
+// ★ upgrade — THE STRIKE'S DUST: as the hammer lands, fine dust jumps off the bell's shoulder (a ring) and off the yoke's bracket: each speck
+//   is thrown up and outward, is stopped by the air within a few frames (velocity dies with τ = 5 f), hangs, drifts down a hair and thins
+//   away (it shrinks to nothing — opaque specks, no transparency to sort). Never below the shoulder, never through the bell.
+const DUSTN = 96;
+let DS = null;
+const dustSeeds = () => {
+  if (DS) return DS;
+  DS = [];
+  for (let i = 0; i < DUSTN; i++) {
+    const ring = i < 66, a = rnd(i * 3.7 + 1) * Math.PI * 2, q = rnd(i * 5.3 + 2), w = rnd(i * 7.1 + 3), e = rnd(i * 9.9 + 4);
+    const y0 = ring ? LIP_Y + 0.292 + 0.03 * q : 1.006 + 0.004 * q;
+    const r0 = ring ? rAt(y0 - LIP_Y) + 0.007 + 0.004 * w : 0;
+    DS.push({
+      p: ring ? [r0 * Math.cos(a), y0, r0 * Math.sin(a)] : [(w - 0.5) * 0.04, y0, -0.15 + 0.17 * rnd(i * 11.3 + 5)],
+      v: ring ? [Math.cos(a) * (0.008 + 0.012 * e), 0.011 + 0.016 * w, Math.sin(a) * (0.008 + 0.012 * e)] : [(e - 0.5) * 0.012, 0.008 + 0.012 * q, (rnd(i * 13.1 + 6) - 0.5) * 0.008],
+      d: Math.floor(q * 3), life: 24 + Math.floor(e * 18), sz: 0.0021 + 0.0027 * w, sink: 0.0007 + 0.0008 * q,
+    });
+  }
+  return DS;
+};
+const _dq = new THREE.Quaternion(), _dp = new THREE.Vector3(), _ds = new THREE.Vector3();
+const StrikeDust = ({ f }) => {
+  const S = dustSeeds(), K = T45().K;
+  const mesh = useMemo(() => {
+    const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: "#F1E6CC", roughness: 1, emissive: new THREE.Color("#F1E6CC"), emissiveIntensity: 0.25 }), DUSTN);
+    m.frustumCulled = false; m.userData = { noShadow: true }; return m;
+  }, []);
+  for (let i = 0; i < DUSTN; i++) {
+    const s = S[i], t = f - K - s.d, m = new THREE.Matrix4();
+    if (t <= 0 || t >= s.life) { m.makeScale(0, 0, 0); m.setPosition(s.p[0], s.p[1], s.p[2]); }
+    else {
+      const k = 5 * (1 - Math.exp(-t / 5)), up = Math.min(1, t / 2), out = Math.min(1, (s.life - t) / 12), sc = s.sz * up * up * (3 - 2 * up) * out * out * (3 - 2 * out);
+      _dp.set(s.p[0] + s.v[0] * k, s.p[1] + s.v[1] * k - s.sink * t, s.p[2] + s.v[2] * k); _ds.set(sc, sc, sc);
+      m.compose(_dp, _dq, _ds);
+    }
+    mesh.setMatrixAt(i, m);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  return <primitive object={mesh} />;
+};
 let TG = null;
 export const Bell = ({ f }) => {
   const g = geos(), M = mats(), B = brass(0.26), BP = brass(0.2), S = steel(0.3);
@@ -177,6 +218,7 @@ export const Bell = ({ f }) => {
       {[-1, 1].map((s) => <mesh key={s} geometry={bevelBox(0.05, 0.078, 0.01, 0.003, 2)} material={B} position={[0, 0.938, s * 0.02]} />)}
       <ZCyl p={[0, BELL.YP, 0]} r={0.008} len={0.066} material={S} />
       {[-1, 1].map((s) => <ZCyl key={s} p={[0, BELL.YP, s * 0.0345]} r={0.0125} len={0.007} material={M.blued} />)}
+      <StrikeDust f={f} />
       {/* THE BELL, swinging about the pin */}
       <group position={[0, BELL.YP, 0]} rotation={[0, 0, th]}>
         <group position={[0, -(BELL.drop + BELL.H), 0]}>

@@ -73,11 +73,11 @@ export const leatherTex = () => canvasTex("b45_leather", 512, 512, (c, w, h) => 
 export const GL = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$.:,-";
 export const ATL = { cols: 7, rows: 6 };
 /** fw × fh = the flap face in metres; ink = the character colour; squeeze = extra condensing (1 = Anton's own width, fitted to the flap) */
-export const flapAtlas = (key, fw, fh, ink, squeeze = 1) => canvasTex(`b45_flap_${key}`, 2048, 2048, (c, W, H) => {
+export const flapAtlas = (key, fw, fh, ink, squeeze = 1, capK = 0.76) => canvasTex(`b45_flap_${key}`, 2048, 2048, (c, W, H) => {
   const cw = W / ATL.cols, ch = H / ATL.rows;
   c.fillStyle = "#0A111C"; c.fillRect(0, 0, W, H);
   c.font = `400 200px ${FIGURE}`; const capPx = c.measureText("H").actualBoundingBoxAscent || 146;
-  const capT = 0.76 * ch, sy = capT / capPx, sxNat = (sy * (cw / fw)) / (ch / fh);
+  const capT = capK * ch, sy = capT / capPx, sxNat = (sy * (cw / fw)) / (ch / fh);
   for (let i = 0; i < GL.length; i++) {
     const x0 = (i % ATL.cols) * cw, y0 = Math.floor(i / ATL.cols) * ch;
     // the flap's face: a satin navy-black card, a hair lighter above the split
@@ -110,30 +110,49 @@ const engrave = (c, s, x, y, o) => {      // the cut (dark) with its lit lower l
   text(c, s, x + d, y + d, { ...o, color: "rgba(255,240,190,0.55)" });
   return text(c, s, x, y, { ...o, color: "#2A1B06" });
 };
-const diamond = (c, x, y, r) => { c.fillStyle = "#2A1B06"; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r * 0.7, y); c.lineTo(x, y + r); c.lineTo(x - r * 0.7, y); c.closePath(); c.fill(); };
-export const bellBand = () => canvasTex("b45_bellband2", 4096, 256, (c, w, h) => {
+export const bellBand = () => canvasTex("b45_bellband3", 4096, 256, (c, w, h) => {
   brassGround(c, w, h, 7);
   c.fillStyle = "#2A1B06"; c.fillRect(0, 22, w, 6); c.fillRect(0, h - 28, w, 6);
   engrave(c, "THE EXCHANGE", w * 0.25, h / 2 + 56, { fam: SERIF, weight: 700, cap: 112, track: 30 });
-  diamond(c, w * 0.5, h / 2, 34);
   engrave(c, "OPENING BELL", w * 0.75, h / 2 + 56, { fam: SERIF, weight: 700, cap: 112, track: 30 });
-  diamond(c, 17, h / 2, 34); diamond(c, w - 17, h / 2, 34);
+  // ★ upgrade: the two phrases are parted by an engraved double rule (v1's diamonds could read as the banned dot separator)
+  for (const x of [w * 0.5, 4, w - 4]) { c.fillStyle = "#2A1B06"; c.fillRect(x - 9, 60, 5, h - 120); c.fillRect(x + 4, 60, 5, h - 120); }
 });
-/** the board's cresting plate (0.84 × 0.2 m) */
-export const crestPlate = () => canvasTex("b45_crest4", 2048, 488, (c, w, h) => {
+/** the width `s` would set at these options (nothing is drawn) */
+const measure = (c, s, { weight = 400, fam = FIGURE, cap = 40, track = 0, sx = 1 } = {}) => {
+  const px = capFont(c, weight, fam, cap); c.font = `${weight} ${px}px ${fam}`;
+  if ("letterSpacing" in c) c.letterSpacing = `${track}px`;
+  const m = c.measureText(s).width * sx;
+  if ("letterSpacing" in c) c.letterSpacing = "0px";
+  return m;
+};
+/** engrave `s` centred on x, condensed just enough to stay inside `maxW` */
+const engraveFit = (c, s, x, y, o, maxW) => { const m = measure(c, s, o); return engrave(c, s, x, y, m > maxW ? { ...o, sx: (o.sx ?? 1) * (maxW / m) } : o); };
+const plateBorder = (c, w, h, a = 22, b = 38) => { c.strokeStyle = "#2A1B06"; c.lineWidth = 7; c.strokeRect(a, a, w - 2 * a, h - 2 * a); c.lineWidth = 2.5; c.strokeRect(b, b, w - 2 * b, h - 2 * b); };
+/** ★ upgrade — the board's header plate (1.56 × 0.125 m): NET WORTH OF ELON MUSK, caps 0.06 m (v1: 0.032 m), no ornaments that could read as dots */
+export const headPlate = () => canvasTex("b45_head1", 2048, 164, (c, w, h) => {
   brassGround(c, w, h, 3);
-  c.strokeStyle = "#2A1B06"; c.lineWidth = 7; c.strokeRect(26, 26, w - 52, h - 52); c.lineWidth = 2.5; c.strokeRect(44, 44, w - 88, h - 88);
-  engrave(c, "NET WORTH OF ELON MUSK", w / 2, 246, { fam: SERIF, weight: 700, cap: 78, track: 4 });
-  const m = engrave(c, "JUNE 12, 2026", w / 2, 404, { fam: SERIF, weight: 700, cap: 74, track: 20 });
-  c.fillStyle = "#2A1B06"; for (const s of [-1, 1]) { c.fillRect(w / 2 + s * (m / 2 + 60) - (s < 0 ? 330 : 0), 372, 330, 5); }
+  plateBorder(c, w, h, 12, 22);
+  engraveFit(c, "NET WORTH OF ELON MUSK", w / 2, h / 2 + 40, { fam: SERIF, weight: 700, cap: 80, track: 6 }, w - 120);
 });
-/** the divider rail between the two sections (1.5 × 0.12 m) */
-export const railPlate = () => canvasTex("b45_rail2", 2048, 164, (c, w, h) => {
+/** ★ upgrade — the cresting's date plate (0.84 × 0.15 m): JUNE 12, 2026 between two engraved rules, caps 0.055 m */
+export const crestPlate = () => canvasTex("b45_crest5", 2048, 366, (c, w, h) => {
+  brassGround(c, w, h, 9);
+  plateBorder(c, w, h, 22, 38);
+  engraveFit(c, "JUNE 12, 2026", w / 2, h / 2 + 67, { fam: SERIF, weight: 700, cap: 134, track: 14 }, w - 170);
+});
+/** ★ upgrade — the divider rail between the two sections (1.5 × 0.17 m): one engraved line in the board's own display face, caps 0.075 m
+ *  (v1: 0.041 m); the two halves are parted by a gap and a fine double rule — no diamond, no dot */
+export const railPlate = () => canvasTex("b45_rail3", 2048, 232, (c, w, h) => {
   brassGround(c, w, h, 5);
-  c.strokeStyle = "#2A1B06"; c.lineWidth = 4; c.strokeRect(14, 14, w - 28, h - 28);
-  engrave(c, "FIRST TRADE $150", w * 0.245, 110, { fam: SERIF, weight: 700, cap: 56, track: 8 });
-  engrave(c, "CLOSE $160.95", w * 0.755, 110, { fam: SERIF, weight: 700, cap: 56, track: 8 });
-  diamond(c, w / 2, h / 2, 26);
+  plateBorder(c, w, h, 12, 22);
+  const o = { fam: FIGURE, weight: 400, cap: 102, track: 7 }, A = "FIRST TRADE $150", B = "CLOSE $160.95", gap = 150;
+  let wa = measure(c, A, o), wb = measure(c, B, o), k = Math.min(1, (w - 150 - gap) / (wa + wb));
+  const oo = { ...o, sx: k }; wa *= k; wb *= k;
+  const x0 = (w - (wa + gap + wb)) / 2, y = h / 2 + 51;
+  engrave(c, A, x0 + wa / 2, y, oo); engrave(c, B, x0 + wa + gap + wb / 2, y, oo);
+  const xr = x0 + wa + gap / 2; c.fillStyle = "#2A1B06"; c.fillRect(xr - 7, 58, 4, h - 116); c.fillRect(xr + 3, 58, 4, h - 116);
+  c.fillStyle = "rgba(255,240,190,0.5)"; c.fillRect(xr - 3, 60, 1.5, h - 118); c.fillRect(xr + 7, 60, 1.5, h - 118);
 });
 export const brushed = () => canvasTex("b45_brushed", 512, 512, (c, w, h) => brassGround(c, w, h, 11));
 

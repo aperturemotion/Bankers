@@ -15,7 +15,9 @@ const TILT = 15 * Math.PI / 180, BH = 0.257, BT = 0.008, PAD = 0.006;
 const RC = [0.253, -0.004], RR = 0.016;                 // the rings' centre (y, z in the front board's frame) and radius
 const PEND = -331 * Math.PI / 180;                      // the turned page lies on the back board
 const HOLE = (52 / 1236) * PAGE.h;                      // the punched holes sit this far under the page's head
-export const CAL = { pos: [0.3, 1.05, 0.2], yaw: 0.1 };
+// ★ upgrade: centred under the bell (was x 0.3), so the move up to the bell is one centred crane: the calendar leaves through the
+//   middle of the frame's foot and never hangs cut in a corner under the caption
+export const CAL = { pos: [-0.05, 1.05, 0.26], yaw: 0.05 };
 
 let CM = null;
 const cmats = () => {

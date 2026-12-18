@@ -12,7 +12,7 @@ PRES=float(re.search(r"const PRESENCE = ([0-9.]+)",src).group(1))
 main=open("src/w3d/Main.tsx").read()
 cues=json.load(open(sys.argv[1]))
 N=int(80*SR)
-vo=dec("public/vo_trimmed.mp3"); bed=dec("public/music_radiohead.mp3", 0)*0.30
+vo=dec("public/vo_trimmed.mp3"); bed=dec("public/bed_theranos.mp3", 0)*1.0
 L=max(len(vo),N); vo=np.pad(vo,(0,L-len(vo)))[:L]; bed=np.pad(bed,(0,max(0,L-len(bed))))[:L]
 cache={}; sfx=np.zeros(L,np.float32); rows=[]
 def db(x): return 20*np.log10(max(x,1e-9))

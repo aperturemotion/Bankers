@@ -24,26 +24,33 @@ export const shotsTop = () => {
     { a: s, b: s, cut: true, ...pose([0.03, 1.3, -0.05], [0.07, 0.05, 1], 1.6) },
     // "Four days later, at its highest," — one push in on the head while the pen climbs and pushes the pointer up
     { a: s + 2, b: t.highest + 6, ...pose(headW([0.07, 0.47, 0]), hn(0.07, -0.03), 0.8) },
-    // "Forbes had him at about" — on to the pointer at the peak: the folded flag's place in the upper half
-    { a: t.highest - 2, b: t.peak - 8, ...pose(headW([0.035, 0.585, 0.03]), hn(0.03, 0), 0.53) },
+    // "Forbes had him at about" — on to the pointer at the peak: the folded flag's place in the upper half. UPGRADE: lower and closer
+    // on the pen side, so the flag, the pointer, the pen and the inked climb fill the picture down to the caption (less empty paper)
+    { a: t.highest - 2, b: t.peak - 8, ...pose(headW(PEAK.a), hn(0.03, 0), PEAK.wa) },
     // "$1.45 trillion." — the flag is open; a slow drift in
-    { a: t.peak - 15, b: t.s1 + 5, ...pose(headW([0.035, 0.59, 0.03]), hn(0.0, 0.01), 0.49) },
+    { a: t.peak - 15, b: t.s1 + 5, ...pose(headW(PEAK.b), hn(0.0, 0.01), PEAK.wb) },
   ];
 };
+export const PEAK = { a: [0.05, 0.507, 0.03], wa: 0.47, b: [0.05, 0.497, 0.03], wb: 0.44 };
+export const CARDV = { y0: 0.208, w0: 0.52, y1: 0.205, w1: 0.505 };
+export const EXIT = { x: -0.13, y: 0.352, w: 0.2887 };
 export const shotsSlide = () => {
-  const t = T(), card = bedW([0, 0.19, 0]);
+  const t = T();
   return [
-    // "Then SpaceX shares fell." — down with the pen as the line falls back under $1 TRILLION (the flag stays in the top of the frame)
-    { a: t.s1 - 1, b: t.fell - 11, ...pose(headW([0.12, 0.36, 0]), hn(0.02, -0.02), 0.6) },
-    // "He called himself a" — across to the stamp press and its card
-    { a: t.fell + 7, b: t.fell + 27, ...pose(card, bn(0, 0), 0.455) },
-    // "former trillionaire." — a slow push on the stamped card
-    { a: t.former - 27, b: t.by + 8, ...pose(bedW([0, 0.185, 0]), bn(0.0, 0.0), 0.43) },
+    // "Then SpaceX shares fell." — down with the pen as the line falls back under $1 TRILLION: the flag stays whole in the top of the
+    // frame, the scale, the supply roll and the glazed cheek fill the right (UPGRADE: the frame sits further right, on the way to the press)
+    { a: t.s1 - 1, b: t.fell - 13, ...pose(headW([0.19, 0.36, 0]), hn(0.02, -0.02), 0.64) },
+    // "He called himself a" — across to the stamp press and its card. UPGRADE: the move runs fell − 7 … fell + 14 (it ended at fell + 27),
+    // so the smoothed camera rests on the WHOLE card and press well before the die falls ON "former"
+    { a: t.fell - 7, b: t.fell + 14, ...pose(bedW([0, CARDV.y0, 0]), bn(0, 0), CARDV.w0) },
+    // "former trillionaire." — the faintest push on the stamped card, held until 14 f after "By" (the stamped card stays settled ≥ 25 f)
+    { a: t.fell + 8, b: t.by + 13, ...pose(bedW([0, CARDV.y1, 0]), bn(0.0, 0.0), CARDV.w1) },
     // "By July 27, he was below" — back to the pen as it creeps down to the $700 BILLION line; the limit flag waits under the strip
-    { a: t.by + 4, b: t.below - 14, ...pose(headW([0.045, -0.09, 0.03]), hn(0, 0.02), 0.5) },
+    { a: t.by + 16, b: t.below - 12, ...pose(headW([0.085, -0.09, 0.03]), hn(0, 0.02), 0.5) },
     // "$700 billion." — hold, the faintest drift
-    { a: t.below - 20, b: t.b700 + 19, ...pose(headW([0.04, -0.085, 0.03]), hn(0, 0.02), 0.485) },
-    // the exit: push into the chart paper until the cream paper fills the frame (paper → paper at the cut)
-    { a: t.b700 + 17, b: t.end + 10, ...pose(headW([-0.12, 0.35, 0]), hn(0, 0), 0.245) },
+    { a: t.below - 18, b: t.b700 + 15, ...pose(headW([0.08, -0.085, 0.03]), hn(0, 0.02), 0.485) },
+    // the exit: push into the chart paper until the cream paper fills the frame (paper → paper at the cut). UPGRADE: it ends wider
+    // (the frame 0.32 m wide on the last frame: the print ≥ 1 texel per screen pixel) and has all but come to rest on the cut frame
+    { a: t.b700 + 13, b: t.end + 8, ...pose(headW([EXIT.x, EXIT.y, 0]), hn(0, 0), EXIT.w) },
   ];
 };

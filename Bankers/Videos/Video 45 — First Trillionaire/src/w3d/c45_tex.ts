@@ -25,8 +25,10 @@ const text = (c, s, x, y, px, fam, weight, color, align = "center", tr = 0) => {
 };
 const ANTON = "Anton", FIG = "Figtree";
 
-export const chartTex = () => {
-  const t = canvasTex("c45_chart", 4096, 2048, (c, w, h) => {
+// UPGRADE: the strip is printed on TWO canvases of 4096 × 2048 (each 0.70 m of strip: 5851 × 3413 px per metre), so the push into the paper
+// at the end of the room never enlarges the print (≥ 1 texel per screen pixel at the last frame). One drawing, laid out for a virtual
+// 4096 × 2048 strip and drawn at twice the horizontal scale into each half.
+const chartDraw = (c, w, h) => {
     const X = (u) => (u / PAPER.UL) * w, Yp = (y) => h - (y / PAPER.H) * h;
     c.fillStyle = LOOK.paper; c.fillRect(0, 0, w, h);
     // paper: a faint warm mottle and fibres
@@ -64,16 +66,30 @@ export const chartTex = () => {
       c.fillStyle = NAVY; c.fillRect(x - 3.5, Yp(y0), 7, low ? 92 : 24);
       text(c, label, x, Yp(low ? 0.0185 : 0.0395), 44, FIG, 800, NAVY, "center", 0.04);
     });
+    // UPGRADE: the chart's printed title block, on the strip just before JUN 12 between the $1 TRILLION and $1.45 TRILLION lines (it fills
+    // the blank paper beside the climb in the PEAK framing, and has run off under the take-up roll long before the exit push)
+    {
+      const bx0 = X(0.362), bx1 = X(0.552), by0 = Yp(0.502), by1 = Yp(0.392), cx = (bx0 + bx1) / 2, bw = bx1 - bx0;
+      c.fillStyle = LOOK.paper; c.fillRect(bx0, by0, bw, by1 - by0);
+      c.strokeStyle = NAVY; c.lineWidth = 6; c.strokeRect(bx0 + 3, by0 + 3, bw - 6, by1 - by0 - 6); c.lineWidth = 2; c.strokeRect(bx0 + 13, by0 + 13, bw - 26, by1 - by0 - 26);
+      text(c, "NET WORTH OF", cx, by0 + 78, 34, FIG, 800, NAVY, "center", 0.22);
+      const pe = fit(c, "ELON MUSK", ANTON, 400, bw - 110, 124, 0.03); text(c, "ELON MUSK", cx, by0 + 100 + pe * 0.8, pe, ANTON, 400, NAVY, "center", 0.03);
+      const yr = by0 + 100 + pe * 0.8 + 26; c.fillStyle = NAVY; c.fillRect(cx - bw * 0.36, yr, bw * 0.72, 4);
+      text(c, "JUNE TO JULY 2026", cx, yr + 50, 36, FIG, 800, NAVY, "center", 0.12);
+      text(c, "EACH LINE $10 BILLION", cx, yr + 96, 25, FIG, 700, NAVY, "center", 0.14);
+    }
     // the top margin: the maker's line, small, along the strip; sprocket holes along both edges
     for (let u = 0.03; u < PAPER.UL; u += 0.31) text(c, "THE FORTUNE RECORDER", X(u), Yp(0.5685), 26, FIG, 700, `rgba(${GRID},0.75)`, "left", 0.16);
     for (let u = 0.006; u < PAPER.UL; u += 0.0127) for (const yy of [0.0105, 0.5895]) {
       c.fillStyle = "#1A2233"; c.beginPath(); c.arc(X(u), Yp(yy), 7.5, 0, Math.PI * 2); c.fill();
       c.strokeStyle = "rgba(120,105,70,0.5)"; c.lineWidth = 1.5; c.stroke();
     }
-  });
-  t.wrapS = THREE.ClampToEdgeWrapping; t.anisotropy = 16;
-  return t;
 };
+export const chartTexes = () => [0, 1].map((k) => {
+  const t = canvasTex("c45_chart_h" + k, 4096, 2048, (c, w, h) => { c.save(); c.scale(2, 1); c.translate(-k * 2048, 0); chartDraw(c, 4096, 2048); c.restore(); });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 16;
+  return t;
+});
 // plain gridded paper for the rolls (tiles)
 export const rollTex = () => {
   const t = canvasTex("c45_roll", 512, 512, (c, w, h) => {
@@ -173,7 +189,7 @@ export const cardTex = () => canvasTex("c45_card", 2048, 1434, (c, w, h) => {
   // corner ornaments
   for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const x = sx > 0 ? 58 : w - 58, y = sy > 0 ? 58 : h - 58; c.fillStyle = NAVY; c.beginPath(); c.moveTo(x, y); c.lineTo(x + sx * 46, y); c.lineTo(x, y + sy * 46); c.closePath(); c.fill(); }
   // the word: bold serif caps, a little condensed so it runs big across the card
-  const word = "TRILLIONAIRE", sq = 0.72, tw = w - 200;
+  const word = "TRILLIONAIRE", sq = 0.64, tw = w - 180;   // UPGRADE: set larger (the framing now holds the whole press)
   c.font = `700 100px ${SERIF}`; const px = (100 * tw) / (c.measureText(word).width * sq);
   c.save(); c.translate(w / 2, 1015); c.scale(sq, 1); c.font = `700 ${px}px ${SERIF}`; c.fillStyle = "#101B30"; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(word, 0, 0); c.restore();
   c.fillStyle = NAVY; c.fillRect(w / 2 - 520, 1082, 1040, 5); c.fillRect(w / 2 - 520, 1096, 1040, 2);
@@ -249,3 +265,24 @@ export const rectTex = () => canvasTex("c45_rect", 128, 128, (c, w, h) => {
 });
 // the blue night through the end window of the stacks
 export const nightTex = () => canvasTex("c45_night", 64, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#3D6FB8"); g.addColorStop(1, "#17386F"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+
+// ── UPGRADE (room C, v1 → final) ─────────────────────────────────────────────────────────────
+// the spine of an upright ledger on the wall shelf (gilt bands, a stamped title running up the spine, a paper label)
+export const spineTex = (k) => canvasTex("c45_spine" + k, 256, 1024, (c, w, h) => {
+  const col = ["#17335F", "#0F2444", "#1F447C", "#243B63", "#12305A"][k % 5];
+  const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#060E1E"); g.addColorStop(0.2, col); g.addColorStop(0.7, col); g.addColorStop(1, "#081226");
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${rnd(i + k) < 0.5 ? "0,0,0" : "150,180,230"},${rnd(i + 1) * 0.09})`; c.fillRect(rnd(i + 2 + k) * w, rnd(i + 3) * h, 2, 2); }
+  c.fillStyle = "#D9B25E"; for (const q of [0.07, 0.1, 0.24, 0.27, 0.74, 0.77, 0.9, 0.93]) c.fillRect(10, h * q, w - 20, 7);
+  c.save(); c.translate(w / 2, h * 0.5); c.rotate(-Math.PI / 2);
+  text(c, ["LEDGER", "RECORDS", "DAY BOOK", "JOURNAL", "REGISTER"][k % 5], 0, 34, 96, FIG, 800, "#E2BE6C", "center", 0.12); c.restore();
+  c.fillStyle = "#EDE6D2"; c.fillRect(46, h * 0.8, w - 92, 76); c.strokeStyle = "#0E2A5A"; c.lineWidth = 3; c.strokeRect(52, h * 0.8 + 6, w - 104, 64);
+  text(c, "2026", w / 2, h * 0.8 + 54, 44, FIG, 800, "#0E2A5A", "center", 0.06);
+});
+// glass with ONE fixed reflection streak (painted into the pane: it never flickers with the view)
+export const streakTex = () => canvasTex("c45_streak", 256, 512, (c, w, h) => {
+  c.clearRect(0, 0, w, h); c.fillStyle = "rgba(200,222,255,0.16)"; c.fillRect(0, 0, w, h);
+  c.save(); c.translate(w / 2, h / 2); c.rotate(-0.5);
+  for (const [x, ww, a] of [[-40, 34, 0.5], [8, 10, 0.34], [52, 4, 0.22]]) { const g = c.createLinearGradient(x - ww, 0, x + ww, 0); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(0.5, `rgba(255,255,255,${a})`); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(x - ww, -h, 2 * ww, 2 * h); }
+  c.restore();
+});

@@ -14,8 +14,8 @@ import { canvasTex, rnd } from "./kit";
 import { bevelBox } from "./mx";
 import { CertSheet45, brass, steel, darkSteel, LOOK } from "./p45_props";
 import { FIGURE } from "./fonts3d";
-import { plateTex, plateGlow, dialTex, wheelTex, DIAL } from "./e45_tex";
-import { STAGES, SHAFTS, train, toothPts } from "./e45_gears";
+import { plateTex, plateGlow, dialTex, wheelTex, DIAL, faceTex, glassTex, shutterTex } from "./e45_tex";
+import { STAGES, SHAFTS, NSHAFT, train, toothPts } from "./e45_gears";
 
 export const MC = { W: 0.98, y0: 0.08, y1: 1.36, zf: 0.2, D: 0.4 };
 // ── the FORTUNE register's cells ────────────────────────────────────────────────────────────────────────────────────────
@@ -26,7 +26,10 @@ export const REG = (() => {
   const xs = [], commas = [];
   let x = xL + cell + lead;
   for (let g = 0; g < 4; g++) { for (let k = 0; k < 3; k++) { xs.push(x + cell / 2); x += cell; } if (g < 3) { commas.push(x + gap / 2); x += gap; } }
-  return { cell, lead, gap, total, xL, y, R, half, dollar, leadX, xs, commas, zc: 0.192 - R, slide: leadX + lead / 2 - 0.004 - (cell - 0.008) / 2 - dollar };
+  const slide = leadX + lead / 2 - 0.004 - (cell - 0.008) / 2 - dollar;
+  // the shutter that closes the window the $ leaves: from the window's left edge to 4 mm under the $'s home position
+  const shX0 = xL + 0.0005, shX1 = dollar + slide - (cell - 0.008) / 2 + 0.004;
+  return { cell, lead, gap, total, xL, y, R, half, dollar, leadX, xs, commas, zc: 0.192 - R, slide, shX: (shX0 + shX1) / 2, shW: shX1 - shX0, shH: 2 * half + 0.006, shUp: 2 * half + 0.009 };
 })();
 // ── the gear train (the numbers live in e45_gears.ts) ──
 const gearGeo = (N, MOD, thick, spokes) => {
@@ -71,6 +74,19 @@ const perlTex = () => canvasTex("e45_perlage", 1024, 512, (c, w, h) => {
   }
 });
 const lerp = (a, b, t) => a + (b - a) * t;
+// two constant, shadowless spots that belong to the machine: the warm pool the hood throws on the FORTUNE row, and a cool raking light
+// from the upper left that models the face (bezels, screws, plates stand out of it). Neither follows the camera or changes in time.
+const RegLamp = () => {
+  const T1 = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, REG.y - 0.02, 0.19); return o; }, []);
+  const T2 = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0.1, 0.72, 0.2); return o; }, []);
+  return (
+    <group>
+      <primitive object={T1} /><primitive object={T2} />
+      <spotLight position={[0, 0.74, 1.0]} target={T1} color="#FFD9A8" intensity={1.15} angle={0.56} penumbra={1} decay={2} distance={2.2} />
+      <spotLight position={[-1.7, 1.75, 1.15]} target={T2} color="#DCE8FF" intensity={7} angle={0.5} penumbra={0.9} decay={2} distance={4.2} />
+    </group>
+  );
+};
 // ── the machine ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 // A = { crank (rad, + = anticlockwise from the front), needle (deg, clockwise from straight up), pin (m above its seat), flag (0…1),
 //       spin (0…1, the ×), glow: { shares, times, price, fortune }, wheels: { lead, d: [12 digit positions] }, dollar (0…1), wob: [5], f }
@@ -82,7 +98,16 @@ export const Machine = ({ A }) => {
     const ivory = new THREE.MeshPhysicalMaterial({ color: "#EFE9D6", roughness: 0.4, clearcoat: 0.4, clearcoatRoughness: 0.3 });
     const paper = new THREE.MeshStandardMaterial({ color: "#E6E0CC", roughness: 0.9 });
     const ebony = new THREE.MeshPhysicalMaterial({ color: "#0B0D12", roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 });
-    const glass = new THREE.MeshPhysicalMaterial({ color: "#CFE2FF", metalness: 0, roughness: 0.04, transparent: true, opacity: 0.1, envMapIntensity: 1.6, depthWrite: false });
+    // the pane: ONE transparent layer. Its faint tint and its fixed reflection (two diagonal streaks of the room's window light) are
+    // painted into the pane's own alpha + emissive maps — it never depends on the view, so it can never flicker
+    const gt = glassTex();
+    const glass = new THREE.MeshBasicMaterial({ color: "#DCE9FF", transparent: true, alphaMap: gt, depthWrite: false });
+    const ft = faceTex(); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(1 / MC.W, 1 / (MC.y1 - MC.y0)); ft.offset.set(0.5, -MC.y0 / (MC.y1 - MC.y0)); ft.needsUpdate = true;
+    const face = new THREE.MeshPhysicalMaterial({ map: ft, metalness: 0.62, roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.24 });
+    const st = shutterTex();
+    const shutter = new THREE.MeshStandardMaterial({ map: st, metalness: 0.85, roughness: 0.36, emissive: "#FFFFFF", emissiveMap: st, emissiveIntensity: 0.1 });
+    const lens = new THREE.MeshPhysicalMaterial({ color: "#DCEBFF", roughness: 0.05, transparent: true, opacity: 0.16, depthWrite: false });
+    const lampGlow = new THREE.MeshStandardMaterial({ color: "#4A3414", emissive: "#FFD49A", emissiveIntensity: 2.2, roughness: 0.5 });
     const pt = perlTex(); const perl = new THREE.MeshStandardMaterial({ map: pt, metalness: 0.85, roughness: 0.42, color: "#93A6C4" });
     const wt = wheelTex(false), wl = wheelTex(true); wt.wrapS = wl.wrapS = THREE.RepeatWrapping;
     const wheel = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.46, emissive: "#FFFFFF", emissiveMap: wt, emissiveIntensity: 0.2 });
@@ -91,7 +116,7 @@ export const Machine = ({ A }) => {
     const dial = new THREE.MeshPhysicalMaterial({ map: dialTex(), roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.12, emissive: "#FFFFFF", emissiveMap: dialTex(), emissiveIntensity: 0.1 });
     const plate = (key, lines, w, h) => new THREE.MeshStandardMaterial({ map: plateTex(key, lines, w, h), metalness: 0.9, roughness: 0.34, emissive: "#FFD08A", emissiveMap: plateGlow(key, lines, w, h), emissiveIntensity: 0 });
     return {
-      casing, dark, blued, ivory, paper, ebony, glass, perl, wheel, wheelL, dollar: tl("dollar", "$"), comma: tl("comma", ","), dial,
+      casing, dark, blued, ivory, paper, ebony, glass, face, shutter, lens, lampGlow, perl, wheel, wheelL, dollar: tl("dollar", "$"), comma: tl("comma", ","), dial,
       pShares: plate("shares", [{ t: "NUMBER OF", px: 58, y: 0.335, track: 14 }, { t: "SHARES", px: 128, y: 0.86, track: 14 }], 1024, 270),
       pPrice: plate("price", [{ t: "TODAY\u2019S", px: 58, y: 0.335, track: 14 }, { t: "PRICE", px: 128, y: 0.86, track: 14 }], 1024, 270),
       pFortune: plate("fortune", [{ t: "FORTUNE", px: 158, y: 0.79, track: 22 }], 1536, 234),
@@ -128,20 +153,26 @@ export const Machine = ({ A }) => {
     [[0, 0.112], [0.0032, 0.03], [0.0058, 0.006], [0.0045, -0.016], [0.0105, -0.03], [0.0075, -0.043], [0, -0.047], [-0.0075, -0.043], [-0.0105, -0.03], [-0.0045, -0.016], [-0.0058, 0.006], [-0.0032, 0.03]].forEach(([x, y], i) => (i ? ns.lineTo(x, y) : ns.moveTo(x, y))); ns.closePath();
     const needle = new THREE.ExtrudeGeometry(ns, { depth: 0.0014, bevelEnabled: true, bevelThickness: 0.0005, bevelSize: 0.0005, bevelSegments: 1 });
     const drum = (w) => { const g = new THREE.CylinderGeometry(REG.R, REG.R, w, 96, 1, true); g.rotateZ(-Math.PI / 2); return g; };
-    const gears = STAGES.map((st) => ({ a: gearGeo(st.n1, st.m, 0.011, 0), b: gearGeo(st.n2, st.m, 0.009, st.n2 >= 28 ? 6 : 5) }));
+    const gears = STAGES.map((st) => ({ a: st.noA ? null : gearGeo(st.n1, st.m, 0.011, 0), b: gearGeo(st.n2, st.m, 0.009, st.n2 >= 28 ? 6 : st.n2 >= 20 ? 5 : 0) }));
+    // a corner plate of the face (a quarter fan with a scalloped inner edge), an oil can's body, the loupe's ring, the lamp's hood
+    const cs = new THREE.Shape(); cs.moveTo(0, 0); cs.lineTo(0.082, 0); cs.quadraticCurveTo(0.074, 0.03, 0.05, 0.034); cs.quadraticCurveTo(0.046, 0.046, 0.034, 0.05); cs.quadraticCurveTo(0.03, 0.074, 0, 0.082); cs.closePath();
+    const corner = new THREE.ExtrudeGeometry(cs, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.001, bevelSize: 0.001, bevelSegments: 2, curveSegments: 12 });
+    const can = new THREE.LatheGeometry([[0, 0], [0.04, 0], [0.042, 0.004], [0.042, 0.012], [0.04, 0.016], [0.039, 0.05], [0.036, 0.058], [0.014, 0.092], [0.011, 0.098], [0.011, 0.108], [0.0135, 0.11], [0.0135, 0.118], [0.009, 0.121], [0, 0.121]].map(([r, y]) => new THREE.Vector2(r, y)), 64);
+    const hs = new THREE.Shape(); hs.moveTo(0, 0); hs.lineTo(0.004, 0.012); hs.lineTo(0.03, 0.02); hs.lineTo(0.05, 0.008); hs.lineTo(0.05, 0.004); hs.lineTo(0.03, 0.015); hs.lineTo(0.007, 0.008); hs.lineTo(0.004, 0); hs.closePath();
+    const hood = new THREE.ExtrudeGeometry(hs, { depth: REG.total + 0.03, bevelEnabled: false }); hood.rotateY(-Math.PI / 2); hood.translate((REG.total + 0.03) / 2, 0, 0);
     // the balance wheel: a rim on three arms
     const bs = new THREE.Shape(); bs.absarc(0, 0, 0.04, 0, 6.2832, false);
     for (let k = 0; k < 3; k++) { const h = new THREE.Path(), a0 = (k * 2 * Math.PI) / 3 + 0.14, a1 = ((k + 1) * 2 * Math.PI) / 3 - 0.14; h.absarc(0, 0, 0.029, a0, a1, false); h.absarc(0, 0, 0.009, a1 - 0.5, a0 + 0.5, true); h.closePath(); bs.holes.push(h); }
     const bal = new THREE.ExtrudeGeometry(bs, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 1, curveSegments: 48 });
     const screw = new THREE.SphereGeometry(0.0062, 16, 10); screw.scale(1, 1, 0.45);
-    return { front, frame, cross, bez, needle, drumN: drum(REG.cell - 0.003), drumL: drum(REG.lead - 0.003), gears, bal, screw };
+    return { front, frame, cross, bez, needle, drumN: drum(REG.cell - 0.003), drumL: drum(REG.lead - 0.003), gears, bal, screw, corner, can, hood };
   }, []);
   const frames = useMemo(() => ({
     win: G.frame(0.884, 0.414, 0.024, 0.012), reg: G.frame(REG.total + 0.05, 2 * REG.half + 0.05, 0.02, 0.011), mag: G.frame(0.3, 0.215, 0.019, 0.01),
   }), []);
   // ── state ──
   M.pShares.emissiveIntensity = 1.9 * A.glow.shares; M.pPrice.emissiveIntensity = 1.9 * A.glow.price; M.pFortune.emissiveIntensity = 1.9 * A.glow.fortune;
-  M.pFlag.emissiveIntensity = 1.9 * A.flag; R2.times.emissiveIntensity = 2.4 * A.glow.times; R2.eq.emissiveIntensity = 2.4 * A.glow.fortune;
+  M.pFlag.emissiveIntensity = 1.9 * A.flag + 2.6 * (A.glint ?? 0); R2.times.emissiveIntensity = 2.4 * A.glow.times; R2.eq.emissiveIntensity = 2.4 * A.glow.fortune;
   const th = train(A.crank).map((t, i) => t + (A.wob?.[i] ?? 0));
   const { W, y0, y1, zf } = MC, H = y1 - y0, yc = (y0 + y1) / 2;
   const MAG = [-0.285, 1.105], DL = [0.285, 1.16], XS = [-0.012, 1.135];
@@ -162,7 +193,7 @@ export const Machine = ({ A }) => {
       <mesh geometry={bevelBox(W, H, 0.012, 0.003)} material={M.casing} position={[0, yc, -0.194]} />
       {[-1, 1].map((sx) => <mesh key={"sd" + sx} geometry={bevelBox(0.012, H, MC.D - 0.012, 0.003)} material={M.casing} position={[sx * (W / 2 - 0.006), yc, -0.006]} />)}
       {[y0 + 0.006, y1 - 0.006].map((y) => <mesh key={"tb" + y} geometry={bevelBox(W - 0.024, 0.012, MC.D - 0.012, 0.003)} material={M.casing} position={[0, y, -0.006]} />)}
-      <mesh geometry={G.front} material={M.casing} />
+      <mesh geometry={G.front} material={M.face} />
       {[-1, 1].map((sx) => <mesh key={"st" + sx} geometry={bevelBox(0.02, H + 0.004, 0.02, 0.004)} material={B} position={[sx * (W / 2 - 0.004), yc, zf - 0.004]} />)}
       {screws.map(([x, y], i) => <mesh key={"sc" + i} geometry={G.screw} material={B} position={[x, y, zf + 0.0005]} />)}
 
@@ -215,14 +246,15 @@ export const Machine = ({ A }) => {
       <mesh geometry={frames.win} material={B} position={[0, 0.66, zf]} />
       <mesh position={[0, 0.66, zf - 0.0025]} material={M.glass} userData={{ noShadow: true }}><planeGeometry args={[0.842, 0.372]} /></mesh>
       {SHAFTS.map(([x, y], i) => {
-        const dr = STAGES[i], dn = STAGES[i - 1], zTop = Math.max(dr ? dr.z : 0, dn ? dn.z : 0) + 0.012;
+        const drv = STAGES.map((st, k) => ({ st, k })).filter(({ st }) => st.from === i && !st.noA), drn = STAGES.map((st, k) => ({ st, k })).filter(({ st }) => st.to === i);
+        const zTop = Math.max(...drv.map(({ st }) => st.z), ...drn.map(({ st }) => st.z)) + 0.012;
         return (
           <group key={"sh" + i} position={[x, y, 0]}>
             <mesh position={[0, 0, 0.066]} rotation={[Math.PI / 2, 0, 0]} material={B}><cylinderGeometry args={[0.011, 0.013, 0.006, 32]} /></mesh>
             <mesh position={[0, 0, (0.064 + zTop) / 2]} rotation={[Math.PI / 2, 0, 0]} material={S}><cylinderGeometry args={[0.0042, 0.0042, zTop - 0.064, 20]} /></mesh>
             <group rotation={[0, 0, th[i]]}>
-              {dr && <mesh geometry={G.gears[i].a} material={i % 2 ? B : S} position={[0, 0, dr.z]} />}
-              {dn && <mesh geometry={G.gears[i - 1].b} material={i % 2 ? B : Bs} position={[0, 0, dn.z]} />}
+              {drv.map(({ st, k }) => <mesh key={"a" + k} geometry={G.gears[k].a} material={i % 2 ? B : S} position={[0, 0, st.z]} />)}
+              {drn.map(({ st, k }) => <mesh key={"b" + k} geometry={G.gears[k].b} material={st.noA ? S : i % 2 ? B : Bs} position={[0, 0, st.z]} />)}
               {i > 0 && <mesh position={[0, 0, zTop]} rotation={[Math.PI / 2, 0, 0]} material={M.blued}><cylinderGeometry args={[0.007, 0.007, 0.004, 6]} /></mesh>}
             </group>
           </group>
@@ -261,6 +293,48 @@ export const Machine = ({ A }) => {
       <mesh geometry={G.drumL} material={M.wheelL} position={[REG.leadX, REG.y, REG.zc]} rotation={[(-A.wheels.lead * 2 * Math.PI) / 10, 0, 0]} />
       {REG.xs.map((x, i) => <mesh key={"w" + i} geometry={G.drumN} material={M.wheel} position={[x, REG.y, REG.zc]} rotation={[(-(A.wheels.d[i] ?? 0) * 2 * Math.PI) / 10, 0, 0]} />)}
       {REG.commas.map((x, i) => <mesh key={"cm" + i} geometry={bevelBox(0.0165, 0.036, 0.003, 0.001)} material={[M.ivory, M.ivory, M.ivory, M.ivory, M.comma, M.ivory]} position={[x, REG.y - 0.044, zf + 0.0005]} />)}
+      {/* the SHUTTER: an engraved brass blind behind the front plate. It hangs above the $'s window, out of sight, and drops home (one
+          small rebound on its sill) as the leading 1 turns away — so when the $ slides up to the 9 the window it leaves is closed */}
+      <mesh geometry={bevelBox(REG.shW, REG.shH, 0.0012, 0.0003)} material={[Bs, Bs, Bs, Bs, M.shutter, Bs]} position={[REG.shX, REG.y + (A.shutter ?? REG.shUp), 0.193]} />
+
+      {/* ── the register's lamp: a brass hood on two brackets over the row, its warm strip hidden under the lip (the pool it throws
+          on the wheels is the spot below: constant, no shadow) ── */}
+      <mesh geometry={G.hood} material={B} position={[0, 0.3555, zf + 0.002]} />
+      <mesh geometry={bevelBox(REG.total - 0.02, 0.004, 0.02, 0.0015)} material={M.lampGlow} position={[0, 0.3595, zf + 0.026]} rotation={[0.3, 0, 0]} />
+      {[-1, 1].map((sx) => <mesh key={"hb" + sx} geometry={bevelBox(0.008, 0.024, 0.05, 0.002)} material={B} position={[sx * (REG.total / 2 + 0.019), 0.3685, zf + 0.027]} />)}
+      <RegLamp />
+
+      {/* ── the face as a made thing: top and bottom rails, scalloped corner plates under their screws, screws on the legend plates ── */}
+      {[y0 + 0.006, y1 - 0.006].map((y) => <mesh key={"rl" + y} geometry={bevelBox(W - 0.03, 0.016, 0.016, 0.004)} material={B} position={[0, y, zf - 0.002]} />)}
+      {[[-1, -1, 0], [1, -1, Math.PI / 2], [1, 1, Math.PI], [-1, 1, -Math.PI / 2]].map(([sx, sy, r], i) => (
+        <group key={"cp" + i} position={[sx * (W / 2 - 0.016), sy > 0 ? y1 - 0.016 : y0 + 0.016, zf + 0.0008]} rotation={[0, 0, r]}>
+          <mesh geometry={G.corner} material={Bs} />
+          {[[0.02, 0.02], [0.058, 0.012], [0.012, 0.058]].map(([x, y], k) => <mesh key={k} geometry={G.screw} material={S} position={[x, y, 0.0042]} />)}
+        </group>
+      ))}
+      {[[MAG[0], 0.91, 0.31], [DL[0], 0.91, 0.31], [0.06, 0.41, 0.5]].map(([x, y, w], i) => [-1, 1].map((sx) => <mesh key={"ps" + i + sx} geometry={G.screw} material={S} position={[x + sx * (w / 2 - 0.012), y, zf + 0.0065]} />))}
+
+      {/* ── near the lens, on the bench in front of the machine: the clerk's oil can and a stand loupe ── */}
+      <group position={[-0.385, 0, 0.335]} rotation={[0, 0.5, 0]}>
+        <mesh geometry={G.can} material={Bs} castShadow />
+        <mesh position={[0.0, 0.019, 0]} material={Bs}><torusGeometry args={[0.0405, 0.0022, 10, 64]} /></mesh>
+        <group position={[0.012, 0.1, 0]} rotation={[0, 0, -1.0]}>
+          <mesh position={[0, 0.065, 0]} material={B} castShadow><cylinderGeometry args={[0.0022, 0.0048, 0.13, 20]} /></mesh>
+          <mesh position={[0, 0.133, 0]} material={S}><cylinderGeometry args={[0.0014, 0.0022, 0.008, 16]} /></mesh>
+        </group>
+        <mesh geometry={bevelBox(0.05, 0.005, 0.012, 0.002)} material={S} position={[-0.026, 0.112, 0]} rotation={[0, 0, 0.5]} />
+      </group>
+      <group position={[0.385, 0, 0.33]} rotation={[0, -0.35, 0]}>
+        <mesh position={[0, 0.005, 0]} material={B} castShadow><cylinderGeometry args={[0.034, 0.038, 0.01, 48]} /></mesh>
+        <mesh position={[0, 0.012, 0]} material={Bs}><cylinderGeometry args={[0.012, 0.016, 0.006, 32]} /></mesh>
+        <mesh position={[0, 0.047, 0]} material={S} castShadow><cylinderGeometry args={[0.0035, 0.0035, 0.07, 16]} /></mesh>
+        <mesh position={[0, 0.084, 0]} material={B}><sphereGeometry args={[0.0075, 20, 14]} /></mesh>
+        <group position={[0, 0.132, 0.006]} rotation={[-0.42, 0, 0]}>
+          <mesh material={B} castShadow><torusGeometry args={[0.046, 0.0055, 16, 72]} /></mesh>
+          <mesh material={M.lens} userData={{ noShadow: true }}><circleGeometry args={[0.0445, 64]} /></mesh>
+          <mesh position={[0.05, -0.012, 0]} rotation={[0, 0, 0.9]} material={M.ebony}><cylinderGeometry args={[0.005, 0.0065, 0.05, 20]} /></mesh>
+        </group>
+      </group>
     </group>
   );
 };

@@ -6,12 +6,12 @@
 //   lens: two brass stanchions and their navy rope. Dust in the key beam; contact shadows under everything that stands.
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { Glow } from "./kit";
+import { Glow, rnd } from "./kit";
 import { DustMotes, Shaft } from "./mx";
 import { brass, steel, enamel, LOOK } from "./p45_props";
 import { marbleTex, marbleLightTex } from "./h_tex";
 import { Bag, Meshes, rbox, cyl, lathe, ball, tube, rframe, runX, Contact, useEnvFix } from "./c45_kit";
-import { paintTex, stacksTex, ledgerTex, nightTex, rollTex } from "./c45_tex";
+import { paintTex, stacksTex, ledgerTex, nightTex, rollTex, spineTex, streakTex } from "./c45_tex";
 import { CT, ARCH, REC, PRESS } from "./c45_lay";
 
 const HALF_PI = Math.PI / 2;
@@ -36,6 +36,9 @@ const mats = () => (MT ??= (() => {
     warm: new THREE.MeshStandardMaterial({ color: "#FFE2B0", emissive: new THREE.Color("#FFC070"), emissiveIntensity: 2.2, roughness: 0.5 }),
     shadeIn: new THREE.MeshStandardMaterial({ color: "#FFE9C4", emissive: new THREE.Color("#FFB860"), emissiveIntensity: 1.1, roughness: 0.6, side: THREE.DoubleSide }),
     roll: new THREE.MeshStandardMaterial({ map: rep(rollTex(), 3, 6), roughness: 0.86 }),
+    spine: [0, 1, 2, 3, 4].map((k) => new THREE.MeshStandardMaterial({ map: spineTex(k), roughness: 0.55 })),
+    inkGlass: new THREE.MeshPhysicalMaterial({ color: "#0B2A7A", roughness: 0.08, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.3 }),
+    lens: new THREE.MeshPhysicalMaterial({ color: "#FFFFFF", map: streakTex(), roughness: 0.04, metalness: 0, transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.3 }),
     led: [0, 1, 2].map((k) => new THREE.MeshStandardMaterial({ map: ledgerTex(k), roughness: 0.6 })), leather: new THREE.MeshStandardMaterial({ color: "#132A52", roughness: 0.6 }), pages: new THREE.MeshStandardMaterial({ color: "#E9E2CC", roughness: 0.9 }),
   };
 })());
@@ -122,6 +125,49 @@ const propsGeo = () => {
   for (const [x, z, ry, r] of [[-1.08, -0.38, 0.25, 0.03], [-1.04, -0.3, 0.1, 0.024]]) b.add("roll", cyl(r, 0.34, 32).rotateZ(HALF_PI), [x, CT + r, z], [0, ry, 0]);
   return b.geos();
 };
+// ── UPGRADE (v1 → final): what the room gained ──────────────────────────────────────────────────
+//   · SHELF: a ledger shelf on the wall right of the arch (brass brackets and rail, fourteen upright leather ledgers with gilt bands) and
+//     GLOBE: an opal-globe brass lamp on the console behind the stamp press — the background of the card's framing (it was bare panelling);
+//   · CAN: a brass canister of spare chart rolls on the console between the recorder and the press (the camera's move to the card passes
+//     over it instead of a dark gap);
+//   · MAG: a brass desk magnifier near the lens at the press's right (the foreground of the card's framing; its glass has one fixed streak);
+//   · INKW: an ink bottle, a dip pen on its rest beside the recorder.
+export const SHELF = { x0: 0.99, x1: 1.87, y: 1.15, d: 0.24 };
+export const GLOBE = { x: 1.11, z: -0.4, h: 0.478 };
+export const CAN = { x: 0.6, z: -0.39 };
+export const MAG = { x: 1.095, z: 0.3 };
+export const INKW = { x: -0.52, z: 0.25 };
+const BOOKS = (() => { const L = []; let x = SHELF.x0 + 0.035; for (let k = 0; x < SHELF.x1 - 0.09; k++) { const w = 0.04 + rnd(k * 7 + 3) * 0.026, h = 0.25 + rnd(k * 5 + 1) * 0.08, lean = k === 6 ? 0.13 : 0; if (k === 6) x += 0.03; L.push({ x: x + w / 2, w, h, lean, k }); x += w + 0.003 + (k === 5 ? 0.012 : 0); } return L; })();
+const dressGeo = () => {
+  const b = new Bag(), Z = ARCH.WZ, S = SHELF, sx = (S.x0 + S.x1) / 2, sw = S.x1 - S.x0;
+  // the shelf: a painted board with a moulded front, three brass brackets, a brass gallery rail on turned posts
+  b.add("cab", rbox(sw, 0.03, S.d, 0.006), [sx, S.y - 0.015, Z + S.d / 2 + 0.02]);
+  b.add("trim", rbox(sw + 0.02, 0.016, 0.02, 0.005), [sx, S.y - 0.036, Z + S.d + 0.014]);
+  for (const x of [S.x0 + 0.08, sx, S.x1 - 0.08]) {
+    b.add("brass", rbox(0.022, 0.2, 0.012, 0.003), [x, S.y - 0.13, Z + 0.03]);
+    b.add("brass", tube([[x, S.y - 0.22, Z + 0.036], [x, S.y - 0.15, Z + 0.1], [x, S.y - 0.06, Z + 0.17], [x, S.y - 0.034, Z + 0.21]], 0.007, 16, 10));
+    b.add("brass", ball(0.011, 16), [x, S.y - 0.225, Z + 0.036]);
+  }
+  for (const x of [S.x0 + 0.012, S.x1 - 0.012]) b.add("brass", lathe([[0, 0], [0.009, 0], [0.006, 0.008], [0.005, 0.05], [0.008, 0.056], [0.008, 0.062], [0, 0.066]], 20), [x, S.y, Z + S.d + 0.006]);
+  b.add("brass", cyl(0.004, sw - 0.024, 12).rotateZ(HALF_PI), [sx, S.y + 0.052, Z + S.d + 0.006]);
+  // the opal-globe lamp: a turned brass foot and stem, a gallery under the globe
+  b.add("brass", lathe([[0, 0], [0.062, 0], [0.066, 0.008], [0.058, 0.018], [0.03, 0.03], [0.014, 0.045], [0.011, 0.07], [0.011, 0.2], [0.017, 0.21], [0.011, 0.22], [0.011, 0.36], [0.018, 0.375], [0.012, 0.39], [0.012, 0.44], [0.024, 0.455], [0.029, 0.47], [0.024, GLOBE.h], [0, GLOBE.h]], 48), [GLOBE.x, CT, GLOBE.z]);
+  // the canister of spare chart rolls
+  b.add("brass", lathe([[0, 0], [0.05, 0], [0.052, 0.006], [0.048, 0.012], [0.048, 0.19], [0.053, 0.196], [0.053, 0.206], [0.046, 0.206], [0.044, 0.012], [0, 0.012]], 48), [CAN.x, CT, CAN.z]);
+  b.add("brassS", lathe([[0.0485, 0.09], [0.0505, 0.093], [0.0505, 0.107], [0.0485, 0.11]], 48), [CAN.x, CT, CAN.z]);
+  for (const [dx, dz, r, h, rx, rz] of [[-0.018, -0.012, 0.021, 0.44, 0.03, 0.05], [0.02, -0.014, 0.018, 0.38, 0.04, -0.06], [0.004, 0.02, 0.019, 0.33, -0.05, 0.02], [-0.022, 0.016, 0.014, 0.29, -0.06, 0.09]])
+    b.add("roll", cyl(r, h, 32), [CAN.x + dx, CT + 0.014 + h / 2, CAN.z + dz], [rx, 0, rz]);
+  // the desk magnifier: a weighted foot, a swan-neck stem, a ball joint, the lens ring (the glass is added in the component)
+  b.add("brass", lathe([[0, 0], [0.046, 0], [0.049, 0.006], [0.044, 0.014], [0.02, 0.022], [0.009, 0.03], [0.007, 0.04], [0, 0.04]], 48), [MAG.x, CT, MAG.z]);
+  b.add("brass", tube([[MAG.x, CT + 0.03, MAG.z], [MAG.x, CT + 0.12, MAG.z - 0.016], [MAG.x, CT + 0.21, MAG.z - 0.022], [MAG.x, CT + 0.256, MAG.z - 0.012]], 0.006, 24, 12));
+  b.add("brass", ball(0.011, 20), [MAG.x, CT + 0.258, MAG.z - 0.012]);
+  // the ink bottle's brass collar and cap, the pen rest, the dip pen lying on it
+  b.add("brass", lathe([[0.0, 0.052], [0.017, 0.052], [0.017, 0.058], [0.02, 0.06], [0.02, 0.074], [0.016, 0.078], [0, 0.079]], 32), [INKW.x, CT, INKW.z]);
+  for (const dx of [0.07, 0.17]) b.add("brass", lathe([[0, 0], [0.012, 0], [0.012, 0.004], [0.004, 0.008], [0.004, 0.018], [0.009, 0.022], [0, 0.016]], 24), [INKW.x + dx, CT, INKW.z + 0.02]);
+  b.add("navy", cyl(0.0042, 0.15, 16, 0.0028).rotateZ(HALF_PI), [INKW.x + 0.125, CT + 0.022, INKW.z + 0.02]);
+  b.add("steel", new THREE.ConeGeometry(0.004, 0.034, 12).rotateZ(-HALF_PI), [INKW.x + 0.217, CT + 0.022, INKW.z + 0.02]);
+  return b.geos();
+};
 const Sconce = ({ x, M }) => (
   <group position={[x, SCONCE.y, ARCH.WZ + 0.065]}>
     <mesh geometry={rbox(0.09, 0.2, 0.016, 0.006)} material={M.brass} position={[0, 0, 0.008]} />
@@ -135,7 +181,9 @@ const Sconce = ({ x, M }) => (
 
 export const Room = ({ f }) => {
   const M = mats();
-  const G = useMemo(() => ({ wall: wallGeo(), con: consoleGeo(), aisle: aisleGeo(), props: propsGeo() }), []);
+  const G = useMemo(() => ({ wall: wallGeo(), con: consoleGeo(), aisle: aisleGeo(), props: propsGeo(), dress: dressGeo() }), []);
+  const bookGeos = useMemo(() => BOOKS.map((B) => rbox(B.w, B.h, 0.19, 0.005)), []);
+  const inkwGeo = useMemo(() => lathe([[0, 0], [0.03, 0], [0.033, 0.004], [0.033, 0.036], [0.028, 0.046], [0.016, 0.05], [0.016, 0.054], [0, 0.054]], 48), []);
   useEnvFix([M.floor, M.top, M.brass, M.brassS]);
   const A = AISLE, len = A.z0 - A.z1, zc = (A.z0 + A.z1) / 2;
   const contact = useMemo(() => {
@@ -147,6 +195,10 @@ export const Room = ({ f }) => {
     L.push({ kind: "rect", p: [-1.05, y, -0.34], w: 0.46, d: 0.2, k: 0.45 });
     L.push({ kind: "rect", p: [CON.x + 0.06, 0.004, CON.z - 0.02], w: CON.w + 0.5, d: CON.d + 0.5, k: 0.6 });
     for (const x of [-STAN.x, STAN.x]) L.push({ kind: "blob", p: [x + 0.03, 0.004, STAN.z - 0.02], w: 0.5, d: 0.5, k: 0.6 });
+    L.push({ kind: "blob", p: [GLOBE.x + 0.015, y + 0.001, GLOBE.z - 0.01], w: 0.2, d: 0.2, k: 0.6 });
+    L.push({ kind: "blob", p: [CAN.x + 0.015, y + 0.001, CAN.z - 0.01], w: 0.17, d: 0.17, k: 0.65 });
+    L.push({ kind: "blob", p: [MAG.x + 0.015, y + 0.001, MAG.z - 0.01], w: 0.16, d: 0.16, k: 0.6 });
+    L.push({ kind: "blob", p: [INKW.x + 0.008, y + 0.001, INKW.z - 0.006], w: 0.1, d: 0.1, k: 0.6 });
     return L;
   }, []);
   // the pendant lamps' glow thins with the haze (the sprite itself ignores fog)
@@ -180,6 +232,21 @@ export const Room = ({ f }) => {
           <mesh geometry={rbox(0.36, 0.054, 0.26, 0.006)} material={[M.leather, M.pages, M.leather, M.leather, M.led[k], M.pages]} />
         </group>
       ))}
+      {/* ── UPGRADE: the dressing (see dressGeo) ── */}
+      <Meshes geos={G.dress} mats={M} />
+      {BOOKS.map((B) => (
+        <group key={B.k} position={[B.x, SHELF.y, ARCH.WZ + 0.125 + 0.012 * rnd(B.k * 3 + 2)]} rotation={[0, 0, B.lean]}>
+          <mesh position={[0, B.h / 2, 0]} geometry={bookGeos[B.k]} material={[M.leather, M.leather, M.pages, M.leather, M.spine[B.k % 5], M.leather]} />
+        </group>
+      ))}
+      <mesh position={[GLOBE.x, CT + GLOBE.h + 0.036, GLOBE.z]} material={M.warm} userData={{ noShadow: true }}><sphereGeometry args={[0.043, 40, 24]} /></mesh>
+      <Glow position={[GLOBE.x, CT + GLOBE.h + 0.036, GLOBE.z + 0.03]} size={0.26} opacity={0.3} />
+      <pointLight position={[GLOBE.x, CT + GLOBE.h + 0.06, GLOBE.z + 0.08]} intensity={0.55} distance={2.0} decay={2} color="#FFB86B" />
+      <group position={[MAG.x, CT + 0.309, MAG.z - 0.034]} rotation={[-0.41, -0.23, 0]}>
+        <mesh material={M.brass} castShadow><torusGeometry args={[0.05, 0.0055, 14, 64]} /></mesh>
+        <mesh material={M.lens} userData={{ noShadow: true }} renderOrder={3}><circleGeometry args={[0.0465, 64]} /></mesh>
+      </group>
+      <mesh position={[INKW.x, CT, INKW.z]} geometry={inkwGeo} material={M.inkGlass} castShadow />
       <Contact list={contact} />
       <DustMotes f={f} position={[0.1, 1.55, 0.35]} box={[1.9, 1.5, 1.3]} n={120} size={0.009} opacity={0.42} seed={5} />
       <Shaft position={[-0.55, 2.55, 0.5]} rotation={[0.18, 0, -0.42]} h={3.0} r0={0.1} r1={0.75} opacity={0.05} />

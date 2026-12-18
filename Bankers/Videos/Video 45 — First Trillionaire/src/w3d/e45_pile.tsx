@@ -18,22 +18,26 @@ import { CertSheet45, brass, LOOK } from "./p45_props";
 import { cashFaceTex, slabSideTex, bandTex, benchTex } from "./e45_tex";
 
 export const SLAB = { w: 0.3, d: 0.2, h: 0.05, r: 0.004, px: 0.31, pz: 0.21 };
-export const PLINTH = { w: 1.08, d: 0.98, h: 0.44 };          // the pile's plinth (its top carries a 6-mm brass tray plate)
+export const ROWS = 5;                                           // upgrade round: five rows deep, four levels — the pile fills the 9:16 frame
+export const PLINTH = { w: 1.08, d: ROWS * 0.21 + 0.14, h: 0.44 };          // the pile's plinth (its top carries a 6-mm brass tray plate)
 export const TOP = PLINTH.h + 0.006;                          // where level 1 lies
 export const FLIGHT = 17;                                      // frames of one slab's flip (wind-up 28 %, the half-turn, landing)
 const HOP = 0.05;
 
-// the cells: level L (0…2), col c (0…2 along x), row r (0…3, row 0 nearest the lens at +z)
-const cellPos = (L, c, r) => [(c - 1) * SLAB.px, TOP + SLAB.h / 2 + L * SLAB.h, (1.5 - r) * SLAB.pz];
+// the cells: level L (0…3), col c (0…2 along x), row r (0…4, row 0 nearest the lens at +z). A stepped ridge: a full base level, a full
+// level on it, then three rows, then one — every level's uncovered rows FLIP (15 slabs); the covered ones lie certificate side up.
+const cellPos = (L, c, r) => [(c - 1) * SLAB.px, TOP + SLAB.h / 2 + L * SLAB.h, ((ROWS - 1) / 2 - r) * SLAB.pz];
+const STEP = 2.7;                                               // frames between neighbours of the diagonal wave
 export const SLABS = (() => {
   const out = [];
-  for (let c = 0; c < 3; c++) for (let r = 0; r < 4; r++) out.push({ L: 0, c, r, flips: r === 0 || r === 3 });
-  for (let c = 0; c < 3; c++) for (let r = 1; r < 3; r++) out.push({ L: 1, c, r, flips: c !== 1 });
-  for (let r = 1; r < 3; r++) out.push({ L: 2, c: 1, r, flips: true });
+  for (let c = 0; c < 3; c++) for (let r = 0; r < ROWS; r++) out.push({ L: 0, c, r, flips: false });
+  for (let c = 0; c < 3; c++) for (let r = 0; r < ROWS; r++) out.push({ L: 1, c, r, flips: r === 0 || r === ROWS - 1 });
+  for (let c = 0; c < 3; c++) for (let r = 1; r < ROWS - 1; r++) out.push({ L: 2, c, r, flips: r === 1 || r === ROWS - 2 });
+  for (let c = 0; c < 3; c++) out.push({ L: 3, c, r: 2, flips: true });
   return out.map((s, i) => {
     const k = rnd(i * 7.7 + 3);
-    // the wave runs diagonally from the near-left corner to the far-right one (c + r), 3.4 f a step, a hair of jitter
-    return { ...s, i, p: cellPos(s.L, s.c, s.r), co: [8, 13, 5].includes(i) ? "tesla" : "spacex", delay: (s.c + s.r) * 3.4 + k * 0.9, yaw: (rnd(i * 3.3 + 1) - 0.5) * 0.02 };
+    // the wave runs diagonally from the near-left corner to the far-right one (c + r), a hair of jitter
+    return { ...s, i, p: cellPos(s.L, s.c, s.r), co: ["1,1,0", "2,2,3", "1,0,4", "0,1,2"].includes(`${s.L},${s.c},${s.r}`) ? "tesla" : "spacex", delay: (s.c + s.r) * STEP + k * 0.9, yaw: (rnd(i * 3.3 + 1) - 0.5) * 0.02 };
   });
 })();
 export const LAST_LAND = Math.max(...SLABS.filter((s) => s.flips).map((s) => s.delay)) + FLIGHT;   // frames after the wave starts
@@ -119,22 +123,28 @@ const Slab = ({ s, t }) => {
 // a loose top sheet of the certificate side: it rides the slab through the flip (2 mm off the face), lifts on the landing's air and
 // settles askew. In the slab's own frame the certificate face looks down (−y) until the flip: the sheet is placed under it, turned over.
 const LooseSheet = ({ s, t }) => {
-  const u = clamp01((t - s.delay - FLIGHT - 1) / 26), e = smoother(u), k = s.sheet;
-  const up = 0.002 + k.h * Math.sin(Math.PI * e) * (0.75 + 0.25 * Math.cos(Math.PI * e));
-  const tilt = k.tilt * Math.sin(2 * Math.PI * e) * (1 - e);
+  // it is thrown up by the landing (fast), hangs, and comes down slower on its own air, rocking — then lies askew ON its slab
+  const u = clamp01((t - s.delay - FLIGHT + 1) / 24), k = s.sheet, e = smoother(u);
+  const rise = 1 - Math.pow(1 - clamp01(u / 0.3), 2), fall = smoother(clamp01((u - 0.3) / 0.7));
+  const up = 0.004 + k.h * rise * (1 - fall);
+  const rock = Math.sin(3 * Math.PI * u) * (1 - u) * (1 - u), tilt = k.tilt * rock;
   return (
-    <group position={[k.dx * e, -(SLAB.h / 2 + up), k.dz * e]} rotation={[tilt, k.yaw * e, tilt * 0.6]}>
+    <group position={[k.dx * e + 0.012 * rock, -(SLAB.h / 2 + up), k.dz * e]} rotation={[tilt, k.yaw * e, tilt * 0.6]}>
       <CertSheet45 co={s.co} rotation={[Math.PI, 0, 0]} />
     </group>
   );
 };
-[[0, { h: 0.06, yaw: 0.16, dx: 0.012, dz: -0.008, tilt: 0.16 }], [12, { h: 0.045, yaw: -0.11, dx: -0.01, dz: 0.006, tilt: -0.13 }], [18, { h: 0.07, yaw: 0.2, dx: 0.008, dz: 0.012, tilt: 0.18 }], [11, { h: 0.04, yaw: -0.14, dx: 0.014, dz: -0.01, tilt: 0.12 }]]
-  .forEach(([i, k]) => { if (SLABS[i] && SLABS[i].flips) SLABS[i].sheet = k; });
+// six loose sheets, on slabs of the wave's first half (so each has settled before the camera leaves the pile). A sheet on a terrace
+// settles toward the terrace's open side (dz), turned ≤ 0.12 rad: its back corner stays 18 mm clear of the slab one level up behind it.
+[["1,0,0", { h: 0.085, yaw: 0.12, dx: 0.012, dz: 0.03, tilt: 0.2 }], ["1,2,0", { h: 0.06, yaw: -0.1, dx: -0.012, dz: 0.026, tilt: -0.15 }],
+ ["2,1,1", { h: 0.1, yaw: 0.11, dx: 0.01, dz: 0.03, tilt: 0.22 }], ["3,0,2", { h: 0.075, yaw: -0.17, dx: 0.014, dz: -0.012, tilt: 0.16 }],
+ ["3,2,2", { h: 0.11, yaw: 0.15, dx: -0.014, dz: 0.01, tilt: -0.2 }], ["2,0,3", { h: 0.065, yaw: -0.12, dx: 0.012, dz: -0.03, tilt: 0.14 }]]
+  .forEach(([key, k]) => { const s = SLABS.find((q) => `${q.L},${q.c},${q.r}` === key); if (s && s.flips) s.sheet = k; });
 
 // ── the plinth: navy marble, a recessed kick, brass bands, a brass tray plate with a low gallery rail on turned posts ───────
 const Plinth = () => {
   const M = useMemo(() => {
-    const t = benchTex().clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.2, 0.6); t.needsUpdate = true;
+    const t = benchTex().clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.4, 0.6); t.needsUpdate = true;
     return {
       stone: new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.24, clearcoat: 0.7, clearcoatRoughness: 0.1 }),
       kick: new THREE.MeshStandardMaterial({ color: "#050A14", roughness: 0.6 }),
@@ -144,7 +154,7 @@ const Plinth = () => {
   const B = brass(0.3), W = PLINTH.w, D = PLINTH.d, H = PLINTH.h;
   const posts = [];
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) posts.push([sx * (W / 2 - 0.03), sz * (D / 2 - 0.03)]);
-  for (const sx of [-1, 1]) posts.push([sx * (W / 2 - 0.03), 0]);
+  for (const sx of [-1, 1]) for (const kz of [-0.5, 0, 0.5]) posts.push([sx * (W / 2 - 0.03), kz * (D / 2 - 0.03)]);
   posts.push([0, -(D / 2 - 0.03)]);
   const post = useMemo(() => new THREE.LatheGeometry([[0, 0], [0.011, 0], [0.011, 0.004], [0.006, 0.008], [0.0075, 0.02], [0.005, 0.03], [0.008, 0.036], [0.008, 0.04], [0, 0.04]].map(([r, y]) => new THREE.Vector2(r, y)), 24), []);
   const ball = useMemo(() => new THREE.SphereGeometry(0.0085, 24, 16), []);

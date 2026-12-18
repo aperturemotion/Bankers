@@ -14,8 +14,8 @@ import { rnd, lerp, clamp01, Glow } from "./kit";
 import { bevelBox, pendulum, breathe } from "./mx";
 import { brass, steel, darkSteel, LOOK } from "./p45_props";
 import { marbleTex, marbleLightTex } from "./h_tex";
-import { ruleTex, RULE, plinthTex, PANEL, nameTex, NPL, signTex, signGlowTex, SIGN, bandTex, paperTex, treadTex, washTex } from "./f45_tex";
-import { Y0, yOf, X, BLK, COL, TOP, PLINTH, HATCH, TRACK, ARM_Z, sectionPos, deckY, hatchOpen, clampGrip, clampY, trolleyX, trolleySway, idxY, signTopY, signSway, glowK, SIGN_X, SIGN_Z, PEND_TOP, ACT } from "./f45_plan";
+import { ruleTex, RULE, plinthTex, PANEL, nameTex, NPL, nplW, signTex, signGlowTex, SIGN, bandTex, paperTex, treadTex, washTex } from "./f45_tex";
+import { Y0, yOf, X, BLK, COL, TOP, PLINTH, HATCH, TRACK, ARM_Z, sectionPos, deckY, hatchOpen, clampGrip, clampY, trolleyX, trolleySway, idxY, signTopY, signSway, glowK, SIGN_X, SIGN_Z, PEND_TOP, ACT, blockShake, chainSwing } from "./f45_plan";
 
 const lathe = (pts, seg = 48) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 const cyl = (r, h, seg = 48) => new THREE.CylinderGeometry(r, r, h, seg);
@@ -44,13 +44,14 @@ const Screws = ({ pts, axis = "z" }) => (
 );
 
 // ── a block: a bundle of certificates (cut edges on every side) inside a wide paper band ────────────────────────────────────────
-const Block = ({ who, i, pitch }) => {
+const Block = ({ who, i, pitch, f }) => {
   const body = memo("blk_b_" + pitch.toFixed(4), () => bevelBox(BLK.w, pitch - 0.012, BLK.d, 0.012, 3));
   const band = memo("blk_s_" + pitch.toFixed(4), () => bevelBox(0.3, pitch - 0.002, BLK.d + 0.01, 0.014, 3));
   const bm = memo("bandmat_" + who, () => new THREE.MeshStandardMaterial({ map: bandTex(who), color: "#FFFFFF", roughness: who === "musk" ? 0.34 : 0.5, metalness: who === "musk" ? 0.55 : 0.2 }));
   const s = who.length * 31 + i * 7.7;
   // a hand-squared pile: each block a few millimetres off the one below, a hair of yaw
-  const dx = (rnd(s) - 0.5) * 0.012, dz = (rnd(s + 1) - 0.5) * 0.008, ry = (rnd(s + 2) - 0.5) * 0.02;
+  const sk = blockShake(who, i, f);      // the pile's shudder when a lift stops or a section lands (upgrade round)
+  const dx = (rnd(s) - 0.5) * 0.012 + sk[0], dz = (rnd(s + 1) - 0.5) * 0.008, ry = (rnd(s + 2) - 0.5) * 0.02 + sk[1];
   return (
     <group position={[dx, (i + 0.5) * pitch, dz]} rotation={[0, ry, 0]}>
       <mesh geometry={body} material={M().paper} castShadow receiveShadow />
@@ -60,17 +61,17 @@ const Block = ({ who, i, pitch }) => {
 };
 export const Column = ({ who, f }) => {
   const c = COL[who], p = sectionPos(who, f);
-  const npl = memo("npl", () => bevelBox(NPL.w, NPL.h, 0.012, 0.004, 2));
+  const pw = nplW(who), npl = memo("npl_" + who, () => bevelBox(pw, NPL.h, 0.012, 0.004, 2));
   const strap = memo("npl_strap", () => bevelBox(BLK.w + 0.012, 0.022, BLK.d + 0.04, 0.004, 2));
   const yN = c.h / 2;
   const zN = BLK.d / 2 + 0.032;
   return (
     <group position={[p[0], p[1], 0]}>
-      {Array.from({ length: c.n }, (_, i) => <Block key={i} who={who} i={i} pitch={c.pitch} />)}
+      {Array.from({ length: c.n }, (_, i) => <Block key={i} who={who} i={i} pitch={c.pitch} f={f} />)}
       {/* the name plate, hung on two thin brass straps round the pile */}
       <mesh geometry={npl} material={plateMat("name_" + who, nameTex(who))} position={[0, yN, zN]} castShadow receiveShadow />
       {[-1, 1].map((s) => <mesh key={s} geometry={strap} material={brass(0.3)} position={[0, yN + s * (NPL.h / 2 - 0.024), 0]} castShadow />)}
-      <Screws pts={[-1, 1].flatMap((sx) => [-1, 1].map((sy) => [sx * (NPL.w / 2 - 0.024), yN + sy * (NPL.h / 2 - 0.024), zN + 0.006]))} />
+      <Screws pts={[-1, 1].flatMap((sx) => [-1, 1].map((sy) => [sx * (pw / 2 - 0.024), yN + sy * (NPL.h / 2 - 0.024), zN + 0.006]))} />
     </group>
   );
 };
@@ -278,6 +279,13 @@ export const Pier = ({ f }) => {
 export const PIL_X = [-5.1, -2.6, -0.1, 2.4, 4.9, 7.4];
 const BRK_X = PIL_X;
 export const WALL_Z = -3.2;
+// a hand chain: oval links, every other one turned a quarter (one merged mesh; it hangs from y 0 down to −CHAIN_L)
+const CHAIN_L = 1.28;
+const chainGeo = () => memo("chain", () => {
+  const n = 26, pitch = CHAIN_L / n, links = [];
+  for (let i = 0; i < n; i++) { const g = new THREE.TorusGeometry(0.02, 0.0055, 8, 20); g.scale(0.72, 1.28, 1); if (i % 2) g.rotateY(Math.PI / 2); g.translate(0, -(i + 0.5) * pitch, 0); links.push(g); }
+  return mergeGeometries(links);
+});
 const Clamp = ({ who, f }) => {
   const zT = who === "zuck" ? TRACK.zB : TRACK.zA;
   const h = COL[who].h, x = trolleyX(who, f), y = clampY(who, f), grip = clampGrip(who, f), sway = trolleySway(who, f);
@@ -302,6 +310,12 @@ const Clamp = ({ who, f }) => {
         <mesh geometry={g.body} material={darkSteel(0.38)} position={[0, -0.2, 0]} castShadow receiveShadow />
         <mesh geometry={g.motor} material={brass(0.3)} position={[0.12, -0.2, 0.19]} castShadow />
         <mesh geometry={memo("tbolt", () => bevelBox(0.44, 0.03, 0.34, 0.006, 2))} material={brass(0.3)} position={[0, -0.292, 0]} castShadow />
+        {/* the hand chain on its outrigger (upgrade round): it swings out behind the trolley as it sets off and rings down after the stop */}
+        <mesh geometry={memo("chain_arm", () => bevelBox(0.46, 0.035, 0.035, 0.006, 2))} material={darkSteel(0.4)} position={[-0.45, -0.24, 0.13]} castShadow />
+        <group position={[-0.66, -0.262, 0.13]} rotation={[0, 0, chainSwing(who, f)]}>
+          <mesh geometry={chainGeo()} material={brass(0.34)} castShadow />
+          <mesh geometry={memo("chain_pull", () => lathe([[0, 0], [0.012, 0.004], [0.03, 0.03], [0.034, 0.06], [0.026, 0.085], [0.012, 0.096], [0.012, 0.11], [0, 0.112]], 32))} material={brass(0.24)} position={[0, -CHAIN_L - 0.1, 0]} castShadow />
+        </group>
       </group>
       {/* the pendant (it sways a hair as the trolley starts and stops) and the clamp frame it carries */}
       <group position={[0, pendTop, zT]} rotation={[0, 0, sway]}>
@@ -372,20 +386,20 @@ export const Gantry = ({ f }) => {
 
 // ── a breath of paper dust where a section is set down (soft pale sprites that spread along the seam and fade) ─────────────────────
 const puffTex = () => washTex();
-export const Puff = ({ f, at, y, x = X.stack }) => {
+export const Puff = ({ f, at, y, x = X.stack, half = BLK.w / 2, zf = BLK.d / 2, k0 = 1 }) => {
   const t = f - at;
   const mat = useMemo(() => new THREE.SpriteMaterial({ map: puffTex(), color: "#DCE6F6", transparent: true, opacity: 0, depthWrite: false, fog: true }), []);
   if (t < 0 || t > 26) return null;
-  const k = 1 - Math.pow(1 - Math.min(1, t / 22), 3), op = 0.2 * Math.min(1, t / 2) * Math.pow(1 - Math.min(1, t / 26), 1.5);
+  const k = 1 - Math.pow(1 - Math.min(1, t / 22), 3), op = 0.2 * k0 * Math.min(1, t / 2) * Math.pow(1 - Math.min(1, t / 26), 1.5);
   mat.opacity = op;
   return (
     <group position={[x, y, 0]}>
       {Array.from({ length: 12 }, (_, i) => {
         const s = i < 6 ? -1 : 1, j = i % 6, r = rnd(i * 3.7 + at), zz = -0.26 + j * 0.115 + (r - 0.5) * 0.05;
-        const out = BLK.w / 2 + 0.02 + k * (0.1 + 0.16 * rnd(i * 1.3 + 2)), up = k * (0.03 + 0.07 * rnd(i * 2.1 + 5)), sz = 0.1 + k * (0.16 + 0.1 * r);
+        const out = half + 0.02 + k * (0.1 + 0.16 * rnd(i * 1.3 + 2)), up = k * (0.03 + 0.07 * rnd(i * 2.1 + 5)), sz = 0.1 + k * (0.16 + 0.1 * r);
         return <sprite key={i} material={mat} position={[s * out, up, zz + 0.1]} scale={[sz, sz * 0.7, 1]} />;
       })}
-      {Array.from({ length: 5 }, (_, i) => { const r = rnd(i * 5.1 + at + 9), sz = 0.09 + k * (0.14 + 0.08 * r); return <sprite key={"f" + i} material={mat} position={[-0.3 + i * 0.15, k * 0.03 * r, BLK.d / 2 + 0.03 + k * 0.07 * (0.5 + r)]} scale={[sz, sz * 0.6, 1]} />; })}
+      {Array.from({ length: 5 }, (_, i) => { const r = rnd(i * 5.1 + at + 9), sz = 0.09 + k * (0.14 + 0.08 * r); return <sprite key={"f" + i} material={mat} position={[-0.3 + i * 0.15, k * 0.03 * r, zf + 0.03 + k * 0.07 * (0.5 + r)]} scale={[sz, sz * 0.6, 1]} />; })}
     </group>
   );
 };

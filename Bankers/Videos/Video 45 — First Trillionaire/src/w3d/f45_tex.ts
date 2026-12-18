@@ -73,13 +73,14 @@ const rosette = (c, cx, cy, r, col, lw = 1) => {
 // ── the rule ─────────────────────────────────────────────────────────────────────────────────
 // plate 0.36 m × 5.4 m: $0 sits 0.2 m above its foot, $1,000 BILLION 0.2 m under its head
 export const RULE = { w: 0.36, h: 5.4, pad: 0.2, cw: 272, ch: 4096 };
-export const ruleTex = () => canvasTex("f45_rule", RULE.cw, RULE.ch, (c, w, h) => {
+export const ruleTex = () => canvasTex("f45_rule2", RULE.cw, RULE.ch, (c, w, h) => {
   const ppm = h / RULE.h;
   const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#B98E3B"); g.addColorStop(0.18, "#D9B45A"); g.addColorStop(0.5, "#E3C06A"); g.addColorStop(0.82, "#D2AC52"); g.addColorStop(1, "#B0863A");
   c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 5200; i++) { const x = rnd(i * 3 + 1) * w, y = rnd(i * 7 + 2) * h; c.fillStyle = `rgba(${rnd(i) < 0.5 ? "255,244,206" : "70,46,10"},${0.03 + rnd(i + 5) * 0.06})`; c.fillRect(x, y, 1, 30 + rnd(i + 9) * 160); }
   // the edge rules
   c.fillStyle = "rgba(34,22,10,0.85)"; c.fillRect(5, 0, 2, h); c.fillRect(w - 7, 0, 2, h);
+  c.fillStyle = "rgba(255,240,196,0.5)"; c.fillRect(7.5, 0, 1, h); c.fillRect(w - 4.5, 0, 1, h);
   const yOf = (v) => h - (RULE.pad + v / 200) * ppm;
   for (let v = 0; v <= 1000; v += 10) {
     const y = yOf(v), major = v % 100 === 0, half = v % 50 === 0;
@@ -87,6 +88,11 @@ export const ruleTex = () => canvasTex("f45_rule", RULE.cw, RULE.ch, (c, w, h) =
     for (const [x0, x1] of [[7, 7 + L], [w - 7 - L, w - 7]]) {
       c.fillStyle = HI; c.fillRect(x0, y - t / 2 + 1.4, x1 - x0, t);
       c.fillStyle = DARK; c.fillRect(x0, y - t / 2, x1 - x0, t);
+    }
+    if (half && !major) {
+      // the fifties: a small engraved numeral between the two half ticks
+      const s5 = String(v), m5 = fit(c, s5, 400, FIGURE, w - 2 * (0.05 * ppm + 14), 0.03 * ppm);
+      c.textAlign = "center"; c.textBaseline = "alphabetic"; engr(c, s5, w / 2, y + m5.cap / 2, 0.7, "rgba(34,22,10,0.82)");
     }
     if (major) {
       const s = v === 1000 ? "1,000" : String(v);
@@ -158,18 +164,22 @@ export const plinthTex = (who) => canvasTex("f45_plinth_" + who, 2048, 1113, (c,
   track(c, 0);
 });
 
-// ── the section name plate (0.72 × 0.3 m) ──────────────────────────────────────────────────────────────────────────────────
-export const NPL = { w: 0.78, h: 0.37 };
-export const nameTex = (who) => canvasTex("f45_name_" + who, 1404, 666, (c, w, h) => {
-  const W = WHO[who], ppm = w / NPL.w;
+// ── the section name plate (0.56 m tall; 0.95 m wide, ZUCKERBERG's 1.19 m — wider than the pile, hung on its straps) ────────────────
+//    upgrade round: the NAME is the plate (cap height up to 0.27 m — ≥ 60 px in the travelling framing, 1080 × 1920), the figure under it
+export const NPL = { w: 0.95, h: 0.56, ppm: 1500 };
+export const nplW = (who) => (who === "zuck" ? 1.19 : NPL.w);
+export const nameTex = (who) => canvasTex("f45_name2_" + who, Math.round(nplW(who) * NPL.ppm), Math.round(NPL.h * NPL.ppm), (c, w, h) => {
+  const W = WHO[who], ppm = NPL.ppm;
   brassPlate(c, w, h, who.length * 13 + 5);
-  frameRules(c, w, h, 14, 1.1);
-  // the name as large as the plate allows (ZUCKERBERG sets the width), the figure under it
-  const nm = fit(c, W.name, 400, FIGURE, w - 0.075 * ppm, 0.15 * ppm, 0.015);
-  c.textAlign = "center"; c.textBaseline = "alphabetic"; engr(c, W.name, w / 2 + nm.px * 0.0075, 0.04 * ppm + 0.075 * ppm + nm.cap / 2, 1.8);
-  c.fillStyle = DARK; c.fillRect(0.1 * ppm, 0.208 * ppm, w - 0.2 * ppm, 3); c.fillStyle = HI; c.fillRect(0.1 * ppm, 0.208 * ppm + 3, w - 0.2 * ppm, 1.5);
-  const fg = fit(c, W.fig, 400, FIGURE, w - 0.14 * ppm, 0.082 * ppm, 0.03);
-  engr(c, W.fig, w / 2 + fg.px * 0.015, 0.234 * ppm + fg.cap, 1.4);
+  frameRules(c, w, h, 16, 1.3);
+  // corner rosettes inside the frame, a guilloche band under the head rule and over the foot rule
+  guilloche(c, 0.05 * ppm, w - 0.05 * ppm, 0.032 * ppm, 0.046 * ppm, 1.0); guilloche(c, 0.05 * ppm, w - 0.05 * ppm, h - 0.046 * ppm, h - 0.032 * ppm, 1.0);
+  // the name as large as the plate allows (band 0.062 … 0.345 m from the top), centred in its band
+  const nm = fit(c, W.name, 400, FIGURE, w - 0.1 * ppm, 0.268 * ppm, 0.012);
+  c.textAlign = "center"; c.textBaseline = "alphabetic"; engr(c, W.name, w / 2 + nm.px * 0.006, 0.204 * ppm + nm.cap / 2, 2.6);
+  c.fillStyle = DARK; c.fillRect(0.07 * ppm, 0.366 * ppm, w - 0.14 * ppm, 4); c.fillStyle = HI; c.fillRect(0.07 * ppm, 0.366 * ppm + 4, w - 0.14 * ppm, 2);
+  const fg = fit(c, W.fig, 400, FIGURE, w - 0.16 * ppm, 0.105 * ppm, 0.03);
+  engr(c, W.fig, w / 2 + fg.px * 0.015, 0.39 * ppm + fg.cap, 1.8);
   track(c, 0);
 });
 
@@ -193,7 +203,7 @@ const signDraw = (kind, glow) => (c, w, h) => {
   }
   c.textBaseline = "alphabetic"; c.textAlign = "left";
   // the figure (left, as tall as the field allows) and its two words (right, one above the other), centred as a group
-  const capF = 0.55 * ppm, yF = (h + capF) / 2, gap = 0.085 * ppm, colW = 0.8 * ppm;
+  const capF = 0.59 * ppm, yF = (h + capF) / 2, gap = 0.085 * ppm, colW = 0.8 * ppm;
   const fg = fit(c, L[0], 400, FIGURE, w, capF, 0.012);
   const w1 = fit(c, L[1], 400, FIGURE, colW, 0.23 * ppm, 0.04), w2 = fit(c, L[2], 400, FIGURE, colW, 0.23 * ppm, 0.04);
   const cap2 = Math.min(w1.cap, 0.23 * ppm), tot = fg.w + gap + Math.max(w1.w, w2.w), x0 = (w - tot) / 2, xr = x0 + fg.w + gap;
@@ -212,8 +222,8 @@ const signDraw = (kind, glow) => (c, w, h) => {
   if (!glow) { const yr = (yF - fg.cap + w1.cap + yF - w2.cap) / 2; c.fillStyle = "rgba(226,190,104,0.85)"; c.fillRect(xr, yr - 1.5, Math.max(w1.w, w2.w), 3); }
   track(c, 0);
 };
-export const signTex = (kind) => canvasTex("f45_sign_" + kind, 2048, 677, signDraw(kind, false));
-export const signGlowTex = (kind) => canvasTex("f45_signglow_" + kind, 1024, 338, signDraw(kind, true));
+export const signTex = (kind) => canvasTex("f45_sign2_" + kind, 2048, 677, signDraw(kind, false));
+export const signGlowTex = (kind) => canvasTex("f45_signglow2_" + kind, 1024, 338, signDraw(kind, true));
 
 // ── the slider's read-out plate (0.3 × 0.11 m): 946 ────────────────────────────────────────────────────────────────────────────
 export const smallPlateTex = (s) => canvasTex("f45_small_" + s, 512, 188, (c, w, h) => {

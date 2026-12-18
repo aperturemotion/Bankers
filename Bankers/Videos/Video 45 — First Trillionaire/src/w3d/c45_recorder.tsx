@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { brass, steel, darkSteel, enamel, LOOK } from "./p45_props";
 import { wobble, breathe } from "./mx";
 import { Bag, Meshes, rbox, cyl, lathe, ball, tube, knob, screw, rframe } from "./c45_kit";
-import { chartTex, rollTex, scaleTex, flagTex, flagBackTex, makerTex, legendTex, PAPER, SCALE, FLAG1, FLAG2 } from "./c45_tex";
+import { chartTexes, streakTex, rollTex, scaleTex, flagTex, flagBackTex, makerTex, legendTex, PAPER, SCALE, FLAG1, FLAG2 } from "./c45_tex";
 import { CT, REC } from "./c45_lay";
 import { T, DAY, Y, VAL, feedAt, penY, dragY, dateAt, flagOpen } from "./c45_time";
 
@@ -27,12 +27,17 @@ const mats = () => (MT ??= {
   brass: brass(0.26), brassS: brass(0.42), steel: steel(0.2), dark: darkSteel(0.5),
   navy: enamel("#0E2247", 0.34), platen: new THREE.MeshStandardMaterial({ color: "#16294A", roughness: 0.6, metalness: 0.3 }),
   rubber: new THREE.MeshStandardMaterial({ color: "#10141C", roughness: 0.85 }),
+  wetDot: new THREE.MeshBasicMaterial({ color: "#2A78FF", polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
+  dot: new THREE.MeshBasicMaterial({ color: "#0B2F9A", polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
   ink: new THREE.MeshStandardMaterial({ color: "#0A3AA6", roughness: 0.35, metalness: 0.0, emissive: new THREE.Color("#041A55"), emissiveIntensity: 0.35 }),
   red: enamel("#B3261E", 0.35),
   glass: new THREE.MeshPhysicalMaterial({ color: "#BFD8FF", roughness: 0.05, metalness: 0, transparent: true, opacity: 0.16, envMapIntensity: 1.4, depthWrite: false }),
-  paper: new THREE.MeshStandardMaterial({ map: chartTex(), color: "#EDEDED", roughness: 0.9, metalness: 0, envMapIntensity: 0.5 }),
+  // UPGRADE: the cheeks' and the escapement's glass carry one painted reflection streak (fixed in the pane: no view-dependent flicker)
+  glassS: new THREE.MeshPhysicalMaterial({ color: "#FFFFFF", map: streakTex(), roughness: 0.05, metalness: 0, transparent: true, opacity: 1, envMapIntensity: 1.4, depthWrite: false, side: THREE.DoubleSide }),
+  // UPGRADE: the strip's print on two canvases (c45_tex chartTexes): one mesh, two quads that meet on one shared edge
+  paper: chartTexes().map((map) => new THREE.MeshStandardMaterial({ map, color: "#EDEDED", roughness: 0.9, metalness: 0, envMapIntensity: 0.5 })),
   roll: new THREE.MeshStandardMaterial({ map: rollTex(), roughness: 0.86 }),
-  line: new THREE.MeshBasicMaterial({ color: "#0B2F9A", polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
+  line: new THREE.MeshBasicMaterial({ color: "#FFFFFF", vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
   scale: plateMat(scaleTex()), maker: plateMat(makerTex()), flagBack: plateMat(flagBackTex()),
   flag1: plateMat(flagTex(1)), flag2: plateMat(flagTex(2)),
 });
@@ -153,18 +158,58 @@ const lineGeo = () => {
     if (i < NSEG) { const a = i * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array((NSEG + 1) * 2 * 3), 3));
   return g;
+};
+// UPGRADE — WET INK THAT DRIES: the frame at which each point of the line was drawn (the feed is monotone), so the ribbon can be
+// coloured by its age: fresh ink is a brighter, glossier blue for ≈ 1 s behind the nib and dries to the dark navy of the old line
+let DRAWN = null;
+const drawnAt = () => {
+  if (DRAWN) return DRAWN;
+  const t = T(), a = t.s0 - 20, b = t.end + 20; DRAWN = new Float32Array(NSEG + 1); let i = 0;
+  for (let f = a; f <= b && i <= NSEG; f++) { const d0 = dateAt(f), d1 = dateAt(f + 1); while (i <= NSEG && (i / NSEG) * 45 <= d1) { const d = (i / NSEG) * 45; DRAWN[i] = d1 > d0 ? f + (d - d0) / (d1 - d0) : f; i++; } }
+  for (; i <= NSEG; i++) DRAWN[i] = 1e9;
+  return DRAWN;
+};
+const DRY = [0.043, 0.184, 0.604], WET = [0.16, 0.47, 1.0];          // #0B2F9A → a wet, lighter blue (display values)
+const inkColours = (g, f) => {
+  const col = g.attributes.color, A = col.array, D = drawnAt(), lin = (v) => Math.pow(v, 2.2);
+  for (let i = 0; i <= NSEG; i++) {
+    const age = f - D[i], w = age < 0 ? 1 : Math.exp(-age / 16);     // the sheen is gone ≈ 1.5 s after the nib has passed
+    const r = lin(DRY[0] + (WET[0] - DRY[0]) * w), gg = lin(DRY[1] + (WET[1] - DRY[1]) * w), bb = lin(DRY[2] + (WET[2] - DRY[2]) * w);
+    A.set([r, gg, bb, r, gg, bb], i * 6);
+  }
+  col.needsUpdate = true;
+};
+// UPGRADE — the strip as ONE geometry of two quads (canvas halves A and B) that share the edge at the strip's middle (u = UL / 2)
+const stripGeo = () => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(8 * 3), 3)); g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(8 * 2), 2));
+  g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), 3));
+  g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]); g.addGroup(0, 6, 0); g.addGroup(6, 6, 1);
+  return g;
+};
+const stripSet = (g, uL) => {
+  const P = g.attributes.position.array, U = g.attributes.uv.array, half = PAPER.UL / 2, uR = uL + (RS.x - RT.x), H = PAPER.H;
+  [[0, half], [half, PAPER.UL]].forEach(([h0, h1], k) => {
+    const a = Math.min(Math.max(uL, h0), h1), b = Math.max(Math.min(uR, h1), a), x0 = RT.x + (a - uL), x1 = RT.x + (b - uL), u0 = (a - h0) / half, u1 = (b - h0) / half;
+    P.set([x0, 0, 0, x1, 0, 0, x1, H, 0, x0, H, 0], k * 12); U.set([u0, 0, u1, 0, u1, 1, u0, 1], k * 8);
+  });
+  g.attributes.position.needsUpdate = true; g.attributes.uv.needsUpdate = true; g.computeBoundingSphere();
 };
 
 export const Recorder = ({ f }) => {
   const M = mats(), t = T();
   const G = useMemo(() => ({ head: headGeo(), base: baseGeo(), car: carriageGeo(), drag: dragGeo(), f1: flagGeo(FLAG1), f2: flagGeo(FLAG2), pul: pulleyGeo(), line: lineGeo(), dot: new THREE.CircleGeometry(0.0021, 20) }), []);
-  const paperGeo = useMemo(() => new THREE.PlaneGeometry(RS.x - RT.x, PAPER.H), []);
+  const paperGeo = useMemo(() => stripGeo(), []);
   const leg = useMemo(() => ["FEED", "PEN", "INK"].map((s) => plateMat(legendTex(s))), []);
   const rollT = useMemo(() => { const a = M.roll.clone(); a.map = M.roll.map.clone(); a.map.repeat.set(4, 12); a.map.needsUpdate = true; const b = M.roll.clone(); b.map = M.roll.map.clone(); b.map.repeat.set(5, 12); b.map.needsUpdate = true; return [a, b]; }, []);
   const feed = feedAt(f), date = dateAt(f), py = penY(f), dy = dragY(f);
   // the strip: the texture slides with the feed (the strip coordinate under the pen is U0 + feed)
-  const tex = M.paper.map; tex.repeat.set((RS.x - RT.x) / PAPER.UL, 1); tex.offset.set((PAPER.U0 + feed + (RT.x - XP)) / PAPER.UL, 0);
+  stripSet(paperGeo, PAPER.U0 + feed + (RT.x - XP));
+  inkColours(G.line, f);
+  // UPGRADE: the take-up roll grows as the supply roll thins (the same paper: equal change of r²); each turns about its own spindle
+  const fed = feed / (45 * DAY), rollR = [Math.sqrt(0.034 * 0.034 + fed * 0.000444), Math.sqrt(0.055 * 0.055 - fed * 0.000444)];
   G.line.setDrawRange(0, Math.max(0, Math.min(NSEG, Math.floor((date / 45) * NSEG))) * 6);
   const open1 = flagOpen(f, t.flag1), open2 = flagOpen(f, t.flag2);
   // secondary motion: the carriage's whip aerial lags the pen's acceleration and rings after each stop; the flag posts shiver on the stops
@@ -191,12 +236,12 @@ export const Recorder = ({ f }) => {
       {/* ── the head ── */}
       <group position={[REC.XC, REC.HY, REC.ZC]} rotation={[-REC.TILT, 0, 0]}>
         <Meshes geos={G.head} mats={M} />
-        {[-0.513, 0.488].map((x) => <mesh key={x} position={[x, 0.3, -0.07]} material={M.glass} userData={{ noShadow: true }} renderOrder={3}><boxGeometry args={[0.005, 0.7, 0.18]} /></mesh>)}
+        {[-0.513, 0.488].map((x) => <mesh key={x} position={[x, 0.3, -0.07]} rotation={[0, Math.PI / 2, 0]} material={M.glassS} userData={{ noShadow: true }} renderOrder={3}><planeGeometry args={[0.18, 0.7]} /></mesh>)}
         {/* the strip, its two rolls (turning at the paper's speed) and their knobs on the top rail */}
-        <mesh geometry={paperGeo} material={M.paper} position={[(RS.x + RT.x) / 2, PAPER.H / 2, 0]} receiveShadow />
+        <mesh geometry={paperGeo} material={M.paper} receiveShadow />
         {[RT, RS].map((R, i) => (
           <group key={i} position={[R.x, 0, -R.r]} rotation={[0, -feed / R.r, 0]}>
-            <mesh position={[0, 0.3, 0]} material={rollT[i]} castShadow receiveShadow><cylinderGeometry args={[R.r, R.r, PAPER.H, 64, 1, true]} /></mesh>
+            <mesh position={[0, 0.3, 0]} scale={[rollR[i] / R.r, 1, rollR[i] / R.r]} material={rollT[i]} castShadow receiveShadow><cylinderGeometry args={[R.r, R.r, PAPER.H, 64, 1, true]} /></mesh>
             <mesh geometry={knob(0.028, 0.034, 30)} material={M.brass} position={[0, 0.667, 0]} castShadow />
             <mesh geometry={ball(0.0055, 16)} material={M.steel} position={[0.017, 0.704, 0]} />
           </group>
@@ -207,9 +252,9 @@ export const Recorder = ({ f }) => {
         {/* the ink line: it moves with the paper, drawn exactly to the nib */}
         <group position={[XP - feed, 0, 0.0012]}>
           <mesh geometry={G.line} material={M.line} userData={{ noShadow: true }} renderOrder={1} />
-          <mesh geometry={G.dot} material={M.line} position={[0, Y(1.1), 0.0002]} userData={{ noShadow: true }} renderOrder={1} />
+          <mesh geometry={G.dot} material={M.dot} position={[0, Y(1.1), 0.0002]} userData={{ noShadow: true }} renderOrder={1} />
         </group>
-        <mesh geometry={G.dot} material={M.line} position={[XP, py, 0.0015]} userData={{ noShadow: true }} renderOrder={1} />
+        <mesh geometry={G.dot} material={M.wetDot} position={[XP, py, 0.0015]} userData={{ noShadow: true }} renderOrder={1} />
         {/* the pulleys turn with the carriage */}
         {[PUL.yT, PUL.yB].map((y, i) => <group key={i} position={[PUL.x, y, PUL.z]} rotation={[0, 0, i ? -pulA : pulA]}><Meshes geos={G.pul} mats={M} /></group>)}
         {/* the pen carriage */}
@@ -253,7 +298,7 @@ export const Recorder = ({ f }) => {
           <mesh position={[0.03, 0.004, 0]} geometry={ball(0.0035, 12)} material={M.steel} />
           <mesh position={[-0.015, 0.004, 0.026]} geometry={ball(0.0035, 12)} material={M.steel} />
         </group>
-        <mesh position={[-0.25, 0.699, -0.04]} material={M.glass} userData={{ noShadow: true }} renderOrder={3}><cylinderGeometry args={[0.046, 0.046, 0.05, 48, 1, false]} /></mesh>
+        <mesh position={[-0.25, 0.699, -0.04]} material={M.glassS} userData={{ noShadow: true }} renderOrder={3}><cylinderGeometry args={[0.046, 0.046, 0.05, 48, 1, false]} /></mesh>
       </group>
     </group>
   );

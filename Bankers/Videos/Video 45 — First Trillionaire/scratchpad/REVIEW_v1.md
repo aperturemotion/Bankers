@@ -62,3 +62,29 @@ the final and sweeps the MP4.
 - **top/slide 424–718 (top_a, sl_a.jpg):** the arch opening and the PEAK flag are excellent. New: the card NEVER rests — entering at 646, whole
   only ≈ 670–690, leaving by 694 (the voice holds it 638–700); the mid-move frame 634 passes over a void; 522–578 has blank paper in the lower
   half; the wall behind the card is plain. → sent to builder C.
+- **slide end 720–800 (sl_b.jpg):** BELOW $700 BILLION lands clean and big; the paper push and the match cut into the certificate read well.
+- **swings 810–958 (sw_a.jpg):** the match cut in is good. New: the instrument group fills only the middle third of the frame, the lower
+  35–40 % is the desk's near-black front, the name plates touch the caption zone, and the `$1 TRILLION` mark on the TOTAL dial is a few pixels
+  tall under the needle. → sent to builder D.
+- (The dump stopped at frame 960 on the font-gate timeout while six builders' stills loaded the machine; it was resumed at low priority with
+  a retry loop. Rooms whose v1 frames arrive after their builder has finished are reviewed from the stills instead.)
+- (The dump was stopped for good at ≈ frame 1080 so the builders could have the CPU: v1's swings end, dec4, now, lesson, fair and line were
+  reviewed from stills and from the builders' own strips, not from a dump. Stated as such in the report.)
+
+## Outcomes of the upgrade round (per room, as integrated)
+- **day (B):** last shots moved back and up (the bell now the foot ~12 % of the picture, lit by two rostrum lamps and a warm top light); both
+  gold figure rows land inside "$1.1 trillion." (363/364); one flap cue per row; the rail plate re-set as FIRST TRADE $150 | CLOSE $160.95 with
+  an engraved double rule (no ♦ anywhere); header plate NET WORTH OF ELON MUSK + a JUNE 12, 2026 crest; wind-up from ≈ 191, strike dust, a
+  tape burst, twelve jewel lamps; the calendar moved onto the bell's centre line (one centred crane). Integrator: a keep-out in the tape so no
+  slip crosses the rail plate or the gold rows from 5 f before the figures land to 9 f after (v1.5's still had a slip across "$150").
+- **top + slide (C):** the stamped card now RESTS: camera ≤ 3 px/f from 654, settled 665–695, (FORMER) uncovered by 673; the move passes
+  over a canister of chart rolls, a shelf of ledgers and a globe lamp instead of a void; the PEAK framing tightened (flag, pen, inked climb,
+  a printed title block and the $1 TRILLION line fill it); PEAK lands ON 520 and BELOW ON 763 (were 1–2 f late); the strip is printed on
+  two 4096-px canvases so the last frames of the push are 1:1; wet ink that dries behind the nib, a take-up roll that grows.
+- **lesson (E):** a brass shutter closes the register's empty cell as the $ slides up to the 9; machine face re-printed with rails, corner
+  plates, screws, a lamp hood; oil can and stand loupe at the foot; the glass streak fixed; the certificate pile 5 × 4 (42 slabs) and framed
+  closer; +2 gear pairs (0 tooth hits), carry ripple through the wheels; safe door, foot rail, ledgers in the room.
+- **fair (F):** restaged as ONE glide (close on his plinth → along the row → pull back to the wide); plinth and hanging name plates
+  enlarged (73–144 px caps on their words); the straightedge waits at 368 → 616 → 857; pendants re-hung; ten sound cues → five; the stack
+  lands on 1858 with a shudder, hand chains and a dust puff. Integrator: the last two framings widened (176 and 166 px/m, centre 1.27) so
+  the $89 / $857 boards keep a margin from the right edge.

@@ -11,18 +11,20 @@ import * as THREE from "three";
 import { rnd, clamp01 } from "./kit";
 import { brass, darkSteel, steel } from "./p45_props";
 import { bevelBox } from "./mx";
-import { GL, ATL, flapAtlas, crestPlate, railPlate } from "./b45_tex";
+import { GL, ATL, flapAtlas, crestPlate, railPlate, headPlate } from "./b45_tex";
 import { T45 } from "./b45_time";
 
-export const BOARD = { pos: [0, 2.45, -2.8], tilt: 0.1, W: 1.7, H: 1.62 };
-const COLS = 13, PITCH = 0.118, FW = 0.108, ZP = -0.016, ZS = -0.022, TF = 9, GAP = 2, STEP = 1.5;
+// ★ upgrade: the rail plate is 0.17 m tall (was 0.12), so the upper section sits SH higher; a header plate and a date cresting above the frame
+const SH = 0.06;
+export const BOARD = { pos: [0, 2.45, -2.8], tilt: 0.1, W: 1.7, H: 1.62 + SH, top: 2.19 };
+const COLS = 13, PITCH = 0.118, FW = 0.108, ZP = -0.016, ZS = -0.022, TF = 9, GAP = 2;
 export const ROWS = [
   { id: "nasdaq", y0: 0.09, h: 0.2, text: "NASDAQ: SPCX", atl: "m" },
   { id: "spacex", y0: 0.325, h: 0.2, text: "SPACEX", atl: "m" },
-  { id: "fig2", y0: 0.685, h: 0.24, text: "$1.1 TRILLION", atl: "g2" },
-  { id: "forbes", y0: 0.96, h: 0.13, text: "FORBES", atl: "s" },
-  { id: "fig1", y0: 1.125, h: 0.24, text: "$1.1 TRILLION", atl: "g1" },
-  { id: "bloom", y0: 1.4, h: 0.13, text: "BLOOMBERG", atl: "s" },
+  { id: "fig2", y0: 0.685 + SH, h: 0.24, text: "$1.1 TRILLION", atl: "g2" },
+  { id: "forbes", y0: 0.96 + SH, h: 0.13, text: "FORBES", atl: "s" },
+  { id: "fig1", y0: 1.125 + SH, h: 0.24, text: "$1.1 TRILLION", atl: "g1" },
+  { id: "bloom", y0: 1.4 + SH, h: 0.13, text: "BLOOMBERG", atl: "s" },
 ];
 const NG = GL.length;
 // ── one half-card's geometry: T = a top half facing +z (a static top / a falling card's front), B = a static bottom half,
@@ -48,12 +50,15 @@ let SCH = null;
 const schedule = () => {
   if (SCH) return SCH;
   const t = T45();
+  // ★ upgrade: a row RUNS for t.run[id] frames only — every cell is let go inside that window and the row still finishes left to right
+  //   (STEP frames a cell, 12 f across the longest rows), so the board is still between the rows the voice lands on
   SCH = ROWS.map((row, r) => {
-    const N = row.text.length, land = t.land[row.id], cells = [];
+    const N = row.text.length, land = t.land[row.id], R = t.run[row.id], STEP = Math.min(1.5, 12 / Math.max(1, N - 1)), cells = [];
     for (let i = 0; i < COLS; i++) {
       const ch = i < N ? row.text[i] : " ", idx = GL.indexOf(ch), blank = ch === " ";
-      const n = blank ? 4 + Math.floor(rnd(r * 31 + i * 7) * 4) : Math.max(7, Math.min(22, idx));
-      const L = i < N ? land - (N - 1 - i) * STEP : land - (N - 1) * STEP - 4 - Math.floor(rnd(r * 17 + i * 3) * 8);
+      let n, L;
+      if (i < N && !blank) { L = land - (N - 1 - i) * STEP; n = Math.max(2, Math.min(Math.max(7, Math.min(22, idx)), Math.floor((R - (land - L) - TF) / GAP) + 1)); }
+      else { n = 2 + Math.floor(rnd(r * 31 + i * 7) * 2); L = land - 1 - Math.floor(rnd(r * 17 + i * 3) * Math.max(1, R - 14)); }
       const seq = [0]; for (let k = 1; k <= n; k++) seq.push((((blank ? NG : idx) - n + k) % NG + NG) % NG);
       cells.push({ n, s: L - TF - GAP * (n - 1), seq, L });
     }
@@ -67,15 +72,17 @@ let BM = null;
 const bmats = () => {
   if (BM) return BM;
   const mk = (tex, e) => { tex.anisotropy = 8; return new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color("#FFFFFF"), emissiveIntensity: e, roughness: 0.62, metalness: 0.0, envMapIntensity: 0.5 }); };
-  const gold = flapAtlas("gold2", FW, 0.24, "#FFB52E", 0.74);
-  const crest = crestPlate(), rail = railPlate(); crest.anisotropy = 8; rail.anisotropy = 8;
+  const gold = flapAtlas("gold4", FW, 0.24, "#FFB52E", 0.74, 0.86);   // ★ upgrade: the figure rows' capitals 13 % taller on the card
+  const crest = crestPlate(), rail = railPlate(), head = headPlate(); crest.anisotropy = 8; rail.anisotropy = 8; head.anisotropy = 8;
   BM = {
     m: mk(flapAtlas("med2", FW, 0.2, "#E8F0FB", 0.86), 0.42), s: mk(flapAtlas("small2", FW, 0.13, "#E8F0FB", 1), 0.42), g1: mk(gold, 0.3), g2: mk(gold, 0.3),
     face: new THREE.MeshStandardMaterial({ color: "#16284C", metalness: 0.85, roughness: 0.42, envMapIntensity: 0.9 }),
     house: new THREE.MeshStandardMaterial({ color: "#070C16", metalness: 0.3, roughness: 0.8 }),
     crest: new THREE.MeshStandardMaterial({ map: crest, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 }),
     rail: new THREE.MeshStandardMaterial({ map: rail, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 }),
-    lampOn: new THREE.MeshStandardMaterial({ color: "#FFE2B0", emissive: new THREE.Color("#FFC27A"), emissiveIntensity: 2.4, roughness: 0.4 }),
+    head: new THREE.MeshStandardMaterial({ map: head, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 }),
+    // ★ upgrade: one jewel-lamp glass per row (both ends of the row share it): dark amber until the row's last card is down, then warm
+    lamp: ROWS.map(() => new THREE.MeshStandardMaterial({ color: "#6B4416", emissive: new THREE.Color("#FFB45C"), emissiveIntensity: 0, roughness: 0.25, metalness: 0.1 })),
   };
   return BM;
 };
@@ -83,7 +90,7 @@ const bmats = () => {
 const Cabinet = React.memo(() => {
   const M = bmats(), B = brass(0.3), BP = brass(0.22), S = steel(0.3);
   const g = useMemo(() => {
-    const s = new THREE.Shape(); s.moveTo(-0.8, 0.03); s.lineTo(0.8, 0.03); s.lineTo(0.8, 1.59); s.lineTo(-0.8, 1.59); s.closePath();
+    const s = new THREE.Shape(); s.moveTo(-0.8, 0.03); s.lineTo(0.8, 0.03); s.lineTo(0.8, 1.59 + SH); s.lineTo(-0.8, 1.59 + SH); s.closePath();
     for (const row of ROWS) for (let i = 0; i < COLS; i++) {
       const x = (i - 6) * PITCH, w = 0.056, y0 = row.y0 - 0.002, y1 = row.y0 + row.h + 0.002, h = new THREE.Path();
       h.moveTo(x - w, y0); h.lineTo(x - w, y1); h.lineTo(x + w, y1); h.lineTo(x + w, y0); h.closePath(); s.holes.push(h);
@@ -93,33 +100,46 @@ const Cabinet = React.memo(() => {
     const crest = new THREE.ExtrudeGeometry(cs, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, curveSegments: 48 }); crest.translate(0, 0, -0.03);
     const ros = new THREE.LatheGeometry([[0, 0.02], [0.012, 0.02], [0.016, 0.014], [0.03, 0.012], [0.036, 0.006], [0.044, 0.004], [0.046, 0]].map(([r, y]) => new THREE.Vector2(r, y)), 40); ros.rotateX(Math.PI / 2);
     const fin = new THREE.LatheGeometry([[0, 0], [0.02, 0], [0.022, 0.008], [0.011, 0.016], [0.02, 0.04], [0.022, 0.055], [0.012, 0.075], [0.004, 0.09], [0, 0.094]].map(([r, y]) => new THREE.Vector2(r, y)), 36);
-    return { face, crest, ros, fin };
+    const bez = new THREE.LatheGeometry([[0, 0], [0.029, 0], [0.03, 0.003], [0.026, 0.008], [0.0225, 0.009], [0.0215, 0.005]].map(([r, y]) => new THREE.Vector2(r, y)), 40); bez.rotateX(Math.PI / 2);
+    const dome = new THREE.SphereGeometry(0.0215, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2); dome.scale(1, 0.62, 1); dome.rotateX(Math.PI / 2);
+    return { face, crest, ros, fin, bez, dome };
   }, []);
-  const rowGaps = [0.3075, 0.9425, 1.1075, 1.3825];
+  const rowGaps = [0.3075, 0.9425 + SH, 1.1075 + SH, 1.3825 + SH];
+  const TOPY = 1.625 + SH, HB = TOPY + 0.035, HH = 0.15, CB = HB + HH;       // the top bar; the header box's foot and height; the cresting's foot
   return (
     <group>
       <mesh geometry={g.face} material={M.face} />
-      <mesh material={M.house} position={[0, 0.81, -0.115]}><boxGeometry args={[1.64, 1.58, 0.17]} /></mesh>
+      <mesh material={M.house} position={[0, 0.81 + SH / 2, -0.115]}><boxGeometry args={[1.64, 1.58 + SH, 0.17]} /></mesh>
       {/* the brass frame: four bevelled bars, corner rosettes, a bead between the rows */}
-      {[-1, 1].map((s) => <mesh key={"v" + s} geometry={bevelBox(0.07, 1.7, 0.07, 0.008, 3)} material={B} position={[s * 0.835, 0.81, -0.012]} />)}
-      {[0, 1].map((s) => <mesh key={"h" + s} geometry={bevelBox(1.6, 0.07, 0.066, 0.008, 3)} material={B} position={[0, s ? 1.625 : -0.005, -0.012]} />)}
-      {[[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([sx, sy], i) => <mesh key={"r" + i} geometry={g.ros} material={BP} position={[sx * 0.835, sy ? 1.625 : -0.005, 0.024]} />)}
+      {[-1, 1].map((s) => <mesh key={"v" + s} geometry={bevelBox(0.07, 1.7 + SH, 0.07, 0.008, 3)} material={B} position={[s * 0.835, 0.81 + SH / 2, -0.012]} />)}
+      {[0, 1].map((s) => <mesh key={"h" + s} geometry={bevelBox(1.6, 0.07, 0.066, 0.008, 3)} material={B} position={[0, s ? TOPY : -0.005, -0.012]} />)}
+      {[[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([sx, sy], i) => <mesh key={"r" + i} geometry={g.ros} material={BP} position={[sx * 0.835, sy ? TOPY : -0.005, 0.024]} />)}
       {rowGaps.map((y, i) => <mesh key={"b" + i} geometry={bevelBox(1.56, 0.009, 0.009, 0.003, 2)} material={BP} position={[0, y, 0.0015]} />)}
       {/* the divider rail: an engraved brass plate on four blued screws */}
-      <mesh position={[0, 0.605, 0.0045]} material={[B, B, B, B, M.rail, B]}><boxGeometry args={[1.5, 0.12, 0.011]} /></mesh>
-      {[-0.725, 0.725].map((x, i) => <mesh key={"s" + i} position={[x, 0.605, 0.012]} rotation={[Math.PI / 2, 0, 0]} material={S}><cylinderGeometry args={[0.006, 0.006, 0.005, 16]} /></mesh>)}
-      {/* the cresting with its plate, two finials, the hanging rods and their collars */}
-      <mesh geometry={g.crest} material={B} position={[0, 1.655, 0]} />
-      <mesh position={[0, 1.78, 0.0215]} material={[B, B, B, B, M.crest, B]}><boxGeometry args={[0.84, 0.2, 0.011]} /></mesh>
-      {[-0.72, 0.72].map((x, i) => <mesh key={"f" + i} geometry={g.fin} material={BP} position={[x, 1.66, -0.012]} />)}
+      <mesh position={[0, 0.64, 0.0045]} material={[B, B, B, B, M.rail, B]}><boxGeometry args={[1.5, 0.17, 0.011]} /></mesh>
+      {[[-0.738, 0.064], [0.738, 0.064], [-0.738, -0.064], [0.738, -0.064]].map(([x, y], i) => <mesh key={"s" + i} position={[x, 0.64 + y, 0.012]} rotation={[Math.PI / 2, 0, 0]} material={S}><cylinderGeometry args={[0.0055, 0.0055, 0.005, 16]} /></mesh>)}
+      {/* ★ upgrade: a header box with its engraved plate (NET WORTH OF ELON MUSK), the date cresting above it, finials, the hanging rods */}
+      <mesh geometry={bevelBox(1.64, HH, 0.05, 0.008, 3)} material={B} position={[0, HB + HH / 2, -0.012]} />
+      <mesh position={[0, HB + HH / 2, 0.019]} material={[B, B, B, B, M.head, B]}><boxGeometry args={[1.56, 0.125, 0.011]} /></mesh>
+      {[-0.765, 0.765].map((x, i) => <mesh key={"hs" + i} position={[x, HB + HH / 2, 0.0265]} rotation={[Math.PI / 2, 0, 0]} material={S}><cylinderGeometry args={[0.0055, 0.0055, 0.005, 16]} /></mesh>)}
+      <mesh geometry={g.crest} material={B} position={[0, CB, 0]} />
+      <mesh position={[0, CB + 0.112, 0.0215]} material={[B, B, B, B, M.crest, B]}><boxGeometry args={[0.84, 0.15, 0.011]} /></mesh>
+      {[-0.74, 0.74].map((x, i) => <mesh key={"f" + i} geometry={g.fin} material={BP} position={[x, CB, -0.012]} />)}
       {[-0.5, 0.5].map((x, i) => (
-        <group key={"rod" + i} position={[x, 1.66, -0.09]}>
+        <group key={"rod" + i} position={[x, CB, -0.09]}>
           <mesh material={B} position={[0, 3.2, 0]}><cylinderGeometry args={[0.012, 0.012, 6.4, 20]} /></mesh>
           <mesh material={BP} position={[0, 0.03, 0]}><cylinderGeometry args={[0.022, 0.026, 0.06, 24]} /></mesh>
           <mesh material={BP} position={[0, 0.5, 0]}><sphereGeometry args={[0.024, 20, 14]} /></mesh>
         </group>
       ))}
-      <mesh geometry={bevelBox(1.5, 0.05, 0.08, 0.008, 3)} material={B} position={[0, 1.68, -0.09]} />
+      <mesh geometry={bevelBox(1.5, 0.05, 0.08, 0.008, 3)} material={B} position={[0, CB - 0.03, -0.09]} />
+      {/* ★ upgrade: a jewel lamp at each end of every row, on the frame's side bars (brass bezel, a glass dome) */}
+      {ROWS.map((row, r) => [-1, 1].map((sd) => (
+        <group key={"jl" + r + sd} position={[sd * 0.835, row.y0 + row.h / 2, 0.0235]}>
+          <mesh geometry={g.bez} material={BP} />
+          <mesh geometry={g.dome} material={M.lamp[r]} position={[0, 0, 0.004]} />
+        </group>
+      )))}
     </group>
   );
 });
@@ -130,6 +150,8 @@ export const Board = ({ f }) => {
   // the two figure rows come up in gold as their last card lands (a designed 10-frame ramp, not a flicker)
   M.g1.emissiveIntensity = 0.24 + 0.3 * smooth01((f - (t.land.fig1 - 4)) / 12);
   M.g2.emissiveIntensity = 0.24 + 0.3 * smooth01((f - (t.land.fig2 - 4)) / 12);
+  // each row's jewel lamps come up as its last card lands: a 7-frame rise with a small overshoot, then held (never a flicker)
+  ROWS.forEach((row, r) => { const x = (f - t.land[row.id]) / 7, k = smooth01(x); M.lamp[r].emissiveIntensity = 2.7 * k * (1 + 0.35 * Math.exp(-Math.max(0, x - 1) * 1.6) * (x >= 1 ? 1 : k)); });
   for (let r = 0; r < ROWS.length; r++) {
     const row = ROWS[r], mat = M[row.atl], yc = row.y0 + row.h / 2;
     for (let i = 0; i < COLS; i++) {

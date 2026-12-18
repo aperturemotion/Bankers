@@ -31,37 +31,50 @@ const Scene = ({ f }) => (
     <Lift who="bezos" f={f} /><Lift who="zuck" f={f} /><Lift who="page" f={f} />
     <Column who="bezos" f={f} /><Column who="zuck" f={f} /><Column who="page" f={f} />
     <Gantry f={f} />
+    {/* upgrade round: a breath of dust round the first plinth as its deck seats in the floor */}
+    <Puff f={f} at={ACT().bezos.rise[1] - 3} y={0.03} half={PLINTH.w / 2 + 0.05} zf={PLINTH.d / 2 + 0.04} k0={0.8} />
     <Puff f={f} at={ACT().zuck.drop[0] + 3} y={TOP.bezos} />
     <Puff f={f} at={ACT().page.drop[0] + 3} y={TOP.zuck} />
     <KeyShadowTune normalBias={0.012} bias={-0.0004} />
   </group>
 );
 
+// a level framing from what it must show: the frame's centre line at x = cx, the FLOOR LINE of the row (world y 0 at the plates' plane) at
+// screen y = floorPx, `ppm` screen pixels per metre at that plane (1080 × 1920), a small yaw so the hall recedes (the camera stands `side`
+// metres to the right of its aim). Print stays above the caption zone because the floor line never drops under ≈ 1345 px.
+const PLANE_Z = 0.35;
+const frame = (cx, ppm, fov, side = 0.8, floorPx = 1345) => {
+  const cy = (floorPx - 960) / ppm, d = 960 / (ppm * Math.tan((fov * Math.PI) / 360));
+  const dz = Math.sqrt(Math.max(0.01, d * d - side * side));
+  return { pos: wp([cx + side, cy, PLANE_Z + dz]), target: wp([cx, cy, PLANE_Z]), fov };
+};
 const shots = () => {
   const t = T();
   return [
     // the cut in (from E's settled row): close on his plinth — MUSK, $946 BILLION, No. 1
     { a: t.s0, b: t.s0, cut: true, pos: wp([-0.84, 0.82, 3.52]), target: wp([-1.1, 0.44, 0.3]), fov: 34 },
-    // "He's still the richest person alive, by a long way:" — up his column, the rule beside it, to the whole of it
-    { a: t.s0, b: t.way + 10, pos: wp([-0.3, 3.5, 8.7]), target: wp([-0.55, 3.3, 0.1]), fov: 36 },
-    // "worth more than Jeff Bezos, …" — one pull-back to the whole hall floor: the first hatch opens as it arrives
-    { a: t.way - 12, b: t.jeff + 16, pos: wp([1.84, 2.76, 15.2]), target: wp([1.28, 2.17, 0.3]), fov: 40 },
-    // … and it keeps drifting, very slowly (a hair back and across: the lamps near the lens slide over the hall), to the cut
-    { a: t.jeff + 8, b: t.end + 8, pos: wp([1.09, 2.86, 15.8]), target: wp([1.28, 2.17, 0.3]), fov: 40 },
+    // "He's still the richest person alive, by a long way:" — one pull-back from the plinth: the plinth stays at the foot of the picture
+    // (its print above the caption) while his column and the rule climb out of the top of the frame — it keeps going
+    { a: t.s0, b: t.worth - 1, ...frame(-0.1, 272, 38, 0.9) },
+    // "worth more than Jeff Bezos, Mark Zuckerberg and Larry Page" — the camera travels along the row at one steady pace; each lift comes
+    // up through the floor as the lens reaches it, its name plate large in the frame on its word
+    { a: t.jeff - 2, b: t.page - 3, ...frame(2.22, 272, 38, 0.8) },
+    // "put together." — one pull-back, anchored on the right-hand lifts: the frame opens to the left and upward until both columns stand
+    // whole, his top above the stack, the two boards coming down to hang between the levels
+    { a: t.larry - 5, b: t.put + 1, ...frame(1.28, 176, 40, 0.5) },
+    // … and it keeps opening, very slowly, to the cut (a hair back and across: the pendant lamps near the lens slide over the hall)
+    { a: t.put - 8, b: t.end + 8, ...frame(1.27, 166, 40, 0.1) },
   ];
 };
 
 // sound: every cue sits on a visible action (first frame … last frame); nothing tonal, no clicks
 const sfx = () => {
+  // upgrade round: five cues carry the action (ten were too many inside 100 frames) — each of the three lifts running out on its name,
+  // the last trolley's crossing, and the last section set down on "together."
   const a = ACT(), out = [];
-  for (const k of ["bezos", "zuck", "page"]) {
-    out.push({ s: "f45_hatch", at: a[k].open[0], dur: 16, fadeIn: 0, fade: 5, vol: 0.2 });                                  // the two leaves drop
-    out.push({ s: "f45_lift", at: a[k].rise[0], dur: a[k].rise[1] - a[k].rise[0] + 3, fadeIn: 4, fade: 7, vol: k === "bezos" ? 0.2 : 0.16 });      // the ram runs out
-  }
-  for (const k of ["zuck", "page"]) {
-    out.push({ s: "f45_roll", at: a[k].move[0], dur: a[k].move[1] - a[k].move[0] + 2, fadeIn: 3, fade: 6, vol: 0.22 });     // the trolley crosses
-    out.push({ s: "f45_set", at: a[k].drop[0] + 3, dur: 14, fadeIn: 0, fade: 5, vol: k === "page" ? 0.34 : 0.26 });          // the section is set down
-  }
+  for (const k of ["bezos", "zuck", "page"]) out.push({ s: "f45_lift", at: a[k].rise[0], dur: a[k].rise[1] - a[k].rise[0] + 3, fadeIn: 4, fade: 7, vol: k === "bezos" ? 0.2 : 0.16 });   // the ram runs out … stops
+  out.push({ s: "f45_roll", at: a.page.move[0], dur: a.page.move[1] - a.page.move[0] + 2, fadeIn: 3, fade: 6, vol: 0.22 });   // the trolley crosses
+  out.push({ s: "f45_set", at: a.page.drop[0] + 3, dur: 14, fadeIn: 0, fade: 5, vol: 0.34 });                                 // the section is set down
   return out;
 };
 

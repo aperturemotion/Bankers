@@ -28,6 +28,7 @@ export const ROOM = { x0: -30, x1: 34, z1: 24, h: 9.4, dado: 1.12, cornice: 7.55
 const BAYS = []; for (let x = PIL_X[0] - 2.5 * 9 + 1.25; x < ROOM.x1; x += 2.5) BAYS.push(x);          // bay centres (windows)
 const PILS = []; for (let x = PIL_X[0] - 2.5 * 9; x < ROOM.x1; x += 2.5) PILS.push(x);
 const WIN = { w: 1.34, y0: 1.72, y1: 6.3 };
+export const PEND = [[0.2, 4.8, 6.2], [1.25, 4.8, 6.2]];
 
 const useRoom = () => useMemo(() => {
   const z = WALL_Z, L = ROOM.x1 - ROOM.x0, xc = (ROOM.x0 + ROOM.x1) / 2;
@@ -158,8 +159,9 @@ export const Room = ({ f }) => {
       <mesh geometry={g.glass} material={M.glass} userData={ns} />
       <mesh geometry={g.bars} material={brass(0.36)} userData={ns} />
       {PIL_X.map((px, i) => <WallLamp key={i} position={[px, 3.25, WALL_Z + 0.17]} />)}
-      <Pendant position={[-0.1, 5.45, 6.2]} f={f} seed={1} />
-      <Pendant position={[1.11, 5.45, 6.2]} f={f} seed={2} />
+      {/* upgrade round: hung so that both globes are WHOLE in the last framing and wholly out of the travelling one */}
+      <Pendant position={[PEND[0][0], PEND[0][1], PEND[0][2]]} f={f} seed={1} />
+      <Pendant position={[PEND[1][0], PEND[1][1], PEND[1][2]]} f={f} seed={2} />
       {/* dust in the key beam, and the beam itself (very faint) */}
       <DustMotes f={f} position={[0.6, 3.2, 0.9]} box={[6.5, 6, 2.6]} n={150} size={0.014} opacity={0.42} seed={45} />
       <DustMotes f={f} position={[-1.0, 1.4, 1.6]} box={[2.4, 2.6, 2.2]} n={70} size={0.007} opacity={0.5} seed={46} />

@@ -31,6 +31,7 @@ const rmats = () => {
     ceil: new THREE.MeshStandardMaterial({ color: "#0B2147", roughness: 0.9 }),
     globe: new THREE.MeshStandardMaterial({ color: "#E9A050", emissive: new THREE.Color("#FF9A3A"), emissiveIntensity: 1.15, roughness: 0.4 }),
     wash: new THREE.MeshBasicMaterial({ map: washTex(), color: "#FFB46A", transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false }),
+    lampGlobe: new THREE.MeshStandardMaterial({ color: "#F4C27E", emissive: new THREE.Color("#FFA448"), emissiveIntensity: 1.5, roughness: 0.4 }),
     night: new THREE.MeshBasicMaterial({ map: nightWindow(), color: "#BFD6FF" }),
     blob: new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, opacity: 0.5, depthWrite: false }),
   };
@@ -69,11 +70,13 @@ const Hall = React.memo(() => {
               <mesh geometry={bevelBox(0.2, HALL.h, 0.5, 0.02, 2)} material={M.stone} position={[s * (HALL.x - 0.09), HALL.h / 2, z]} userData={NS} />
               <mesh geometry={bevelBox(0.28, 0.3, 0.62, 0.03, 2)} material={M.stone} position={[s * (HALL.x - 0.09), 0.15, z]} userData={NS} />
               <mesh geometry={bevelBox(0.3, 0.24, 0.64, 0.03, 2)} material={M.stone} position={[s * (HALL.x - 0.09), HALL.h - 0.14, z]} userData={NS} />
-              <Sconce x={s * (HALL.x - 0.205)} z={z} s={s} />
+              {/* ★ upgrade: no sconce on the third pilaster — in the last framing its globe sat cut in half by the frame edge */}
+              {i !== 2 && <Sconce x={s * (HALL.x - 0.205)} z={z} s={s} />}
             </group>
           ))}
           {/* pendant globes down the side of the nave */}
-          {[-7.5, -12, -16.5, -21, -25.5].map((z, i) => (
+          {/* ★ upgrade: the first pair (z −7.5) is gone — it hung half hidden behind the board's top corners in the last framing */}
+          {[-12, -16.5, -21, -25.5].map((z, i) => (
             <group key={"p" + i} position={[s * 1.6, 0, z]}>
               <mesh position={[0, (HALL.top + 5.5) / 2, 0]} material={B} userData={NS}><cylinderGeometry args={[0.012, 0.012, HALL.top - 5.5, 10]} /></mesh>
               <mesh position={[0, 5.46, 0]} material={B} userData={NS}><cylinderGeometry args={[0.03, 0.09, 0.1, 20]} /></mesh>
@@ -121,12 +124,38 @@ const Rostrum = React.memo(() => {
     </group>
   );
 });
+// ★ upgrade — THE TWO ROSTRUM LAMPS: slender turned-brass standards at the front corners of the bell's bay, each with a glass globe that
+//   burns warm (the station gives each a constant point light): the practicals that light the bell, yoke and clockwork, and the
+//   foreground pair that frames the foot of the last picture.
+// (x is fixed by the two framings: outside the strike framing, whole inside the last one — 47 px to spare on both)
+export const LAMPS = { x: 0.47, z: 0.28, y: 2.46 };
+const RostrumLamps = React.memo(() => {
+  const M = rmats(), B = brass(0.24), BP = brass(0.2), H = LAMPS.y - ROST.y;
+  const g = useMemo(() => ({
+    std: lathe([[0, 0], [0.052, 0], [0.054, 0.006], [0.05, 0.014], [0.03, 0.022], [0.026, 0.034], [0.034, 0.046], [0.02, 0.06], [0.013, 0.09], [0.0115, 0.3], [0.02, 0.315], [0.022, 0.33], [0.012, 0.345], [0.0105, 0.7], [0.019, 0.712], [0.019, 0.724], [0.0105, 0.736], [0.0095, H - 0.16], [0.018, H - 0.145], [0.012, H - 0.125], [0.016, H - 0.1], [0.03, H - 0.066], [0.033, H - 0.05], [0.027, H - 0.04], [0, H - 0.04]], 48),
+    cap: lathe([[0, 0], [0.024, 0], [0.026, 0.005], [0.012, 0.012], [0.008, 0.024], [0.013, 0.034], [0.006, 0.05], [0, 0.054]], 32),
+    globe: new THREE.SphereGeometry(0.045, 40, 28),
+  }), []);
+  return (
+    <group>
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * LAMPS.x, ROST.y, LAMPS.z]}>
+          <mesh geometry={g.std} material={B} />
+          <mesh geometry={g.globe} material={M.lampGlobe} position={[0, H, 0]} userData={NS} />
+          <mesh geometry={g.cap} material={BP} position={[0, H + 0.042, 0]} />
+          <Glow position={[0, H, 0]} size={0.4} color="#FFC27A" opacity={0.5} />
+        </group>
+      ))}
+    </group>
+  );
+});
 export const Room = () => {
   const M = rmats();
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -15]} material={M.floor}><planeGeometry args={[12, 44]} /></mesh>
       <Rostrum />
+      <RostrumLamps />
       <Hall />
       {/* soft contact shade where the rostrum meets the floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, -0.125]} material={M.blob} userData={NS}><planeGeometry args={[3.0, 2.0]} /></mesh>

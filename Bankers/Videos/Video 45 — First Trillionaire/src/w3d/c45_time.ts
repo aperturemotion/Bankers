@@ -43,11 +43,13 @@ export const T = () => {
   // the paper feed's key frames → the date under the pen. It runs JUN 12 → JUN 16 on "Four days later, at its highest,", waits at the
   // peak, runs on to JUN 25 on "Then SpaceX shares fell." and to JUL 24 (the day of the post) as the stamp falls, waits, then creeps
   // JUL 24 → JUL 27 so that the pen crosses the $700 BILLION line exactly ON "$700 billion." and comes to rest on $695.7B just after.
-  const kf = [[four - 1, 0], [highest + 6, 4], [then - 1, 4], [fell - 4, 13], [former - 1, 42], [by - 2, 42], [b700, D700], [b700 + 10, 45]];
+  // UPGRADE: the fall to JUN 25 is complete 10 f before "fell." (it was 4), so the line crosses under $1 TRILLION while the pen is still
+  // well inside the frame — the camera now leaves for the card earlier
+  const kf = [[four - 1, 0], [highest + 6, 4], [then - 1, 4], [fell - 10, 13], [former - 1, 42], [by - 2, 42], [b700, D700], [b700 + 10, 45]];
   const date = pchip(kf.map((k) => k[0]), kf.map((k) => k[1]), 0, 0);
   _T = { s0, s1, end, four, highest, forbes, about, peak, then, fell, he, former, tril, by, jul, below, b700, kf, date,
-    flag1: peak + 1,            // the frame the PEAK flag reaches its stop (it starts 10 f earlier, after a wind-up)
-    flag2: b700 + 2,            // the BELOW $700 BILLION flag reaches its stop
+    flag1: peak,                // UPGRADE: the PEAK flag meets its stop ON "$1.45 trillion." (it was 1 f late); it starts 10 f earlier, after a wind-up
+    flag2: b700,                // UPGRADE: the BELOW $700 BILLION flag meets its stop ON "$700 billion." (it was 2 f late), as the pen crosses the line
     hit: former,                // the stamp's die meets the card
   };
   return _T;
@@ -75,7 +77,7 @@ export const armAngle = (f) => {
   if (f <= h - 7) return REST + 0.14 * sm((f - (h - 14)) / 7);
   if (f <= h) { const t = (f - (h - 7)) / 7; return up * (1 - Math.pow(t, 2.4)); }
   if (f <= h + 2) return -0.022 * Math.sin((Math.PI / 2) * ((f - h) / 2));          // squash: 3.2 mm of the 8-mm rubber
-  if (f <= h + 5) return -0.022 * (1 - sm((f - h - 2) / 3));                         // the rubber lets go
-  const u = f - (h + 5); const w = (2 * Math.PI) / 17, d = 0.22;
+  if (f <= h + 4) return -0.022 * (1 - sm((f - h - 2) / 2));                         // the rubber lets go (UPGRADE: a frame sooner — "(FORMER)" shows by hit + 8)
+  const u = f - (h + 4); const w = (2 * Math.PI) / 17, d = 0.22;
   return REST * (1 - Math.exp(-d * u) * (Math.cos(w * u) + (d / w) * Math.sin(w * u)));
 };
