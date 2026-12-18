@@ -13,8 +13,8 @@ const ONLY = arg("--only", null);
 const FFPROBE = process.env.FFPROBE ?? "ffprobe", FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 const PREVIEW = process.argv.includes("--preview");   // a quick low-res picture-only PREVIEW (out/rprev), muxed later with the audio pass
 const CHECK = PREVIEW || process.argv.includes("--check");   // a half-size, picture-only CHECK render (out/rchk/check.mp4) — never the master
-const D = PREVIEW ? "out/rprev" : CHECK ? "out/rchk" : "out/r45"; fs.mkdirSync(D, { recursive: true });
-const SCALE = PREVIEW ? 0.4 : CHECK ? 0.5 : 1;
+const D = arg("--dir", PREVIEW ? "out/rprev" : CHECK ? "out/rchk" : "out/r45"); fs.mkdirSync(D, { recursive: true });
+const SCALE = Number(arg("--scale", PREVIEW ? 0.4 : CHECK ? 0.5 : 1));
 const chromiumOptions = { gl: "swangle" };
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
 process.on("exit", () => { try { fs.rmSync(serveUrl, { recursive: true, force: true }); } catch {} });
