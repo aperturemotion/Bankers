@@ -35,8 +35,10 @@ const shots = () => {
   const t = T45(), s = t.now.start, e = t.now.end;
   return [
     // "On December 17, Bloomberg…" — high: the date face, the plaque, the line, the nose under it
-    { a: s, b: s, cut: true, pos: [0, 6.1, 5.95], target: [0, 5.74, 0], fov: 34 },
-    { a: s, b: t.bloom + 2, pos: [0, 6.08, 5.9], target: [0, 5.72, 0], fov: 34 },
+    // ★ final sweep: at fov 34 the carriage (BILLION plate, month drum) sat behind "On December 17," for 50 frames → a wider, lower
+    //   framing: the date face still whole at the top, the carriage's plates above the caption band
+    { a: s, b: s, cut: true, pos: [0, 5.81, 5.95], target: [0, 5.45, 0], fov: 40 },
+    { a: s, b: t.bloom + 2, pos: [0, 5.79, 5.9], target: [0, 5.43, 0], fov: 40 },
     // "…had him at about $946 billion." — one slow glide down to the counter: the plaque at the top, the wheels and the caliper big
     { a: t.bloom - 10, b: t.d946 - 10, pos: [0, 5.59, 5.95], target: [0, 5.23, 0], fov: 34 },
     { a: t.d946 - 18, b: e + 8, pos: [0, 5.6, 5.85], target: [0, 5.24, 0], fov: 34 },
