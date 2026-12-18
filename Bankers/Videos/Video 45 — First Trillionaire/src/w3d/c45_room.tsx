@@ -4,7 +4,9 @@
 //   warm sconce; through the arch the aisle of the record stacks runs 40 m into the blue haze under a row of warm pendant lamps, a blue
 //   night window at its end. On the console: a brass desk lamp with a blue enamel shade, a stack of ledgers, two chart rolls. Near the
 //   lens: two brass stanchions and their navy rope. Dust in the key beam; contact shadows under everything that stands.
-import React, { useMemo } from "react";
+import React, { useMemo, useEffect } from "react";
+import { useFrame } from "@react-three/fiber";
+import { WIN } from "./windows";
 import * as THREE from "three";
 import { Glow, rnd } from "./kit";
 import { DustMotes, Shaft } from "./mx";
@@ -184,7 +186,14 @@ export const Room = ({ f }) => {
   const G = useMemo(() => ({ wall: wallGeo(), con: consoleGeo(), aisle: aisleGeo(), props: propsGeo(), dress: dressGeo() }), []);
   const bookGeos = useMemo(() => BOOKS.map((B) => rbox(B.w, B.h, 0.19, 0.005)), []);
   const inkwGeo = useMemo(() => lathe([[0, 0], [0.03, 0], [0.033, 0.004], [0.033, 0.036], [0.028, 0.046], [0.016, 0.05], [0.016, 0.054], [0, 0.054]], 48), []);
-  useEnvFix([M.floor, M.top, M.brass, M.brassS]);
+  // ★ final sweep: M.brass / M.brassS are p45_props' SHARED cached materials. Giving them the scene's environment made every later
+  //   room's brass brighter in a sequential render than in a cold one (a 17-level step on the gauge's pedestal at a chunk seam). The
+  //   fix now holds only while THIS room is the picture (to the cut into the gauge room) and is undone after it and on unmount.
+  const sharedOn = f <= WIN().swings.start;
+  useEnvFix([M.floor, M.top, ...(sharedOn ? [M.brass, M.brassS] : [])]);
+  const unshare = () => { for (const m of [M.brass, M.brassS]) if (m.envMap) { m.envMap = null; m.needsUpdate = true; } };
+  useFrame(() => { if (!sharedOn) unshare(); }, -2);
+  useEffect(() => unshare, []);
   const A = AISLE, len = A.z0 - A.z1, zc = (A.z0 + A.z1) / 2;
   const contact = useMemo(() => {
     const y = CT + 0.0015, X0 = -0.0125, ZB = REC.ZC - 0.09, L = [];
