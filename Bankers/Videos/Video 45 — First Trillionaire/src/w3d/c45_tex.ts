@@ -139,19 +139,19 @@ export const flagTex = (which) => {
     if (which === 1) {
       const p0 = 92; text(c, "PEAK", cx, 142, p0, ANTON, 400, ENG, "center", 0.32);
       c.fillStyle = ENG; c.fillRect(cx - iw / 2, 168, iw * 0.27, 5); c.fillRect(cx + iw / 2 - iw * 0.27, 168, iw * 0.27, 5);
-      const p1 = fit(c, "$1.45", ANTON, 400, iw, 420); text(c, "$1.45", cx, 196 + p1 * 0.795, p1, ANTON, 400, ENG);
-      const y2 = 196 + p1 * 0.795 + 34;
+      const p1 = fit(c, "$1.45", ANTON, 400, iw, 400); text(c, "$1.45", cx, 196 + p1 * 0.795, p1, ANTON, 400, ENG);
+      const y2 = 196 + p1 * 0.795 + 30;
       const p2 = fit(c, "TRILLION", ANTON, 400, iw, 260, 0.02); text(c, "TRILLION", cx, y2 + p2 * 0.795, p2, ANTON, 400, ENG, "center", 0.02);
-      const y3 = y2 + p2 * 0.795 + 30; c.fillStyle = ENG; c.fillRect(cx - iw / 2, y3, iw, 5);
+      const y3 = y2 + p2 * 0.795 + 26; c.fillStyle = ENG; c.fillRect(cx - iw / 2, y3, iw, 5);     // the source line sits clear above the inner border rule
       const p3 = fit(c, "FORBES, JUNE 16", FIG, 800, iw, 70, 0.08); text(c, "FORBES, JUNE 16", cx, y3 + 22 + p3 * 0.74, p3, FIG, 800, ENG, "center", 0.08);
     } else {
       const p0 = 104; text(c, "BELOW", cx, 150, p0, ANTON, 400, ENG, "center", 0.3);
       c.fillStyle = ENG; c.fillRect(cx - iw / 2, 176, iw * 0.24, 5); c.fillRect(cx + iw / 2 - iw * 0.24, 176, iw * 0.24, 5);
-      const p1 = fit(c, "$700", ANTON, 400, iw * 0.86, 360); text(c, "$700", cx, 200 + p1 * 0.795, p1, ANTON, 400, ENG);
-      const y2 = 200 + p1 * 0.795 + 30;
-      const p2 = fit(c, "BILLION", ANTON, 400, iw, 250, 0.02); text(c, "BILLION", cx, y2 + p2 * 0.795, p2, ANTON, 400, ENG, "center", 0.02);
-      const y3 = y2 + p2 * 0.795 + 26; c.fillStyle = ENG; c.fillRect(cx - iw / 2, y3, iw, 5);
-      const p3 = fit(c, "JULY 27", FIG, 800, iw * 0.6, 70, 0.1); text(c, "JULY 27", cx, y3 + 20 + p3 * 0.74, p3, FIG, 800, ENG, "center", 0.1);
+      const p1 = fit(c, "$700", ANTON, 400, iw * 0.86, 330); text(c, "$700", cx, 200 + p1 * 0.795, p1, ANTON, 400, ENG);
+      const y2 = 200 + p1 * 0.795 + 26;
+      const p2 = fit(c, "BILLION", ANTON, 400, iw, 230, 0.02); text(c, "BILLION", cx, y2 + p2 * 0.795, p2, ANTON, 400, ENG, "center", 0.02);
+      const y3 = y2 + p2 * 0.795 + 24; c.fillStyle = ENG; c.fillRect(cx - iw / 2, y3, iw, 5);
+      const p3 = fit(c, "JULY 27", FIG, 800, iw * 0.6, 66, 0.1); text(c, "JULY 27", cx, y3 + 20 + p3 * 0.74, p3, FIG, 800, ENG, "center", 0.1);
     }
   });
 };
