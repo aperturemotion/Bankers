@@ -297,7 +297,85 @@ the other accounts (100bps, offcamcelebs and more).
   idea (PLAN.md / VO_SCRIPT.txt) with the piece's script in the app. If they match, the video is in the changes phase: the routine builds
   nothing new, regenerates no voiceover, and only reports where it stands and acts on his notes. If a match is unclear, it asks him.
 
-## ★★★★★★ 2026-12-03 — THE BANKERS EDITORIAL REEL STYLE (the current style, from Video 9 of 15 on)
+## ★★★★★★★ 2026-12-18 — BACK TO THE 3-D WORLD STYLE, MAXED OUT (the current style, from Video 12 of 15 on)
+
+> **Timur, 2026-12-18:** *"for the style we need to come back to the style we used previously. As references you can use the videos of
+> Warren Buffett's children, the 1976 Apple video about Ronald Wayne, and the Ronald Read video. MAKE IT AS DETAILED AS POSSIBLE. Update all
+> the rules that were made for this style at the point of the Warren Buffett video, make the video as smooth as possible, as detailed as
+> possible, like actually max it out … every scene should be really eye-catching, the hook should be also really really eye-catching and
+> detailed, with anticipation. And also include some awesome animation, some original, some really detailed and eye-catching, basically max
+> out this video as much as possible. After making the video, give me the review render."*
+
+**What this means.** New Bankers films are 3-D World films again. The references are OUR OWN three films — V39 Ronald Read, V40 Ronald
+Wayne, V41 Buffett Fortune (their `src/w3d/` is the kit; **clone V41's project**, the latest engine). The editorial reel style (the next
+section) is history for Videos 42–44: none of its grammar (fast cuts, real footage, big type over video, its SFX density) applies here.
+Never a mix of the two.
+
+### 1. THE RULES IN FORCE (the 3-D World rules as they stood after the Buffett film — conflicts already resolved)
+The two sections "THE BANKERS 3-D WORLD STYLE" and "CINEMATIC 3-D WORLD: TIMUR'S STYLE PREFERENCES" below hold the full text and the
+reasons. Where they disagree, the later rule won; this is the result, and it is the checklist for every build.
+- **Kept from Bankers:** the 30 % watermark at the bottom of every frame and the BANKER$ close; BLUE is the main colour and the whole film
+  leans into it (lights, fog, materials, grade); Figtree / Anton / Instrument Serif italic; CONTENT.md (fact-checked lines, dates never
+  relative, no advice, no bias, no AI images or likenesses of real people).
+- **One voice-over over one 3-D world;** frame 0 is already the hero shot; each new sentence gets a new picture within ~0.5 s; the
+  payoff calls back to the opening image (a hero-object spine through the film).
+- **Camera:** slow and cinematic; ONE smooth glide (smoothCam, overlapping shots, no stop-and-go, no reversals, a pull-out is never
+  followed by a dive back in); always framed on a subject or moving to one; never through geometry; the whole visual stays in frame to the
+  end of its scene; settled framings are centred. Checks: camjerk, camflow, camsmooth_check, raw-vs-smoothed deviation.
+- **Transitions:** seamless — a push into a page / card / printed face landing on a matching paper (he likes these most), a continuous
+  glide from one subject to the next, a hard cut between two settled slow framings, or a short cross-dissolve between places that look
+  different. NEVER up into / down from the sky, never through a lamp, a glow or a white frame, never a flight through empty haze.
+- **The distance is always closed by dense Bankers-blue fog;** never a plain background, even in the hook.
+- **No floating 2-D graphics:** no leader labels, no panel counters, no big words, no photos or image cards. Places are named by their own
+  signage; every figure the voice names is printed / engraved / stamped ON an object that would really carry it, BIG (cap height ≥ ~5 % of
+  the frame in the settled framing), fully inside its border, landing on the spoken word.
+- **Subtitles:** the original Bankers captions — each chunk whole, Figtree 400, 50 px, white, no pill, no keyword box, centred low
+  (y ≈ 1500) over a soft black fade at the foot of the frame.
+- **Light:** nothing unlit, nothing low quality. Every hero object: key from the upper left, a real crisp shadow-map shadow, a contact
+  shadow, a rim light, real materials. Background objects get correct fake contact shadows. Lighting is constant through a camera move.
+- **Detail standard (rule 22):** every object reads as the real, expensive, hand-made thing at a glance, close up; real text on every
+  printed surface (no grey lines); landmark buildings as the real building; a prop that recurs is ONE shared component.
+- **People:** none modelled unless Timur asks; then generic, never a likeness, no face close-ups.
+- **Sound:** the song audible (~3.5 LU under the voice) at ONE volume; effects subtle (−16…−24 dB under bed + voice), each tied to a
+  visible action and synced to its first and last frame; one long time-stretched whoosh per measured fast camera move; NO ping; no
+  ambience beds. (From the later films, also in force: no click sounds, no "·" separators on screen, no comment CTA.)
+- **Engine safety:** the world mounts after `FONTS_READY`; `texcheck.mjs` before every render; a re-posed object gets a NEW Matrix4.
+- **Handback (rule 21):** every Studio link comes with a rendered preview, and the preview is swept first (every frame decoded; flash,
+  popscan, tabflicker; fresh stills vs MP4; audio level and peak; every flag looked at in consecutive full frames).
+
+### 2. ★★★ THE MAX-OUT STANDARD (new, 2026-12-18 — on top of everything above, from the FIRST build)
+"Detailed" and "eye-catching" are not left to revision rounds. A film is not handed back until every line of this list is true.
+1. **THE HOOK HAS ANTICIPATION.** Frame 0 is a striking, fully detailed picture in which something is visibly ABOUT to happen (a thing
+   hanging by a thread, a mechanism winding up, a counter racing toward a number, a door unlocking, a load about to tip): the tension builds
+   through the first sentence and RELEASES on the spoken key figure — one clear cause-and-effect the viewer waits for. It is tied to the
+   story's own object (never a generic prop), set in a real detailed place (rule 22 "never a plain background"), with its own designed
+   camera move (a slow pull-back or push that reveals scale). Two to three hook ideas are drafted in PLAN.md and the strongest built;
+   the others are offered to Timur with the preview. History: V40's first hook was rejected as "not eye-catching … no anticipation".
+2. **EVERY SCENE HAS ONE SHOWPIECE ANIMATION** — a physical mechanism doing something, solved properly and landing on the voice's key
+   word (V41's hourglass and domino wave, V40's bouncing apple and balance scale, V39's vault and certificate box are the bar). Rules:
+   - ORIGINAL per film: at least three mechanisms in each film that no earlier Bankers film has used (keep a list in PLAN.md);
+   - physically right (rule 22 "physical things move physically"): real pivots, contacts, rebounds, settling; nothing passes through
+     anything; checked numerically;
+   - multi-stage: wind-up → action → follow-through / overshoot → settle, with secondary motion (a chain swings on, dust lifts, a page
+     flutters, a needle quivers) — never one linear move;
+   - no scene is a still life: when the showpiece rests, something small still lives (dust motes in the key beam, a pendulum, a flame,
+     steam, a ticking hand, a curtain), subtle and loop-free.
+3. **EVERY SCENE IS EYE-CATCHING ON ITS OWN STILL.** One saturated or lit focal object per scene (emissive engraving, a warm practical,
+   polished brass, glass with real refraction/reflections) against the blue world; layered depth (a foreground element near the lens, the
+   hero, a detailed background fading into fog); composition checked on the settled frame. A scene whose still looks like "boxes in
+   blue fog" is a defect — rebuild it before handback.
+4. **DETAIL BUDGET.** Each station's hero object is modelled to close-up quality (bevels on every edge, fasteners, seams, engraved or
+   printed legends, wear) and its room to rule 22 (panelled walls, real furniture, real fixtures). Canvas print ≥ 2048 px where the
+   camera gets close. Curved things are smooth (≥ 48 segments on anything the camera nears). Nothing coplanar (≥ 5 mm apart).
+5. **AS SMOOTH AS POSSIBLE.** Camera: overlapping shots throughout, camjerk max ≤ 7 px/f² (V39–V41 shipped at 3.0–6.9), no stop-and-go
+   dips, FAST_MOVES re-measured. Animation: every move eased (smootherstep / spring with damping), no linear ramps, no single-frame pops
+   (popscan flags looked at), sub-step physics where a move is fast, the same motion in fresh stills and in the MP4.
+6. **THE REVIEW RENDER.** When the build is done, a full preview MP4 is rendered, swept (rule 21) and sent to Timur with the Studio link —
+   without waiting to be asked. It is a review render: it is NOT handed in or submitted until he says so.
+7. **Builders are briefed with this section and rule 22 verbatim,** and each returns stills of its hero object, its showpiece on three
+   frames (wind-up / action / settle) and its settled framing; the integrator rejects any station that fails items 2–4.
+
+## ★★★★★★ 2026-12-03 — THE BANKERS EDITORIAL REEL STYLE (Videos 42–44; superseded 2026-12-18 by the 3-D World section above)
 
 > **Timur, 2026-12-03:** the client asked to experiment with new styles to get more views. He sent 5 reference reels and said:
 > *"examine them with great detail, and copy their style … what visuals they use, photos, videos … what background … the plus minus
@@ -1364,7 +1442,7 @@ that they put on news … analyze the reference videos themselves as well."*
   NOT handed in or submitted: that still waits for his "hand in". The caption follows the brief's caption rules except where the piece's own
   script overrides them (V42: no "Tell us in the comments." — the script bans a comment CTA and gives the question).
 
-## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; superseded by the editorial reel style above)
+## ★★★★ 2026-11-25 — THE BANKERS 3-D WORLD STYLE (Videos 38–41; CURRENT AGAIN from 2026-12-18 — see the 2026-12-18 section)
 
 > **Timur, 2026-11-25:** the client asked to experiment with new styles to get more views. He sent 8 reference reels (a 3-D explainer
 > channel, "SizedUnderstood") and said: *"examine them with great detail, and copy their style … what visuals they use, what background …
