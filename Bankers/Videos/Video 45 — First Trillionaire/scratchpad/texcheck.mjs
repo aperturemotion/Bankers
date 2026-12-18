@@ -26,6 +26,10 @@ const can = await shot(frames[0], { texcanary: true });
 if (!can.some((t) => t.includes("CANARY"))) { console.log("canary NOT reported — the guard is not wired; refusing"); process.exit(2); }
 console.log("canary reported ✓");
 let bad = 0;
+// the default list was written for a longer film: frames past this film's end are left out (they threw before the verdict line)
+const dur = (await selectComposition({ serveUrl, id: "RonaldWayne", port: PORT, chromiumOptions, inputProps: { solo: "picture" } })).durationInFrames;
+const past = frames.filter((f) => f >= dur);
+if (past.length) { console.log(`left out (past the film's ${dur} frames): ${past.join(" ")}`); frames.splice(0, frames.length, ...frames.filter((f) => f < dur)); }
 for (const f of frames) {
   const t = Date.now();
   const e = await shot(f);

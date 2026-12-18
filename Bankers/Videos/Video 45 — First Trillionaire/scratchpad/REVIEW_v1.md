@@ -149,3 +149,6 @@ the final and sweeps the MP4.
 - Accepted: the last ~0.7 s of "a pile of cash." passes over the pale certificate pile during the move up to the machine (the phrase is
   on dark for its first 0.9 s; white on ~120 grey, readable); a faint glass highlight on the Tesla dial changes shape at 959/960
   (3 tiles, 8 levels); the price tag flips in five frames on "price" (the designed snap).
+- Font check (texcheck.mjs) on the final code: the canary was reported and all 17 scenes inside the film (frames 40 … 2050) drew their
+  canvas print with the fonts loaded. The tool's default list then ran past this film's end (2150) and stopped before its verdict
+  line; the tool now leaves out frames past the film's length.
