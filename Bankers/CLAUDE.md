@@ -383,6 +383,14 @@ the other accounts (100bps, offcamcelebs and more).
      file is then readable at its cloudfront URL from here and from the box (115 MB in 4 s each way, checksum equal). Picture-only
      bundles carry no voice, song or SFX (`solo: "picture"` never mounts audio); the audio is rendered and joined here.
    - Left in his Higgsfield media from the test: v45pic.tar.gz (code + images), v45_seg0_l40s_test.mp4, v45_full_l40s_test.mp4.
+   - **★ THE GPU WHOLE-FILM RENDER WAS NOT CLEAN (sweep, 2026-12-19).** The test's first 240 frames matched, but the full GPU film
+     (conc 4, angle-egl) has glitches only on SOME frames, every ~5–6 f: at 1421–1496 and 1854–1931 a huge mirrored "LOST IN ONE DAY
+     $36 / $38 BILLION" print flickers on the vault floor (a reflection of another room's screen), and at 584–636 / 710–800 the
+     buildings' windows behind the desk monitor turn into white stripes. Cold CPU stills of the same frames (601, 1877, 1882) are
+     clean, and the CPU render of 580–640 is clean → a GPU/multi-tab fault (probably the floor Reflectors' render targets or a
+     texture binding shared across tabs in Chrome's one GPU process), not the film's code. So: **a GPU render is never sent
+     without the full tabflicker sweep**; before the next paid GPU render, test conc 1 and the `vulkan` mode on 1421–1500 first
+     (≈ 10 min, needs Timur's yes). Until then the master is rendered on the CPU here.
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.
