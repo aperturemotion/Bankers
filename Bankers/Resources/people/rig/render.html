@@ -1,0 +1,314 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { texturesReady, loadHuman, aimBone, rotateWorld, ik2, wpos, curlFingers, setWorldQuat } from './human.js';
+import { CAST } from './cast.js';
+
+const q = new URLSearchParams(location.search);
+const id = q.get('m') || 'banker';
+const shot = q.get('shot') || 'wide';
+const W = +(q.get('w') || 1080), H = +(q.get('h') || 1920);
+const cfg = CAST[id];
+const T0 = performance.now();
+
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = +(q.get('exp') || 1.0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1410);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.22;
+
+// ---------- procedural textures ----------
+function woodTex(base = [92, 46, 30], w = 1024, h = 256, rep = [1, 1]) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = `rgb(${base})`; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) {
+    const y = Math.random() * h, a = Math.random() * 0.12, dk = Math.random() < 0.6;
+    g.strokeStyle = dk ? `rgba(20,8,4,${a})` : `rgba(160,90,60,${a * 0.6})`;
+    g.lineWidth = 0.5 + Math.random() * 2.5;
+    g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= w; x += 32) g.lineTo(x, y + Math.sin(x * 0.004 + i) * 6 + Math.sin(x * 0.02 + i * 3) * 1.5);
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8;
+  return t;
+}
+function plasterTex(base = [128, 104, 84]) {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d'); g.fillStyle = `rgb(${base})`; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,240,220'},${Math.random() * 0.012})`; const s = 1 + Math.random() * 5; g.fillRect(Math.random() * 512, Math.random() * 512, s, s); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2);
+  return t;
+}
+function paperTex(lines = true) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 360;
+  const g = c.getContext('2d'); g.fillStyle = '#ece6d8'; g.fillRect(0, 0, 256, 360);
+  if (lines) { g.fillStyle = 'rgba(40,40,50,0.55)'; for (let y = 40; y < 330; y += 12) { const w = 140 + Math.random() * 70; if (Math.random() < 0.9) g.fillRect(28, y, w, 3); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// ---------- room ----------
+const room = new THREE.Group(); scene.add(room);
+const wallMat = new THREE.MeshStandardMaterial({ map: plasterTex(), roughness: 0.95 });
+const trimMat = new THREE.MeshStandardMaterial({ color: 0xe8e2d6, roughness: 0.6 });
+const add = (geo, mat, x, y, z, cast = true, recv = true, parent = room) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = recv; parent.add(m); return m; };
+// floor
+const floorT = woodTex([70, 40, 26], 1024, 1024, [4, 4]);
+add(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ map: floorT, roughness: 0.55 }), 0, 0, 0, false).rotation.x = -Math.PI / 2;
+// back wall z=-1.6
+add(new THREE.BoxGeometry(8, 3.4, 0.1), wallMat, 1.5, 1.7, -1.65);
+add(new THREE.BoxGeometry(8, 0.12, 0.03), trimMat, 1.5, 0.06, -1.59);
+// door frame on the back wall (like reference 1)
+add(new THREE.BoxGeometry(1.0, 2.2, 0.04), new THREE.MeshStandardMaterial({ color: 0xe4ddd0, roughness: 0.5 }), 0.9, 1.1, -1.58);
+for (const [w, h, x, y] of [[0.36, 0.8, 0.68, 1.55], [0.36, 0.8, 1.12, 1.55], [0.36, 0.7, 0.68, 0.55], [0.36, 0.7, 1.12, 0.55]]) add(new THREE.BoxGeometry(w, h, 0.02), new THREE.MeshStandardMaterial({ color: 0xd9d1c2, roughness: 0.5 }), x, y, -1.55);
+// left wall x=-2 with a window opening z in [-1.4, 1.0], y in [0.8, 2.7]
+const WZ0 = -1.4, WZ1 = 1.0, WY0 = 0.8, WY1 = 2.7;
+add(new THREE.BoxGeometry(0.1, 3.4, 4), wallMat, -2.05, 1.7, WZ1 + 2);
+add(new THREE.BoxGeometry(0.1, 3.4, 1.0), wallMat, -2.05, 1.7, WZ0 - 0.5 + 0.0);
+add(new THREE.BoxGeometry(0.1, WY0, WZ1 - WZ0), wallMat, -2.05, WY0 / 2, (WZ0 + WZ1) / 2);
+add(new THREE.BoxGeometry(0.1, 3.4 - WY1, WZ1 - WZ0), wallMat, -2.05, (3.4 + WY1) / 2, (WZ0 + WZ1) / 2);
+// window frame + mullions (cast the crisp grid shadow)
+const fr = (sx, sy, sz, x, y, z) => add(new THREE.BoxGeometry(sx, sy, sz), trimMat, x, y, z);
+fr(0.16, 0.08, WZ1 - WZ0 + 0.16, -2.0, WY0, (WZ0 + WZ1) / 2); fr(0.16, 0.08, WZ1 - WZ0 + 0.16, -2.0, WY1, (WZ0 + WZ1) / 2);
+fr(0.16, WY1 - WY0, 0.08, -2.0, (WY0 + WY1) / 2, WZ0); fr(0.16, WY1 - WY0, 0.08, -2.0, (WY0 + WY1) / 2, WZ1);
+fr(0.1, WY1 - WY0, 0.06, -2.0, (WY0 + WY1) / 2, (WZ0 + WZ1) / 2);
+for (const z of [WZ0 + 0.4, WZ0 + 0.8, WZ1 - 0.8, WZ1 - 0.4]) fr(0.05, WY1 - WY0, 0.025, -2.0, (WY0 + WY1) / 2, z);
+// bright exterior
+const outside = add(new THREE.PlaneGeometry(6, 5), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.95, 0.82).multiplyScalar(2.4) }), -2.6, 1.8, -0.2, false, false);
+outside.rotation.y = Math.PI / 2;
+
+// desk / chair / props (positions in metres; the character sits at the origin facing +z)
+const deskMat = new THREE.MeshPhysicalMaterial({ map: woodTex([84, 38, 30], 1024, 256, [1, 1]), roughness: 0.38, clearcoat: 0.4, clearcoatRoughness: 0.35 });
+const desk = new THREE.Group(); room.add(desk);
+const deskZ = 0.62, deskTop = 0.76;
+add(new RoundedBoxGeometry(1.7, 0.05, 0.85, 3, 0.01), deskMat, 0.05, deskTop - 0.025, deskZ, true, true, desk);
+add(new THREE.BoxGeometry(1.6, 0.66, 0.04), deskMat, 0.05, 0.4, deskZ + 0.38, true, true, desk);
+for (const sx of [-0.74, 0.84]) add(new THREE.BoxGeometry(0.04, 0.72, 0.8), deskMat, sx, 0.37, deskZ, true, true, desk);
+const paperMat = new THREE.MeshStandardMaterial({ map: paperTex(true), roughness: 0.85, side: THREE.DoubleSide });
+const paperMatBlank = new THREE.MeshStandardMaterial({ map: paperTex(false), roughness: 0.85, side: THREE.DoubleSide });
+const leather = new THREE.MeshPhysicalMaterial({ color: 0x2a1610, roughness: 0.45, clearcoat: 0.3, clearcoatRoughness: 0.5 });
+const chair = new THREE.Group(); room.add(chair);
+add(new RoundedBoxGeometry(0.62, 0.12, 0.58, 4, 0.05), leather, 0, 0.43, -0.12, true, true, chair);
+add(new RoundedBoxGeometry(0.66, 0.78, 0.14, 4, 0.06), leather, 0, 0.88, -0.42, true, true, chair);
+for (const sx of [-0.36, 0.36]) add(new RoundedBoxGeometry(0.1, 0.22, 0.55, 4, 0.04), leather, sx, 0.6, -0.15, true, true, chair);
+add(new THREE.CylinderGeometry(0.04, 0.04, 0.36, 12), new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.8, roughness: 0.3 }), 0, 0.2, -0.12, true, true, chair);
+// glass tumbler
+const glass = add(new THREE.CylinderGeometry(0.038, 0.034, 0.1, 24, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xd9c8b8, roughness: 0.08, transparent: true, opacity: 0.35, side: THREE.DoubleSide, specularIntensity: 1 }), 0.55, deskTop + 0.05, deskZ - 0.05, false, true, desk);
+// papers on desk
+const p1 = add(new THREE.PlaneGeometry(0.21, 0.297), paperMat, -0.25, deskTop + 0.002, deskZ - 0.05, false, true, desk); p1.rotation.set(-Math.PI / 2, 0, 0.25);
+const p2 = add(new THREE.PlaneGeometry(0.21, 0.297), paperMatBlank, 0.1, deskTop + 0.003, deskZ + 0.05, false, true, desk); p2.rotation.set(-Math.PI / 2, 0, -0.1);
+
+// ---------- lights ----------
+const sun = new THREE.DirectionalLight(new THREE.Color(1.0, 0.86, 0.68), +(q.get('sun') || 5.5));
+const sunTarget = new THREE.Object3D(); sunTarget.position.set(0, 1.0, 0); scene.add(sunTarget);
+sun.target = sunTarget;
+sun.position.set(-7.2, 4.0, 2.4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -2.6, right: 2.6, top: 2.6, bottom: -2.6, near: 3, far: 14 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.012; sun.shadow.radius = 1.6;
+scene.add(sun);
+// soft window fill (area-ish): a big dim directional without shadows from the same side, plus a hemisphere bounce
+const fill = new THREE.DirectionalLight(new THREE.Color(0.85, 0.9, 1.0), 0.6); fill.position.set(-5, 1.6, 3.5); scene.add(fill);
+const hemi = new THREE.HemisphereLight(new THREE.Color(1.0, 0.93, 0.85), new THREE.Color(0.35, 0.22, 0.14), 0.45); scene.add(hemi);
+// warm bounce from the desk / floor towards the face
+const bounce = new THREE.PointLight(new THREE.Color(1.0, 0.7, 0.5), 0.5, 2.5, 2); bounce.position.set(0.3, 1.1, 1.3); scene.add(bounce);
+// rim from behind-right
+const rim = new THREE.SpotLight(new THREE.Color(1.0, 0.85, 0.7), 14, 8, 0.5, 0.8, 2); rim.position.set(1.6, 2.4, -1.3); rim.target.position.set(0, 1.3, 0); scene.add(rim, rim.target);
+
+// ---------- character ----------
+const human = await loadHuman(cfg);
+scene.add(human);
+const b = human.userData.bones;
+human.updateMatrixWorld(true);
+const fwdSign = Math.sign(wpos(b.L_Toe0).z - wpos(b.L_Foot).z) || 1;
+const leftSign = Math.sign(wpos(b.L_UpperArm).x);
+console.log('facing z sign', fwdSign, 'left x sign', leftSign);
+if (fwdSign < 0) { human.rotation.y = Math.PI; human.updateMatrixWorld(true); }
+const LX = Math.sign(wpos(b.L_UpperArm).x); // +1 if character's left is +x
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
+
+// morphs
+const mesh = human.userData.headMesh;
+if (cfg.morphs && mesh.morphTargetDictionary) for (const [k, v] of Object.entries(cfg.morphs)) { const key = Object.keys(mesh.morphTargetDictionary).find(n => n.endsWith(k)); if (key) mesh.morphTargetInfluences[mesh.morphTargetDictionary[key]] = v; }
+
+function handFlat(side, fwd, palmDown = V(0, -1, 0), curl = 0.25) {
+  const s = side === 'L' ? LX : -LX;
+  const hand = b[`${side}_Hand`];
+  aimBone(hand, b[`${side}_Finger2`], fwd);
+  // roll the hand about fwd so index->pinky points outward (palm down)
+  const across = wpos(b[`${side}_Finger4`]).sub(wpos(b[`${side}_Finger1`]));
+  const f = fwd.clone().normalize();
+  const want = new THREE.Vector3().crossVectors(f, palmDown).multiplyScalar(s); // outward-ish, perpendicular to fwd
+  across.sub(f.clone().multiplyScalar(across.dot(f))).normalize(); want.sub(f.clone().multiplyScalar(want.dot(f))).normalize();
+  let ang = Math.acos(THREE.MathUtils.clamp(across.dot(want), -1, 1));
+  if (new THREE.Vector3().crossVectors(across, want).dot(f) < 0) ang = -ang;
+  rotateWorld(hand, f, THREE.MathUtils.radToDeg(ang));
+  if (curl) curlFingers(b, side, [0, curl, curl * 1.2, curl * 1.4, curl * 1.6]);
+}
+
+function seatLegs() {
+  for (const s of ['L', 'R']) {
+    const o = (s === 'L' ? LX : -LX);
+    aimBone(b[`${s}_Thigh`], b[`${s}_Calf`], V(o * 0.12, -0.08, 1));
+    aimBone(b[`${s}_Calf`], b[`${s}_Foot`], V(o * 0.03, -1, 0.12));
+    aimBone(b[`${s}_Foot`], b[`${s}_Toe0`], V(o * 0.1, -0.25, 1));
+  }
+  human.updateMatrixWorld(true);
+  // pelvis onto the seat
+  const thighY = (wpos(b.L_Thigh).y + wpos(b.R_Thigh).y) / 2;
+  human.position.y += 0.56 - thighY;
+  human.position.z += -0.12 - (wpos(b.L_Thigh).z + wpos(b.R_Thigh).z) / 2 + 0.0;
+  human.updateMatrixWorld(true);
+}
+function armsDown() {
+  for (const s of ['L', 'R']) {
+    const o = (s === 'L' ? LX : -LX);
+    aimBone(b[`${s}_UpperArm`], b[`${s}_Forearm`], V(o * 0.18, -1, 0.02));
+    aimBone(b[`${s}_Forearm`], b[`${s}_Hand`], V(o * 0.08, -1, 0.18));
+    aimBone(b[`${s}_Hand`], b[`${s}_Finger2`], V(o * 0.05, -1, 0.1));
+    curlFingers(b, s, [0, 0.3, 0.4, 0.45, 0.5]);
+  }
+}
+function reach(s, target, pole, handFwd, curl, palm = V(0, -1, 0)) {
+  ik2(b[`${s}_UpperArm`], b[`${s}_Forearm`], b[`${s}_Hand`], target, pole);
+  if (handFwd) handFlat(s, handFwd, palm, curl);
+}
+const P = {
+  seatedRead() {
+    seatLegs();
+    rotateWorld(b.Spine1, X, 5); rotateWorld(b.Spine2, X, 4);
+    const sh = (s) => wpos(b[`${s}_UpperArm`]);
+    // both hands hold a sheet up in front of the chest, tilted toward the face
+    reach('L', V(LX * 0.13, 0.99, 0.34), sh('L').add(V(LX * 0.5, -0.45, -0.25)), V(-LX * 0.35, 0.55, 1), 0.75, V(-LX, 0, 0));
+    reach('R', V(-LX * 0.13, 0.97, 0.36), sh('R').add(V(-LX * 0.5, -0.45, -0.25)), V(LX * 0.35, 0.55, 1), 0.75, V(LX, 0, 0));
+    rotateWorld(b.Neck, X, 8); rotateWorld(b.Head, X, 12); rotateWorld(b.Head, Y, -LX * 4);
+    const lh = wpos(b.L_Finger2), rh = wpos(b.R_Finger2);
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.297, 0.21), paperMatBlank); sheet.castShadow = true; sheet.receiveShadow = true;
+    sheet.position.copy(lh).add(rh).multiplyScalar(0.5).add(V(0, 0.07, 0.015));
+    sheet.lookAt(wpos(b.Head)); sheet.rotateY(Math.PI); scene.add(sheet);
+    sheet.rotateY(Math.PI);
+  },
+  seatedDraw() {
+    seatLegs();
+    rotateWorld(b.Spine, X, 8); rotateWorld(b.Spine1, X, 8); rotateWorld(b.Spine2, X, 6);
+    const sh = (s) => wpos(b[`${s}_UpperArm`]);
+    reach('R', V(-LX * 0.06, deskTop + 0.05, 0.36), sh('R').add(V(-LX * 0.5, -0.5, -0.2)), V(LX * 0.55, -0.1, 1), 0.55);
+    reach('L', V(LX * 0.22, deskTop + 0.03, 0.4), sh('L').add(V(LX * 0.5, -0.5, -0.2)), V(-LX * 0.35, -0.1, 1), 0.15);
+    rotateWorld(b.Neck, X, 14); rotateWorld(b.Head, X, 18);
+    const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.17, 8), new THREE.MeshStandardMaterial({ color: 0xc8a050, roughness: 0.5 }));
+    pencil.castShadow = true; pencil.position.copy(wpos(b.R_Finger1)).add(V(LX * 0.02, -0.01, 0.03)); pencil.rotation.set(0.9, 0, LX * 0.8); scene.add(pencil);
+  },
+  seatedRest() {
+    seatLegs();
+    rotateWorld(b.Spine1, X, 4);
+    const sh = (s) => wpos(b[`${s}_UpperArm`]);
+    reach('L', V(LX * 0.09, deskTop + 0.05, 0.3), sh('L').add(V(LX * 0.6, -0.6, -0.1)), V(-LX * 0.9, -0.05, 0.6), 0.5);
+    reach('R', V(-LX * 0.07, deskTop + 0.06, 0.32), sh('R').add(V(-LX * 0.6, -0.6, -0.1)), V(LX * 0.9, -0.05, 0.6), 0.5);
+    rotateWorld(b.Head, X, 4); rotateWorld(b.Head, Y, LX * 12);
+  },
+  standingOffer() {
+    chair.visible = false;
+    human.position.z += -0.25; human.position.x += -0.45 * LX; human.updateMatrixWorld(true);
+    armsDown();
+    const sh = wpos(b.R_UpperArm);
+    reach('R', sh.clone().add(V(-LX * 0.12, -0.38, 0.42)), sh.clone().add(V(-LX * 0.3, -0.3, -0.4)), V(LX * 0.2, -0.3, 1), 0.3);
+    const env = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.003, 0.11), new THREE.MeshStandardMaterial({ color: 0xe9e3d3, roughness: 0.8 }));
+    env.castShadow = true; env.position.copy(wpos(b.R_Finger2)).add(V(0, -0.015, 0.03)); env.rotation.set(0.15, 0, 0); scene.add(env);
+    rotateWorld(b.Head, X, 6); rotateWorld(b.Head, Y, LX * 10);
+  },
+  standingCarry() {
+    chair.visible = false;
+    human.position.z += -0.25; human.position.x += -0.45 * LX; human.updateMatrixWorld(true);
+    armsDown();
+    for (const s of ['L', 'R']) {
+      const o = s === 'L' ? LX : -LX; const sh = wpos(b[`${s}_UpperArm`]);
+      reach(s, sh.clone().add(V(-o * 0.08, -0.34, 0.36)), sh.clone().add(V(o * 0.3, -0.4, -0.3)), V(-o * 0.4, 0.0, 1), 0.2);
+    }
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.015, 40), new THREE.MeshStandardMaterial({ color: 0xf3efe8, roughness: 0.25 }));
+    plate.castShadow = true; plate.position.copy(wpos(b.L_Hand).add(wpos(b.R_Hand)).multiplyScalar(0.5)).add(V(0, 0.04, 0.06)); scene.add(plate);
+    rotateWorld(b.Head, X, 8);
+  },
+  none() { human.position.z -= 1.0; chair.visible = false; },
+};
+(P[cfg.pose] || P.none)();
+if (q.get('pose') === 'none') { /* debug */ }
+human.updateMatrixWorld(true);
+// put the character's feet on the floor for standing poses
+if (/^standing/.test(cfg.pose)) {
+  const y = Math.min(wpos(b.L_Foot).y, wpos(b.R_Foot).y) - 0.085;
+  human.position.y -= y; human.updateMatrixWorld(true);
+}
+
+// ---------- camera ----------
+const head = wpos(b.Head).add(V(0, 0.09, 0.02));
+const camera = new THREE.PerspectiveCamera(36, W / H, 0.05, 50);
+let focusDist = 2.5;
+if (shot === 'face') {
+  camera.fov = 22;
+  const side = +(q.get('side') || -0.55); // negative = camera toward the window side
+  const dir = V(side, 0.05, 1).normalize();
+  camera.position.copy(head).add(dir.multiplyScalar(1.3)).add(V(0, -0.12, 0));
+  camera.lookAt(head.clone().add(V(0, -0.04, 0)));
+  focusDist = 1.3;
+} else {
+  const seated = /^seated/.test(cfg.pose);
+  camera.fov = 38;
+  const look = seated ? V(-0.12, 1.02, 0.12) : V(human.position.x - 0.1, 1.08, human.position.z + 0.1);
+  camera.position.copy(seated ? V(0.62, 1.12, 1.62) : V(human.position.x + 0.85, 1.25, human.position.z + 2.55));
+  camera.lookAt(look);
+  focusDist = camera.position.distanceTo(head);
+}
+camera.updateProjectionMatrix();
+
+// ---------- post ----------
+const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+const composer = new EffectComposer(renderer, rt);
+composer.addPass(new RenderPass(scene, camera));
+if (shot === 'face' || q.get('dof') === '1') {
+  composer.addPass(new BokehPass(scene, camera, { focus: focusDist, aperture: +(q.get('ap') || (shot === 'face' ? 0.012 : 0.004)), maxblur: 0.012 }));
+}
+composer.addPass(new OutputPass());
+composer.addPass(new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uRes: { value: new THREE.Vector2(W, H) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uRes; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(0.299,0.587,0.114));
+      c = mix(c, c * vec3(0.93, 0.98, 1.06), smoothstep(0.5, 0.0, l) * 0.6);   // cool shadows
+      c = mix(c, c * vec3(1.05, 1.0, 0.92), smoothstep(0.35, 0.9, l) * 0.5);   // warm highlights
+      vec2 d = vUv - 0.5; d.x *= uRes.x / uRes.y; c *= 1.0 - 0.35 * smoothstep(0.35, 0.95, length(d));
+      c += (h(vUv * uRes) - 0.5) * 0.025;
+      gl_FragColor = vec4(c, 1.0); }`,
+}));
+
+// wait for textures
+await texturesReady(); await new Promise(r => setTimeout(r, 200));
+const t1 = performance.now();
+composer.render();
+renderer.getContext().finish();
+const t2 = performance.now();
+let tris = 0; human.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+console.log(`load+setup ${(t1 - T0).toFixed(0)} ms, render ${(t2 - t1).toFixed(0)} ms, character tris ${tris}`);
+window.__done = true;
+</script></body></html>
