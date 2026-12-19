@@ -327,6 +327,15 @@ the other accounts (100bps, offcamcelebs and more).
    look. Aim higher: real materials, depth of field, real light, few objects done beautifully.
 6. **A FIGURE STILL GOES ON A REAL CARRIER** (a screen, a newspaper, a certificate, a price board, a calendar) — never a made-up plaque
    or plate on an invented machine.
+8. **★ PEOPLE: A REUSABLE CAST OF REALISTIC GENERIC HUMANS (Timur, 2026-12-19, same day, with four screenshots of game-engine-quality
+   people: a bearded man in a dark-blue shirt reading a sheet at a desk, a young man in a grey knit sweater drawing, a woman in a blue-grey
+   1960s dress holding out an envelope, a face close-up):** *"find a good human model, some good human models that are very, very similar
+   in appearance, not overly complex, not too high quality, but basically similar to the way they are in these screenshots. That high
+   quality. If you can, just create them yourself and show me the models before you implement them into the video, because we'll use these
+   in several videos from now on."* So: (a) the older "no people modelled" default is lifted for this cast — generic people only, never a
+   likeness of a real person (Musk, Bezos … are still never shown); (b) licence-clean models only (MIT / CC0 / CC BY, recorded), never
+   AI-generated; (c) the cast lives in `Bankers/Resources/people/` (models, licences, previews, README) and is reused film to film;
+   (d) **Timur sees preview renders of the models and approves them BEFORE any goes into a film.**
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.

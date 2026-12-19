@@ -12,17 +12,23 @@ export const wEndAt = (w, after = 0) => { const q = nrm(w); const x = WORDS.find
 const S = (w, after = 0) => wAt(w, after) - 4;   // the new picture lands just before its sentence's first word (CLAUDE.md 3-D World §B2)
 export const WIN = () => {
   const starts = {
-    hook: 0,                      // "In June, Elon Musk became the first trillionaire in history. Six months later, he isn't one."
-    day: S("on", 170),            // "On June 12, SpaceX started trading on the Nasdaq. That day, Bloomberg and Forbes put Musk at about $1.1 trillion."
-    top: S("four", 400),          // "Four days later, at its highest, Forbes had him at about $1.45 trillion."
-    slide: S("then", 560),        // "Then SpaceX shares fell. He called himself a former trillionaire. By July 27, he was below $700 billion."
-    swings: S("almost", 790),     // "Almost all of it is SpaceX and Tesla stock, so it moves every day. In October, he was a trillionaire again, for 3 days."
-    dec4: S("on", 1010),          // "On December 4, both stocks fell, and he lost more than $36 billion in a single day."
-    now: S("on", 1190),           // "On December 17, Bloomberg had him at about $946 billion. About $54 billion short."
-    lesson: S("a", 1405),         // "A fortune like this isn't a pile of cash. It's a number of shares times today's price. Change the price, and the fortune changes with it."
-    fair: S("he's", 1640),        // "He's still the richest person alive, by a long way: worth more than Jeff Bezos, Mark Zuckerberg and Larry Page put together."
-    line: S("he", 1860),          // "He didn't lose a trillion dollars. He lost the price that made him one."  (+ the BANKER$ close)
+    // ★ 2026-12-19 REBUILD (Timur: "no made up visuals or objects"): three real places — the Nasdaq MarketSite tower in Times Square (T),
+    //   a desk at night with its screens (D), the cash vault (V). Sub-windows split a sentence where the picture switches place.
+    hook: 0,                      // T  "In June, Elon Musk became the first trillionaire in history. Six months later, he isn't one."
+    day: S("on", 170),            // D  "On June 12,"  — the desk calendar
+    dayT: S("spacex", 200),       // T  "SpaceX started trading on the Nasdaq. That day, Bloomberg and Forbes put Musk at about $1.1 trillion."
+    top: S("four", 400),          // D  "Four days later, at its highest, Forbes had him at about $1.45 trillion."
+    slide: S("then", 560),        // D  "Then SpaceX shares fell. He called himself a former trillionaire. By July 27, he was below $700 billion."
+    swings: S("almost", 790),     // D  "Almost all of it is SpaceX and Tesla stock, so it moves every day. In October, he was a trillionaire again, for 3 days."
+    dec4: S("on", 1010),          // D  "On December 4, both stocks fell, and he lost more than $36 billion in a single day."
+    now: S("on", 1190),           // T  "On December 17, Bloomberg had him at about $946 billion. About $54 billion short."
+    lesson: S("a", 1405),         // V  "A fortune like this isn't a pile of cash."
+    lessonD: S("it's", 1490),     // D  "It's a number of shares times today's price. Change the price, and the fortune changes with it."
+    fair: S("he's", 1640),        // V  "He's still the richest person alive, by a long way: worth more than Jeff Bezos, Mark Zuckerberg and Larry Page put together."
+    line: S("he", 1860),          // V  "He didn't lose a trillion dollars."
+    lineT: S("he", 1925),         // T  "He lost the price that made him one."  (+ the BANKER$ close)
   };
+
   const ids = Object.keys(starts), out = {};
   ids.forEach((id, i) => { out[id] = { start: starts[id], end: i + 1 < ids.length ? starts[ids[i + 1]] : TOTAL }; });
   return out;
