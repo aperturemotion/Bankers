@@ -458,6 +458,8 @@ the other accounts (100bps, offcamcelebs and more).
    ★ V45 v5: Timur picked hook 1, THE ARMORED TRUCK (2026-12-19: an empty armored cash truck at a bank's loading dock, the doors opening
    on "he isn't one"; the ending returns to the same truck at dawn). The other four pitches: the tower countdown, the safe-deposit box, the
    warehouse lights going out, the split-flap board.
+   ★ V45 v5 preview: Timur approved the GPU again (2026-12-19: "The preview render used the GPU, but not use more than 15 credits for the
+   render.") — one L40S, low-res, ≤ 15 credits for the whole box session; check libs/ffmpeg/nvidia-smi before rendering (item 14).
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.
