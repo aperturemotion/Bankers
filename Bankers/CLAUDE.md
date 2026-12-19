@@ -335,7 +335,9 @@ the other accounts (100bps, offcamcelebs and more).
    in several videos from now on."* So: (a) the older "no people modelled" default is lifted for this cast — generic people only, never a
    likeness of a real person (Musk, Bezos … are still never shown); (b) licence-clean models only (MIT / CC0 / CC BY, recorded), never
    AI-generated; (c) the cast lives in `Bankers/Resources/people/` (models, licences, previews, README) and is reused film to film;
-   (d) **Timur sees preview renders of the models and approves them BEFORE any goes into a film.**
+   (d) **Timur sees preview renders of the models and approves them BEFORE any goes into a film.** Two more references the same day: an
+   older man (~60, balding, long grey hair and beard, blue-white checked shirt, jeans) in a diner booth, and a young woman with an auburn
+   bob in a 1950s white waitress uniform with red trim, cap and frilled apron, carrying pancakes. The cast covers ages, dress and roles.
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.
