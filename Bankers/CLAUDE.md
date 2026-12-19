@@ -391,6 +391,13 @@ the other accounts (100bps, offcamcelebs and more).
      texture binding shared across tabs in Chrome's one GPU process), not the film's code. So: **a GPU render is never sent
      without the full tabflicker sweep**; before the next paid GPU render, test conc 1 and the `vulkan` mode on 1421–1500 first
      (≈ 10 min, needs Timur's yes). Until then the master is rendered on the CPU here.
+   - **Fix (Timur, 2026-12-19: "just correct the parts of the video that have that … flickering. And yes, you can use the GPU, just
+     do not exceed like 10 credits"):** only the flickering ranges (560–636, 703–802, 1020–1030, 1415–1497, 1850–1932) were
+     re-rendered on one L40S at conc 1 (`scratchpad/gpufix.mjs`) and spliced into the GPU film.
+   - **★ PREVIEWS ARE LOW RESOLUTION (Timur, 2026-12-19: "from now on, whenever I ask you to send me a preview version, I want a low
+     resolution version that will be faster to render and cost less credits overall").** A preview is rendered at reduced size
+     (540×960, scale 0.5, or lower) — never the full 1080×1920 — on the GPU where he has approved it; full size only for a final/hand-in
+     render. On the CPU the frame cost hardly drops with size, so a fast preview means the GPU.
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.
