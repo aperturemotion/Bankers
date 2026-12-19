@@ -297,6 +297,40 @@ the other accounts (100bps, offcamcelebs and more).
   idea (PLAN.md / VO_SCRIPT.txt) with the piece's script in the app. If they match, the video is in the changes phase: the routine builds
   nothing new, regenerates no voiceover, and only reports where it stands and acts on his notes. If a match is unclear, it asks him.
 
+## ★★★★★★★★ 2026-12-19 — HARD RULE: NO MADE-UP OBJECTS (overrides everything below where it conflicts)
+
+> **Timur, 2026-12-19, on V45 (Video 12 of 15) after its hand-in:** *"those reference videos … they're low quality. We're looking for
+> something a little bit more cinematic … the video … is not nearly completed. It is just not good. There's so many made up objects, so
+> many. For example, the scene at 41 seconds. What the hell is that? There's a rocket, there's this thing on the left, there's another
+> random box on the right. From now on, no made up visuals or objects. Because that just looks like AI. It looks so much like AI. To set
+> that as a hard rule. There should be logical things that are relevant to the context. For example, at 49 seconds, it says a pile of
+> cash. And what is there on the screen? There's a pile of cash on the screen. That's logical. That makes sense. There's a vault in the
+> background. That's fine. But those weird scenes, for example, the one at 40 seconds, completely weird. One at 34 seconds, I don't even
+> know what's going on. It's no made up objects. Things should appear one by one. Camera should move around, if anything. Or switch
+> scenes, okay?"* Then: *"Give me the preview render once it's done."*
+
+1. **ONLY REAL, RECOGNISABLE THINGS THAT EXIST IN THE WORLD.** Every object on screen is something a viewer names at a glance and that
+   really exists in the form shown: a pile of cash, a bank vault, a stock certificate, a calendar, a trading screen, a newspaper, a
+   rocket on a launch pad, a car, a building. NO invented machines, contraptions, gauges, towers, "lesson machines", carriages on
+   rails, brass mechanisms, symbolic boxes or plinths that exist only as a metaphor. If you have to explain what an object is, it is
+   made up — cut it. (V45's gauge tower with its carriage, the records-room chart recorder with flags, the stamp press, the platform
+   scales with a rocket and a car on them, the lesson machine turning cash into certificates, the comparison-hall hoists are all of
+   this kind.)
+2. **THE PICTURE IS THE LITERAL THING THE VOICE SAYS.** "A pile of cash" → a pile of cash. "SpaceX started trading on the Nasdaq" →
+   the Nasdaq. "He lost more than $36 billion in a single day" → that day's real kind of picture (a price screen falling, a calendar
+   page on December 4). A metaphor object never stands in for the sentence.
+3. **THINGS APPEAR ONE BY ONE.** A scene does not open with a cluster of props. The main object is there (or arrives), and each further
+   thing arrives on its own word, one at a time.
+4. **MOTION = THE CAMERA MOVING AROUND REAL THINGS, OR A SCENE SWITCH.** No mechanism "doing something" to make a scene busy. The camera
+   glides around / pushes in on the real object, or the film cuts to the next real place.
+5. **CINEMATIC, NOT LOW-FI.** The 8 SizedUnderstood reels are the grammar (3-D world, camera, captions) but too low quality to copy as a
+   look. Aim higher: real materials, depth of field, real light, few objects done beautifully.
+6. **A FIGURE STILL GOES ON A REAL CARRIER** (a screen, a newspaper, a certificate, a price board, a calendar) — never a made-up plaque
+   or plate on an invented machine.
+7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
+   animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
+   from real objects, light, composition and camera.
+
 ## ★★★★★★★ 2026-12-18 — BACK TO THE 3-D WORLD STYLE, MAXED OUT (the current style, from Video 12 of 15 on)
 
 > **Timur, 2026-12-18:** *"for the style we need to come back to the style we used previously. As references you can use the videos of
