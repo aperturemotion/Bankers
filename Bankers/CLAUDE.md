@@ -338,6 +338,32 @@ the other accounts (100bps, offcamcelebs and more).
    (d) **Timur sees preview renders of the models and approves them BEFORE any goes into a film.** Two more references the same day: an
    older man (~60, balding, long grey hair and beard, blue-white checked shirt, jeans) in a diner booth, and a young woman with an auburn
    bob in a 1950s white waitress uniform with red trim, cap and frilled apron, carrying pancakes. The cast covers ages, dress and roles.
+   ★ **APPROVED (Timur, 2026-12-19, on `people/previews/_contact_sheet.jpg`): "those humans are okay. Just keep those models"** — banker,
+   student, secretary, diner_regular, waitress, elder (Rocketbox, MIT) are the Bankers cast. Use them as they are; outfits stay as built.
+9. **★★ HANDS AND FINGERS ARE ANATOMICALLY RIGHT, ON EVERY FRAME (Timur, 2026-12-19, same message: "always add strict rules and sweeps to
+   ensure that the hand positioning is correct, because in most of these pictures it's very weird. It's not accurate. It's not correct.
+   And the finger positioning and all that.")** The first previews had palms turned up at nothing, stiff splayed fingers, a plate balanced
+   on fingertips, an envelope not actually gripped. From now on a person is not put in a film until its hands pass ALL of this:
+   - **Named poses only.** Every hand uses a pose from the rig's hand-pose library (`people/rig/hands.js`): relaxed, rest-on-desk,
+     rest-on-thigh, pinch-sheet (thumb in front, fingers behind the paper), hold-envelope, plate-carry (palm and fingers UNDER the plate,
+     thumb on the rim), pencil tripod, cup grip, pointing, phone hold. Never the FBX's default flat hand, never a hand left unposed.
+   - **Joint limits (degrees), checked numerically per bone:** finger MCP flexion 0…90 with sideways spread ≤ ±15 (index/pinky ≤ ±20),
+     PIP 0…105, DIP 0…75 and ≈ 0.6–0.8 × its PIP; no hyperextension past −5 anywhere; no sideways bend at PIP/DIP; the four fingers
+     curl progressively (pinky ≥ ring ≥ middle ≥ index for a relaxed hand, ±10); thumb CMC/MCP/IP within its own ranges, the thumb
+     pad facing the index side, never folded through the palm. Wrist flexion −70…+70, radial/ulnar deviation −20…+30; forearm twist
+     only in the forearm/twist bones, ≤ 90 from neutral either way. Elbows bend one way only, ≤ 150.
+   - **Natural defaults:** a resting hand is slightly curled (no straight, splayed fingers), palm toward the body or the surface it rests
+     on — never a palm turned up at the camera unless the hand is giving or receiving something on that word.
+   - **Contact is real:** a hand that holds or rests on something touches it — each gripping fingertip and the thumb pad within 0–4 mm of
+     the object's surface, nothing sinking in more than 2 mm, the object held where its weight sits (a plate on the palm, not on the
+     fingertips; paper between thumb and fingers, not floating in front of the hand). A held object is parented to the hand bone so it
+     never slides. Hands never pass through the body, clothing, furniture, each other or the held object.
+   - **The sweep (`people/rig/handcheck.js`), on every frame a person is on screen, refuses the film on any violation:** joint limits,
+     fingertip/thumb contact distances, penetration (hand vertices vs. other meshes), and finger-bone jumps over ~8°/f (jitter or a pop).
+     Plus **hand close-up stills** — each hand cropped from a 2× still at every pose's settled frame and every 10 f through any hand
+     motion — looked at by eye next to a real photo of that grip type. Any hand that reads as wrong is fixed or framed out; a hand is
+     never "accepted" weird.
+   - Builders who use a person return the handcheck report and the hand close-up sheet with their stills.
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.
