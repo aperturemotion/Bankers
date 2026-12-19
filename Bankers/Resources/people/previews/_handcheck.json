@@ -1,0 +1,1381 @@
+{
+ "banker": {
+  "label": "banker — seatedRead",
+  "verdict": "PASS",
+  "violations": [],
+  "poses": {
+   "L": "pinchSheet",
+   "R": "pinchSheet"
+  },
+  "angles": {
+   "L": {
+    "thumb": {
+     "abd": 52.5,
+     "ang": 25,
+     "roll": 0,
+     "mcp": 39.5,
+     "ip": 15,
+     "mcpSide": 0,
+     "ipSide": -0.1,
+     "padToIndex": 0.5,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 80.5,
+     "spread": 0,
+     "pip": 11.4,
+     "dip": 7.1,
+     "pipSide": 0,
+     "dipSide": -0.4
+    },
+    "middle": {
+     "mcp": 81,
+     "spread": 0,
+     "pip": 11.3,
+     "dip": 6.8,
+     "pipSide": 0,
+     "dipSide": -1.5
+    },
+    "ring": {
+     "mcp": 58.4,
+     "spread": -2,
+     "pip": 41.4,
+     "dip": 27.1,
+     "pipSide": 0,
+     "dipSide": -2.2
+    },
+    "pinky": {
+     "mcp": 53.6,
+     "spread": -2.7,
+     "pip": 37.4,
+     "dip": 25,
+     "pipSide": 0,
+     "dipSide": 0.2
+    },
+    "arm": {
+     "elbow": 70.7,
+     "elbowSide": 0,
+     "forearmTwist": -46.9,
+     "wristFlex": -20.9,
+     "wristDev": -2.9,
+     "wristTwist": 0
+    }
+   },
+   "R": {
+    "thumb": {
+     "abd": 52.5,
+     "ang": 25,
+     "roll": 0,
+     "mcp": 39.5,
+     "ip": 15,
+     "mcpSide": 0,
+     "ipSide": 0.1,
+     "padToIndex": 0.5,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 80.5,
+     "spread": 0,
+     "pip": 11.4,
+     "dip": 7.1,
+     "pipSide": 0,
+     "dipSide": 0.4
+    },
+    "middle": {
+     "mcp": 81,
+     "spread": 0,
+     "pip": 11.3,
+     "dip": 6.8,
+     "pipSide": 0,
+     "dipSide": 1.5
+    },
+    "ring": {
+     "mcp": 58.4,
+     "spread": -2,
+     "pip": 41.4,
+     "dip": 27.1,
+     "pipSide": 0,
+     "dipSide": 2.2
+    },
+    "pinky": {
+     "mcp": 53.6,
+     "spread": -2.7,
+     "pip": 37.4,
+     "dip": 25,
+     "pipSide": 0,
+     "dipSide": -0.2
+    },
+    "arm": {
+     "elbow": 70.7,
+     "elbowSide": 0,
+     "forearmTwist": 46.9,
+     "wristFlex": -20.9,
+     "wristDev": -2.9,
+     "wristTwist": 0
+    }
+   }
+  },
+  "contacts": [
+   {
+    "side": "L",
+    "digit": "thumb",
+    "object": "letter",
+    "mm": 2.5
+   },
+   {
+    "side": "L",
+    "digit": "index",
+    "object": "letter",
+    "mm": 0.8
+   },
+   {
+    "side": "L",
+    "digit": "middle",
+    "object": "letter",
+    "mm": 0.8
+   },
+   {
+    "side": "R",
+    "digit": "thumb",
+    "object": "letter",
+    "mm": 2.5
+   },
+   {
+    "side": "R",
+    "digit": "index",
+    "object": "letter",
+    "mm": 0.8
+   },
+   {
+    "side": "R",
+    "digit": "middle",
+    "object": "letter",
+    "mm": 0.8
+   }
+  ],
+  "penetration": {
+   "L": {},
+   "R": {}
+  },
+  "notes": [
+   "L thumb on the front face, 19 mm in from the side edge",
+   "R thumb on the front face, 19 mm in from the side edge"
+  ],
+  "closeOnto": {
+   "L": {
+    "index": {
+     "ok": true,
+     "sc": 1.095,
+     "mm": 0.79,
+     "tipMM": 0.79
+    },
+    "middle": {
+     "ok": true,
+     "sc": 1.037,
+     "mm": 0.76,
+     "tipMM": 0.76
+    },
+    "ring": {
+     "ok": true,
+     "sc": 1.094,
+     "mm": 1.47,
+     "tipMM": 1.47
+    },
+    "pinky": {
+     "ok": true,
+     "sc": 0.818,
+     "mm": 1.48,
+     "tipMM": 1.48
+    },
+    "thumb": {
+     "abd": 52.5,
+     "ang": 25,
+     "roll": 0,
+     "mcp": 39.5,
+     "ip": 15,
+     "missMM": 0.4,
+     "mm": 2.5
+    }
+   },
+   "R": {
+    "index": {
+     "ok": true,
+     "sc": 1.095,
+     "mm": 0.79,
+     "tipMM": 0.79
+    },
+    "middle": {
+     "ok": true,
+     "sc": 1.037,
+     "mm": 0.76,
+     "tipMM": 0.76
+    },
+    "ring": {
+     "ok": true,
+     "sc": 1.094,
+     "mm": 1.47,
+     "tipMM": 1.47
+    },
+    "pinky": {
+     "ok": true,
+     "sc": 0.818,
+     "mm": 1.48,
+     "tipMM": 1.48
+    },
+    "thumb": {
+     "abd": 52.5,
+     "ang": 25,
+     "roll": 0,
+     "mcp": 39.5,
+     "ip": 15,
+     "missMM": 0.4,
+     "mm": 2.5
+    }
+   }
+  },
+  "sequence12": {
+   "verdict": "PASS",
+   "violations": []
+  },
+  "sequenceSnap2": {
+   "verdict": "FAIL",
+   "violations": 32
+  }
+ },
+ "student": {
+  "label": "student — seatedDraw",
+  "verdict": "PASS",
+  "violations": [],
+  "poses": {
+   "L": "restDesk",
+   "R": "pencilTripod"
+  },
+  "angles": {
+   "L": {
+    "thumb": {
+     "abd": 10,
+     "ang": 45,
+     "roll": 10,
+     "mcp": 4,
+     "ip": 4,
+     "mcpSide": 0,
+     "ipSide": -0.1,
+     "padToIndex": 0.9,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 7.9,
+     "spread": 0,
+     "pip": 19.3,
+     "dip": 12.8,
+     "pipSide": 0,
+     "dipSide": -0.4
+    },
+    "middle": {
+     "mcp": 8.8,
+     "spread": 0,
+     "pip": 21.5,
+     "dip": 14.3,
+     "pipSide": 0,
+     "dipSide": -1.5
+    },
+    "ring": {
+     "mcp": 10.8,
+     "spread": 0,
+     "pip": 24.5,
+     "dip": 16.2,
+     "pipSide": 0,
+     "dipSide": -2.2
+    },
+    "pinky": {
+     "mcp": 12.2,
+     "spread": 1.7,
+     "pip": 26.8,
+     "dip": 17.8,
+     "pipSide": 0,
+     "dipSide": 0.2
+    },
+    "arm": {
+     "elbow": 33.2,
+     "elbowSide": 0,
+     "forearmTwist": 64.3,
+     "wristFlex": -24.7,
+     "wristDev": -4,
+     "wristTwist": 0
+    }
+   },
+   "R": {
+    "thumb": {
+     "abd": 46,
+     "ang": 14,
+     "roll": 42,
+     "mcp": 30.6,
+     "ip": 32.5,
+     "mcpSide": 0,
+     "ipSide": 0.1,
+     "padToIndex": 0.6,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 40.1,
+     "spread": 0.2,
+     "pip": 44.9,
+     "dip": 26.9,
+     "pipSide": 0,
+     "dipSide": 0.4
+    },
+    "middle": {
+     "mcp": 44,
+     "spread": 0,
+     "pip": 52,
+     "dip": 32,
+     "pipSide": 0,
+     "dipSide": 1.5
+    },
+    "ring": {
+     "mcp": 55,
+     "spread": 3,
+     "pip": 68,
+     "dip": 42,
+     "pipSide": 0,
+     "dipSide": 2.2
+    },
+    "pinky": {
+     "mcp": 59.9,
+     "spread": 5.1,
+     "pip": 74,
+     "dip": 46,
+     "pipSide": 0,
+     "dipSide": -0.2
+    },
+    "arm": {
+     "elbow": 81.2,
+     "elbowSide": 0,
+     "forearmTwist": -19.9,
+     "wristFlex": 2.4,
+     "wristDev": 11.8,
+     "wristTwist": 0
+    }
+   }
+  },
+  "contacts": [
+   {
+    "side": "R",
+    "digit": "thumb",
+    "object": "pencil",
+    "mm": 0.8
+   },
+   {
+    "side": "R",
+    "digit": "index",
+    "object": "pencil",
+    "mm": 0.8
+   },
+   {
+    "side": "R",
+    "digit": "middle",
+    "object": "pencil",
+    "mm": 1.6
+   },
+   {
+    "side": "L",
+    "digit": "palm",
+    "object": "paper on the desk",
+    "mm": 0.1,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "index",
+    "object": "paper on the desk",
+    "mm": 3.6,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "middle",
+    "object": "paper on the desk",
+    "mm": 0.8,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "ring",
+    "object": "paper on the desk",
+    "mm": 0.8,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "pinky",
+    "object": "paper on the desk",
+    "mm": 0.8,
+    "support": true
+   }
+  ],
+  "penetration": {
+   "L": {},
+   "R": {}
+  },
+  "notes": [
+   "pencil hand pitch 0°, heel 0.5 mm from the paper",
+   "L rest: palm 0.1 mm from the paper on the desk at the best of 16 pitch/roll pairs"
+  ],
+  "closeOnto": {
+   "R": {
+    "thumb": {
+     "ok": true,
+     "sc": 1.787,
+     "mm": 0.79,
+     "tipMM": 0.79
+    },
+    "index": {
+     "ok": true,
+     "sc": 1.08,
+     "mm": 0.79,
+     "tipMM": 0.79
+    },
+    "middle": {
+     "ok": false,
+     "why": "never reaches the object",
+     "mm": 1.609979074585808
+    }
+   },
+   "L": {
+    "middle": {
+     "ok": true,
+     "sc": 0.875,
+     "mm": 0.79,
+     "tipMM": 0.79
+    },
+    "ring": {
+     "ok": true,
+     "sc": 0.875,
+     "mm": 0.77,
+     "tipMM": 0.77
+    },
+    "pinky": {
+     "ok": true,
+     "sc": 0.855,
+     "mm": 0.77,
+     "tipMM": 0.77
+    },
+    "thumb": {
+     "ok": true,
+     "abd": 10,
+     "ang": 45,
+     "roll": 10,
+     "mm": 0.6
+    }
+   }
+  },
+  "sequence12": {
+   "verdict": "PASS",
+   "violations": []
+  },
+  "sequenceSnap2": {
+   "verdict": "FAIL",
+   "violations": 32
+  }
+ },
+ "secretary": {
+  "label": "secretary — standingOffer",
+  "verdict": "PASS",
+  "violations": [],
+  "poses": {
+   "L": "relaxed",
+   "R": "holdEnvelope"
+  },
+  "angles": {
+   "L": {
+    "thumb": {
+     "abd": 32,
+     "ang": 34,
+     "roll": 18,
+     "mcp": 12,
+     "ip": 12,
+     "mcpSide": 0,
+     "ipSide": 0.7,
+     "padToIndex": 1,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 18,
+     "spread": -1,
+     "pip": 24,
+     "dip": 15,
+     "pipSide": 0,
+     "dipSide": -0.4
+    },
+    "middle": {
+     "mcp": 22,
+     "spread": 0,
+     "pip": 30,
+     "dip": 19,
+     "pipSide": 0,
+     "dipSide": -0.7
+    },
+    "ring": {
+     "mcp": 26,
+     "spread": -1,
+     "pip": 35,
+     "dip": 23,
+     "pipSide": 0,
+     "dipSide": -3.2
+    },
+    "pinky": {
+     "mcp": 30.2,
+     "spread": 0.3,
+     "pip": 40,
+     "dip": 26,
+     "pipSide": 0,
+     "dipSide": -3.2
+    },
+    "arm": {
+     "elbow": 29.2,
+     "elbowSide": 0,
+     "forearmTwist": -16.3,
+     "wristFlex": -9.8,
+     "wristDev": 11.7,
+     "wristTwist": 0
+    }
+   },
+   "R": {
+    "thumb": {
+     "abd": 44,
+     "ang": 22,
+     "roll": 34,
+     "mcp": 9.7,
+     "ip": 5.5,
+     "mcpSide": 0,
+     "ipSide": -0.7,
+     "padToIndex": 1,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 27.4,
+     "spread": -1.8,
+     "pip": 29.8,
+     "dip": 19.1,
+     "pipSide": 0,
+     "dipSide": 0.4
+    },
+    "middle": {
+     "mcp": 27.3,
+     "spread": 0,
+     "pip": 28.2,
+     "dip": 17.7,
+     "pipSide": 0,
+     "dipSide": 0.7
+    },
+    "ring": {
+     "mcp": 34.2,
+     "spread": -1.9,
+     "pip": 39.2,
+     "dip": 24.4,
+     "pipSide": 0,
+     "dipSide": 3.2
+    },
+    "pinky": {
+     "mcp": 50.2,
+     "spread": -0.9,
+     "pip": 56,
+     "dip": 35,
+     "pipSide": 0,
+     "dipSide": 3.2
+    },
+    "arm": {
+     "elbow": 43.4,
+     "elbowSide": 0,
+     "forearmTwist": 87.4,
+     "wristFlex": 13.3,
+     "wristDev": -18,
+     "wristTwist": 0
+    }
+   }
+  },
+  "contacts": [
+   {
+    "side": "R",
+    "digit": "thumb",
+    "object": "envelope",
+    "mm": 1
+   },
+   {
+    "side": "R",
+    "digit": "index",
+    "object": "envelope",
+    "mm": 1
+   },
+   {
+    "side": "R",
+    "digit": "middle",
+    "object": "envelope",
+    "mm": 1
+   }
+  ],
+  "penetration": {
+   "L": {},
+   "R": {}
+  },
+  "notes": [],
+  "closeOnto": {
+   "R": {
+    "index": {
+     "ok": true,
+     "sc": 1.051,
+     "mm": 1,
+     "tipMM": 1
+    },
+    "middle": {
+     "ok": true,
+     "sc": 0.894,
+     "mm": 0.97,
+     "tipMM": 0.97
+    },
+    "ring": {
+     "ok": true,
+     "sc": 0.699,
+     "mm": 0.99,
+     "tipMM": 0.99
+    },
+    "pinky": {
+     "ok": false,
+     "why": "never reaches the object",
+     "mm": 13.357507914407138
+    },
+    "thumb": {
+     "ok": true,
+     "sc": 0.979,
+     "mm": 0.99,
+     "tipMM": 0.99
+    }
+   }
+  },
+  "sequence12": {
+   "verdict": "PASS",
+   "violations": []
+  },
+  "sequenceSnap2": {
+   "verdict": "FAIL",
+   "violations": 5
+  }
+ },
+ "diner_regular": {
+  "label": "diner_regular — seatedRest",
+  "verdict": "PASS",
+  "violations": [],
+  "poses": {
+   "L": "restDesk",
+   "R": "cupGrip"
+  },
+  "angles": {
+   "L": {
+    "thumb": {
+     "abd": 15,
+     "ang": 40,
+     "roll": 10,
+     "mcp": 4,
+     "ip": 4,
+     "mcpSide": 0,
+     "ipSide": -0.1,
+     "padToIndex": 0.9,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 4.6,
+     "spread": 0,
+     "pip": 14.8,
+     "dip": 10,
+     "pipSide": 0,
+     "dipSide": -0.4
+    },
+    "middle": {
+     "mcp": 5.1,
+     "spread": 0,
+     "pip": 16.4,
+     "dip": 11.2,
+     "pipSide": 0,
+     "dipSide": -1.5
+    },
+    "ring": {
+     "mcp": 5.2,
+     "spread": 0,
+     "pip": 16.8,
+     "dip": 11.6,
+     "pipSide": 0,
+     "dipSide": -2.2
+    },
+    "pinky": {
+     "mcp": 3.7,
+     "spread": 1.7,
+     "pip": 15,
+     "dip": 10.6,
+     "pipSide": 0,
+     "dipSide": 0.2
+    },
+    "arm": {
+     "elbow": 57.2,
+     "elbowSide": 0,
+     "forearmTwist": 53.3,
+     "wristFlex": -15.3,
+     "wristDev": -2.9,
+     "wristTwist": 0
+    }
+   },
+   "R": {
+    "thumb": {
+     "abd": 30,
+     "ang": 35,
+     "roll": 25,
+     "mcp": 27.2,
+     "ip": 39.6,
+     "mcpSide": 0,
+     "ipSide": 0.1,
+     "padToIndex": 0.7,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 41.2,
+     "spread": -0.8,
+     "pip": 48.4,
+     "dip": 29.7,
+     "pipSide": 0,
+     "dipSide": 0.4
+    },
+    "middle": {
+     "mcp": 43.7,
+     "spread": 0,
+     "pip": 50.4,
+     "dip": 31.4,
+     "pipSide": 0,
+     "dipSide": 1.5
+    },
+    "ring": {
+     "mcp": 41,
+     "spread": -1,
+     "pip": 45.1,
+     "dip": 28.8,
+     "pipSide": 0,
+     "dipSide": 2.2
+    },
+    "pinky": {
+     "mcp": 36.9,
+     "spread": 0.1,
+     "pip": 37,
+     "dip": 23.2,
+     "pipSide": 0,
+     "dipSide": -0.2
+    },
+    "arm": {
+     "elbow": 68.1,
+     "elbowSide": 0,
+     "forearmTwist": 34.6,
+     "wristFlex": -61.9,
+     "wristDev": -18,
+     "wristTwist": 0
+    }
+   }
+  },
+  "contacts": [
+   {
+    "side": "R",
+    "digit": "thumb",
+    "object": "glass",
+    "mm": -0.2
+   },
+   {
+    "side": "R",
+    "digit": "index",
+    "object": "glass",
+    "mm": 1
+   },
+   {
+    "side": "R",
+    "digit": "middle",
+    "object": "glass",
+    "mm": 1
+   },
+   {
+    "side": "R",
+    "digit": "ring",
+    "object": "glass",
+    "mm": 1
+   },
+   {
+    "side": "L",
+    "digit": "palm",
+    "object": "desk top",
+    "mm": 0.8,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "index",
+    "object": "desk top",
+    "mm": 4.5,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "middle",
+    "object": "desk top",
+    "mm": 0.8,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "ring",
+    "object": "desk top",
+    "mm": 0.8,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "pinky",
+    "object": "desk top",
+    "mm": 0.8,
+    "support": true
+   }
+  ],
+  "penetration": {
+   "L": {},
+   "R": {}
+  },
+  "notes": [
+   "glass grip 12 mm above the glass's middle"
+  ],
+  "closeOnto": {
+   "R": {
+    "index": {
+     "ok": true,
+     "sc": 1.122,
+     "mm": 0.98,
+     "tipMM": 0.98
+    },
+    "middle": {
+     "ok": true,
+     "sc": 1.066,
+     "mm": 0.95,
+     "tipMM": 0.95
+    },
+    "ring": {
+     "ok": true,
+     "sc": 0.808,
+     "mm": 0.98,
+     "tipMM": 0.98
+    },
+    "pinky": {
+     "ok": true,
+     "sc": 0.417,
+     "mm": 0.97,
+     "tipMM": 0.97
+    },
+    "thumb": {
+     "ok": true,
+     "abd": 30,
+     "ang": 35,
+     "roll": 25,
+     "sc": 1.986,
+     "mm": 1,
+     "tipMM": 1
+    }
+   },
+   "L": {
+    "middle": {
+     "ok": true,
+     "sc": 0.734,
+     "mm": 0.75,
+     "tipMM": 0.75
+    },
+    "ring": {
+     "ok": true,
+     "sc": 0.662,
+     "mm": 0.8,
+     "tipMM": 0.8
+    },
+    "pinky": {
+     "ok": true,
+     "sc": 0.528,
+     "mm": 0.79,
+     "tipMM": 0.79
+    },
+    "thumb": {
+     "ok": true,
+     "abd": 15,
+     "ang": 40,
+     "roll": 10,
+     "mm": 0.8
+    }
+   }
+  },
+  "sequence12": {
+   "verdict": "PASS",
+   "violations": []
+  },
+  "sequenceSnap2": {
+   "verdict": "FAIL",
+   "violations": 22
+  }
+ },
+ "waitress": {
+  "label": "waitress — standingCarry",
+  "verdict": "PASS",
+  "violations": [],
+  "poses": {
+   "L": "relaxed",
+   "R": "plateCarry"
+  },
+  "angles": {
+   "L": {
+    "thumb": {
+     "abd": 32,
+     "ang": 34,
+     "roll": 18,
+     "mcp": 12,
+     "ip": 12,
+     "mcpSide": 0,
+     "ipSide": 0.1,
+     "padToIndex": 1,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 18,
+     "spread": -1,
+     "pip": 24,
+     "dip": 15,
+     "pipSide": 0,
+     "dipSide": -0.3
+    },
+    "middle": {
+     "mcp": 22,
+     "spread": 0,
+     "pip": 30,
+     "dip": 19,
+     "pipSide": 0,
+     "dipSide": -0.4
+    },
+    "ring": {
+     "mcp": 26,
+     "spread": -1,
+     "pip": 35,
+     "dip": 23,
+     "pipSide": 0,
+     "dipSide": -2.6
+    },
+    "pinky": {
+     "mcp": 30.2,
+     "spread": 0.3,
+     "pip": 40,
+     "dip": 26,
+     "pipSide": 0,
+     "dipSide": -2.3
+    },
+    "arm": {
+     "elbow": 27.7,
+     "elbowSide": 0,
+     "forearmTwist": -15.7,
+     "wristFlex": -8.2,
+     "wristDev": 11.1,
+     "wristTwist": 0
+    }
+   },
+   "R": {
+    "thumb": {
+     "abd": 65,
+     "ang": 55,
+     "roll": 20,
+     "mcp": 13.5,
+     "ip": 19.4,
+     "mcpSide": 0,
+     "ipSide": -0.1,
+     "padToIndex": 0.9,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 16.3,
+     "spread": 6.1,
+     "pip": 22.4,
+     "dip": 13.8,
+     "pipSide": 0,
+     "dipSide": 0.2
+    },
+    "middle": {
+     "mcp": 16.9,
+     "spread": 0,
+     "pip": 23,
+     "dip": 14.2,
+     "pipSide": 0,
+     "dipSide": 0.4
+    },
+    "ring": {
+     "mcp": 20.2,
+     "spread": 6,
+     "pip": 26.8,
+     "dip": 16.3,
+     "pipSide": 0,
+     "dipSide": 2.6
+    },
+    "pinky": {
+     "mcp": 25.5,
+     "spread": 12.2,
+     "pip": 34,
+     "dip": 20.4,
+     "pipSide": 0,
+     "dipSide": 2.3
+    },
+    "arm": {
+     "elbow": 42.1,
+     "elbowSide": 0,
+     "forearmTwist": 87.4,
+     "wristFlex": 12.9,
+     "wristDev": -11.6,
+     "wristTwist": 0
+    }
+   }
+  },
+  "contacts": [
+   {
+    "side": "R",
+    "digit": "thumb",
+    "object": "plate",
+    "mm": 0.6
+   },
+   {
+    "side": "R",
+    "digit": "index",
+    "object": "plate",
+    "mm": 1
+   },
+   {
+    "side": "R",
+    "digit": "middle",
+    "object": "plate",
+    "mm": 1
+   },
+   {
+    "side": "R",
+    "digit": "ring",
+    "object": "plate",
+    "mm": 1
+   },
+   {
+    "side": "R",
+    "digit": "palm",
+    "object": "plate",
+    "mm": 1.8
+   }
+  ],
+  "penetration": {
+   "L": {},
+   "R": {}
+  },
+  "notes": [
+   "plate: palm 67 mm from its centre, thumb tip at radius 94 mm, thumb MCP at 102 mm",
+   "plate lowered 6.5 mm from the thenar onto the palm"
+  ],
+  "closeOnto": {
+   "R": {
+    "index": {
+     "ok": true,
+     "sc": 1.399,
+     "mm": 0.96,
+     "tipMM": 0.96
+    },
+    "middle": {
+     "ok": true,
+     "sc": 1.417,
+     "mm": 0.96,
+     "tipMM": 0.96
+    },
+    "ring": {
+     "ok": true,
+     "sc": 1.467,
+     "mm": 0.96,
+     "tipMM": 0.96
+    },
+    "pinky": {
+     "ok": true,
+     "sc": 1.61,
+     "mm": 0.99,
+     "tipMM": 0.99
+    },
+    "thumb": {
+     "ok": true,
+     "abd": 65,
+     "ang": 55,
+     "roll": 20,
+     "sc": 1.591,
+     "mm": 0.99,
+     "tipMM": 0.99
+    }
+   }
+  },
+  "sequence12": {
+   "verdict": "PASS",
+   "violations": []
+  },
+  "sequenceSnap2": {
+   "verdict": "FAIL",
+   "violations": 4
+  }
+ },
+ "elder": {
+  "label": "elder — seatedRestBoth",
+  "verdict": "PASS",
+  "violations": [],
+  "poses": {
+   "L": "restDesk",
+   "R": "restDesk"
+  },
+  "angles": {
+   "L": {
+    "thumb": {
+     "abd": 25,
+     "ang": 55,
+     "roll": 10,
+     "mcp": 4,
+     "ip": 4,
+     "mcpSide": 0,
+     "ipSide": -0.1,
+     "padToIndex": 0.9,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 17.1,
+     "spread": 0,
+     "pip": 32.1,
+     "dip": 20.6,
+     "pipSide": 0,
+     "dipSide": -0.4
+    },
+    "middle": {
+     "mcp": 19,
+     "spread": 0,
+     "pip": 35.7,
+     "dip": 22.9,
+     "pipSide": 0,
+     "dipSide": -1.5
+    },
+    "ring": {
+     "mcp": 20.4,
+     "spread": 0,
+     "pip": 37.8,
+     "dip": 24.4,
+     "pipSide": 0,
+     "dipSide": -2.2
+    },
+    "pinky": {
+     "mcp": 21.7,
+     "spread": 1.8,
+     "pip": 39.9,
+     "dip": 25.8,
+     "pipSide": 0,
+     "dipSide": 0.2
+    },
+    "arm": {
+     "elbow": 59.2,
+     "elbowSide": 0,
+     "forearmTwist": 53.7,
+     "wristFlex": -23.3,
+     "wristDev": -0.9,
+     "wristTwist": 0
+    }
+   },
+   "R": {
+    "thumb": {
+     "abd": 25,
+     "ang": 55,
+     "roll": 10,
+     "mcp": 4,
+     "ip": 4,
+     "mcpSide": 0,
+     "ipSide": 0.1,
+     "padToIndex": 0.9,
+     "palmClearMM": 99
+    },
+    "index": {
+     "mcp": 17.1,
+     "spread": 0,
+     "pip": 32.1,
+     "dip": 20.6,
+     "pipSide": 0,
+     "dipSide": 0.4
+    },
+    "middle": {
+     "mcp": 19,
+     "spread": 0,
+     "pip": 35.7,
+     "dip": 22.9,
+     "pipSide": 0,
+     "dipSide": 1.5
+    },
+    "ring": {
+     "mcp": 20.4,
+     "spread": 0,
+     "pip": 37.8,
+     "dip": 24.4,
+     "pipSide": 0,
+     "dipSide": 2.2
+    },
+    "pinky": {
+     "mcp": 21.7,
+     "spread": 1.8,
+     "pip": 39.9,
+     "dip": 25.8,
+     "pipSide": 0,
+     "dipSide": -0.2
+    },
+    "arm": {
+     "elbow": 59.2,
+     "elbowSide": 0,
+     "forearmTwist": -53.7,
+     "wristFlex": -23.3,
+     "wristDev": -0.9,
+     "wristTwist": 0
+    }
+   }
+  },
+  "contacts": [
+   {
+    "side": "L",
+    "digit": "palm",
+    "object": "desk top",
+    "mm": 1.6,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "index",
+    "object": "desk top",
+    "mm": 8.6,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "middle",
+    "object": "desk top",
+    "mm": 0.8,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "ring",
+    "object": "desk top",
+    "mm": 0.8,
+    "support": true
+   },
+   {
+    "side": "L",
+    "digit": "pinky",
+    "object": "desk top",
+    "mm": 0.8,
+    "support": true
+   },
+   {
+    "side": "R",
+    "digit": "palm",
+    "object": "desk top",
+    "mm": 1.6,
+    "support": true
+   },
+   {
+    "side": "R",
+    "digit": "index",
+    "object": "desk top",
+    "mm": 8.6,
+    "support": true
+   },
+   {
+    "side": "R",
+    "digit": "middle",
+    "object": "desk top",
+    "mm": 0.8,
+    "support": true
+   },
+   {
+    "side": "R",
+    "digit": "ring",
+    "object": "desk top",
+    "mm": 0.8,
+    "support": true
+   },
+   {
+    "side": "R",
+    "digit": "pinky",
+    "object": "desk top",
+    "mm": 0.8,
+    "support": true
+   }
+  ],
+  "penetration": {
+   "L": {},
+   "R": {}
+  },
+  "notes": [],
+  "closeOnto": {
+   "L": {
+    "middle": {
+     "ok": true,
+     "sc": 1.269,
+     "mm": 0.77,
+     "tipMM": 0.77
+    },
+    "ring": {
+     "ok": true,
+     "sc": 1.245,
+     "mm": 0.78,
+     "tipMM": 0.78
+    },
+    "pinky": {
+     "ok": true,
+     "sc": 1.219,
+     "mm": 0.8,
+     "tipMM": 0.8
+    },
+    "thumb": {
+     "ok": true,
+     "abd": 25,
+     "ang": 55,
+     "roll": 10,
+     "mm": 2.8
+    }
+   },
+   "R": {
+    "middle": {
+     "ok": true,
+     "sc": 1.269,
+     "mm": 0.77,
+     "tipMM": 0.77
+    },
+    "ring": {
+     "ok": true,
+     "sc": 1.245,
+     "mm": 0.78,
+     "tipMM": 0.78
+    },
+    "pinky": {
+     "ok": true,
+     "sc": 1.219,
+     "mm": 0.8,
+     "tipMM": 0.8
+    },
+    "thumb": {
+     "ok": true,
+     "abd": 25,
+     "ang": 55,
+     "roll": 10,
+     "mm": 2.8
+    }
+   }
+  },
+  "sequence12": {
+   "verdict": "PASS",
+   "violations": []
+  },
+  "sequenceSnap2": {
+   "verdict": "FAIL",
+   "violations": 4
+  }
+ }
+}

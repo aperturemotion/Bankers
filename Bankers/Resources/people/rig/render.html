@@ -1,4 +1,4 @@
-<!doctype html><html><body style="margin:0;background:#000">
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000">
 <script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -9,7 +9,10 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { texturesReady, loadHuman, aimBone, rotateWorld, ik2, wpos, curlFingers, setWorldQuat } from './human.js';
+import { texturesReady, loadHuman, aimBone, rotateWorld, wpos } from './human.js';
+import { initHands, POSES, blend, applyHandPose, closeOnto, fitThumb, unionShape, solveArm, handQuat, handFrame, socket, attachToHand, shapeOf, digitDistance, palmTop, tipWorld, measureHand } from './hands.js';
+import { checkHands, checkSequence } from './handcheck.js';
+import { skinned as skinnedP0, sdf as sdfP, setFinger as setFingerA, setThumb as setThumbA } from './hands.js';
 import { CAST } from './cast.js';
 
 const q = new URLSearchParams(location.search);
@@ -140,175 +143,438 @@ scene.add(human);
 const b = human.userData.bones;
 human.updateMatrixWorld(true);
 const fwdSign = Math.sign(wpos(b.L_Toe0).z - wpos(b.L_Foot).z) || 1;
-const leftSign = Math.sign(wpos(b.L_UpperArm).x);
-console.log('facing z sign', fwdSign, 'left x sign', leftSign);
 if (fwdSign < 0) { human.rotation.y = Math.PI; human.updateMatrixWorld(true); }
 const LX = Math.sign(wpos(b.L_UpperArm).x); // +1 if character's left is +x
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
+const HH = initHands(human); // bind-pose hand data — before any posing
+const skinnedP = (i, v) => skinnedP0(HH, i, v);
 
 // morphs
 const mesh = human.userData.headMesh;
 if (cfg.morphs && mesh.morphTargetDictionary) for (const [k, v] of Object.entries(cfg.morphs)) { const key = Object.keys(mesh.morphTargetDictionary).find(n => n.endsWith(k)); if (key) mesh.morphTargetInfluences[mesh.morphTargetDictionary[key]] = v; }
 
-function handFlat(side, fwd, palmDown = V(0, -1, 0), curl = 0.25) {
-  const s = side === 'L' ? LX : -LX;
-  const hand = b[`${side}_Hand`];
-  aimBone(hand, b[`${side}_Finger2`], fwd);
-  // roll the hand about fwd so index->pinky points outward (palm down)
-  const across = wpos(b[`${side}_Finger4`]).sub(wpos(b[`${side}_Finger1`]));
-  const f = fwd.clone().normalize();
-  const want = new THREE.Vector3().crossVectors(f, palmDown).multiplyScalar(s); // outward-ish, perpendicular to fwd
-  across.sub(f.clone().multiplyScalar(across.dot(f))).normalize(); want.sub(f.clone().multiplyScalar(want.dot(f))).normalize();
-  let ang = Math.acos(THREE.MathUtils.clamp(across.dot(want), -1, 1));
-  if (new THREE.Vector3().crossVectors(across, want).dot(f) < 0) ang = -ang;
-  rotateWorld(hand, f, THREE.MathUtils.radToDeg(ang));
-  if (curl) curlFingers(b, side, [0, curl, curl * 1.2, curl * 1.4, curl * 1.6]);
-}
+// ---------- posing: legs / spine by aim, arms + hands by hands.js only ----------
+const held = [], support = [], notes = [], closeLog = {};
+const out = (s) => (s === 'L' ? LX : -LX);          // outward x sign of that side
+const shoulder = (s) => wpos(b[`${s}_UpperArm`]);
+const deskTopMesh = desk.children[0];
+const DESK = shapeOf(deskTopMesh, { name: 'desk top' });
 
 function seatLegs() {
   for (const s of ['L', 'R']) {
-    const o = (s === 'L' ? LX : -LX);
+    const o = out(s);
     aimBone(b[`${s}_Thigh`], b[`${s}_Calf`], V(o * 0.12, -0.08, 1));
     aimBone(b[`${s}_Calf`], b[`${s}_Foot`], V(o * 0.03, -1, 0.12));
     aimBone(b[`${s}_Foot`], b[`${s}_Toe0`], V(o * 0.1, -0.25, 1));
   }
   human.updateMatrixWorld(true);
-  // pelvis onto the seat
   const thighY = (wpos(b.L_Thigh).y + wpos(b.R_Thigh).y) / 2;
   human.position.y += 0.56 - thighY;
-  human.position.z += -0.12 - (wpos(b.L_Thigh).z + wpos(b.R_Thigh).z) / 2 + 0.0;
+  human.position.z += -0.12 - (wpos(b.L_Thigh).z + wpos(b.R_Thigh).z) / 2;
   human.updateMatrixWorld(true);
 }
-function armsDown() {
-  for (const s of ['L', 'R']) {
-    const o = (s === 'L' ? LX : -LX);
-    aimBone(b[`${s}_UpperArm`], b[`${s}_Forearm`], V(o * 0.18, -1, 0.02));
-    aimBone(b[`${s}_Forearm`], b[`${s}_Hand`], V(o * 0.08, -1, 0.18));
-    aimBone(b[`${s}_Hand`], b[`${s}_Finger2`], V(o * 0.05, -1, 0.1));
-    curlFingers(b, s, [0, 0.3, 0.4, 0.45, 0.5]);
+function standAside() { chair.visible = false; human.position.z += -0.25; human.position.x += -0.45 * LX; human.updateMatrixWorld(true); }
+// a hand whose grip socket goes to `target` with the given finger ray / palm normal (world); the elbow toward `pole`
+function placeHand(s, pose, sock, target, ray, palmar, pole) {
+  applyHandPose(HH, s, pose);
+  const hq = handQuat(HH, s, ray, palmar);
+  const w = target.clone();
+  for (let i = 0; i < 5; i++) { solveArm(HH, s, w, hq, pole); w.add(target.clone().sub(socket(HH, s, sock))); }
+  solveArm(HH, s, w, hq, pole);
+  const miss = socket(HH, s, sock).distanceTo(target);
+  if (miss > 0.004) notes.push(`${s} ${pose}: grip socket ${(miss * 1000).toFixed(0)} mm short of its target (reach)`);
+  orientNote(s, pose, ray, palmar);
+  return hq;
+}
+// how far the solved hand is from the asked orientation (wrist / twist limits clamp it)
+function orientErr(s, ray, palmar) {
+  const fr = handFrame(HH, s); const a = (u, v) => Math.acos(Math.max(-1, Math.min(1, u.dot(v)))) * 180 / Math.PI;
+  const pr = palmar.clone().sub(fr.ray.clone().multiplyScalar(palmar.dot(fr.ray))).normalize();
+  return [a(fr.ray, ray.clone().normalize()), a(fr.palmar, pr)];
+}
+function orientNote(s, pose, ray, palmar) {
+  const e = orientErr(s, ray, palmar);
+  if (e[0] > 6 || e[1] > 6) notes.push(`${s} ${pose}: hand ${e[0].toFixed(0)}° off its ray, ${e[1].toFixed(0)}° off its palm direction (limits)`);
+}
+// a hand resting on a support: palm heel down on it, fingertips curled onto it
+function restOn(s, pose, sup, at, ray, palmar, pole) {
+  applyHandPose(HH, s, pose);
+  const hq = handQuat(HH, s, ray, palmar);
+  const topY = Math.max(...(sup.parts || [sup]).map(p => { p.mesh.updateWorldMatrix(true, false); return new THREE.Box3().setFromObject(p.mesh).max.y; }));
+  const w = V(at.x, topY + 0.05, at.z);
+  for (let i = 0; i < 8; i++) {
+    solveArm(HH, s, w, hq, pole);
+    const k = socket(HH, s, 'palm'); const dxz = at.clone().sub(k); dxz.y = 0;
+    w.add(dxz); w.y -= Math.min(digitDistance(HH, s, 'palm', sup, 'any'), heelClear(s, sup)) - 0.0008; // the lowest of palm and heel touches (fingers are closed after)
   }
+  solveArm(HH, s, w, hq, pole); orientNote(s, pose, ray, palmar);
+  closeLog[s] = closeOnto(HH, s, sup, ['middle', 'ring', 'pinky'], { seg: 'tip', gapMM: 0.8 });
+  const pz = HH.side[s].pose.f; pz.index = pz.middle.map((v, k) => k < 3 ? v * 0.9 : pz.index[k]); setFingerP(s, 'index');
+  if (digitDistance(HH, s, 'index', sup, 'any') < 0.0005) closeLog[s].index = closeOnto(HH, s, sup, ['index'], { seg: 'tip', gapMM: 0.8 }).index;
+  closeLog[s].thumb = fitThumb(HH, s, sup, { abd: [-5, 30], ang: [15, 55], close: false, avoid: avoidAll() });
+  support.push({ shape: sup, side: s, digits: ['palm'], tips: 2 });
 }
-function reach(s, target, pole, handFwd, curl, palm = V(0, -1, 0)) {
-  ik2(b[`${s}_UpperArm`], b[`${s}_Forearm`], b[`${s}_Hand`], target, pole);
-  if (handFwd) handFlat(s, handFwd, palm, curl);
+// restOn over a small set of hand pitches/rolls: keep the one whose palm lies closest to the surface (lowered so nothing sinks)
+function restOnBest(s, pose, sup, at, rays, palmars, pole) {
+  let best = null;
+  for (const ray of rays) for (const pal of palmars) {
+    const nn = notes.length; restOn(s, pose, sup, at, ray, pal, pole); support.pop(); notes.length = nn;
+    const d = digitDistance(HH, s, 'palm', sup, 'any');
+    if (!best || d < best.d) best = { d, ray, pal };
+  }
+  restOn(s, pose, sup, at, best.ray, best.pal, pole);
+  notes.push(`${s} rest: palm ${(best.d * 1000).toFixed(1)} mm from the ${sup.name} at the best of ${rays.length * palmars.length} pitch/roll pairs`);
 }
+// Thumb flat on the FRONT face of a sheet, its pad opposite the finger pads behind it (the sheet pinched between them).
+// Direct search over CMC abd/ang/roll + MCP/IP: the tip centroid goes to the front face, 7 mm off it, over the finger pads;
+// a thumb vertex behind the sheet inside its outline (the thumb through the paper) rules a position out.
+function thumbOnFront(s, sheet, SH, padMid) {
+  const S = HH.side[s], L = { abd: [-5, 80], ang: [-15, 70], roll: [-25, 75], mcp: [0, 60], ip: [0, 60] };
+  const g = sheet.geometry.parameters, hw = g.width / 2, hh = g.height / 2;
+  const pl = sheet.worldToLocal(padMid.clone()); const tgt = new THREE.Vector3(pl.x, pl.y, 0.0072);
+  const tb = ['', '1', '2'].map(sg => HH.vertsOf(b[`${s}_Finger0${sg}`])), v = new THREE.Vector3();
+  const cost = (t) => {
+    setThumbA(HH, s, t, 2);
+    let bad = 0; for (const vs of tb) { let fr = 0, bk = 0; for (const i of vs) { skinnedP(i, v); sheet.worldToLocal(v); if (Math.abs(v.x) > hw - 0.005 || Math.abs(v.y) > hh - 0.005) continue; if (v.z > 0.0015) fr++; else if (v.z < -0.0015) bk++; } bad += Math.min(fr, bk); }
+    { const ds = ['', '1', '2'].map(sg => sheet.worldToLocal(wpos(b[`${s}_Finger0${sg}`]))).concat([sheet.worldToLocal(tipWorld(HH, s, 0))]);
+      for (let k = 1; k < ds.length; k++) { const A = ds[k - 1], B = ds[k]; if ((A.z > 0) !== (B.z > 0)) { const t2 = A.z / (A.z - B.z); const x = A.x + (B.x - A.x) * t2, y = A.y + (B.y - A.y) * t2; if (Math.abs(x) < hw - 0.005 && Math.abs(y) < hh - 0.005) bad += 40; } } }
+    const tip = sheet.worldToLocal(tipWorld(HH, s, 0));
+    return tip.distanceTo(tgt) + bad * 0.004 + 0.00004 * (t.mcp + t.ip);
+  };
+  let best = null;
+  const grid = (c, st) => { for (const abd of c.abd) for (const ang of c.ang) for (const roll of c.roll) for (const mcp of c.mcp) for (const ip of c.ip) {
+    const t = { abd, ang, roll, mcp, ip }; const k = cost(t); if (!best || k < best.k) best = { k, t }; } };
+  const rng = (lo, hi, st) => { const a = []; for (let x = lo; x <= hi + 1e-6; x += st) a.push(x); return a; };
+  grid({ abd: rng(0, 80, 10), ang: rng(-10, 70, 10), roll: rng(-20, 70, 15), mcp: rng(0, 65, 13), ip: rng(0, 80, 16) });
+  for (const st of [5, 2.5]) { const b0 = best.t; const nb = (k) => rng(Math.max(L[k][0], b0[k] - 2 * st), Math.min(L[k][1], b0[k] + 2 * st), st); grid({ abd: nb('abd'), ang: nb('ang'), roll: nb('roll'), mcp: nb('mcp'), ip: nb('ip') }); }
+  S.pose.t = best.t;
+  setThumbA(HH, s, best.t);
+  const tip = sheet.worldToLocal(tipWorld(HH, s, 0));
+  return { ...best.t, missMM: +(tip.distanceTo(tgt) * 1000).toFixed(1), mm: +(digitDistance(HH, s, 'thumb', SH, 'tip') * 1000).toFixed(1) };
+}
+function heelClear(s, sh) { let d = Infinity; const v = new THREE.Vector3(); for (const i of HH.vertsOf(b[`${s}_Hand`])) { skinnedP(i, v); d = Math.min(d, sdfP(sh, v)); } return d; }
+function handClear(s, shapes) { let d = Infinity; const v = new THREE.Vector3(); for (const i of HH.side[s].verts.hand) { skinnedP(i, v); for (const sh of shapes) d = Math.min(d, sdfP(sh, v)); } return d; }
+function setFingerP(s, f) { setFingerA(HH, s, { index: 1, middle: 2, ring: 3, pinky: 4 }[f], HH.side[s].pose.f[f]); }
+const avoidAll = () => [DESK, shapeOf(p1, { name: 'paper' }), shapeOf(p2, { name: 'paper 2' })];
+function hang(s, target, ray, palmar, pole) { applyHandPose(HH, s, 'relaxed'); solveArm(HH, s, target, handQuat(HH, s, ray, palmar), pole); }
+
 const P = {
-  seatedRead() {
+  seatedRead() { // banker: reads a letter held in both hands — pinch at the side edges, thumbs on the reading side
     seatLegs();
     rotateWorld(b.Spine1, X, 5); rotateWorld(b.Spine2, X, 4);
-    const sh = (s) => wpos(b[`${s}_UpperArm`]);
-    // both hands hold a sheet up in front of the chest, tilted toward the face
-    reach('L', V(LX * 0.13, 0.99, 0.34), sh('L').add(V(LX * 0.5, -0.45, -0.25)), V(-LX * 0.35, 0.55, 1), 0.75, V(-LX, 0, 0));
-    reach('R', V(-LX * 0.13, 0.97, 0.36), sh('R').add(V(-LX * 0.5, -0.45, -0.25)), V(LX * 0.35, 0.55, 1), 0.75, V(LX, 0, 0));
     rotateWorld(b.Neck, X, 8); rotateWorld(b.Head, X, 12); rotateWorld(b.Head, Y, -LX * 4);
-    const lh = wpos(b.L_Finger2), rh = wpos(b.R_Finger2);
-    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.297, 0.21), paperMatBlank); sheet.castShadow = true; sheet.receiveShadow = true;
-    sheet.position.copy(lh).add(rh).multiplyScalar(0.5).add(V(0, 0.07, 0.015));
-    sheet.lookAt(wpos(b.Head)); sheet.rotateY(Math.PI); scene.add(sheet);
-    sheet.rotateY(Math.PI);
+    human.updateMatrixWorld(true);
+    const eyes = wpos(b.Head).add(V(0, 0.09, 0.09));
+    const edge = new THREE.MeshStandardMaterial({ color: 0xe6dfcf, roughness: 0.9 });
+    const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.297, 0.0004), [edge, edge, edge, edge, paperMat, paperMatBlank]);
+    sheet.castShadow = sheet.receiveShadow = true;
+    // the letter in front of the chest, stood up and tilted ~11 deg back toward the face, low enough that the wrists stay near neutral (more upright than a sheet aimed at the
+    // eyes, so the hands holding its side edges point forward, not down)
+    sheet.position.copy(eyes).add(V(0, -0.38, 0.31)); scene.add(sheet); sheet.lookAt(sheet.position.clone().add(V(0, 0.2, -1))); sheet.updateMatrixWorld(true);
+    const n = V(0, 0, 1).applyQuaternion(sheet.quaternion), upS = V(0, 1, 0).applyQuaternion(sheet.quaternion), xs = V(1, 0, 0).applyQuaternion(sheet.quaternion);
+    const SH = shapeOf(sheet, { name: 'letter' });
+    // each hand holds a side edge in a lumbrical grip: the palm faces inward, the hand reaches forward past the edge, the
+    // knuckles bend so index + middle lie flat on the back face 3 cm in from the edge (pads toward the reader), the thumb lies
+    // on the front face opposite them, the edge in the thumb web; ring + little loosely curled behind.
+    // fingers must end up pointing along d (inward and a little up) with their pads facing n after the knuckle bend PHI:
+    // ray = d cos PHI - n sin PHI, palmar = d sin PHI + n cos PHI (so the hand sits diagonal to the sheet, wrist in front)
+    const PHI = 78 * Math.PI / 180, UPK = 0.3;
+    for (const s of ['L', 'R']) {
+      const lat = xs.clone().multiplyScalar(Math.sign(xs.x) * out(s));
+      const d = lat.clone().negate().add(upS.clone().multiplyScalar(UPK)).normalize();
+      const ray = d.clone().multiplyScalar(Math.cos(PHI)).sub(n.clone().multiplyScalar(Math.sin(PHI))).normalize();
+      const pal = d.clone().multiplyScalar(Math.sin(PHI)).add(n.clone().multiplyScalar(Math.cos(PHI))).normalize();
+      const padT = sheet.position.clone().add(lat.clone().multiplyScalar(0.105 - 0.04)).add(upS.clone().multiplyScalar(-0.06)).sub(n.clone().multiplyScalar(0.008));
+      const pole = shoulder(s).add(V(out(s) * 0.45, -0.5, -0.15));
+      applyHandPose(HH, s, 'pinchSheet'); { const pz = HH.side[s].pose.f; pz.index[0] = PHI * 180 / Math.PI; pz.middle[0] = PHI * 180 / Math.PI + 2; setFingerP(s, 'index'); setFingerP(s, 'middle'); }
+      const hq = handQuat(HH, s, ray, pal);
+      const pad = () => tipWorld(HH, s, 1).add(tipWorld(HH, s, 2)).multiplyScalar(0.5);
+      const w = padT.clone();
+      for (let i = 0; i < 6; i++) { solveArm(HH, s, w, hq, pole); w.add(padT.clone().sub(pad())); }
+      solveArm(HH, s, w, hq, pole); orientNote(s, 'pinchSheet', ray, pal);
+      const miss = pad().distanceTo(padT); if (miss > 0.004) notes.push(`${s} pinchSheet: finger pads ${(miss * 1000).toFixed(0)} mm short of the sheet (reach)`);
+      closeLog[s] = closeOnto(HH, s, SH, ['index', 'middle'], { seg: 'tip', gapMM: 0.8 });
+      Object.assign(closeLog[s], closeOnto(HH, s, SH, ['ring', 'pinky'], { seg: 'any', gapMM: 1.5 }));
+      closeLog[s].thumb = thumbOnFront(s, sheet, SH, wpos(b[`${s}_Finger12`]).lerp(tipWorld(HH, s, 1), 0.25)); // opposite the index's distal pad
+      const q0 = sheet.worldToLocal(tipWorld(HH, s, 0)); notes.push(`${s} thumb on the ${q0.z > 0 ? 'front' : 'BACK'} face, ${((0.105 - Math.abs(q0.x)) * 1000).toFixed(0)} mm in from the side edge`);
+      held.push({ shape: SH, side: s, digits: ['thumb', 'index', 'middle'], seg: 'tip' });
+    }
+    attachToHand(HH, 'L', sheet);
   },
-  seatedDraw() {
+  seatedDraw() { // student: pencil in a tripod grip on the paper, the other hand holding the paper flat
     seatLegs();
     rotateWorld(b.Spine, X, 8); rotateWorld(b.Spine1, X, 8); rotateWorld(b.Spine2, X, 6);
-    const sh = (s) => wpos(b[`${s}_UpperArm`]);
-    reach('R', V(-LX * 0.06, deskTop + 0.05, 0.36), sh('R').add(V(-LX * 0.5, -0.5, -0.2)), V(LX * 0.55, -0.1, 1), 0.55);
-    reach('L', V(LX * 0.22, deskTop + 0.03, 0.4), sh('L').add(V(LX * 0.5, -0.5, -0.2)), V(-LX * 0.35, -0.1, 1), 0.15);
     rotateWorld(b.Neck, X, 14); rotateWorld(b.Head, X, 18);
-    const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.17, 8), new THREE.MeshStandardMaterial({ color: 0xc8a050, roughness: 0.5 }));
-    pencil.castShadow = true; pencil.position.copy(wpos(b.R_Finger1)).add(V(LX * 0.02, -0.01, 0.03)); pencil.rotation.set(0.9, 0, LX * 0.8); scene.add(pencil);
+    human.updateMatrixWorld(true);
+    p1.position.set(-LX * 0.01, deskTop + 0.002, 0.37); p1.rotation.set(-Math.PI / 2, 0, LX * 0.1); p1.updateMatrixWorld(true);
+    const P1 = shapeOf(p1, { name: 'drawing paper' });
+    const T = V(-LX * 0.06, deskTop + 0.0022, 0.34);             // pencil tip on the paper
+    const ray0 = V(LX * 0.45, -0.3, 1).normalize(), pal0 = V(LX * 0.7, -0.7, 0.1).normalize();
+    const poleR = shoulder('R').add(V(-LX * 0.45, -0.45, -0.25));
+    const hand = b.R_Hand;
+    // pencil axis fitted to the tripod: through the web (resting on it) and between the thumb, index and middle pads
+    const fitAxis = () => {
+      const fr = handFrame(HH, 'R'), S = HH.side.R;
+      const U = socket(HH, 'R', 'web').add(fr.dorsal.clone().multiplyScalar(0.011)).add(fr.radial.clone().multiplyScalar(0.006));
+      const pads = ['thumb', 'index', 'middle'].map(dg => S.verts[dg].tip.map(i => skinnedP(i, new THREE.Vector3())));
+      const c0 = [0, 1, 2].map(f => tipWorld(HH, 'R', f)).reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1 / 3);
+      const ax0 = c0.clone().sub(U).normalize(), e1 = new THREE.Vector3().crossVectors(ax0, Y).normalize(), e2 = new THREE.Vector3().crossVectors(ax0, e1);
+      let best = null; const r = 0.0037;
+      for (let i = -12; i <= 12; i++) for (let j = -12; j <= 12; j++) {
+        const L = c0.clone().add(e1.clone().multiplyScalar(i * 0.001)).add(e2.clone().multiplyScalar(j * 0.001));
+        const ax = L.clone().sub(U).normalize(); let cost = 0;
+        for (const [pi, vs] of pads.entries()) { const wgt = pi === 2 ? 4 : 1; let d = Infinity; for (const v of vs) { const w = v.clone().sub(U); d = Math.min(d, w.sub(ax.clone().multiplyScalar(w.dot(ax))).length() - r); } cost += wgt * (d < 0 ? 40 * d * d * 1e6 : Math.max(0, d - 0.001) ** 2 * 1e6); }
+        if (!best || cost < best.cost) best = { cost, L };
+      }
+      return { U: hand.worldToLocal(U), L: hand.worldToLocal(best.L) };
+    };
+    const place = (ray, pal) => {
+      const G = T.clone().add(V(-LX * 0.01, 0.028, -0.014));
+      placeHand('R', 'pencilTripod', 'tripod', G, ray, pal, poleR);
+      let A = fitAxis();
+      for (let i = 0; i < 4; i++) {
+        const U = hand.localToWorld(A.U.clone()), L = hand.localToWorld(A.L.clone()); const d = L.clone().sub(U).normalize();
+        G.add(T.clone().sub(L.clone().add(d.multiplyScalar(0.026))));
+        placeHand('R', 'pencilTripod', 'tripod', G, ray, pal, poleR);
+      }
+      return A;
+    };
+    // pitch the hand about the pencil tip until its heel rests on the paper (no sinking, no hovering)
+    const kAx = new THREE.Vector3().crossVectors(Y, ray0).normalize();
+    let pick = null;
+    for (const pitch of [0, -6, 6, -12, 12, -18, 18, -24, 24]) {
+      const qp = new THREE.Quaternion().setFromAxisAngle(kAx, pitch * Math.PI / 180);
+      const ray = ray0.clone().applyQuaternion(qp), pal = pal0.clone().applyQuaternion(qp);
+      place(ray, pal); const clear = handClear('R', [P1, DESK]);
+      const score = (clear < -0.0015 ? 100 - clear * 1e4 : 0) + Math.abs(clear - 0.002) * 300 + Math.abs(pitch) * 0.03;
+      if (!pick || score < pick.score) pick = { score, ray, pal, pitch, clear };
+    }
+    notes.push(`pencil hand pitch ${pick.pitch}°, heel ${(pick.clear * 1000).toFixed(1)} mm from the paper`);
+    const A = place(pick.ray, pick.pal);
+    const U = hand.localToWorld(A.U.clone()), Lp = hand.localToWorld(A.L.clone()); const d = Lp.clone().sub(U).normalize();
+    const tip = Lp.clone().add(d.clone().multiplyScalar(0.026));
+    const pencil = new THREE.Group();
+    const yellow = new THREE.MeshStandardMaterial({ color: 0xd9a43a, roughness: 0.45 }), wood = new THREE.MeshStandardMaterial({ color: 0xd8b48a, roughness: 0.8 }), lead = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.4 });
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.0037, 0.0037, 0.15, 6), yellow); body.position.y = 0.02 + 0.075; body.name = 'pencil';
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.0036, 0.017, 6), wood); cone.rotation.x = Math.PI; cone.position.y = 0.003 + 0.0085;
+    const pt = new THREE.Mesh(new THREE.ConeGeometry(0.0011, 0.0035, 8), lead); pt.rotation.x = Math.PI; pt.position.y = 0.00175;
+    const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.0039, 0.0039, 0.012, 16), new THREE.MeshStandardMaterial({ color: 0xb8b0a0, metalness: 0.8, roughness: 0.35 })); ferrule.position.y = 0.17 + 0.006;
+    const eraser = new THREE.Mesh(new THREE.CylinderGeometry(0.0037, 0.0037, 0.008, 16), new THREE.MeshStandardMaterial({ color: 0xd88a8a, roughness: 0.9 })); eraser.position.y = 0.182 + 0.004;
+    for (const m of [body, cone, pt, ferrule, eraser]) { m.castShadow = true; pencil.add(m); }
+    pencil.position.copy(tip); pencil.quaternion.setFromUnitVectors(V(0, -1, 0), d); scene.add(pencil); pencil.updateMatrixWorld(true);
+    const PEN = shapeOf(body, { name: 'pencil' });
+    closeLog.R = closeOnto(HH, 'R', PEN, ['thumb', 'index', 'middle'], { seg: 'tip', gapMM: 0.8 });
+    held.push({ shape: PEN, side: 'R', digits: ['thumb', 'index', 'middle'], seg: 'tip' });
+    attachToHand(HH, 'R', pencil);
+    restOnBest('L', 'restDesk', unionShape([P1, shapeOf(p2, { name: 'paper 2' }), DESK], 'paper on the desk'), V(LX * 0.075, 0, 0.43), [0.16, 0.1, 0.04, -0.03].map(y => V(-LX * 0.45, y, 1).normalize()), [-0.3, -0.16, 0, 0.14].map(x => V(LX * x, -1, 0).normalize()), shoulder('L').add(V(LX * 0.45, -0.45, -0.2)));
   },
-  seatedRest() {
+  seatedRest() { // diner regular: right hand round a glass on the table, left hand resting on the table
     seatLegs();
-    rotateWorld(b.Spine1, X, 4);
-    const sh = (s) => wpos(b[`${s}_UpperArm`]);
-    reach('L', V(LX * 0.09, deskTop + 0.05, 0.3), sh('L').add(V(LX * 0.6, -0.6, -0.1)), V(-LX * 0.9, -0.05, 0.6), 0.5);
-    reach('R', V(-LX * 0.07, deskTop + 0.06, 0.32), sh('R').add(V(-LX * 0.6, -0.6, -0.1)), V(LX * 0.9, -0.05, 0.6), 0.5);
+    rotateWorld(b.Spine1, X, 6); rotateWorld(b.Spine2, X, 3);
+    human.updateMatrixWorld(true);
+    glass.position.set(-LX * 0.12, deskTop + 0.05, 0.35); glass.updateMatrixWorld(true);
+    const GL = shapeOf(glass, { name: 'glass' });
+    const pal = V(LX * 0.85, 0, 0.45).normalize(), ray = V(-LX * 0.45, -0.06, 0.85).normalize();
+    for (const dy of [-0.006, 0.0, 0.006, 0.012, 0.018, 0.024, 0.03]) {
+      placeHand('R', 'cupGrip', 'palm', glass.position.clone().add(V(0, dy, 0)).sub(pal.clone().multiplyScalar(0.036 + 0.007)), ray, pal, shoulder('R').add(V(-LX * 0.5, -0.45, -0.2)));
+      if (handClear('R', [DESK]) > 0.003) { notes.push(`glass grip ${(dy * 1000).toFixed(0)} mm above the glass's middle`); break; }
+    }
+    closeLog.R = closeOnto(HH, 'R', GL, ['index', 'middle', 'ring', 'pinky'], { seg: 'any', gapMM: 1.0, wrap: true });
+    closeLog.R.thumb = fitThumb(HH, 'R', GL, { abd: [20, 75], ang: [0, 60], roll: [-20, 0, 20], avoid: [DESK] });
+    held.push({ shape: GL, side: 'R', digits: ['thumb', 'index', 'middle', 'ring'], seg: 'any' });
+    restOn('L', 'restDesk', DESK, V(LX * 0.13, 0, 0.33), V(-LX * 0.45, -0.03, 1).normalize(), V(-LX * 0.16, -1, 0).normalize(), shoulder('L').add(V(LX * 0.5, -0.45, -0.2)));
     rotateWorld(b.Head, X, 4); rotateWorld(b.Head, Y, LX * 12);
   },
-  standingOffer() {
-    chair.visible = false;
-    human.position.z += -0.25; human.position.x += -0.45 * LX; human.updateMatrixWorld(true);
-    armsDown();
-    const sh = wpos(b.R_UpperArm);
-    reach('R', sh.clone().add(V(-LX * 0.12, -0.38, 0.42)), sh.clone().add(V(-LX * 0.3, -0.3, -0.4)), V(LX * 0.2, -0.3, 1), 0.3);
-    const env = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.003, 0.11), new THREE.MeshStandardMaterial({ color: 0xe9e3d3, roughness: 0.8 }));
-    env.castShadow = true; env.position.copy(wpos(b.R_Finger2)).add(V(0, -0.015, 0.03)); env.rotation.set(0.15, 0, 0); scene.add(env);
+  seatedRestBoth() { // elder: both hands resting on the table
+    seatLegs();
+    rotateWorld(b.Spine1, X, 5);
+    human.updateMatrixWorld(true);
+    for (const s of ['L', 'R']) restOn(s, 'restDesk', DESK, V(out(s) * 0.12, 0, 0.32), V(-out(s) * 0.42, 0.14, 1).normalize(), V(-out(s) * 0.16, -1, 0).normalize(), shoulder(s).add(V(out(s) * 0.5, -0.45, -0.2)));
+    rotateWorld(b.Head, X, 4); rotateWorld(b.Head, Y, LX * 12);
+  },
+  standingOffer() { // secretary: holds an envelope out (giving it, on that word), the other arm relaxed at her side
+    standAside();
+    hang('L', shoulder('L').add(V(LX * 0.075, -0.47, 0.03)), V(LX * 0.06, -1, 0.1), V(-LX, 0, 0.15), shoulder('L').add(V(LX * 0.15, -0.3, -0.5)));
+    const ray = V(LX * 0.12, -0.06, 1).normalize(), pal = V(LX * 0.3, 1, 0).normalize();
+    placeHand('R', 'holdEnvelope', 'pinch', shoulder('R').add(V(LX * 0.07, -0.3, 0.4)), ray, pal, shoulder('R').add(V(-LX * 0.3, -0.45, -0.25)));
+    const fr = handFrame(HH, 'R');
+    // a real paper envelope: 0.6 mm (two sheets), the back printed with its flap line and side seams, the front plain
+    const envTex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+      g.fillStyle = '#ece6d6'; g.fillRect(0, 0, 1024, 512);
+      g.strokeStyle = 'rgba(120,105,80,0.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(6, 6); g.lineTo(512, 300); g.lineTo(1018, 6); g.stroke();   // the flap's V
+      g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(8, 12); g.lineTo(512, 306); g.lineTo(1016, 12); g.stroke();
+      g.strokeStyle = 'rgba(120,105,80,0.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(4, 506); g.lineTo(300, 250); g.moveTo(1020, 506); g.lineTo(724, 250); g.stroke(); // side seams
+      g.strokeStyle = 'rgba(120,105,80,0.35)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 1021, 509);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+    const envPaper = new THREE.MeshStandardMaterial({ color: 0xece6d6, roughness: 0.85 }), envBack = new THREE.MeshStandardMaterial({ map: envTex, roughness: 0.85 });
+    const env = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.0006, 0.11), [envPaper, envPaper, envBack, envPaper, envPaper, envPaper]);
+    env.castShadow = env.receiveShadow = true;
+    const ex = perp3(fr.ray, fr.palmar), ez = new THREE.Vector3().crossVectors(ex, fr.palmar);
+    env.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex, fr.palmar, ez));
+    env.position.copy(socket(HH, 'R', 'pinch')).add(ex.clone().multiplyScalar(0.11 - 0.028)); scene.add(env); env.updateMatrixWorld(true);
+    const EN = shapeOf(env, { name: 'envelope' });
+    closeLog.R = closeOnto(HH, 'R', EN, ['index', 'middle', 'ring', 'pinky', 'thumb'], { seg: 'tip', gapMM: 1.0 });
+    held.push({ shape: EN, side: 'R', digits: ['thumb', 'index', 'middle'], seg: 'tip' });
+    attachToHand(HH, 'R', env);
     rotateWorld(b.Head, X, 6); rotateWorld(b.Head, Y, LX * 10);
   },
-  standingCarry() {
-    chair.visible = false;
-    human.position.z += -0.25; human.position.x += -0.45 * LX; human.updateMatrixWorld(true);
-    armsDown();
-    for (const s of ['L', 'R']) {
-      const o = s === 'L' ? LX : -LX; const sh = wpos(b[`${s}_UpperArm`]);
-      reach(s, sh.clone().add(V(-o * 0.08, -0.34, 0.36)), sh.clone().add(V(o * 0.3, -0.4, -0.3)), V(-o * 0.4, 0.0, 1), 0.2);
+  standingCarry() { // waitress: a plate of pancakes on the right palm and fingers, thumb on the rim; left arm relaxed
+    standAside();
+    hang('L', shoulder('L').add(V(LX * 0.085, -0.47, 0.03)), V(LX * 0.06, -1, 0.1), V(-LX, 0, 0.15), shoulder('L').add(V(LX * 0.15, -0.3, -0.5)));
+    const ray = V(LX * 0.2, 0, 1).normalize(), pal = V(LX * 0.12, 1, 0).normalize();
+    const tgt = shoulder('R').add(V(LX * 0.1, -0.3, 0.36));
+    let bp = null; // the elbow position that lets the forearm supinate the palm up (twist ≤ 88°)
+    for (const dx of [-0.35, -0.2, -0.08, 0.04]) for (const dz of [-0.3, -0.12, 0.05]) {
+      const pole = shoulder('R').add(V(LX * dx, -0.45, dz)); placeHand('R', 'plateCarry', 'palm', tgt, ray, pal, pole);
+      const e = orientErr('R', ray, pal); const sc = e[0] + 2 * e[1]; if (!bp || sc < bp.sc) bp = { sc, pole };
     }
-    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.015, 40), new THREE.MeshStandardMaterial({ color: 0xf3efe8, roughness: 0.25 }));
-    plate.castShadow = true; plate.position.copy(wpos(b.L_Hand).add(wpos(b.R_Hand)).multiplyScalar(0.5)).add(V(0, 0.04, 0.06)); scene.add(plate);
+    notes.length = 0;
+    placeHand('R', 'plateCarry', 'palm', tgt, ray, pal, bp.pole);
+    const fr = handFrame(HH, 'R'), top = palmTop(HH, 'R');
+    const R0 = 0.1, R1 = 0.078, PH = 0.016;
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(R0, R1, PH, 64), new THREE.MeshPhysicalMaterial({ color: 0xf3efe8, roughness: 0.22, clearcoat: 0.5 }));
+    plate.castShadow = plate.receiveShadow = true;
+    // centre: the palm under the plate's flat foot (its weight on the palm), the thumb tip over the rim
+    const pc = socket(HH, 'R', 'palm'), th = tipWorld(HH, 'R', 0), thM = wpos(b.R_Finger01);
+    const inpl = (v) => v.clone().sub(fr.palmar.clone().multiplyScalar(v.clone().sub(fr.o).dot(fr.palmar)));
+    let best = null;
+    for (let a = -0.06; a <= 0.1; a += 0.004) for (let u = -0.02; u <= 0.1; u += 0.004) {
+      const c0 = inpl(pc.clone().add(fr.ray.clone().multiplyScalar(a)).add(fr.ulnar.clone().multiplyScalar(u)));
+      const dPalm = inpl(pc).distanceTo(c0), dTh = inpl(th).distanceTo(c0), dMcp = inpl(thM).distanceTo(c0);
+      if (dPalm > R1 - 0.01) continue;
+      const cost = Math.abs(dTh - (R0 - 0.015)) + 0.2 * dPalm + 3 * Math.max(0, R0 + 0.004 - dMcp);
+      if (!best || cost < best.cost) best = { cost, c0, dPalm, dTh, dMcp };
+    }
+    const c = best.c0; notes.push(`plate: palm ${(best.dPalm * 1000).toFixed(0)} mm from its centre, thumb tip at radius ${(best.dTh * 1000).toFixed(0)} mm, thumb MCP at ${(best.dMcp * 1000).toFixed(0)} mm`);
+    c.add(fr.palmar.clone().multiplyScalar(top + 0.0012 + PH / 2 - c.clone().sub(fr.o).dot(fr.palmar)));
+    plate.position.copy(c); plate.quaternion.setFromUnitVectors(V(0, 1, 0), fr.palmar); scene.add(plate);
+    const cake = new THREE.MeshStandardMaterial({ color: 0xc98a3e, roughness: 0.75 });
+    for (let k = 0; k < 3; k++) { const pc = new THREE.Mesh(new THREE.CylinderGeometry(0.06 - k * 0.002, 0.062 - k * 0.002, 0.011, 40), cake); pc.position.y = PH / 2 + 0.0055 + k * 0.0105; pc.rotation.y = k; pc.castShadow = pc.receiveShadow = true; plate.add(pc); }
+    const butter = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.008, 0.018), new THREE.MeshStandardMaterial({ color: 0xf2e2a0, roughness: 0.5 })); butter.position.y = PH / 2 + 0.0335; butter.rotation.y = 0.4; plate.add(butter);
+    plate.updateMatrixWorld(true);
+    // lower the plate onto the palm hollow: step down while the palm is > 2 mm away and no non-thumb hand vertex goes > 1.5 mm in
+    { const th0 = new Set(HH.side.R.verts.thumb.any), vv = new THREE.Vector3(); let steps = 0;
+      for (; steps < 24; steps++) {
+        const sh = shapeOf(plate, { name: 'plate' });
+        if (digitDistance(HH, 'R', 'palm', sh, 'any') <= 0.002) break;
+        plate.position.add(fr.palmar.clone().multiplyScalar(-0.0005)); plate.updateMatrixWorld(true);
+        const sh2 = shapeOf(plate, { name: 'plate' }); let dmin = Infinity;
+        for (const i of HH.side.R.verts.hand) { if (th0.has(i)) continue; skinnedP(i, vv); dmin = Math.min(dmin, sdfP(sh2, vv)); }
+        if (dmin < -0.0015) { plate.position.add(fr.palmar.clone().multiplyScalar(0.0005)); plate.updateMatrixWorld(true); break; }
+      }
+      notes.push(`plate lowered ${(steps * 0.5).toFixed(1)} mm from the thenar onto the palm`); }
+    const PL = shapeOf(plate, { name: 'plate' });
+    closeLog.R = closeOnto(HH, 'R', PL, ['index', 'middle', 'ring', 'pinky'], { seg: 'any', gapMM: 1.0 });
+    const onTop = () => { const p = plate.worldToLocal(tipWorld(HH, 'R', 0)); return p.y > PH / 2 && Math.hypot(p.x, p.z) < R0 - 0.004; };
+    closeLog.R.thumb = fitThumb(HH, 'R', PL, { abd: [15, 70], ang: [10, 70], roll: [-20, 0, 20], accept: onTop });
+    held.push({ shape: PL, side: 'R', digits: ['thumb', 'index', 'middle', 'ring', 'palm'], seg: 'any' });
+    attachToHand(HH, 'R', plate);
     rotateWorld(b.Head, X, 8);
   },
   none() { human.position.z -= 1.0; chair.visible = false; },
 };
+function perp3(v, n) { return v.clone().sub(n.clone().multiplyScalar(v.dot(n))).normalize(); }
 (P[cfg.pose] || P.none)();
-if (q.get('pose') === 'none') { /* debug */ }
 human.updateMatrixWorld(true);
-// put the character's feet on the floor for standing poses
-if (/^standing/.test(cfg.pose)) {
-  const y = Math.min(wpos(b.L_Foot).y, wpos(b.R_Foot).y) - 0.085;
-  human.position.y -= y; human.updateMatrixWorld(true);
-}
+if (/^standing/.test(cfg.pose)) { const y = Math.min(wpos(b.L_Foot).y, wpos(b.R_Foot).y) - 0.085; human.position.y -= y; human.updateMatrixWorld(true); }
+// every hand must carry a named pose
+for (const s of ['L', 'R']) if (!HH.side[s].pose) notes.push(`${s} hand never posed`);
 
-// ---------- camera ----------
+// ---------- the hand sweep ----------
+const colliders = [DESK, shapeOf(desk.children[1], { name: 'desk front' }), shapeOf(desk.children[2], { name: 'desk side' }), shapeOf(desk.children[3], { name: 'desk side' })];
+if (chair.visible) chair.children.forEach((m, i) => colliders.push(shapeOf(m, { name: 'chair part ' + i })));
+for (const [m, nm] of [[p1, 'paper'], [p2, 'paper 2'], [glass, 'glass']]) if (!held.some(h => h.shape.mesh === m) && !support.some(h => h.shape.mesh === m)) colliders.push(shapeOf(m, { name: nm }));
+const report = checkHands(human, { label: `${id} — ${cfg.pose}`, held, support, colliders });
+report.notes = notes; report.closeOnto = closeLog;
+// motion demo: blend each hand from `relaxed` into its final pose over 12 frames (passes), and in 2 frames (a snap: refused)
+const finals = { L: HH.side.L.pose, R: HH.side.R.pose }, names = { L: HH.side.L.poseName, R: HH.side.R.poseName };
+const seq = (nf) => { const rec = []; for (let k = 0; k <= nf; k++) { for (const s of ['L', 'R']) applyHandPose(HH, s, blend('relaxed', finals[s], k / nf)); rec.push({ L: measureHand(HH, 'L'), R: measureHand(HH, 'R') }); } return checkSequence(rec); };
+report.sequence12 = seq(12); const snap = seq(2); report.sequenceSnap2 = { verdict: snap.verdict, violations: snap.violations.length };
+for (const s of ['L', 'R']) { applyHandPose(HH, s, finals[s]); HH.side[s].poseName = names[s]; }
+human.updateMatrixWorld(true);
+console.log(`HANDCHECK ${id} ${report.verdict} (${report.violations.length})`); console.log('   close ' + JSON.stringify(closeLog)); report.violations.forEach(v => console.log('   ' + v)); notes.forEach(v => console.log('   note: ' + v));
+const OUT = q.get('out');
+const post = (path, body) => fetch('/save?' + encodeURIComponent(path), { method: 'POST', body });
+if (OUT) await post(OUT + '_handcheck.json', JSON.stringify(report, null, 1));
+
+// ---------- cameras ----------
 const head = wpos(b.Head).add(V(0, 0.09, 0.02));
-const camera = new THREE.PerspectiveCamera(36, W / H, 0.05, 50);
-let focusDist = 2.5;
-if (shot === 'face') {
-  camera.fov = 22;
-  const side = +(q.get('side') || -0.55); // negative = camera toward the window side
-  const dir = V(side, 0.05, 1).normalize();
-  camera.position.copy(head).add(dir.multiplyScalar(1.3)).add(V(0, -0.12, 0));
-  camera.lookAt(head.clone().add(V(0, -0.04, 0)));
-  focusDist = 1.3;
-} else {
-  const seated = /^seated/.test(cfg.pose);
-  camera.fov = 38;
-  const look = seated ? V(-0.12, 1.02, 0.12) : V(human.position.x - 0.1, 1.08, human.position.z + 0.1);
-  camera.position.copy(seated ? V(0.62, 1.12, 1.62) : V(human.position.x + 0.85, 1.25, human.position.z + 2.55));
-  camera.lookAt(look);
-  focusDist = camera.position.distanceTo(head);
+const CAM = { seatedDraw: { pos: V(0.55, 1.2, 1.45), look: V(-0.08, 0.95, 0.22) } };
+function makeCam(kind, w, h) {
+  const cam = new THREE.PerspectiveCamera(36, w / h, 0.05, 50); let focus = 2.5;
+  if (kind === 'face') {
+    cam.fov = 22;
+    const sd = +(q.get('side') || -0.55);
+    cam.position.copy(head).add(V(sd, 0.05, 1).normalize().multiplyScalar(1.3)).add(V(0, -0.12, 0));
+    cam.lookAt(head.clone().add(V(0, -0.04, 0))); focus = 1.3;
+  } else {
+    const seated = /^seated/.test(cfg.pose); cam.fov = 38;
+    const o = CAM[cfg.pose];
+    cam.position.copy(o ? o.pos : seated ? V(0.62, 1.12, 1.62) : V(human.position.x + 0.85, 1.25, human.position.z + 2.55));
+    cam.lookAt(o ? o.look : seated ? V(-0.12, 1.02, 0.12) : V(human.position.x - 0.1, 1.08, human.position.z + 0.1));
+    focus = cam.position.distanceTo(head);
+  }
+  cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); return { cam, focus };
 }
-camera.updateProjectionMatrix();
 
-// ---------- post ----------
-const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
-const composer = new EffectComposer(renderer, rt);
-composer.addPass(new RenderPass(scene, camera));
-if (shot === 'face' || q.get('dof') === '1') {
-  composer.addPass(new BokehPass(scene, camera, { focus: focusDist, aperture: +(q.get('ap') || (shot === 'face' ? 0.012 : 0.004)), maxblur: 0.012 }));
-}
-composer.addPass(new OutputPass());
-composer.addPass(new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, uRes: { value: new THREE.Vector2(W, H) } },
+// ---------- post + output ----------
+const grade = () => new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uRes: { value: new THREE.Vector2(W, H) }, uVig: { value: 1 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uRes; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uVig; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
     void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
       float l = dot(c, vec3(0.299,0.587,0.114));
-      c = mix(c, c * vec3(0.93, 0.98, 1.06), smoothstep(0.5, 0.0, l) * 0.6);   // cool shadows
-      c = mix(c, c * vec3(1.05, 1.0, 0.92), smoothstep(0.35, 0.9, l) * 0.5);   // warm highlights
-      vec2 d = vUv - 0.5; d.x *= uRes.x / uRes.y; c *= 1.0 - 0.35 * smoothstep(0.35, 0.95, length(d));
+      c = mix(c, c * vec3(0.93, 0.98, 1.06), smoothstep(0.5, 0.0, l) * 0.6);
+      c = mix(c, c * vec3(1.05, 1.0, 0.92), smoothstep(0.35, 0.9, l) * 0.5);
+      vec2 d = vUv - 0.5; d.x *= uRes.x / uRes.y; c *= 1.0 - uVig * 0.35 * smoothstep(0.35, 0.95, length(d));
       c += (h(vUv * uRes) - 0.5) * 0.025;
       gl_FragColor = vec4(c, 1.0); }`,
-}));
-
-// wait for textures
+});
 await texturesReady(); await new Promise(r => setTimeout(r, 200));
-const t1 = performance.now();
-composer.render();
-renderer.getContext().finish();
-const t2 = performance.now();
+async function shoot(cam, w, h, path, { dof = false, focus = 2.5, ap = 0.004, vig = 1 } = {}) {
+  renderer.setSize(w, h);
+  const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
+  const comp = new EffectComposer(renderer, rt);
+  comp.addPass(new RenderPass(scene, cam));
+  if (dof) comp.addPass(new BokehPass(scene, cam, { focus, aperture: ap, maxblur: 0.012 }));
+  comp.addPass(new OutputPass());
+  const gp = grade(); gp.uniforms.uRes.value.set(w, h); gp.uniforms.uVig.value = vig; comp.addPass(gp);
+  const t = performance.now(); comp.render(); renderer.getContext().finish();
+  if (path) { const blob = await new Promise(r => renderer.domElement.toBlob(r, 'image/png')); await post(path, blob); }
+  comp.dispose(); rt.dispose();
+  return performance.now() - t;
+}
+const shots = (q.get('shots') || (shot === 'face' ? 'face' : 'wide')).split(',');
+const T1 = performance.now();
+for (const sh of shots) {
+  if (sh === 'wide' || sh === 'face') {
+    const { cam, focus } = makeCam(sh, W, H);
+    const ms = await shoot(cam, W, H, OUT ? `${OUT}_${sh === 'wide' ? 'threequarter' : 'face'}.png` : null, { dof: sh === 'face' || q.get('dof') === '1', focus, ap: +(q.get('ap') || (sh === 'face' ? 0.012 : 0.004)) });
+    console.log(`shot ${sh} ${ms.toFixed(0)} ms`);
+  }
+  if (sh === 'hands') {
+    // (a) each hand cropped from a 2x still of the wide framing; (b) two inspection angles per hand
+    const { cam } = makeCam('wide', W, H);
+    for (const s of ['L', 'R']) {
+      const pts = [wpos(b[`${s}_Hand`])]; for (let f = 0; f < 5; f++) pts.push(tipWorld(HH, s, f), wpos(b[`${s}_Finger${f}`]));
+      const W2 = W * 2, H2 = H * 2; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const p of pts) { const n = p.clone().project(cam); const x = (n.x + 1) / 2 * W2, y = (1 - n.y) / 2 * H2; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const size = Math.round(Math.max(320, Math.max(x1 - x0, y1 - y0) * 1.7));
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      cam.setViewOffset(W2, H2, Math.round(cx - size / 2), Math.round(cy - size / 2), size, size);
+      await shoot(cam, size, size, `${OUT}_hand_${s}_crop.png`, { vig: 0 });
+      cam.clearViewOffset();
+      const fr = handFrame(HH, s); const c = pts.reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1 / pts.length);
+      for (const [tag, dir] of [['radial', fr.radial.clone().multiplyScalar(0.8).add(V(0, 0.35, 0)).add(fr.palmar.clone().multiplyScalar(0.25))], ['dorsal', fr.dorsal.clone().multiplyScalar(0.8).add(V(0, 0.3, 0)).add(fr.radial.clone().multiplyScalar(0.25))]]) {
+        const ic = new THREE.PerspectiveCamera(30, 1, 0.2, 20); /* near 0.2: anything between the lens and the hand (the other arm, the body) is cut away; the view is kept square to the forearm so the arm crosses the frame instead of being cut open */ const fa = wpos(b[`${s}_Hand`]).sub(wpos(b[`${s}_Forearm`])).normalize(); dir.sub(fa.multiplyScalar(dir.dot(fa))); ic.position.copy(c).add(dir.normalize().multiplyScalar(0.34)); ic.lookAt(c); ic.updateProjectionMatrix();
+        await shoot(ic, 480, 480, `${OUT}_hand_${s}_${tag}.png`, { vig: 0 });
+      }
+    }
+  }
+}
 let tris = 0; human.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-console.log(`load+setup ${(t1 - T0).toFixed(0)} ms, render ${(t2 - t1).toFixed(0)} ms, character tris ${tris}`);
+console.log(`load+setup ${(T1 - T0).toFixed(0)} ms, shots ${(performance.now() - T1).toFixed(0)} ms, character tris ${tris}`);
 window.__done = true;
 </script></body></html>

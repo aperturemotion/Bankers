@@ -53,7 +53,7 @@ export const makeCast = (root = ROOT) => ({
     body: { map: 'm009_body_color.jpg', normal: 'm009_body_normal.jpg', spec: 'm009_body_specular.jpg' },
     hair: 'm009_opacity_color.png', hairTint: [1, 1, 1],
     cloth: { roughness: 0.85, sheen: 0.5, sheenColor: 0xaaaaaa },
-    pose: 'seatedRest',
+    pose: 'seatedRestBoth',
   },
 });
 

@@ -1,6 +1,6 @@
 // Rocketbox human helper for three.js r169 (works in plain three and in @react-three/fiber).
 // - loadHuman(cfg): FBX -> scaled (m) skinned character with skin / cloth / hair-card materials
-// - pose helpers: aimBone, rotateWorld, ik2, poseSeated, poseStanding
+// - pose helpers: aimBone, rotateWorld, ik2 (legs / spine / head). Arms and hands: hands.js (solveArm, applyHandPose).
 import * as THREE from 'three';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
@@ -178,24 +178,8 @@ export function ik2(upper, lower, end, target, pole) {
   const T = A.clone().add(dir.clone().multiplyScalar(d));
   aimBone(lower, end, T.sub(wpos(lower)));
 }
-// curl fingers: rotate each finger segment about the hand's side axis
-export function curlFingers(bones, side, amounts = [0.25, 0.35, 0.4, 0.45, 0.5], thumb = 0.15) {
-  const hand = bones[`${side}_Hand`];
-  hand.updateWorldMatrix(true, true);
-  const f1 = wpos(bones[`${side}_Finger1`]), f4 = wpos(bones[`${side}_Finger4`]);
-  const across = f4.clone().sub(f1).normalize(); // index -> pinky
-  const fwd = wpos(bones[`${side}_Finger2`]).sub(wpos(hand)).normalize();
-  const palmN = new THREE.Vector3().crossVectors(fwd, across).normalize();
-  const axis = new THREE.Vector3().crossVectors(palmN, fwd).normalize();
-  const sgn = side === 'L' ? 1 : -1;
-  for (let f = 1; f <= 4; f++) {
-    for (const seg of ['', '1', '2']) {
-      const b = bones[`${side}_Finger${f}${seg}`];
-      if (b) rotateWorld(b, axis, -sgn * THREE.MathUtils.radToDeg(amounts[f]) * (seg === '' ? 0.6 : 1));
-    }
-  }
-  return { palmN, fwd, axis };
-}
+// Finger posing lives in hands.js (anatomical per-joint poses). The old world-axis curlFingers() was removed:
+// it bent fingers backwards (handcheck refused every preview posed with it).
 
 export function placeOnFloor(fbx) {
   fbx.updateMatrixWorld(true);
