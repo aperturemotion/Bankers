@@ -398,6 +398,15 @@ the other accounts (100bps, offcamcelebs and more).
      resolution version that will be faster to render and cost less credits overall").** A preview is rendered at reduced size
      (540×960, scale 0.5, or lower) — never the full 1080×1920 — on the GPU where he has approved it; full size only for a final/hand-in
      render. On the CPU the frame cost hardly drops with size, so a fast preview means the GPU.
+11. **★ LOGOS ARE ALLOWED (Timur, 2026-12-19: "you're allowed to use logos").** Company logos (SpaceX, Tesla, Nasdaq, X …) may be shown
+   on the real things that carry them (a building's sign, a rocket, a car, a phone screen, a ticker wall). This lifts the older "no logo
+   artwork" rule. Still no likeness of a real person.
+12. **★ A 3-D WORLD FILM NEEDS A STORY SCRIPT, NOT A STATISTICS SCRIPT (Timur, 2026-12-19, on V45: "it's very statistical … the style
+   doesn't really match that script … This style, it's meant more for … storytelling … propose a change to this script … make it more of a
+   story … make sure that the different lines … can be visualized with this 3D style").** Before building, check that every line names a
+   PLACE, an OBJECT or an ACTION the world can show (a rocket lifting off, a post on a phone, a vault opening), with the figures as small
+   supports printed on real carriers. A line that is only a number gets rewritten (same facts, FACTCHECK only) and the rewrite is
+   proposed to Timur before the voiceover is made.
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.
