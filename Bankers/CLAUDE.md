@@ -455,6 +455,9 @@ the other accounts (100bps, offcamcelebs and more).
 20. **★★ THE HOOK GRABS (same message: "A hook scene should be a hook … It should grab … make them feel like, oh, okay, what's gonna be
    coming next? … give me more ideas for the hook scene … I'm gonna choose").** Pitch 4–5 hook ideas (real objects, anticipation
    that releases on the key line) and build the one he picks; never build a hook he has not chosen.
+   ★ V45 v5: Timur picked hook 1, THE ARMORED TRUCK (2026-12-19: an empty armored cash truck at a bank's loading dock, the doors opening
+   on "he isn't one"; the ending returns to the same truck at dawn). The other four pitches: the tower countdown, the safe-deposit box, the
+   warehouse lights going out, the split-flap board.
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.

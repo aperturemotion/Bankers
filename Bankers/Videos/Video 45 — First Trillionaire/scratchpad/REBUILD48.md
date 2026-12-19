@@ -269,3 +269,29 @@ transition into the next scene with the rocket."
 
 Additional for v5: your mirror's `stations.tsx` lists only YOUR stations. Stills for the report also: one still per station at scale 1 of
 the settled hero framing. In the report, list every Poly Haven / ambientCG asset you used.
+
+### H — THE HOOK AND THE ENDING: THE ARMORED TRUCK (hook, lineT) — mirror G, still port 5987, origin [4000,0,0]
+Timur picked hook 1 (2026-12-19). The pitch he chose: "Night, snow, an armored cash truck at a bank's loading dock, lit by its own lamps.
+We push slowly toward the rear doors as a guard's gloved hand turns the handle, while the voice says 'first trillionaire in history.' On
+'he isn't one' the doors swing open and the truck is empty. 'Nobody took the money' holds on the empty steel interior. The ending comes back
+to the same truck, doors open, on 'It was never money.'"
+- THE PLACE: a bank's rear loading dock in a city at night: brick wall (real brick + mortar maps), a steel roller shutter, a concrete dock
+  edge with yellow paint worn off, dock lamps in cages, a drain, wet asphalt (map + puddles with reflections). A generic armored cash truck
+  (a real box-body armored truck: cab, steel box body with rivet lines, small thick windows, gun ports, rear double doors with heavy hinges,
+  a big lever handle, a combination lock box, amber marker lights, reflective tape; NO real company's name or logo — plain body, maybe a
+  unit number like "UNIT 17"). Detailed to V41's standard, real PBR maps everywhere.
+- HOOK 0–257: frame 0 already moving: low, behind the truck, its rear doors centred, the camera pushing slowly in (anticipation from the first
+  frame — the viewer must want the doors to open). JUNE (rain-wet, no snow) for "In June, one man became the first trillionaire in history."
+  (6–117): a printed security seal tag hanging on the door handle shows $1,000,000,000,000 — readable, landing on "trillionaire" (64) as the
+  camera arrives at it. Hard cut on "Six" (118) to the SAME framing in DECEMBER: snow on the truck roof and the ground, snow falling. The
+  handle turns (a gloved hand ONLY if it passes CLAUDE.md item 9's hand rules with the rig in src/people — otherwise no person: the lever
+  turns as if worked from the other side, which is how these doors are also unlocked) and on "he isn't one." (157–164) the doors swing open
+  (heavy, eased, ≤ 2°/f): the steel interior is EMPTY — bare shelves, straps hanging, the interior light on. "Nobody took the money." (181–212)
+  slow push into the empty box. "So where did it go?" (216–251) hold, the interior light buzzing softly. Settled for the cut at 257.
+- LINET 2125–2466 (the callback): the same truck in the snow at blue DAWN, doors open, empty. "So where did the trillion go?" slow move;
+  "Nowhere." (2187) the empty interior; "It was never money." (2215–2224) hold; "It was a price," (2252) the camera turns/rises to a real
+  thing across the street that carries a price: a bank's street-facing digital stock ticker / a building's LED quote board showing SPCX
+  $152.41 / DEC 17 CLOSE; "and a price changes every time the market opens." (2284–2339) the board changes to MARKET OPEN as the dawn light
+  comes up. One slow move to the end (the BANKER$ close covers the world from ≈ 2378). Nothing new after 2358.
+- Sound: rain patter in June is NOT allowed as an ambience bed; allowed and tied to the picture: the handle clunk, the door hinge creak + the
+  doors' stop, the interior light's switch — subtle (vol 0.15–0.4), with the start/end on the frames of the action.
