@@ -20,40 +20,38 @@ export const SCREEN_PX = { chart: [2048, 1280], quote: [2048, 1280], phone: [102
 
 // ── timing (film frames, from the take) ────────────────────────────────────────────────────────────────────────────────────────────
 const safe = (fn, d) => { try { return fn(); } catch (e) { return d; } };
-const LAND = 4;   // every figure lands with a real display transition that STARTS on its word's first frame and is complete 4 f later (half-way at +2)
+const LAND = 2;   // every figure lands with a real display transition that STARTS on its word's first frame and is complete 2 f later (REBUILD47: land 0–2 f after the word)
 export const S46_T = (() => {
-  const later = wAt("later,", 430);                                     // 437 "Four days later,"
-  const fell = wAt("fell.", 600);                                      // 617
-  const fallA = wAt("shares", 590) - 17;                               // 590
+  // ★ V45 STORY REBUILD (REBUILD47, builder D owns this file now): re-timed to the new take. Frames ONLY from wAt().
+  const and = wAt("and", 690), peak = wAt("$1.45 trillion.", 720);
+  const then = wAt("Then", 810), falling = wAt("falling.", 845);
+  const jul24 = wAt("twenty-fourth,", 870), posted = wAt("posted", 900), former = wAt("Former", 950);
+  const three = wAt("Three", 1000), b700 = wAt("$700 billion.", 1040);
+  const climbed = wAt("climbed", 1460), three3 = wAt("three", 1495);
+  const decStart = safe(() => WIN().dec4.start, 1563);
+  const dec4 = wAt("December 4,", 1580), both = wAt("both", 1610), stocks = wAt("stocks", 1620), fell = wAt("fell", 1630);
+  const and2 = wAt("and", 1675), more = wAt("more", 1680), b36 = wAt("$36 billion", 1690);
   const T = {
-    jun16A: later, jun16B: later + 63,                                  // 437 → 500 the line climbs to the JUN 16 peak
-    peak: wAt("$1.45 trillion.", 500),                                 // 520
-    fallA, fallB: fallA + Math.round((fell - fallA) / 0.8),            // 590 → 624: crosses under $1 TRILLION on "fell." (617)
-    fell,
-    wake: wAt("former", 640) - 3,                                      // 662 the phone wakes (post readable on "former" 665)
-    former: wAt("former", 640),
-    julA: wAt("by", 690) + 1,                                          // 705 → 755 the line draws to JUL 27
-    jul700: wAt("$700 billion.", 740),                                 // 763
-    scroll: wAt("so", 880),                                            // 884 the quote lines start moving
-    octA: wAt("in", 930),                                              // 935 → 995 the line draws on to OCT 8
-    days3: wAt("3 days.", 990),                                        // 1000
-    dec4: wAt("december 4,", 1020),                                    // 1030 the quote screen's date line
-    spcx: wAt("both", 1050),                                           // 1062 SPACEX red
-    tsla: wAt("stocks", 1050),                                         // 1069 TESLA red
-    decA: wAt("fell,", 1070),                                          // 1081 → 1099 the line draws on to DEC 4
-    panel: wAt("and", 1095),                                           // 1100 the one-day readout slides over the chart
-    more: wAt("more", 1110),                                           // 1114
-    b36: wAt("$36 billion", 1110),                                     // 1126
-    oneDay: wAt("in", 1150),                                           // 1172
-    hold: safe(() => WIN().lessonD.start, wAt("it's", 1490) - 4),      // 1497 the HOLDINGS panel
-    shares: wAt("shares", 1500),                                       // 1525
-    price: wAt("today's", 1500),                                       // 1548
-    value: wAt("price.", 1550),                                        // 1562
-    priceRoll: wAt("price,", 1590),                                    // 1596
-    valueRoll: wAt("changes", 1620),                                   // 1629
+    jun16A: and + 2, jun16B: peak - 2,                                 // the line climbs JUN 12 → JUN 16 under "Forbes had him at"
+    peak,                                                              // PEAK $1.45 TRILLION / FORBES, JUNE 16 rolls in on "$1.45 trillion."
+    fallA: then + 4, fallB: falling,                                   // the line falls to JUN 25, under $1 TRILLION by "falling."
+    fell: falling,
+    wake: jul24,                                                       // the phone wakes on "twenty-fourth," with JUL 24, 2026 big
+    post: posted,                                                      // the post card comes up on "posted"
+    former,
+    julA: three + 2, julB: b700 - 3,                                   // the line draws on to JUL 27
+    jul700: b700,                                                      // BELOW $700 BILLION / FORBES, JULY 27 on "$700 billion."
+    scroll: decStart,                                                  // the quote lines run from the cut into DEC4
+    octA: climbed, octB: three3 - 3,                                   // the line climbs back through OCT 5–7 to OCT 8
+    days3: three3,                                                     // ABOVE $1 TRILLION / OCTOBER 5–7 on "three"
+    dec4,                                                              // the quote screen's date line
+    spcx: both, tsla: stocks,                                          // SPACEX red on "both", TESLA red on "stocks"
+    decA: fell + 2, decB: fell + 22,                                   // the line draws on to DEC 4
+    panel: and2,                                                       // the one-day readout slides over the chart on "and"
+    more, b36, oneDay: b36 + 4,                                        // MORE THAN … $36 BILLION … LOST IN ONE DAY / FORBES
+    hold: 1e9, shares: 1e9, price: 1e9, value: 1e9, priceRoll: 1e9, valueRoll: 1e9,   // (the old HOLDINGS panel is not in this film)
   };
-  T.julB = T.julA + 50; T.octB = T.octA + 60; T.decB = T.decA + 18;
-  T.phoneOff = T.julA + 20;                                            // 725 → 741 the phone dims (the camera has left it on "By July 27,")
+  T.phoneOff = three + 30;                                             // the phone dims after the camera has left it
   return T;
 })();
 const T = S46_T;
@@ -343,11 +341,27 @@ const quoteState = (f) => {
     pulse: f >= T.scroll && f < T.tsla + 30 ? q(((f - T.scroll) % 24) / 24, 24) : 0 };
 };
 const QW = 2048, QH = 1280;
+// Tesla's "T" badge: a thin arc over a curved, tapered crossbar and a stem narrowing to a point (cx = centre, top = y of the arc, h = height)
+const teslaT = (ctx, cx, top, h, color) => {
+  const u = h / 100;
+  ctx.save(); ctx.fillStyle = color; ctx.translate(cx, top); ctx.scale(u, u);
+  // the thin arc above
+  ctx.beginPath(); ctx.moveTo(-46, 8); ctx.quadraticCurveTo(0, -6, 46, 8); ctx.quadraticCurveTo(0, -1, -46, 8); ctx.closePath(); ctx.fill();
+  // the crossbar: thick in the middle, curved, tips turned down
+  ctx.beginPath(); ctx.moveTo(-48, 16); ctx.quadraticCurveTo(0, 2, 48, 16); ctx.lineTo(44, 26); ctx.quadraticCurveTo(26, 19, 12, 20);
+  ctx.lineTo(-12, 20); ctx.quadraticCurveTo(-26, 19, -44, 26); ctx.closePath(); ctx.fill();
+  // the stem: from under the bar's middle down to a point
+  ctx.beginPath(); ctx.moveTo(-10, 23); ctx.lineTo(10, 23); ctx.lineTo(5, 96); ctx.lineTo(0, 100); ctx.lineTo(-5, 96); ctx.closePath(); ctx.fill();
+  ctx.restore();
+};
 const drawQuotePanel = (ctx, Q, x, y, w, h, [sc, fall, red, chgA], pulse) => {
   ctx.fillStyle = C.panel; rrect(ctx, x, y, w, h, 22); ctx.fill();
   ctx.strokeStyle = red > 0 ? `rgba(255,79,94,${0.25 + 0.5 * red})` : C.edge; ctx.lineWidth = 3; ctx.stroke();
-  const wn = txt(ctx, Q.name, x + 52, y + 112, { px: 96, wt: 800, color: C.white, track: 2 });
-  txt(ctx, "—  " + Q.tick, x + 52 + wn + 30, y + 108, { px: 54, wt: 600, color: C.light, track: 3 });
+  // the company's mark before its name (Tesla's "T", drawn as vector shapes; SpaceX's is its wordmark — the name itself)
+  let nx = x + 52;
+  if (Q.id === "tsla") { teslaT(ctx, nx + 44, y + 30, 92, C.white); nx += 112; }
+  const wn = txt(ctx, Q.name, nx, y + 112, { px: 96, wt: 800, color: C.white, track: 2 });
+  txt(ctx, "—  " + Q.tick, nx + wn + 30, y + 108, { px: 54, wt: 600, color: C.light, track: 3 });
   // chart area: faint unlabelled gridlines, the line (shape only, no numbers)
   const cx0 = x + 52, cx1 = x + w - 52, cy0 = y + 170, cy1 = y + h - 50, nowX = cx0 + (cx1 - cx0) * NOW_X;
   ctx.fillStyle = C.grid; for (let i = 0; i <= 4; i++) ctx.fillRect(cx0, Math.round(cy0 + (i * (cy1 - cy0)) / 4), cx1 - cx0, 2);
@@ -467,8 +481,9 @@ export const QuoteFace = ({ f, w, h, glow = 1, fog = true }) => {
 // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 const PW = 1024, PH = 2220;
 const phoneState = (f) => {
+  // wakes on "twenty-fourth," (6 f) with the date; the post card comes up on "posted" (8 f); dims after the camera has left it
   const on = smoother((f - T.wake) / 6) * (1 - smoother((f - T.phoneOff) / 16));
-  return { on: q(on, 100), zoom: q(1 - smoother((f - T.wake) / 10), 100) };
+  return { on: q(on, 100), card: q(smoother((f - T.post) / 8), 100) };
 };
 const drawPhone = (ctx, s) => {
   const w = PW, h = PH;
@@ -479,21 +494,25 @@ const drawPhone = (ctx, s) => {
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     const r = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.42, h * 0.55); r.addColorStop(0, "rgba(120,180,255,0.22)"); r.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = r; ctx.fillRect(0, 0, w, h);
-    // the post card (a frosted card, the way a phone shows one post)
-    const z = 1 + 0.035 * s.zoom;
-    ctx.translate(w / 2, h * 0.47); ctx.scale(z, z); ctx.translate(-w / 2, -h * 0.47);
-    const cx = 64, cy = 640, cw = w - 128, ch = 800;
-    ctx.fillStyle = "rgba(0,6,20,0.35)"; rrect(ctx, cx + 6, cy + 16, cw, ch, 54); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,0.12)"; rrect(ctx, cx, cy, cw, ch, 54); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 3; ctx.stroke();
-    txt(ctx, "ELON MUSK", cx + 72, cy + 132, { px: 64, wt: 800, color: C.white, track: 3 });
-    ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.fillRect(cx + 72, cy + 176, cw - 144, 3);
-    // the post, big
-    const big = Math.min(150, Math.floor(150 * (cw - 144) / Math.max(width(ctx, "Trillionaire", 150, 700), 1)));
-    txt(ctx, "(Former)", cx + 68, cy + 360, { px: big, wt: 700, color: C.white });
-    txt(ctx, "Trillionaire", cx + 68, cy + 360 + big * 1.12, { px: big, wt: 700, color: C.white });
-    txt(ctx, "JUL 24, 2026", cx + 72, cy + ch - 84, { px: 54, wt: 700, color: C.ice, track: 3, tab: true });
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // the lock screen's date, big
+    txt(ctx, "JUL 24, 2026", w / 2, 360, { px: 132, wt: 800, color: C.white, align: "center", tab: true });
+    // the post card (a frosted card, the way a phone shows one post), coming up from below
+    if (s.card > 0) {
+      ctx.save(); ctx.globalAlpha = s.on * s.card; ctx.translate(0, (1 - s.card) * 90);
+      const cx = 24, cy = 560, cw = w - 48, ch = 1120;
+      ctx.fillStyle = "rgba(0,6,20,0.35)"; rrect(ctx, cx + 6, cy + 16, cw, ch, 54); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.13)"; rrect(ctx, cx, cy, cw, ch, 54); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.24)"; ctx.lineWidth = 3; ctx.stroke();
+      txt(ctx, "ELON MUSK", cx + 60, cy + 120, { px: 64, wt: 800, color: C.white, track: 3 });
+      ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.fillRect(cx + 60, cy + 164, cw - 120, 3);
+      // the post, as big as the card allows
+      const inner = cw - 84;
+      const big = Math.min(200, Math.floor(200 * inner / Math.max(width(ctx, "Trillionaire", 200, 800), width(ctx, "(Former)", 200, 800), 1)));
+      txt(ctx, "(Former)", cx + 40, cy + 250 + big * 0.74, { px: big, wt: 800, color: C.white });
+      txt(ctx, "Trillionaire", cx + 40, cy + 250 + big * 0.74 + big * 1.12, { px: big, wt: 800, color: C.white });
+      txt(ctx, "JUL 24, 2026", cx + 60, cy + ch - 80, { px: 56, wt: 700, color: C.ice, track: 3, tab: true });
+      ctx.restore();
+    }
     // the hardware the screen shows: the front-camera punch hole, the gesture bar
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.arc(w / 2, 64, 24, 0, Math.PI * 2); ctx.fill();
@@ -503,7 +522,6 @@ const drawPhone = (ctx, s) => {
     ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.arc(w / 2, 64, 24, 0, Math.PI * 2); ctx.fill();
   }
   // the display's rounded corners (outside them the glass is black, like the bezel under it)
-  // (one path: the full rect plus the rounded display outline, filled even-odd; rrect() would begin a new path and black out the screen)
   ctx.save(); ctx.fillStyle = "#000000"; ctx.beginPath(); ctx.rect(0, 0, w, h);
   { const x = 6, y = 6, ww = w - 12, hh = h - 12, r = 118; ctx.moveTo(x + r, y); ctx.arcTo(x + ww, y, x + ww, y + hh, r); ctx.arcTo(x + ww, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + ww, y, r); ctx.closePath(); }
   ctx.fill("evenodd"); ctx.restore();

@@ -417,6 +417,11 @@ the other accounts (100bps, offcamcelebs and more).
    15 credits for the GPU render. And tell me how long this is going to take").** He wants the low-res preview MP4 (not a Studio link),
    rendered on the Higgsfield GPU within the cap he names, and a time estimate up front. Lesson from the earlier GPU film: **render at
    concurrency 1 in each Chrome** (conc 4 tabs in one Chrome glitched); speed comes from the low resolution, not from more tabs.
+   **Result (2026-12-19, V45 v4 preview):** 2466 f at 540×960 in ≈ 90 s of render on one L40S (two Chromes at conc 1, ≈ 45 s per 617 f),
+   11.96 credits for the whole box session. ★ On a fresh box CHECK the setup before starting the render: `ldd chrome-headless-shell | grep
+   "not found"` must print nothing, `ffmpeg -version` must work, and `nvidia-smi` must show GPU use within 20 s of the start (a render with
+   Chrome at ~1400 % CPU and 0 % GPU is SwiftShader — stop it). The apt step failed silently once and cost ~6 min (≈ 7 credits).
+   Never `pkill -f <pattern>` or `pgrep -f` in a remote exec whose own command line contains the pattern: it kills the exec shell.
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.

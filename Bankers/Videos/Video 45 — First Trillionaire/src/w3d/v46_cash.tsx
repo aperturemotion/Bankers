@@ -35,11 +35,15 @@ const mats = () => {
     paper: new THREE.MeshStandardMaterial({ color: "#E6E8E3", roughness: 0.9 }),
     tape: new THREE.MeshStandardMaterial({ color: "#C9CCC4", roughness: 0.35, metalness: 0.0 }),
   };
-  for (const [k, m] of Object.entries(MM)) for (const q of [].concat(m)) { q.envMapIntensity = k === "tape" ? 0.5 : 0.28; ENV_MATS.add(q); }
+  for (const [k, m] of Object.entries(MM)) for (const q of [].concat(m)) { q.envMapIntensity = k === "tape" ? 0.5 : 0.28; q.userData.envBase = q.envMapIntensity; ENV_MATS.add(q); CASH_MATS.add(q); }
   return MM;
 };
 /** every material of the cash, for useEnvFix (so their own envMapIntensity counts: the dim state stays dim) */
 export const ENV_MATS = new Set();
+/** the cash's own materials (bundles, pallets, tags): FAIR scales their env light with its lamps (deterministic from f, set every render) */
+export const CASH_MATS = new Set();
+let CASH_K = 1;
+export const setCashEnv = (k) => { CASH_K = k; mats(); for (const m of CASH_MATS) m.envMapIntensity = (m.userData.envBase ?? 0.28) * k; };
 const BGEO = new THREE.BoxGeometry(BUN.w * 0.985, BUN.t * 0.95, BUN.d * 0.97);
 /** items: [x, y, z, yaw, seed] (bundle centres) → one InstancedMesh */
 const instanced = (items) => {
@@ -148,7 +152,7 @@ const buildColumn = (key, layers) => {
 export const LABEL_Z = STACK.d / 2 + 0.006;   // the label's back, in front of the bundles' long sides (6 mm: never coplanar)
 const Label = ({ tex, y, x = 0 }) => {
   const M = mats();
-  const mat = useMemo(() => { const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82, envMapIntensity: 0.28 }); ENV_MATS.add(face); return [M.paper, M.paper, M.paper, M.paper, face, M.paper]; }, [tex]);
+  const mat = useMemo(() => { const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82, envMapIntensity: 0.28 * CASH_K }); face.userData.envBase = 0.28; ENV_MATS.add(face); CASH_MATS.add(face); return [M.paper, M.paper, M.paper, M.paper, face, M.paper]; }, [tex]);
   return (
     <group position={[x, y, LABEL_Z + 0.001]}>
       <mesh geometry={bevelBox(TAG.w, TAG.h, 0.002, 0.0008, 2)} material={mat} />

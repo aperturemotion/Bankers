@@ -7,17 +7,21 @@ import { smoother, clamp01 } from "./kit";
 import { BODY, FIGURE } from "./fonts3d";
 import { say, counter, rule, PXM, R_LED } from "./t46_led";
 
-// ── timings (film frames, from the take) ───────────────────────────────────────────────────────────────────────────────
+// ── timings (film frames, from the 2026-12-19 STORY take; every one via wAt) ───────────────────────────────────────────────
 export const TT = () => ({
-  // hook
-  elon: wAt("elon", 0), became: wAt("became", 0), tril: wAt("trillionaire", 0), hist: wAt("history.", 0), six: wAt("six", 100),
-  he: wAt("he", 150), one: wAt("one.", 150),
-  // dayT
-  spacex: wAt("spacex", 205), nasdaq: wAt("nasdaq.", 205), that: wAt("that", 270), day: wAt("day,", 270), bloom: wAt("bloomberg", 270), forbes: wAt("forbes", 270), t11: wAt("$1.1 trillion.", 270),
-  // now
-  dec17: wAt("december 17,", 1200), bloom2: wAt("bloomberg", 1240), him: wAt("him", 1260), d946: wAt("$946 billion.", 1260), d54: wAt("$54 billion", 1350),
-  // lineT
-  price: wAt("price", 1940),
+  // hook  "In June, one man became the first trillionaire in history. Six months later, he isn't one. Nobody took the money. So where did it go?"
+  became: wAt("became", 0), tril: wAt("trillionaire", 0), hist: wAt("history.", 0), six: wAt("six", 100),
+  he: wAt("he", 150), one: wAt("one.", 150), where: wAt("where", 215),
+  // dayT  "On June 12, SpaceX's shares started trading on the Nasdaq, at a hundred and fifty dollars each. By the closing bell, Bloomberg
+  //        and Forbes agreed: Elon Musk was worth about $1.1 trillion."
+  jun12: wAt("june 12,", 255), spacex: wAt("spacex's", 255), nasdaq: wAt("nasdaq,", 300), fifty: wAt("fifty", 380), closing: wAt("closing", 420),
+  bloom: wAt("bloomberg", 440), forbes: wAt("forbes", 470), elon: wAt("elon", 500), t11: wAt("$1.1 trillion.", 540),
+  // open  "So every morning the market opens, his fortune gets a new price."
+  mkt: wAt("market", 1340), fortune: wAt("fortune", 1370), nw: wAt("new", 1400),
+  // now  "By December 17, Bloomberg had him at nine hundred forty-six billion. $54 billion short."
+  dec17: wAt("december 17,", 1780), bloom2: wAt("bloomberg", 1800), him: wAt("him", 1840), nine: wAt("nine", 1845), d54: wAt("$54 billion", 1890),
+  // lineT  "… It was a price, and a price changes every time the market opens."
+  price: wAt("price,", 2240), mkt2: wAt("market", 2300),
 });
 
 // ── the counter values (hook) ───────────────────────────────────────────────────────────────────────────────────────────
@@ -71,7 +75,7 @@ export const content = (key, c, w, h, ctx) => {
     case "elon": return stack(c, w, h, ctx, [["ELON MUSK", 1.0, { color: WH, track: 0.08 }]]);
     case "nw": return stack(c, w, h, ctx, [["NET WORTH", 0.58, { color: LBL, track: 0.22 }]]);
     case "ft": return stack(c, w, h, ctx, [["FIRST TRILLIONAIRE", 0.82, { color: WH, track: 0.06 }], ["JUNE 2026", 0.5, { color: LBL, track: 0.2 }]], 0.32);
-    case "dec26": return stack(c, w, h, ctx, [["DECEMBER 2026", 0.86, { color: WH, track: 0.1 }]]);
+    case "dec26": return stack(c, w, h, ctx, [["DECEMBER 2026", 0.9, { color: WH, track: 0.1 }]]);
     case "line": {   // the trillion mark: a fine rule across the copy with the figure set in a gap at its centre
       plate(c, h, ctx);
       const y = h * 0.5, half = ctx.maxW * 0.5, cap = 0.4 * M;
@@ -79,14 +83,20 @@ export const content = (key, c, w, h, ctx) => {
       rule(c, ctx.cx - half, ctx.cx - r.w / 2 - 0.3 * M, y, 0.07 * M, ACC); rule(c, ctx.cx + r.w / 2 + 0.3 * M, ctx.cx + half, y, 0.07 * M, ACC);
       return;
     }
+    case "wdig": return stack(c, w, h, ctx, [["WHERE DID IT GO?", 0.9, { color: WH, track: 0.06 }]]);
     // dayT
-    case "spx": return stack(c, w, h, ctx, [["SPACEX", 1.95, { color: WH, track: 0.07 }]]);
-    case "ndqspcx": return stack(c, w, h, ctx, [["NASDAQ: SPCX", 0.92, { color: LBL, track: 0.1 }]]);
-    case "trade": return stack(c, w, h, ctx, [["FIRST TRADE $150      CLOSE $160.95", 0.5, { color: WH, track: 0.08 }]]);
-    case "jun12": return stack(c, w, h, ctx, [["FRIDAY, JUNE 12, 2026", 0.62, { color: LBL, track: 0.14 }]]);
-    case "bloom": return stack(c, w, h, ctx, [["BLOOMBERG", 0.62, { color: LBL, track: 0.2 }]]);
-    case "forbes": return stack(c, w, h, ctx, [["FORBES", 0.62, { color: LBL, track: 0.2 }]]);
+    case "jun12": return stack(c, w, h, ctx, [["JUNE 12, 2026", 1.15, { color: WH, track: 0.1 }]]);
+    case "spx": return stack(c, w, h, ctx, [["SPACEX", 1.55, { color: WH, track: 0.12 }]]);
+    case "ndqspcx": return stack(c, w, h, ctx, [["NASDAQ: SPCX", 0.8, { color: LBL, track: 0.12 }]]);
+    case "ftl": return stack(c, w, h, ctx, [["FIRST TRADE", 0.55, { color: LBL, track: 0.24 }]]);
+    case "p150": return stack(c, w, h, ctx, [["$150.00", 2.2, { counter: true }]]);
+    case "bloom": return stack(c, w, h, ctx, [["BLOOMBERG", 0.72, { color: LBL, track: 0.2 }]]);
+    case "forbes": return stack(c, w, h, ctx, [["FORBES", 0.72, { color: LBL, track: 0.2 }]]);
     case "t11": return stack(c, w, h, ctx, [["$1.1 TRILLION", 1.3, { font: FIGURE, weight: 400, color: WH, track: 0.04, squeeze: 0.82 }]]);
+    case "elonn": return stack(c, w, h, ctx, [["ELON MUSK", 0.95, { color: WH, track: 0.1 }]]);
+    // open
+    case "mopen": return stack(c, w, h, ctx, [["MARKET OPEN", 1.35, { color: WH, track: 0.1 }]]);
+    case "c160": return stack(c, w, h, ctx, [["SPCX  $160.95", 1.5, { font: FIGURE, weight: 400, color: WH, track: 0.05, squeeze: 0.82 }], ["JUNE 12 CLOSE", 0.5, { color: LBL, track: 0.22 }]], 0.3);
     // now / lineT
     case "dec17": return stack(c, w, h, ctx, [["DECEMBER 17, 2026", 0.9, { color: WH, track: 0.08 }]]);
     case "bloom2": return stack(c, w, h, ctx, [["BLOOMBERG", 0.58, { color: LBL, track: 0.22 }]]);
@@ -108,38 +118,53 @@ export const hookRows = () => {
   const t = TT();
   return [
     NDQ(), TAPE_ROW(),
-    front("name", 25.8, 27.6, [[t.elon, "elon"]]),
     front("sub", 24.5, 25.8, [[t.became, "nw"]]),
     front("line", 23.4, 24.5, [[t.he, "line"]]),
     { ...front("cnt", 21.0, 23.4, []), stateAt: (f) => ({ cur: "cnt:" + fmt(hookValue(f)), prev: "", t: 1 }) },
-    // June: FIRST TRILLIONAIRE / JUNE 2026 on "history."; December (from the cut on "Six"): DECEMBER 2026, already showing
+    // June: FIRST TRILLIONAIRE / JUNE 2026 on "history."; December (from the cut on "Six"): DECEMBER 2026, already showing; on "where"
+    // it rolls to WHERE DID IT GO?
     { ...front("ft", 18.6, 21.0, []), stateAt: (f) => {
-      if (f >= t.six) return { cur: "dec26", prev: "", t: 1 };
-      const a = t.hist - 5, p = clamp01((f - a) / 6);
-      return f < a ? { cur: "", prev: "", t: 1 } : { cur: "ft", prev: "", t: smoother(p) };
+      if (f >= t.six) {
+        const a = t.where - (ROLL - 1);
+        return f < a ? { cur: "dec26", prev: "", t: 1 } : { cur: "wdig", prev: "dec26", t: smoother(clamp01((f - a) / ROLL)) };
+      }
+      const a = t.hist - (ROLL - 1);
+      return f < a ? { cur: "", prev: "", t: 1 } : { cur: "ft", prev: "", t: smoother(clamp01((f - a) / ROLL)) };
     } },
   ];
 };
-// dayT: the SpaceX copy on the front-right of the wrap, the date and the two index rows further round to the left and higher up
-export const DAYT = { thA: 62, thB: 16 };
-const zA = (id, y0, y1, events) => ({ id, y0, y1, ta: DAYT.thA - 54, tb: DAYT.thA + 54, thc: DAYT.thA, span: 88, events });
+const ROLL = 6;
+// dayT: the SpaceX copy on the front-right of the wrap (θ 62), the two index rows further round to the left and higher up (θ 16)
+export const DAYT = { thA: 64, thB: 18 };
+const zA = (id, y0, y1, events) => ({ id, y0, y1, ta: DAYT.thA - 50, tb: DAYT.thA + 50, thc: DAYT.thA, span: 72, events });
 const zB = (id, y0, y1, events) => ({ id, y0, y1, ta: DAYT.thB - 50, tb: DAYT.thB + 50, thc: DAYT.thB, span: 66, events });
 export const dayTRows = () => {
   const t = TT();
   return [
     NDQ(DAYT.thB), TAPE_ROW(),
-    // the SpaceX copy (read wide from the street first, so SPACEX is set big), with the day's date over it on "That day,"
-    zA("jun12", 17.8, 19.2, [[t.day, "jun12"], [t.forbes, ""]]),
-    zA("spx", 14.6, 17.8, [[t.spacex, "spx"], [t.forbes, ""]]),
-    zA("ndq2", 13.0, 14.6, [[t.nasdaq, "ndqspcx"], [t.forbes, ""]]),
-    zA("trade", 11.4, 13.0, [[t.nasdaq + 12, "trade"], [t.forbes, ""]]),
-    zB("bl", 30.4, 31.8, [[t.bloom, "bloom"]]),
-    zB("blv", 28.1, 30.4, [[t.t11, "t11"]]),
-    zB("fb", 26.4, 28.1, [[t.forbes, "forbes"]]),
-    zB("fbv", 24.1, 26.4, [[t.t11, "t11"]]),
+    zA("jun12", 21.0, 22.8, [[t.jun12, "jun12"], [t.closing + 12, ""]]),
+    zA("spx", 18.6, 21.0, [[t.spacex, "spx"], [t.closing + 12, ""]]),
+    zA("ndq2", 17.1, 18.6, [[t.nasdaq, "ndqspcx"], [t.closing + 12, ""]]),
+    zA("ftl", 15.9, 17.1, [[t.fifty, "ftl"], [t.closing + 12, ""]]),
+    zA("p150", 12.6, 15.9, [[t.fifty, "p150"], [t.closing + 12, ""]]),
+    zB("el", 32.0, 33.7, [[t.elon, "elonn"]]),
+    zB("bl", 30.5, 32.0, [[t.bloom, "bloom"]]),
+    zB("blv", 28.1, 30.5, [[t.t11, "t11"]]),
+    zB("fb", 26.5, 28.1, [[t.forbes, "forbes"]]),
+    zB("fbv", 24.1, 26.5, [[t.t11, "t11"]]),
   ];
 };
-// now and lineT share one layout (lineT opens on now's last state and adds the ticker)
+// open: the morning. MARKET OPEN on "market"; the ticker band SPCX $160.95 / JUNE 12 CLOSE on "fortune", rolling to
+// SPCX $152.41 / DEC 17 CLOSE on "new" (whole on "price.")
+export const openRows = () => {
+  const t = TT();
+  return [
+    NDQ(), TAPE_ROW(),
+    front("mo", 24.0, 26.4, [[t.mkt, "mopen"]]),
+    front("tk", 19.6, 23.2, [[t.fortune, "c160"], [t.nw, "tick"]]),
+  ];
+};
+// now and lineT share one layout (lineT opens on now's last state, adds the ticker on "price," and MARKET OPEN on "market")
 export const nowRows = (lineT = false) => {
   const t = TT(), A = (fr) => (lineT ? ALWAYS : fr);
   return [
@@ -147,8 +172,8 @@ export const nowRows = (lineT = false) => {
     front("name", 25.8, 27.6, [[A(t.dec17), "dec17"]]),
     front("sub", 24.5, 25.8, [[A(t.bloom2), "bloom2"]]),
     front("line", 23.4, 24.5, [[A(t.him), "line"]]),
-    front("cnt", 21.0, 23.4, [[A(t.d946), "cnt:$946,000,000,000"]]),
+    front("cnt", 21.0, 23.4, [[A(t.nine), "cnt:$946,000,000,000"]]),
     front("ft", 18.6, 21.0, [[A(t.d54), "short"]]),
-    front("tick", 15.8, 18.6, lineT ? [[t.price, "tick"]] : []),
+    front("tick", 15.6, 18.6, lineT ? [[t.price, "tick"], [t.mkt2, "mopen"]] : []),
   ];
 };

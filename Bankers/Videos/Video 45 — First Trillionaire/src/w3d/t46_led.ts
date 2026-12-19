@@ -148,11 +148,11 @@ export const counter = (c, s, x, yb, capPx, { color = "#FFFFFF", maxW = 1e9, fon
   const r = capOf(c, weight, font), sq = squeeze;
   let px = capPx / r;
   const adv = () => { c.font = `${weight} ${px}px ${font}`; let dw = 0; for (const d of "0123456789") dw = Math.max(dw, c.measureText(d).width); return { dw: dw * 1.02 * sq, cw: c.measureText(",").width * 1.15 * sq, sw: c.measureText("$").width * 1.05 * sq }; };
-  const width = (a) => [...s].reduce((t, ch) => t + (ch === "," ? a.cw : ch === "$" ? a.sw : a.dw), 0);
+  const width = (a) => [...s].reduce((t, ch) => t + (ch === "," || ch === "." ? a.cw : ch === "$" ? a.sw : a.dw), 0);
   let a = adv(); const w0 = width(a); if (w0 > maxW) { px *= maxW / w0; a = adv(); }
   const W = width(a); let cx = x - W / 2;
   c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "alphabetic";
-  for (const ch of s) { const w = ch === "," ? a.cw : ch === "$" ? a.sw : a.dw; c.save(); c.translate(cx + w / 2, yb); c.scale(sq, 1); c.fillText(ch, 0, 0); c.restore(); cx += w; }
+  for (const ch of s) { const w = ch === "," || ch === "." ? a.cw : ch === "$" ? a.sw : a.dw; c.save(); c.translate(cx + w / 2, yb); c.scale(sq, 1); c.fillText(ch, 0, 0); c.restore(); cx += w; }
   return { cap: px * r, w: W };
 };
 /** a thin rule */

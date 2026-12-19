@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#000">
+<!-- V45 builder D: the hand sweep for the man from behind (SLIDE). Serve the mirror root with scratchpad/d46_run.cjs:
+     NODE_PATH=/opt/node-tools/node_modules node scratchpad/d46_run.cjs . "scratchpad/d46_handcheck.html?a=870&b=1003&out=$PWD/out/d46hc/man" - 900 900 900
+     It poses the man with the film's own code (src/w3d/d46_manpose.js) on EVERY frame a..b, runs checkHands on each and checkSequence on
+     the run, writes <out>_handcheck.json, and renders the hand close-ups (2x crop + thumb-side + back-of-hand per hand, plus the
+     over-the-shoulder view) at the first, middle and last frame. -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadMan46, poseMan46, checkMan46, measureMan46, checkSequence } from '/src/w3d/d46_manpose.js';
+import { handFrame, tipWorld } from '/src/people/hands.js';
+import { wpos } from '/src/people/human.js';
+const q = new URLSearchParams(location.search);
+const A = +(q.get('a') || 870), B = +(q.get('b') || 1003), OUT = q.get('out');
+const post = (path, body) => fetch('/save?' + encodeURIComponent(path), { method: 'POST', body });
+const M = await loadMan46('/public/people/models/');
+const reps = [], seq = [];
+let worst = null;
+for (let f = A; f <= B; f++) {
+  poseMan46(M, f);
+  const r = checkMan46(M, `slide f${f}`);
+  reps.push({ f, verdict: r.verdict, violations: r.violations, contacts: r.contacts, penetration: r.penetration });
+  seq.push(measureMan46(M));
+  if (r.verdict !== 'PASS' && !worst) worst = { f, v: r.violations };
+}
+const sq = checkSequence(seq, { jump: 8 });
+{ poseMan46(M, A); const b = M.b; const P3 = (o) => wpos(o).toArray().map((x) => x.toFixed(3)).join(","); console.log("POS head " + P3(b.Head) + " neck " + P3(b.Neck) + " Rsh " + P3(b.R_UpperArm) + " Lsh " + P3(b.L_UpperArm) + " Rhand " + P3(b.R_Hand) + " pelvis " + P3(b.Pelvis || b.Spine)); }
+const fails = reps.filter((r) => r.verdict !== 'PASS');
+poseMan46(M, Math.round((A + B) / 2));
+const mid = checkMan46(M, `slide f${Math.round((A + B) / 2)} (full report)`);
+const report = { what: 'V45 builder D — the man from behind (SLIDE), restDesk both hands, checkHands on every frame + checkSequence', frames: [A, B],
+  verdict: fails.length === 0 && sq.verdict === 'PASS' ? 'PASS' : 'FAIL', framesChecked: reps.length, framesFailed: fails.length, firstFail: worst,
+  sequence: { verdict: sq.verdict, violations: sq.violations }, ref: { L: M.ref.L.log, R: M.ref.R.log }, mid, perFrame: reps };
+console.log(`HANDCHECK d46 man ${report.verdict} frames ${reps.length} failed ${fails.length} seq ${sq.verdict}`);
+if (worst) worst.v.forEach((v) => console.log('   ' + v));
+mid.violations.forEach((v) => console.log('   mid: ' + v));
+if (OUT) await post(OUT + '_handcheck.json', JSON.stringify(report, null, 1));
+
+// ── close-ups ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1830);
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
+scene.add(M.root);
+// visible stand-ins for the desk, blotter and phone (the real ones are in the film), so the contact reads
+const P = M.P; for (const k of ['desk', 'blot', 'phone']) { const m = new THREE.Mesh(P[k].geometry, new THREE.MeshStandardMaterial({ color: k === 'desk' ? 0x5a3a26 : k === 'blot' ? 0x2a1a12 : 0x111318, roughness: 0.6 })); m.position.copy(P[k].position); m.rotation.copy(P[k].rotation); m.receiveShadow = true; scene.add(m); }
+const key = new THREE.DirectionalLight(0xdfe8ff, 3.0); key.position.set(-2, 4, 2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5 }); scene.add(key);
+scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x302018, 0.7));
+const shoot = async (cam, w, h, path) => { renderer.setSize(w, h); renderer.render(scene, cam); const blob = await new Promise((r) => renderer.domElement.toBlob(r, 'image/png')); await post(path, blob); };
+for (const f of [A, Math.round((A + B) / 2), B]) {
+  poseMan46(M, f);
+  const b = M.b, H = M.H;
+  // the film's over-the-shoulder view (behind, above his right shoulder)
+  // camera candidates: ?cams=px,py,pz,tx,ty,tz,fov;… (desk-local) — the film's framings, to tune them without a film still
+  const cams = (q.get('cams') || '0.42,1.6,1.08,0.03,0.82,0.27,30').split(';').map((c) => c.split(',').map(Number));
+  for (let ci = 0; ci < cams.length; ci++) { const c = cams[ci];
+    const ots = new THREE.PerspectiveCamera(c[6], 9 / 16, 0.05, 20); ots.position.set(c[0], c[1], c[2]); ots.lookAt(c[3], c[4], c[5]); ots.updateMatrixWorld(true);
+    await shoot(ots, 540, 960, `${OUT}_f${f}_cam${ci}.png`); }
+  if (q.get('camsOnly')) continue;
+  for (const s of ['L', 'R']) {
+    const pts = [wpos(b[`${s}_Hand`])]; for (let k = 0; k < 5; k++) pts.push(tipWorld(H, s, k), wpos(b[`${s}_Finger${k}`]));
+    const c = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+    const fr = handFrame(H, s);
+    const views = [['above', new THREE.Vector3(0.25 * (s === 'R' ? 1 : -1), 1, 0.55)], ['radial', fr.radial.clone().multiplyScalar(0.8).add(new THREE.Vector3(0, 0.35, 0))],
+      ['dorsal', fr.dorsal.clone().multiplyScalar(0.8).add(new THREE.Vector3(0, 0.3, 0)).add(fr.radial.clone().multiplyScalar(0.25))], ['behind', new THREE.Vector3(0.3, 0.9, 1)]];
+    for (const [tag, dir] of views) {
+      const ic = new THREE.PerspectiveCamera(30, 1, 0.12, 20); ic.position.copy(c).add(dir.normalize().multiplyScalar(0.36)); ic.lookAt(c); ic.updateProjectionMatrix(); ic.updateMatrixWorld(true);
+      await shoot(ic, 640, 640, `${OUT}_f${f}_hand_${s}_${tag}.png`);
+    }
+  }
+}
+window.__done = true;
+</script></body></html>

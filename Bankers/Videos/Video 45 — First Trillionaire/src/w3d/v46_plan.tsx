@@ -34,9 +34,9 @@ export const labelY = (c, i) => { const s = c.sections[i]; return sectionY(lay(c
 // ── the light states, from the take ───────────────────────────────────────────────────────────────────────────────────────
 export const T = () => {
   const fair = WIN().fair, s0 = fair.start;
-  const richest = wAt("richest", s0), way = wAt("way:", richest), worth = wAt("worth", way), jeff = wAt("jeff", worth), mark = wAt("mark", jeff);
+  const richest = wAt("richest", s0), alive = wAt("alive,", richest), worth = wAt("worth", alive), jeff = wAt("jeff", worth), mark = wAt("mark", jeff);
   const larry = wAt("larry", mark), put = wAt("put", larry), together = wAt("together.", put);
-  return { s0, end: fair.end, richest, way, worth, jeff, mark, larry, put, together };
+  return { s0, end: fair.end, richest, alive, worth, jeff, mark, larry, put, together };
 };
 // each lamp warms up over 8 frames, eased (a real lamp's rise — no flicker), and stays on
 export const spotsAt = (f) => {
@@ -45,20 +45,20 @@ export const spotsAt = (f) => {
   return [
     { x: HIS.x - 0.12, aim: [HIS.x, PALLET.h + 0.9, aimZ], on: ease(f, t.richest - 7, t.richest + 1), I: 260, angle: 0.15, penumbra: 0.55 },
     { x: HIS.x + 0.12, aim: [HIS.x, PALLET.h + 2.35, aimZ], on: ease(f, t.richest - 4, t.richest + 4), I: 250, angle: 0.15, penumbra: 0.55 },
-    { x: THEIRS.x - 0.14, aim: [THEIRS.x, labelY(THEIRS, 0), aimZ], on: ease(f, t.jeff - 6, t.jeff + 2), I: 240, angle: 0.11, penumbra: 0.45 },
-    { x: THEIRS.x, aim: [THEIRS.x, labelY(THEIRS, 1), aimZ], on: ease(f, t.mark - 6, t.mark + 2), I: 240, angle: 0.085, penumbra: 0.45 },
-    { x: THEIRS.x + 0.14, aim: [THEIRS.x, labelY(THEIRS, 2), aimZ], on: ease(f, t.larry - 6, t.larry + 2), I: 240, angle: 0.08, penumbra: 0.45 },
+    { x: THEIRS.x - 0.14, aim: [THEIRS.x, labelY(THEIRS, 0), aimZ], on: ease(f, t.larry - 4, t.larry + 4), I: 240, angle: 0.11, penumbra: 0.45 },
+    { x: THEIRS.x, aim: [THEIRS.x, labelY(THEIRS, 1), aimZ], on: ease(f, t.larry - 4, t.larry + 4), I: 240, angle: 0.085, penumbra: 0.45 },
+    { x: THEIRS.x + 0.14, aim: [THEIRS.x, labelY(THEIRS, 2), aimZ], on: ease(f, t.larry - 4, t.larry + 4), I: 240, angle: 0.08, penumbra: 0.45 },
   ];
 };
 
 /** the vault, everything in it (one set for LESSON, FAIR, LINE) */
 const EnvFix = () => { useEnvFix([...ENV_MATS]); return null; };
-export const VaultScene = ({ f }) => (
+export const VaultScene = ({ f, pile = true }) => (
   <group>
     <EnvFix />
     <KeyShadowTune normalBias={0.01} bias={-0.0004} />
     <Vault f={f} spots={spotsAt(f)} />
-    <group position={[PEND.x, 0, PEND.z]}><CashPile /></group>
+    {pile && <group position={[PEND.x, 0, PEND.z]}><CashPile /></group>}
     <group position={[HIS.x, 0, HIS.z]}><CashColumn id={HIS.id} sections={HIS.sections} src={SRC} /></group>
     <group position={[THEIRS.x, 0, THEIRS.z]}><CashColumn id={THEIRS.id} sections={THEIRS.sections} src={SRC} /></group>
   </group>

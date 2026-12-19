@@ -209,7 +209,7 @@ const paveTex = (season) => srgbTex(`t46_pave_${season}`, 512, 512, (c, w, h) =>
 
 const SW = 9, AVE = [9, 26], XST = [9, 24];
 export const STREET = { SW, AVE, XST };
-const District = ({ season }) => {
+const District = ({ season, lit = 0.75 }) => {
   const built = useMemo(() => {
     const k = new Kit();
     k.box("fac", 40, 44.4, 40, -20, 22.2, -20);
@@ -251,7 +251,7 @@ const District = ({ season }) => {
   }, []);
   const dec = season === "dec";
   const mats = useMemo(() => ({
-    fac: kitMat({ map: facadeTex(false, season), emissiveMap: facadeTex(true, season), emissive: "#FFFFFF", emissiveIntensity: 0.75, roughness: 0.35, metalness: 0.25 }),
+    fac: kitMat({ map: facadeTex(false, season), emissiveMap: facadeTex(true, season), emissive: "#FFFFFF", emissiveIntensity: lit, roughness: 0.35, metalness: 0.25 }),
     stone: kitMat({ color: "#5E6B80", roughness: 0.7 }),
     pave: kitMat({ map: paveTex(season), roughness: dec ? 0.9 : 0.45, metalness: dec ? 0 : 0.15 }),
     kerb: kitMat({ color: "#8C96A6", roughness: 0.6 }),
@@ -557,13 +557,16 @@ const WetStreaks = ({ season, reach }) => {
 
 // ══ THE WHOLE SET ════════════════════════════════════════════════════════════════════════════════════════════════════
 // props: f, season ("jun" | "dec"), rows, content (the LED program), snowBox (December: the volume the flakes fall in, local coords)
-export const TowerSet = ({ f, season, rows, content, snowBox, fog, armless, reach }: any) => {
+// dawn (the `open` station): the June set (no snow, the street still wet from the night) at blue first light — a paler blue sky with a
+// soft light low on the horizon behind the towers, fewer lit windows (dimmer emissive), the street lights still on
+export const TowerSet = ({ f, season, rows, content, snowBox, fog, armless, reach, dawn = false, snowN }: any) => {
   const dec = season === "dec";
   return (
     <group>
       <FogAt density={fog ?? (dec ? T46_FOG * 1.25 : T46_FOG)} />
-      <Sky zenith={dec ? "#020C1E" : "#020F24"} mid={dec ? "#07244B" : "#082A57"} horizon={dec ? "#35649F" : "#3F72B4"} />
-      <District season={season} />
+      {dawn ? <Sky zenith="#0A2A5E" mid="#2D62A6" horizon="#A9C8EC" glowAt={0.5} />
+        : <Sky zenith={dec ? "#020C1E" : "#020F24"} mid={dec ? "#07244B" : "#082A57"} horizon={dec ? "#35649F" : "#3F72B4"} />}
+      <District season={season} lit={dawn ? 0.32 : 0.75} />
       <HostRelief season={season} />
       <Storefronts season={season} />
       <Billboards season={season} />
@@ -574,7 +577,7 @@ export const TowerSet = ({ f, season, rows, content, snowBox, fog, armless, reac
       <WrapFrame season={season} />
       <LedWrap f={f} season={season} rows={rows} content={content} gain={dec ? 1.2 : 1.3} />
       <WetStreaks season={season} reach={reach} />
-      {dec && <Snow f={f} box={snowBox} />}
+      {dec && <Snow f={f} box={snowBox} {...(snowN ? { n: snowN } : {})} />}
       {/* the screen's light on the street and the façades, the studio's warm spill on the corner plaza */}
       <pointLight position={[AX[0] + 13, 16, AX[1] + 13]} intensity={dec ? 55 : 65} distance={48} decay={1.4} color={dec ? "#6FA2EC" : "#5F9BEA"} />
       <pointLight position={[AX[0] + 5.6, 2.6, AX[1] + 5.6]} intensity={6} distance={12} decay={1.6} color="#FFD9A8" />

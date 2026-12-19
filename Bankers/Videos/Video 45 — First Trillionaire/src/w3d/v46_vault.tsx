@@ -20,6 +20,7 @@ export const TRACK = { z: 3.4, y: VAULT.h - 0.06, x0: 4.0, x1: 7.6 };   // the s
 
 const rep = (t, rx, ry) => { const c = t.clone(); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(rx, ry); c.needsUpdate = true; return c; };
 let MM = null;
+export const vaultMats = () => mats();
 const mats = () => {
   if (MM) return MM;
   const W = VAULT.x1 - VAULT.x0, D = VAULT.zf - VAULT.zb;
@@ -49,7 +50,7 @@ const mats = () => {
 const noShadow = (o) => { if (o) { o.userData.noShadow = true; o.receiveShadow = true; o.castShadow = false; } };
 
 // ── the round door ──────────────────────────────────────────────────────────────────────────────────────────────────────
-const doorGeo = () => {
+export const doorGeo = () => {
   // the door's profile (r, depth toward the lens), revolved: rim, chamfer, the bolt-head annulus, a raised ring, a recessed field, the hub boss
   const P = [[0, 0], [1.0, 0], [1.0, 0.15], [0.985, 0.168], [0.95, 0.172], [0.942, 0.164], [0.79, 0.164], [0.78, 0.19], [0.64, 0.19], [0.628, 0.176],
     [0.31, 0.176], [0.3, 0.196], [0.2, 0.2], [0, 0.2]].map(([r, y]) => new THREE.Vector2(r, y));
@@ -60,7 +61,7 @@ const doorGeo = () => {
   uv.needsUpdate = true; g.computeVertexNormals();
   return g;
 };
-const frameGeo = () => {
+export const frameGeo = () => {
   const s = 1.3, sh = new THREE.Shape();
   sh.moveTo(-s, -s); sh.lineTo(s, -s); sh.lineTo(s, s); sh.lineTo(-s, s); sh.lineTo(-s, -s);
   const hole = new THREE.Path(); hole.absarc(0, 0, DOOR.r + 0.035, 0, Math.PI * 2, true); sh.holes.push(hole);

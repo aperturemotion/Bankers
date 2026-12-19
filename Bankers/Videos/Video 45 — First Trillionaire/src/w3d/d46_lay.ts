@@ -17,7 +17,7 @@ export const monPt = (m, u, v, out = 0) => {
   return [m.x + lx * c + out * s, MON46.y + ly, MON46.z - lx * s + out * c];
 };
 export const monN = (m) => [Math.sin(m.yaw), 0, Math.cos(m.yaw)];
-export const PHONE46 = { x: 0.53, z: 0.2, yaw: -0.22, w: 0.0716, l: 0.1476, t: 0.0079, glassW: 0.0676, glassL: 0.1466 };
+export const PHONE46 = { x: 0.26, z: 0.27, yaw: -0.1, w: 0.0716, l: 0.1476, t: 0.0079, glassW: 0.0676, glassL: 0.1466 };
 export const CAL46 = { x: -0.53, z: 0.17, yaw: 0.32 };       // the tear-off calendar, left front, turned toward the chair
 export const LAMP46 = { x: -0.78, z: -0.18 };
 export const BLOT46 = { x: 0, z: 0.2, w: 0.766, d: 0.48, t: 0.004 };
@@ -26,25 +26,28 @@ export const CERTS46 = { spacex: { x: -0.175, z: 0.2, yaw: 0.06 }, tesla: { x: 0
 export const STACK46 = { x: 0.2, z: 0.16, yaw: -0.12, h: 0.06 };
 
 let _t = null;
+// ★ V45 STORY REBUILD (REBUILD47, 2026-12-19): the new take's words for TOP / SLIDE / OCT / DEC4. Frames ONLY from wAt().
 export const T46 = () => {
   if (_t) return _t;
   const W = WIN();
   const t = {
     W,
-    june: wAt("June 12,", 170),
-    four: wAt("Four", 400), later: wAt("later,", 400), highest: wAt("highest,", 400), tril145: wAt("$1.45 trillion.", 400),
-    then: wAt("Then", 560), fell: wAt("fell.", 560), called: wAt("called", 600), former: wAt("former", 600), trill: wAt("trillionaire.", 660),
-    by: wAt("By", 690), july27: wAt("July 27,", 690), b700: wAt("$700 billion.", 690),
-    almost: wAt("Almost", 790), spacex: wAt("SpaceX", 830), tesla: wAt("Tesla", 830), so: wAt("so", 870), moves: wAt("moves", 870),
-    october: wAt("October,", 930), days3: wAt("3 days.", 990),
-    dec4: wAt("December 4,", 1020), both: wAt("both", 1050), stocks: wAt("stocks", 1050), fell2: wAt("fell,", 1070), lost: wAt("lost", 1090), b36: wAt("$36 billion", 1090),
-    its: wAt("it's", 1490), shares: wAt("shares", 1500), times: wAt("times", 1500), todays: wAt("today's", 1500), price: wAt("price.", 1500),
-    change: wAt("Change", 1570), price2: wAt("price,", 1580), changes: wAt("changes", 1600),
+    // TOP "and Forbes had him at $1.45 trillion."
+    and: wAt("and", 690), forbes: wAt("Forbes", 700), tril145: wAt("$1.45 trillion.", 720),
+    // SLIDE "Then the shares started falling. On July twenty-fourth, he posted two words: Former Trillionaire. Three days later, he was below $700 billion."
+    then: wAt("Then", 810), shares: wAt("shares", 830), falling: wAt("falling.", 845), on: wAt("On", 860), jul24: wAt("twenty-fourth,", 870),
+    posted: wAt("posted", 900), words: wAt("words:", 925), former: wAt("Former", 950), trill: wAt("Trillionaire.", 960),
+    three: wAt("Three", 1000), later3: wAt("later,", 1005), below: wAt("below", 1030), b700: wAt("$700 billion.", 1040),
+    // OCT "In October, the shares climbed back, and for three days, he was a trillionaire again."
+    october: wAt("October,", 1430), climbed: wAt("climbed", 1460), back: wAt("back,", 1470), three3: wAt("three", 1495), days3: wAt("days,", 1505),
+    again: wAt("again.", 1545),
+    // DEC4 "Then, on December 4, both stocks fell on the same day, and more than $36 billion of his fortune disappeared."
+    dec4: wAt("December 4,", 1580), both: wAt("both", 1610), stocks: wAt("stocks", 1620), fell2: wAt("fell", 1630), same: wAt("same", 1650),
+    and2: wAt("and", 1675), more: wAt("more", 1680), b36: wAt("$36 billion", 1690), fortune: wAt("fortune", 1740), gone: wAt("disappeared.", 1750),
   };
-  // the calendar's leaves: TOP turns 12 → 13 → 14 → 15 → 16 (four leaves, 7 f each, staggered 5 f, from "Four"); DEC4 turns DEC 3 → DEC 4
-  // landing on "December 4," + 1. Each entry: [first frame of the turn, last frame].
-  t.flipsTop = [0, 1, 2, 3].map((k) => [t.four + 1 + k * 5, t.four + 8 + k * 5]);
-  t.flipDec = [t.dec4 - 6, t.dec4 + 1];
+  t.manA = t.on - 2;                 // the hard cut onto the man from behind (settled chart before it)
+  t.manB = t.three - 2;              // the hard cut back to the chart
+  t.flipDec = [t.dec4 - 6, t.dec4 + 1];   // DEC 3 → DEC 4: the leaf is down 1 f after "December 4,"
   _t = t;
   return t;
 };

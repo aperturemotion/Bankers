@@ -36,44 +36,45 @@ export const F = {
   stack: (d = 0.9, daz = -12, el = 32) => view([STACK46.x, TOP46 + 0.04, STACK46.z], daz, el, d, 30, 0.045),
 };
 
-export const shotsDay = () => {
-  const t = T46(), w = t.W.day;
-  return [
-    sh(w.start, w.start, F.cal(1.1, 3, 22), { cut: true, fc: w.start }),
-    sh(w.start + 1, w.end + 10, F.cal(1.0, 1, 21), { fc: w.start + 20 }),
-  ];
-};
+// ── the man from behind (SLIDE): a world-pose from desk-local camera + aim (drift-compensated at fc) ──────────────────────
+const raw = (pos, tg, fov) => ({ pos: at46(pos), target: at46(tg), fov });
+const PHN = [PHONE46.x, TOP46 + 0.014, PHONE46.z];   // the phone's glass
+// behind him, high over his right shoulder: the back of his head and his right shoulder soft at the left, the desk, his hands, the phone
+export const OTS0 = raw([0.28, 1.95, 1.55], [0.14, 0.97, 0.2], 36);
+export const OTS1 = raw([0.275, 1.86, 1.40], [0.17, 0.91, 0.25], 34);
+// the push over his shoulder down onto the phone: the post fills the frame (the camera ends 0.30 m off the glass, looking down at ~70°)
+// dz shifts the aim toward the man (+z), which lifts the phone in the frame so the caption sits below the post card
+const onPhone = (d, fov, dz = 0, ux = -0.033, uy = 0.94, uz = 0.33) => { const n = Math.hypot(ux, uy, uz); const T: [number, number, number] = [PHN[0], PHN[1], PHN[2] + dz]; return raw([T[0] + d * ux / n, T[1] + d * uy / n, T[2] + d * uz / n], T, fov); };
+export const PH1 = onPhone(0.34, 25, 0.015);
+
 export const shotsTop = () => {
   const t = T46(), w = t.W.top;
   return [
-    sh(w.start, w.start, F.cal(1.02, -3, 20), { cut: true, fc: w.start }),
-    sh(w.start + 1, t.highest - 4, F.cal(0.96, -2, 20), { fc: t.highest - 10 }),
-    sh(t.highest - 10, t.highest + 34, F.chart(2.3, 5, 7)),
-    sh(t.highest + 26, w.end + 8, F.chart(2.0, 1, 6), { fc: t.tril145 }),
+    sh(w.start, w.start, F.chart(2.15, 4, 7), { cut: true, fc: w.start }),
+    sh(w.start + 1, w.end + 8, F.chart(2.08, 1, 6), { fc: t.tril145 }),
   ];
 };
 export const shotsSlide = () => {
   const t = T46(), w = t.W.slide;
   return [
-    sh(w.start, w.start, F.chart(2.15, 13, 9), { cut: true, fc: w.start }),
-    sh(w.start + 1, t.called - 6, F.chart(2.0, 9, 8), { fc: t.fell }),
-    // "He called himself" — hard cut to the phone lying dark on the walnut; a slow push down onto it as it wakes on "former"
-    sh(t.called - 4, t.called - 4, F.phone(0.29, 0, 71), { cut: true, fc: t.called - 4 }),
-    sh(t.called - 3, t.by - 4, F.phone(0.205, 0, 75), { fc: t.former + 8 }),
-    sh(t.by - 2, t.by - 2, F.chart(2.2, -6, 6), { cut: true, fc: t.by - 2 }),
-    sh(t.by - 1, w.end + 8, F.chart(2.0, -1, 6), { fc: t.b700 }),
+    sh(w.start, w.start, F.chart(2.15, 9, 8), { cut: true, fc: w.start }),
+    sh(w.start + 1, t.manA - 4, F.chart(2.0, 6, 7), { fc: t.falling }),
+    // "On July twenty-fourth," — hard cut to the man from behind; a slow push over his shoulder onto the phone, the post whole by "Former"
+    sh(t.manA, t.manA, OTS0, { cut: true, fc: t.manA }),
+    sh(t.manA + 1, t.posted - 2, OTS1, { fc: t.jul24 }),
+    sh(t.posted - 4, t.former - 6, PH1, { fc: t.former }),
+    sh(t.former - 4, t.manB - 4, onPhone(0.33, 25, 0.018), { fc: t.manB - 20 }),
+    // "Three days later," — hard cut back to the chart: JUL 27, BELOW $700 BILLION on "$700 billion."
+    sh(t.manB, t.manB, F.chart(2.2, -6, 6), { cut: true, fc: t.manB }),
+    sh(t.manB + 1, w.end + 8, F.chart(2.0, -1, 6), { fc: t.b700 }),
   ];
 };
-export const shotsSwings = () => {
-  const t = T46(), w = t.W.swings;
+export const shotsOct = () => {
+  const t = T46(), w = t.W.oct;
   return [
-    sh(w.start, w.start, F.cert(CERTS46.spacex, 1.1, -10, 36), { cut: true, fc: w.start }),
-    sh(w.start + 1, t.spacex - 6, F.cert(CERTS46.spacex, 1.02, -6, 36), { fc: t.spacex }),
-    sh(t.spacex - 12, t.tesla + 15, F.cert(CERTS46.tesla, 1.02, 6, 36), { fc: t.tesla + 8 }),
-    sh(t.tesla + 9, t.moves + 6, F.quote(2.3, -5, 8)),
-    sh(t.moves - 6, t.october - 2, F.quote(2.15, -3, 7)),
-    sh(t.october - 8, t.october + 22, F.chart(2.3, 5, 7)),
-    sh(t.october + 14, w.end + 8, F.chart(2.0, 1, 6), { fc: t.days3 }),
+    sh(w.start, w.start, F.chart(2.25, 6, 7), { cut: true, fc: w.start }),
+    sh(w.start + 1, t.again, F.chart(2.08, 2, 6), { fc: t.three3 }),
+    sh(t.again - 10, w.end + 8, F.chart(2.04, 1, 6), { fc: w.end }),
   ];
 };
 export const shotsDec4 = () => {
@@ -82,17 +83,8 @@ export const shotsDec4 = () => {
     sh(w.start, w.start, F.cal(1.04, 3, 20), { cut: true, fc: w.start }),
     sh(w.start + 1, t.both - 6, F.cal(0.96, 1, 20), { fc: t.dec4 }),
     sh(t.both - 4, t.both - 4, F.quote(2.25, -6, 7), { cut: true, fc: t.both - 4 }),
-    sh(t.both - 3, t.fell2 + 6, F.quote(2.0, -1, 7), { fc: t.stocks }),
-    sh(t.fell2 - 5, t.lost + 11, F.chart(2.3, 5, 7)),
-    sh(t.lost - 2, w.end + 8, F.chart(2.0, 1, 6), { fc: t.b36 }),
-  ];
-};
-export const shotsLessonD = () => {
-  const t = T46(), w = t.W.lessonD;
-  return [
-    sh(w.start, w.start, F.stack(0.98, -22, 33), { cut: true, fc: w.start }),
-    sh(w.start + 1, t.shares - 4, F.stack(0.9, -6, 30), { fc: t.shares - 14 }),
-    sh(t.shares - 16, t.todays, F.quote(2.3, -5, 8)),
-    sh(t.todays - 8, w.end + 8, F.quote(2.0, -1, 7), { fc: t.changes }),
+    sh(t.both - 3, t.fell2 + 8, F.quote(2.0, -1, 7), { fc: t.stocks }),
+    sh(t.fell2 + 2, t.and2 - 2, F.chart(2.3, 5, 7)),
+    sh(t.and2 - 8, w.end + 8, F.chart(2.08, 1, 6), { fc: t.b36 }),
   ];
 };
