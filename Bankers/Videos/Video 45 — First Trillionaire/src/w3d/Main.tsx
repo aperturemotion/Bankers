@@ -85,7 +85,11 @@ const HALF = 7;
 //   the new picture is first seen on start + 1 (measured on the camera dump and on the MP4: 180 → 181, 423 → 424 …).
 const CUT_CHIPS = (() => {
   const W = WIN();
-  const starts = STATIONS.filter((s, i) => i > 0 && W[s.id] && String(s.origin) !== String(STATIONS[i - 1].origin)).map((s) => W[s.id].start + 1);
+  // V45 rebuild: hard cuts inside one place (same origin) are listed by hand — the hook's June → December switch (127), the desk's
+  // phone and back (637, 703), slide → swings (803), swings → dec4 (1023), the watchlist cut (1059),
+  // the vault's cut on "worth" (1756) and fair → line (1876).
+  const SAME_ORIGIN_CUTS = [127, 637, 703, 803, 1023, 1059, 1756, 1876];
+  const starts = [...STATIONS.filter((s, i) => i > 0 && W[s.id] && String(s.origin) !== String(STATIONS[i - 1].origin)).map((s) => W[s.id].start + 1), ...SAME_ORIGIN_CUTS].sort((a, b) => a - b);
   const out = CHIPS.map((c) => ({ ...c }));
   out.forEach((c, i) => { const cut = starts.find((x) => x > c.at && x < c.until && c.until - x <= 8); const n = out[i + 1]; if (cut != null && n && n.at === c.until) { c.until = cut; n.at = cut; } });
   return out;
@@ -102,7 +106,7 @@ const HAZE = [];   // rev 3: the 24 s flight through the haze is a cross-dissolv
 // ── Bankers style rule 18 (Timur, 2026-11-27, V38): "each sound effect should be linked to an actual visual or change … perfectly synced …
 // starts when the movement … starts and ends when the movement … finishes". Camera whooshes ONLY on fast camera moves MEASURED on the film's own
 // camera (scratchpad/fastmoves.py out/cam_s.json 40 18) — REAL frames [start, end]; re-run it after any camera change and paste its list here.
-const FAST_MOVES = [[185, 212], [587, 640], [710, 754], [781, 801], [815, 861], [1094, 1116]];   // V45 final camera, 2026-12-18 (fastmoves.py out/cam_s.json 40 18; peaks 94 / 44 / 51 / 89 / 104 / 65 px/f)   // V41 rev 1: fastmoves.py out/cam_s.json 40 18 (2026-12-02, domino hook + the boardroom→vault glide)
+const FAST_MOVES = [[294, 323], [835, 897], [1083, 1105], [1516, 1536], [1689, 1728], [1779, 1832], [1837, 1857]];   // V45 rebuild camera, 2026-12-19 (fastmoves.py out/cam_s.json 40 18; peaks 76 / 44 / 54 / 49 / 53 / 60 / 43 px/f)
 const CAM_WHOOSH = new Set(["whooshsoft", "whooshlong", "airwoosh"]);   // the old per-travel whooshes: replaced by the synced ones below
 const WH_VOL = { whooshlong: 0.56, airwoosh: 0.4, ee_whoosh_medium_whoosh_01: 0.29, ee_whoosh_large_whoosh_01: 0.37 };   // each ≈ −19 dB under bed + voice (V38 sfxaudit.py)
 const WH_FILES = { whooshlong: 31.5, airwoosh: 53.4, ee_whoosh_medium_whoosh_01: 62.9, ee_whoosh_large_whoosh_01: 74.4 };   // file length, frames

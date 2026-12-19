@@ -5,6 +5,7 @@ import * as jsx_runtime from "react/jsx-runtime";
 import { aud } from "./aud";
 
 const EVEN = {
+  d46_buzz: 0.046,
   ov_stamp: 0.2061,
   ov_money_drop: 0.1062,
   ov_coins: 0.3308,
@@ -150,6 +151,7 @@ const GAIN = Object.fromEntries(
 );
 const AUDIO_LEAD = 1;
 const LEN = {
+  d46_buzz: 20,
   ov_stamp: 24,
   ov_money_drop: 16,
   ov_coins: 54,
@@ -233,6 +235,7 @@ const LEN = {
   ee_amb_press_conference_busy_camera_shutters: 293
 };
 const ONSET = {
+  d46_buzz: 0,
   ov_stamp: 2,
   ov_money_drop: 1,
   ov_coins: 1,
