@@ -407,6 +407,16 @@ the other accounts (100bps, offcamcelebs and more).
    PLACE, an OBJECT or an ACTION the world can show (a rocket lifting off, a post on a phone, a vault opening), with the figures as small
    supports printed on real carriers. A line that is only a number gets rewritten (same facts, FACTCHECK only) and the rewrite is
    proposed to Timur before the voiceover is made.
+   ★ V45's story script was APPROVED (Timur, 2026-12-19: "Yeah, sure, that's fine") and built the same day (scratchpad/REBUILD47.md,
+   builders T tower / D desk / L Starship pad / V vault + Tesla + HQ signs; new take take46A, 78.7 s, TOTAL 2466).
+13. **★ A MAN FROM BEHIND ONLY (Timur, 2026-12-19: "You can use a man's model, just don't show his face because it doesn't really look like
+   Elon Musk, any of the models that you showed me. So just maybe a camera angle from behind").** A cast member may stand in for a real
+   person only when the camera never shows his face — behind or over the shoulder, never a profile, never a reflection of the face; the
+   hand rules (item 9) still apply in full.
+14. **★ PREVIEW ON THE GPU WITH A CREDIT CAP (same message: "in order to render that preview, I need you to use the GPU. Now, do not exceed
+   15 credits for the GPU render. And tell me how long this is going to take").** He wants the low-res preview MP4 (not a Studio link),
+   rendered on the Higgsfield GPU within the cap he names, and a time estimate up front. Lesson from the earlier GPU film: **render at
+   concurrency 1 in each Chrome** (conc 4 tabs in one Chrome glitched); speed comes from the low resolution, not from more tabs.
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.

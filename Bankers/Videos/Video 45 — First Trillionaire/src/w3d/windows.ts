@@ -12,21 +12,23 @@ export const wEndAt = (w, after = 0) => { const q = nrm(w); const x = WORDS.find
 const S = (w, after = 0) => wAt(w, after) - 4;   // the new picture lands just before its sentence's first word (CLAUDE.md 3-D World §B2)
 export const WIN = () => {
   const starts = {
-    // ★ 2026-12-19 REBUILD (Timur: "no made up visuals or objects"): three real places — the Nasdaq MarketSite tower in Times Square (T),
-    //   a desk at night with its screens (D), the cash vault (V). Sub-windows split a sentence where the picture switches place.
-    hook: 0,                      // T  "In June, Elon Musk became the first trillionaire in history. Six months later, he isn't one."
-    day: S("on", 170),            // D  "On June 12,"  — the desk calendar
-    dayT: S("spacex", 200),       // T  "SpaceX started trading on the Nasdaq. That day, Bloomberg and Forbes put Musk at about $1.1 trillion."
-    top: S("four", 400),          // D  "Four days later, at its highest, Forbes had him at about $1.45 trillion."
-    slide: S("then", 560),        // D  "Then SpaceX shares fell. He called himself a former trillionaire. By July 27, he was below $700 billion."
-    swings: S("almost", 790),     // D  "Almost all of it is SpaceX and Tesla stock, so it moves every day. In October, he was a trillionaire again, for 3 days."
-    dec4: S("on", 1010),          // D  "On December 4, both stocks fell, and he lost more than $36 billion in a single day."
-    now: S("on", 1190),           // T  "On December 17, Bloomberg had him at about $946 billion. About $54 billion short."
-    lesson: S("a", 1405),         // V  "A fortune like this isn't a pile of cash."
-    lessonD: S("it's", 1490),     // D  "It's a number of shares times today's price. Change the price, and the fortune changes with it."
-    fair: S("he's", 1640),        // V  "He's still the richest person alive, by a long way: worth more than Jeff Bezos, Mark Zuckerberg and Larry Page put together."
-    line: S("he", 1860),          // V  "He didn't lose a trillion dollars."
-    lineT: S("he", 1925),         // T  "He lost the price that made him one."  (+ the BANKER$ close)
+    // ★ 2026-12-19 STORY SCRIPT (Timur approved the story version: "where did the trillion go?"). Places: the Nasdaq tower (T), the
+    //   Starbase launch pad (L), the desk at night with a man seen from behind (D), the vault / the Tesla / the HQ signs (V).
+    hook: 0,                      // T  "In June, one man became the first trillionaire in history. Six months later, he isn't one. Nobody took the money. So where did it go?"
+    dayT: S("on", 250),           // T  "On June 12, SpaceX's shares started trading on the Nasdaq, at a hundred and fifty dollars each. By the closing bell, Bloomberg and Forbes agreed: Elon Musk was worth about $1.1 trillion."
+    launch: S("four", 600),       // L  "Four days later, the stock hit its all-time high,"
+    top: S("and", 690),           // D  "and Forbes had him at $1.45 trillion."
+    peak: S("that", 770),         // L  "That was the top."
+    slide: S("then", 810),        // D  "Then the shares started falling. On July 24, he posted two words: Former Trillionaire. Three days later, he was below $700 billion."
+    vault: S("but", 1075),        // V  "But here's what most people get wrong. It was never cash in a vault. Almost all of it is two things:"
+    rocket: S("a", 1250),         // L  "a rocket company,"
+    car: S("and", 1280),          // V  "and a car company."
+    open: S("so", 1320),          // T  "So every morning the market opens, his fortune gets a new price."
+    oct: S("in", 1425),           // D  "In October, the shares climbed back, and for three days, he was a trillionaire again."
+    dec4: S("then,", 1560),       // D  "Then, on December 4, both stocks fell on the same day, and more than $36 billion of his fortune disappeared."
+    now: S("by", 1780),           // T  "By December 17, Bloomberg had him at nine hundred forty-six billion. $54 billion short."
+    fair: S("he's", 1955),        // V  "He's still the richest person alive, worth more than Jeff Bezos, Mark Zuckerberg and Larry Page put together."
+    lineT: S("so", 2125),         // T  "So where did the trillion go? Nowhere. It was never money. It was a price, and a price changes every time the market opens." (+ BANKER$ close)
   };
 
   const ids = Object.keys(starts), out = {};
