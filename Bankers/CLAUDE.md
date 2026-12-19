@@ -422,6 +422,39 @@ the other accounts (100bps, offcamcelebs and more).
    "not found"` must print nothing, `ffmpeg -version` must work, and `nvidia-smi` must show GPU use within 20 s of the start (a render with
    Chrome at ~1400 % CPU and 0 % GPU is SwiftShader — stop it). The apt step failed silently once and cost ~6 min (≈ 7 credits).
    Never `pkill -f <pattern>` or `pgrep -f` in a remote exec whose own command line contains the pattern: it kills the exec shell.
+15. **★★★ NO REPEATED SCENE — EVERY SCENE IS ITS OWN PLACE (Timur, 2026-12-19, on V45 v4: "the video is really bad compared to the
+   previous ones … the Buffett fortune … was like really good … I don't think there was even like one single scene that was repeated.
+   Every single scene was original … at this time the tower appears like so much times, almost like half of the video is just the
+   tower. That's really bad").** A film is a chain of DIFFERENT places and hero objects, one per sentence or two (V41: cash dominoes →
+   the newspaper → the certificate on the green desk → the boardroom name plates → the wall vault with three clocks → the hourglass →
+   the news release → the chairs with name plates → the archive binders → the magazine quote → the year blocks → the lockers). A place
+   may come back at most ONCE, and only when the voice comes back to its subject (V41's table "talking about the children again"); a
+   place he likes (V45: the Nasdaq tower, the desk with the man) is used once, at most twice. Before building, the plan lists every
+   window with its place and hero object; any place listed more than twice is refused.
+16. **★★★ TEXTURE AND DETAIL LIKE V41 — REAL SURFACES EVERYWHERE (same message: "The 3D visuals are detailed … the textures … the wall
+   textures, the textures of the chairs, the tables … implement a lot of textures, more realistic textures … every floor, will it be
+   grass? … bricks? … asphalt? Make sure it's really texturized, like really similar to the real texture … Right now, the grass is just like
+   green floor").** Every visible surface carries a real material: PBR maps (colour + normal + roughness) from CC0 libraries (Poly Haven,
+   ambientCG — recorded in SOURCES.md) or a procedural texture as good: wood grain on desks, fabric weave on carpets and chairs, leather
+   grain, brushed and scratched metal, concrete, wet asphalt with puddles, brick with mortar, grass with blades and soil, marble veins.
+   No flat-coloured floor, wall or ground anywhere in a film. Hair, skin and clothes of a person read as real at the framing used.
+   A background is a detailed, real place (a skyline, a beach and launch site, a street, a panelled room), never a ball, a blob or a
+   plain gradient (V45 v4: "the Amazon background is just like a ball").
+17. **★★ THE V41 LOOK: SOME VISUALS ON A REALLY NICE AESTHETIC BACKGROUND (same message).** Hero objects big and close in the frame,
+   warm practicals (lamps, brass, wood, leather) against the blue world, real printed text you can read, the settled framing centred.
+   A scene is never a wide, still shot of a far-away object (V45 v4's tower: "too zoomed in and too still. Like the house in the
+   background is not actually seen" — wide enough to show its place, and the camera always moving).
+18. **★★ THE TRANSITIONS COME BACK (same message: "the transitions, where did they go? … it zoomed into some visual, then it zoomed out on
+   the next scene").** Between places, the V39–V41 transitions: a push into an object (a page, a screen, a model) that lands on the next
+   scene's matching thing, then pulls out (match cut); a continuous glide from one subject to the next; a pull-back that reveals the
+   next subject beside the first (V45: the rocket → the Tesla parked near it, ONE scene). A plain hard cut only between two settled
+   framings, and never more than a few in a film.
+19. **★★ EVERY VISUAL IS THE LINE ITSELF (same message: "the rocket is nice … but I don't think it actually goes to this voiceover …
+   place it into some other point where it actually talks about … rockets").** A thing appears where the voice talks about it, not
+   earlier as decoration (V45: the Starship only on "a rocket company"; the Tesla only on "a car company").
+20. **★★ THE HOOK GRABS (same message: "A hook scene should be a hook … It should grab … make them feel like, oh, okay, what's gonna be
+   coming next? … give me more ideas for the hook scene … I'm gonna choose").** Pitch 4–5 hook ideas (real objects, anticipation
+   that releases on the key line) and build the one he picks; never build a hook he has not chosen.
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.
