@@ -18,6 +18,26 @@ Bloomberg.com itself returns 403 here, so Bloomberg figures are from mirrors, qu
 | 8 | He's still the richest person alive, by a long way: worth more than Jeff Bezos, Mark Zuckerberg and Larry Page put together. | TRUE on 17 Dec | Bloomberg 17 Dec (S, two searches): Bezos $368B (2nd), Zuckerberg $248B (3rd), Page $241B (4th) = $857B < $946B (ours: $89B more). ⚠ With Jensen Huang ($115B) the four make $972B — MORE than Musk — so Huang is out |
 | 9 | He didn't lose a trillion dollars. He lost the price that made him one. | TRUE (conclusion) | — |
 
+## ★ v3 STORY SCRIPT (approved by Timur 2026-12-19; VO_SCRIPT.txt, take46A) — each line against the checks above
+| Line | Status | Rests on |
+|---|---|---|
+| In June, one man became the first trillionaire in history. Six months later, he isn't one. | TRUE | line 1 |
+| Nobody took the money. So where did it go? | question (no claim) | — |
+| On June 12, SpaceX's shares started trading on the Nasdaq, at a hundred and fifty dollars each. | TRUE | line 2: Forbes "began trading on the Nasdaq Friday at $150 per share" (the first trade; the IPO price was $135) |
+| By the closing bell, Bloomberg and Forbes agreed: Elon Musk was worth about one point one trillion dollars. | TRUE | line 2: Forbes "as of the close of trading Friday"; Bloomberg $1.1T June 12 |
+| Four days later, the stock hit its all-time high, and Forbes had him at one point four five trillion. | TRUE (Forbes) | line 3: "the rocket maker's stock soared … to its all-time high during the trading day on June 16" |
+| That was the top. Then the shares started falling. | TRUE | line 4; no later figure above $1.45T in this file |
+| On July twenty-fourth, he posted two words: "Former Trillionaire." | TRUE | line 4: the post "(Former) Trillionaire", July 24 |
+| Three days later, he was below seven hundred billion. | TRUE | line 4: July 27, $695.7B (Forbes) |
+| It was never cash in a vault. Almost all of it is two things: a rocket company, and a car company. | TRUE | line 5a (≈ 98 % SpaceX + Tesla stock) |
+| So every morning the market opens, his fortune gets a new price. | TRUE (explanation) | line 7 |
+| In October, the shares climbed back, and for three days, he was a trillionaire again. | TRUE | line 5b (Oct 5–7) |
+| Then, on December fourth, both stocks fell on the same day, and more than thirty-six billion dollars of his fortune disappeared. | TRUE (lower bound) | line 5c |
+| By December seventeenth, Bloomberg had him at nine hundred forty-six billion. Fifty-four billion short. | TRUE | line 6 |
+| He's still the richest person alive, worth more than Jeff Bezos, Mark Zuckerberg and Larry Page put together. | TRUE on Dec 17 | line 8 |
+| So where did the trillion go? Nowhere. It was never money. It was a price, and a price changes every time the market opens. | TRUE (conclusion) | lines 5a, 7 |
+- Logos are allowed from 2026-12-19 (CLAUDE.md item 11); "No logos' artwork" below is lifted. A man from behind (no face) may stand in at the desk (item 13).
+
 ## Figures that may be printed on objects
 - JUNE 12, 2026 (a Friday) · NASDAQ: SPCX · first trade $150 · IPO price $135 · first-day close $160.95 (+19 %) (Forbes, TechCrunch (F))
 - $1.1 TRILLION — Bloomberg and Forbes, June 12, 2026 · $1,000,000,000,000 = one trillion
