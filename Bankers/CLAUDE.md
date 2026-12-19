@@ -364,6 +364,25 @@ the other accounts (100bps, offcamcelebs and more).
      motion — looked at by eye next to a real photo of that grip type. Any hand that reads as wrong is fixed or framed out; a hand is
      never "accepted" weird.
    - Builders who use a person return the handcheck report and the hand close-up sheet with their stills.
+10. **★★ HIGGSFIELD: NOTHING STARTS WITHOUT TIMUR'S YES (Timur, 2026-12-19: "what I say here, do not start anything unless I tell
+   you, only if I confirm. That's number one rule.")** No GPU rental, generation, upload or purchase on the Higgsfield connector unless
+   he has confirmed that exact action and its price in this conversation. Read-only calls (prices, balance, list) are fine.
+   **GPU render test, 2026-12-19 (his yes: "run a test, 36 credits test for 30 minutes"):** 1× L40S (71 credits/h), 11 min 14 s,
+   **13.29 credits**. Results (V45, the same code and frames):
+   - whole film, picture only, full size crf 16: **135 s on the L40S vs ≈ 3 h 16 min here (5.6 s/f) — ≈ 87× faster**;
+     240 frames in 28.5 s (hook) and 28.6 s (vault/desk) vs 1,337 s here;
+   - the font check (10 cold stills): 59 s vs ≈ 6 min here (≈ 6×; each still is a cold start, 4–6 s each vs 15–63 s);
+   - the GPU frames match the SwiftShader ones (mean 0.4 levels, worst frame 0.8); the one visible difference is BETTER on the GPU (a
+     fine-print panel at a grazing angle aliases into a zig-zag in SwiftShader and is smooth on the GPU). Never mix GPU and CPU chunks
+     in one master;
+   - the box has only 4 vCPU (the default); the GPU does the work. Setup on a fresh box ≈ 5 min (Node 22 .tar.gz — the image has no
+     xz —, npm ci, `npx remotion browser ensure`, apt: Chrome libs + **libvulkan1 libegl1 libgl1 libgles2**, without which Chrome
+     silently falls back to SwiftShader). `scratchpad/glprobe.sh` prints the WebGL renderer per GL mode: on the box `angle-egl` and
+     `vulkan` give "NVIDIA L40S"; Remotion `gl: "angle-egl"` works (`scratchpad/gputest.mjs <gl> <conc> <a> <b> <out>`);
+   - files move through Higgsfield media: `media_upload` gives a presigned PUT (send `Content-Type` and `If-None-Match: *`), the
+     file is then readable at its cloudfront URL from here and from the box (115 MB in 4 s each way, checksum equal). Picture-only
+     bundles carry no voice, song or SFX (`solo: "picture"` never mounts audio); the audio is rendered and joined here.
+   - Left in his Higgsfield media from the test: v45pic.tar.gz (code + images), v45_seg0_l40s_test.mp4, v45_full_l40s_test.mp4.
 7. The 2026-12-18 "MAX-OUT STANDARD" items that asked for invented showpiece mechanisms (item 2 "every scene has one showpiece
    animation … at least three mechanisms in each film that no earlier Bankers film has used") are WITHDRAWN. Eye-catching now comes
    from real objects, light, composition and camera.
