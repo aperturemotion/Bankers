@@ -1,32 +1,33 @@
 // @ts-nocheck
-// ★ V45 STORY REBUILD builder D — the four desk stations (top, slide, oct, dec4) share ONE set (DeskScene46) at ONE origin (O46) under ONE light. Where two of them are
-//   mounted at once (each is mounted from its start − 8 to its end + 8), the EARLIER one draws the set until its `to`, the later one from
-//   the frame the earlier is no longer mounted — so the set never renders twice. The lights are identical in every station, so the
-//   integrator's cross-fade of overlapping stations' HouseLights sums to the same light (it never doubles or dips).
+// ★ V45 v5 builder D — PEAK and POST share ONE set (the corner office at night, d46_room) at ONE origin (O46): PEAK at the desk (x ≈ 0),
+//   POST at the window corner (x ≈ 5.15). Where the two are mounted at once (each from its start − 8 to its end + 8) the EARLIER draws the
+//   set until its `to`, the later from the frame the earlier is no longer mounted — the set never renders twice. The man is ONE loaded
+//   model: seated in the leather chair in PEAK, standing at the glass with the phone in POST (the new picture of the hard cut is first
+//   drawn at post.start + 1, so he changes place exactly on the cut). He is only ever seen from behind (CLAUDE.md 2026-12-19 item 13).
 import React from "react";
 import { WIN } from "./windows";
 import { DeskScene46 } from "./d46_desk";
 import { Room46 } from "./d46_room";
-import { O46, T46 } from "./d46_lay";
+import { O46 } from "./d46_lay";
 import { Man46, Chair46 } from "./d46_man";
+import { PhoneInHand46, FloorLamp46 } from "./d46_post";
 
-export const D_IDS = ["top", "slide", "oct", "dec4"];
+export const D_IDS = ["peak", "post"];
 const mount = (id) => { const w = WIN()[id]; return [w.start - 8, w.end + 8]; };
-/** the station that draws the set at frame f (the earliest one mounted) */
 export const deskOwner = (f) => D_IDS.find((id) => { const [a, b] = mount(id); return f >= a && f <= b; });
-// the man and his chair: only in SLIDE, between the hard cut onto him (manA) and the hard cut back to the chart (manB). The new picture of
-// a hard cut is first drawn at cut + 1, so he is there from manA + 1 through manB (the chart framings never see him).
-const manOn = (f) => { const t = T46(); return f > t.manA && f <= t.manB; };
+const standing = (f) => f > WIN().post.start;
 export const deskScene = (id) => ({ f }) => (deskOwner(f) !== id ? null : (
   <group>
     <Room46 />
     <DeskScene46 f={f} certs="none" />
-    {manOn(f) && <Chair46 />}
-    {manOn(f) && <Man46 f={f} />}
+    <FloorLamp46 />
+    <Chair46 />
+    <Man46 f={f} stand={standing(f)}>{(M) => <PhoneInHand46 f={f} pf={M.refStand.pf} />}</Man46>
   </group>
 ));
-// one light for all six: a cool key from the upper left in front (the house key), a low navy fill, the window's blue rim from behind right
+// one light for both: a cool key from the upper left in front, a low navy fill, the window's blue rim from behind; POST aims it at him
 export const LIGHT46 = { target: [0, 0.95, -0.1], shadowBox: 1.5, keyI: 1.25, fillI: 0.32, rimI: 1.1, rim: [4, 4, -9], key: [-3.2, 4.6, 3.4], keyColor: "#D6E4FA" };
-export const station46 = (id, shots, sfx) => ({
-  id, origin: O46, from: WIN()[id].start - 8, to: WIN()[id].end + 8, light: LIGHT46, shots, Scene: deskScene(id), sfx,
+export const LIGHT46P = { target: [5.15, 1.2, -0.6], shadowBox: 1.6, keyI: 1.05, fillI: 0.3, rimI: 1.3, rim: [9, 4, -8], key: [2.0, 4.6, 3.4], keyColor: "#D6E4FA" };
+export const station46 = (id, shots, sfx, light = LIGHT46) => ({
+  id, origin: O46, get from() { return WIN()[id].start - 8; }, get to() { return WIN()[id].end + 8; }, light, shots, Scene: deskScene(id), sfx,
 });

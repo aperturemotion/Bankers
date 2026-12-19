@@ -26,28 +26,25 @@ export const CERTS46 = { spacex: { x: -0.175, z: 0.2, yaw: 0.06 }, tesla: { x: 0
 export const STACK46 = { x: 0.2, z: 0.16, yaw: -0.12, h: 0.06 };
 
 let _t = null;
-// ★ V45 STORY REBUILD (REBUILD47, 2026-12-19): the new take's words for TOP / SLIDE / OCT / DEC4. Frames ONLY from wAt().
+// ★ V45 v5 (REBUILD48): the take's words for PEAK / POST / OPEN. Frames ONLY from wAt().
 export const T46 = () => {
   if (_t) return _t;
   const W = WIN();
   const t = {
     W,
-    // TOP "and Forbes had him at $1.45 trillion."
+    // PEAK "Four days later, the stock hit its all-time high, and Forbes had him at $1.45 trillion. That was the top. Then the shares started falling."
+    four: wAt("Four", 600), later: wAt("later,", 610), stock: wAt("stock", 640), hit: wAt("hit", 650), high: wAt("high,", 670),
     and: wAt("and", 690), forbes: wAt("Forbes", 700), tril145: wAt("$1.45 trillion.", 720),
-    // SLIDE "Then the shares started falling. On July twenty-fourth, he posted two words: Former Trillionaire. Three days later, he was below $700 billion."
-    then: wAt("Then", 810), shares: wAt("shares", 830), falling: wAt("falling.", 845), on: wAt("On", 860), jul24: wAt("twenty-fourth,", 870),
-    posted: wAt("posted", 900), words: wAt("words:", 925), former: wAt("Former", 950), trill: wAt("Trillionaire.", 960),
-    three: wAt("Three", 1000), later3: wAt("later,", 1005), below: wAt("below", 1030), b700: wAt("$700 billion.", 1040),
-    // OCT "In October, the shares climbed back, and for three days, he was a trillionaire again."
-    october: wAt("October,", 1430), climbed: wAt("climbed", 1460), back: wAt("back,", 1470), three3: wAt("three", 1495), days3: wAt("days,", 1505),
-    again: wAt("again.", 1545),
-    // DEC4 "Then, on December 4, both stocks fell on the same day, and more than $36 billion of his fortune disappeared."
-    dec4: wAt("December 4,", 1580), both: wAt("both", 1610), stocks: wAt("stocks", 1620), fell2: wAt("fell", 1630), same: wAt("same", 1650),
-    and2: wAt("and", 1675), more: wAt("more", 1680), b36: wAt("$36 billion", 1690), fortune: wAt("fortune", 1740), gone: wAt("disappeared.", 1750),
+    that: wAt("That", 770), top: wAt("top.", 795), then: wAt("Then", 810), shares: wAt("shares", 830), started: wAt("started", 838), falling: wAt("falling.", 845),
+    // POST "On July twenty-fourth, he posted two words: Former Trillionaire."
+    on: wAt("On", 860), jul24: wAt("twenty-fourth,", 870), posted: wAt("posted", 900), words: wAt("words:", 925), former: wAt("Former", 950), trill: wAt("Trillionaire.", 960),
+    // OPEN "So every morning the market opens, his fortune gets a new price."
+    so: wAt("So", 1318), morning: wAt("morning", 1330), market: wAt("market", 1345), opens: wAt("opens,", 1352), fortune: wAt("fortune", 1380),
+    gets: wAt("gets", 1395), anew: wAt("new", 1400), price: wAt("price.", 1408),
   };
-  t.manA = t.on - 2;                 // the hard cut onto the man from behind (settled chart before it)
-  t.manB = t.three - 2;              // the hard cut back to the chart
-  t.flipDec = [t.dec4 - 6, t.dec4 + 1];   // DEC 3 → DEC 4: the leaf is down 1 f after "December 4,"
+  // the tear-off calendar: four leaves over (JUNE 12 → 13 → 14 → 15 → 16) from "Four" through "later," — each leaf 22 f, 7 f apart
+  // (≤ 30°/f at the eased peak of its 331° turn)
+  t.flipsJun = [0, 1, 2, 3].map((k) => [t.four + 2 + k * 7, t.four + 24 + k * 7]);
   _t = t;
   return t;
 };

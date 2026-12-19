@@ -13,7 +13,8 @@ const getMan = () => {
   return _promise;
 };
 
-export const Man46 = ({ f }) => {
+export const manRef46 = () => _man;
+export const Man46 = ({ f, stand = false, children = null }) => {
   const [, setOk] = useState(!!_man);
   useEffect(() => {
     if (_man) return undefined;
@@ -22,8 +23,8 @@ export const Man46 = ({ f }) => {
     return undefined;
   }, []);
   if (!_man) return null;
-  poseMan46(_man, f);
-  return <primitive object={_man.root} />;
+  poseMan46(_man, f, stand);
+  return <><primitive object={_man.root} />{stand && children ? children(_man) : null}</>;
 };
 
 /** the V41 leather chair, turned to face the desk and scaled to a 0.476 m seat (its own group offset undone) */

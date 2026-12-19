@@ -112,6 +112,9 @@ export const Stack = ({ y = 0, env, glow = 0 }) => {
             {at(p, R_STACK - 0.1, 0.8, <mesh geometry={G.aft} material={M.tile} position={[0.05, 0.1, p === 115 ? -0.26 : 0.26]} scale={[0.97, 0.97, 0.4]} />)}
             {at(p + (p === 115 ? 18 : -18), R_STACK - 0.6, 34.6, <mesh geometry={G.fwd} material={M.flap} />)}
             {at(p + (p === 115 ? 18 : -18), R_STACK - 0.6, 34.6, <mesh geometry={G.fwd} material={M.tile} position={[0.05, 0.1, p === 115 ? -0.23 : 0.23]} scale={[0.97, 0.97, 0.4]} />)}
+            {/* the hinge fairings (aerocovers) over each flap's root */}
+            {at(p, R_STACK - 0.15, 5.2, <mesh material={M.flap} scale={[0.75, 4.9, 0.95]}><sphereGeometry args={[1, 32, 24]} /></mesh>)}
+            {at(p + (p === 115 ? 18 : -18), R_STACK - 0.95, 37.6, <mesh material={M.flap} scale={[0.6, 3.4, 0.75]} rotation={[0, 0, 0.32]}><sphereGeometry args={[1, 32, 24]} /></mesh>)}
           </React.Fragment>
         ))}
       </group>

@@ -77,7 +77,7 @@ export const towerTex46 = (seed = 1, lit = 0.28) => canvasTex(`d46_tower2_${seed
       // blinds / a partition line in some
       if (rnd(seed + i * 9 + j) < 0.4) { c.fillStyle = "rgba(0,0,0,0.25)"; for (let b = 0; b < hh; b += 3) c.fillRect(x, y + b, ww, 1); }
     } else {
-      c.fillStyle = `rgba(${8 + 14 * r},${20 + 22 * r},${46 + 34 * r},0.95)`; c.fillRect(x, y, ww, hh);
+      c.fillStyle = `rgba(${4 + 8 * r},${9 + 14 * r},${22 + 22 * r},0.97)`; c.fillRect(x, y, ww, hh);
     }
   }
   // spandrels between floors

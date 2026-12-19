@@ -47,44 +47,32 @@ export const OTS1 = raw([0.275, 1.86, 1.40], [0.17, 0.91, 0.25], 34);
 const onPhone = (d, fov, dz = 0, ux = -0.033, uy = 0.94, uz = 0.33) => { const n = Math.hypot(ux, uy, uz); const T: [number, number, number] = [PHN[0], PHN[1], PHN[2] + dz]; return raw([T[0] + d * ux / n, T[1] + d * uy / n, T[2] + d * uz / n], T, fov); };
 export const PH1 = onPhone(0.34, 25, 0.015);
 
-export const shotsTop = () => {
-  const t = T46(), w = t.W.top;
+// ★ V45 v5 PEAK (613–868): behind him, high over his right shoulder — never his face (the camera stays behind his back, ≤ ~40° off it,
+//   and above his head). One continuous glide: wide on the desk (the calendar's leaves fall JUNE 12 → 16 on "Four days later,") → in over
+//   his shoulder onto the left monitor (the line climbs on "hit its all-time high," PEAK $1.45 TRILLION on "$1.45 trillion.") → a slow
+//   push to the peak point ("That was the top.") → easing back and down so the chart AND the phone by his right hand share the frame
+//   (the line turns down on "falling.") → the last metres down onto the phone (the transition: the next scene opens on the phone).
+const PK = monPt(monL, 0.12, 0.5);
+export const shotsPeak = () => {
+  const t = T46(), w = t.W.peak;
   return [
-    sh(w.start, w.start, F.chart(2.15, 4, 7), { cut: true, fc: w.start }),
-    sh(w.start + 1, w.end + 8, F.chart(2.08, 1, 6), { fc: t.tril145 }),
+    sh(w.start, w.start, raw([0.40, 1.80, 1.95], [-0.16, 0.98, -0.12], 34), { cut: true, fc: w.start }),
+    sh(w.start + 1, t.stock + 6, raw([0.38, 1.79, 1.86], [-0.17, 0.98, -0.12], 34), { fc: t.later }),
+    sh(t.stock - 10, t.tril145 - 4, raw([0.46, 1.58, 1.38], [-0.30, 1.10, -0.20], 30), { fc: t.tril145 }),
+    sh(t.tril145 + 16, t.top + 4, raw([0.40, 1.50, 1.10], [PK[0] + 0.04, PK[1] - 0.02, PK[2]], 25), { fc: t.top }),
+    sh(t.top + 14, t.falling + 2, raw([0.34, 1.74, 1.12], [-0.10, 0.90, -0.02], 33), { fc: t.falling }),
+    sh(t.falling + 2, w.end + 8, raw([0.34, 1.52, 0.98], [0.24, 0.80, 0.25], 30), { fc: w.end }),
   ];
 };
-export const shotsSlide = () => {
-  const t = T46(), w = t.W.slide;
+// ★ V45 v5 POST (868–1001): the window corner, him standing at the glass, from behind over his right shoulder; the phone in his hand is
+//   the frame's subject from the cut (it opens where PEAK's push into the phone ended); one slow push in until the post fills the frame
+//   by "Former"; the city below through the glass behind it.
+const PC = [5.15, 1.30, -0.84];
+export const shotsPost = () => {
+  const t = T46(), w = t.W.post;
   return [
-    sh(w.start, w.start, F.chart(2.15, 9, 8), { cut: true, fc: w.start }),
-    sh(w.start + 1, t.manA - 4, F.chart(2.0, 6, 7), { fc: t.falling }),
-    // "On July twenty-fourth," — hard cut to the man from behind; a slow push over his shoulder onto the phone, the post whole by "Former"
-    sh(t.manA, t.manA, OTS0, { cut: true, fc: t.manA }),
-    sh(t.manA + 1, t.posted - 2, OTS1, { fc: t.jul24 }),
-    sh(t.posted - 4, t.former - 6, PH1, { fc: t.former }),
-    sh(t.former - 4, t.manB - 4, onPhone(0.33, 25, 0.018), { fc: t.manB - 20 }),
-    // "Three days later," — hard cut back to the chart: JUL 27, BELOW $700 BILLION on "$700 billion."
-    sh(t.manB, t.manB, F.chart(2.2, -6, 6), { cut: true, fc: t.manB }),
-    sh(t.manB + 1, w.end + 8, F.chart(2.0, -1, 6), { fc: t.b700 }),
-  ];
-};
-export const shotsOct = () => {
-  const t = T46(), w = t.W.oct;
-  return [
-    sh(w.start, w.start, F.chart(2.25, 6, 7), { cut: true, fc: w.start }),
-    sh(w.start + 1, t.again, F.chart(2.08, 2, 6), { fc: t.three3 }),
-    sh(t.again - 10, w.end + 8, F.chart(2.04, 1, 6), { fc: w.end }),
-  ];
-};
-export const shotsDec4 = () => {
-  const t = T46(), w = t.W.dec4;
-  return [
-    sh(w.start, w.start, F.cal(1.04, 3, 20), { cut: true, fc: w.start }),
-    sh(w.start + 1, t.both - 6, F.cal(0.96, 1, 20), { fc: t.dec4 }),
-    sh(t.both - 4, t.both - 4, F.quote(2.25, -6, 7), { cut: true, fc: t.both - 4 }),
-    sh(t.both - 3, t.fell2 + 8, F.quote(2.0, -1, 7), { fc: t.stocks }),
-    sh(t.fell2 + 2, t.and2 - 2, F.chart(2.3, 5, 7)),
-    sh(t.and2 - 8, w.end + 8, F.chart(2.08, 1, 6), { fc: t.b36 }),
+    sh(w.start, w.start, raw([5.34, 1.95, -0.10], [PC[0] + 0.01, PC[1] + 0.02, PC[2]], 27), { cut: true, fc: w.start }),
+    sh(w.start + 1, t.former - 4, raw([5.33, 1.74, -0.44], [PC[0] + 0.005, PC[1] + 0.01, PC[2]], 17), { fc: t.former }),
+    sh(t.former - 4, w.end + 8, raw([5.32, 1.735, -0.46], [PC[0] + 0.005, PC[1] + 0.01, PC[2]], 16.5), { fc: w.end }),
   ];
 };

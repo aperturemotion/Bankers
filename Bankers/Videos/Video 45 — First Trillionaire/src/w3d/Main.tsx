@@ -90,7 +90,7 @@ const CUT_CHIPS = (() => {
   // the vault's cut on "worth" (1756) and fair → line (1876).
   // V45 STORY (2026-12-19): the hook's June → December switch on "Six" (118), the desk's man and back (871, 1004), oct → dec4 (1564),
   // the calendar → watchlist (1615), fair's HQ signs and the vault comparison (2032, 2062, 2086, 2102).
-  const SAME_ORIGIN_CUTS = [118, 871, 1004, 1564, 1615, 2032, 2062, 2086, 2102];
+  const SAME_ORIGIN_CUTS = [118, 869];   // v5: hook June→December cut on "Six"; peak→post share the desk origin
   const starts = [...STATIONS.filter((s, i) => i > 0 && W[s.id] && String(s.origin) !== String(STATIONS[i - 1].origin)).map((s) => W[s.id].start + 1), ...SAME_ORIGIN_CUTS].sort((a, b) => a - b);
   const out = CHIPS.map((c) => ({ ...c }));
   out.forEach((c, i) => { const cut = starts.find((x) => x > c.at && x < c.until && c.until - x <= 8); const n = out[i + 1]; if (cut != null && n && n.at === c.until) { c.until = cut; n.at = cut; } });
@@ -108,7 +108,7 @@ const HAZE = [];   // rev 3: the 24 s flight through the haze is a cross-dissolv
 // ── Bankers style rule 18 (Timur, 2026-11-27, V38): "each sound effect should be linked to an actual visual or change … perfectly synced …
 // starts when the movement … starts and ends when the movement … finishes". Camera whooshes ONLY on fast camera moves MEASURED on the film's own
 // camera (scratchpad/fastmoves.py out/cam_s.json 40 18) — REAL frames [start, end]; re-run it after any camera change and paste its list here.
-const FAST_MOVES = [[433, 461], [911, 959], [1644, 1671], [1988, 2020]];   // V45 story camera, 2026-12-19 (fastmoves.py out/cam_s.json 40 18; peaks 68 / 56 / 56 / 66 px/f)
+const FAST_MOVES = [[1183, 1243], [1265, 1298], [1361, 1401], [2096, 2118]];   // V45 v5, 2026-12-19 (fastmoves.py out/cam_s.json 40 18; peaks 89 / 270 / 70 / 81 px/f)
 const CAM_WHOOSH = new Set(["whooshsoft", "whooshlong", "airwoosh"]);   // the old per-travel whooshes: replaced by the synced ones below
 const WH_VOL = { whooshlong: 0.56, airwoosh: 0.4, ee_whoosh_medium_whoosh_01: 0.29, ee_whoosh_large_whoosh_01: 0.37 };   // each ≈ −19 dB under bed + voice (V38 sfxaudit.py)
 const WH_FILES = { whooshlong: 31.5, airwoosh: 53.4, ee_whoosh_medium_whoosh_01: 62.9, ee_whoosh_large_whoosh_01: 74.4 };   // file length, frames

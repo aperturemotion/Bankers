@@ -18,6 +18,8 @@ import { brass, steel, CertSheet45, CertStack45, CERT } from "./p45_props";
 import { padEdge, leatherTex } from "./b45_tex";
 import { ChartFace, QuoteFace, PhoneFace } from "./s46_screens";
 import { calPage46, leafBack46, PAGE46, brushed46 } from "./d46_tex";
+import { pbr, pbrNormal } from "./d46_pbr";
+import { Keyboard46, Mouse46, Cup46, Pen46 } from "./d46_props";
 import {
   O46, TOP46, DESK46, MON46, monL, monR, monPt, PHONE46, CAL46, LAMP46, BLOT46, PAPER_Y46, CERTS46, STACK46, T46, LEAVES46, DEC46,
 } from "./d46_lay";
@@ -54,7 +56,7 @@ const Desk = ({ M }) => {
 const Blotter = () => {
   const g = useMemo(() => rbox(BLOT46.w, BLOT46.t, BLOT46.d, 0.0018, 3), []);
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: inlayTex(), metalnessMap: inlayMR(), roughnessMap: inlayMR(), metalness: 1, roughness: 1,
-    bumpMap: inlayBump(), bumpScale: 0.55, envMapIntensity: 0.55 }), []);
+    bumpMap: inlayBump(), bumpScale: 0.55, envMapIntensity: 0.55, normalMap: pbrNormal("brown_leather", [2.4, 1.5]), normalScale: new THREE.Vector2(0.7, 0.7) }), []);
   return <mesh geometry={g} material={mat} position={[BLOT46.x, TOP46 + BLOT46.t / 2, BLOT46.z]} />;
 };
 
@@ -162,8 +164,7 @@ const Phone = ({ f, M }) => {
     return { body: g, bump, lens, fillets, SW, SL };
   }, []);
   // a gentle buzz against the desk when it wakes (sub-millimetre, decaying over ~10 f)
-  const k = f - t.jul24 + 1;   // the phone wakes on "twenty-fourth," with a short buzz against the blotter
-  const buzz = k > 0 && k < 12 ? 0.00016 * Math.sin(k * 2.7) * (1 - k / 12) : 0;
+  const buzz = 0;   // ★ v5: the phone lies dark on the desk in PEAK (it is in his hand in POST)
   const tilt = Math.atan2(0.0016, PHONE46.l * 0.75);
   return (
     <group position={[PHONE46.x + buzz, TOP46 + BLOT46.t + 0.0017, PHONE46.z]} rotation={[0, PHONE46.yaw, 0]}>
@@ -187,7 +188,7 @@ const leafMat = (() => { const C = {}; return (L) => { const k = L[1] + L[2]; if
 /** the calendar's state at frame f: the pad's face, the turning leaves (with their progress), the leaves down on the back board */
 const calState = (f) => {
   const t = T46();
-  const seq = DEC46, flips = [t.flipDec];   // the calendar is on the desk only from the hard cut into DEC4 (THURSDAY DEC 3 → FRIDAY DEC 4)
+  const seq = LEAVES46, flips = t.flipsJun;   // ★ v5 PEAK: FRIDAY JUNE 12 → TUESDAY JUNE 16, four leaves over on "Four days later,"
   let n = 0; const moving = [], down = [];
   flips.forEach(([a, b], k) => { if (f >= a) n = k + 1; if (f >= a && f <= b + 8) moving.push([seq[k], (f - a) / (b - a), f - b]); else if (f > b + 8) down.push(seq[k]); });
   return { face: seq[n], moving, down };
@@ -250,8 +251,9 @@ const Calendar = ({ f }) => {
 const useM = () => useMemo(() => {
   const br = brushed46(); const bt = br.clone(); bt.source = br.source; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(2, 2); bt.needsUpdate = true;
   return {
-    walnut: new THREE.MeshPhysicalMaterial({ map: walnutTex([1, 1], 3), roughness: 0.62, clearcoat: 0.2, clearcoatRoughness: 0.45, envMapIntensity: 0.55 }),
-    walnutSide: new THREE.MeshPhysicalMaterial({ map: walnutTex([0.6, 1], 5), roughness: 0.38, clearcoat: 0.4, clearcoatRoughness: 0.3 }),
+    // ★ v5: real walnut veneer (Poly Haven walnut_veneer, CC0): colour + normal + roughness, the grain ~1 m per repeat, lacquered
+    walnut: pbr("walnut_veneer", [1.9, 0.84], { color: "#8A5A3C", ns: 0.9, env: 0.55, phys: { clearcoat: 0.55, clearcoatRoughness: 0.22 } }),
+    walnutSide: pbr("walnut_veneer", [0.5, 0.7], { color: "#7A4E34", ns: 0.9, env: 0.5, rot: Math.PI / 2, phys: { clearcoat: 0.45, clearcoatRoughness: 0.3 } }),
     brass: new THREE.MeshStandardMaterial({ color: "#C9A55A", roughness: 0.3, metalness: 0.9 }),
     bezel: new THREE.MeshStandardMaterial({ color: "#121419", roughness: 0.42, metalness: 0.35 }),
     alu: new THREE.MeshStandardMaterial({ map: bt, color: "#B4BCC8", roughness: 0.34, metalness: 0.88 }),
@@ -273,18 +275,19 @@ export const DeskScene46 = ({ f, certs = "none" }) => {
       <Lamp aim={[-0.25, TOP46, 0.15]} />
       <Monitor m={monL} Face={ChartFace} f={f} M={M} />
       <Monitor m={monR} Face={QuoteFace} f={f} M={M} />
-      <Phone f={f} M={M} />
-      {f > T46().W.dec4.start && <Calendar f={f} />}
+      {f <= T46().W.post.start && <Phone f={f} M={M} />}
+      <Calendar f={f} />
+      <Keyboard46 /><Mouse46 /><Cup46 /><Pen46 />
       {certs === "sheets" && <CertSheet45 co="spacex" position={[CERTS46.spacex.x, PAPER_Y46, CERTS46.spacex.z]} rotation={[0, CERTS46.spacex.yaw, 0]} />}
       {certs === "sheets" && <CertSheet45 co="tesla" position={[CERTS46.tesla.x, PAPER_Y46, CERTS46.tesla.z]} rotation={[0, CERTS46.tesla.yaw, 0]} />}
       {certs === "stack" && <CertStack45 co="spacex" height={STACK46.h} loose={6} seed={4} position={[STACK46.x, TOP46 + BLOT46.t + 0.0002, STACK46.z]} rotation={[0, STACK46.yaw, 0]} />}
       <DustMotes f={f} position={[-0.4, 1.0, 0.0]} box={[0.6, 0.45, 0.5]} n={60} size={0.004} opacity={0.35} seed={46} speed={0.4} />
-      <ShadeLayer deps={[certs, f > T46().W.dec4.start]} build={(s) => {
+      <ShadeLayer deps={[certs]} build={(s) => {
         s.floor("rect", [BLOT46.x, TOP46 + 0.0006, BLOT46.z], BLOT46.w + 0.08, BLOT46.d + 0.04, 0, 0.35);
         s.floor("blob", [LAMP46.x, TOP46 + 0.0006, LAMP46.z], 0.3, 0.24, 0, 0.55);
         for (const m of [monL, monR]) s.floor("rect", [m.x - Math.sin(m.yaw) * 0.06, TOP46 + 0.0006, MON46.z - 0.06], 0.3, 0.23, m.yaw, 0.55);
         s.floor("rect", [PHONE46.x, TOP46 + BLOT46.t + 0.0006, PHONE46.z], PHONE46.w + 0.02, PHONE46.l + 0.02, PHONE46.yaw, 0.6);
-        if (f > T46().W.dec4.start) s.floor("rect", [CAL46.x, TOP46 + 0.0006, CAL46.z - 0.06], 0.27, 0.2, CAL46.yaw, 0.55);
+        s.floor("rect", [CAL46.x, TOP46 + 0.0006, CAL46.z - 0.06], 0.27, 0.2, CAL46.yaw, 0.55);
         if (certs === "sheets") for (const c of [CERTS46.spacex, CERTS46.tesla]) s.floor("rect", [c.x + 0.004, TOP46 + BLOT46.t + 0.0006, c.z - 0.003], CERT.w + 0.02, CERT.d + 0.02, c.yaw, 0.3);
         if (certs === "stack") s.floor("rect", [STACK46.x + 0.006, TOP46 + BLOT46.t + 0.0006, STACK46.z - 0.004], CERT.w + 0.04, CERT.d + 0.04, STACK46.yaw, 0.6);
       }} />

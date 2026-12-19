@@ -23,7 +23,7 @@ const safe = (fn, d) => { try { return fn(); } catch (e) { return d; } };
 const LAND = 2;   // every figure lands with a real display transition that STARTS on its word's first frame and is complete 2 f later (REBUILD47: land 0–2 f after the word)
 export const S46_T = (() => {
   // ★ V45 STORY REBUILD (REBUILD47, builder D owns this file now): re-timed to the new take. Frames ONLY from wAt().
-  const and = wAt("and", 690), peak = wAt("$1.45 trillion.", 720);
+  const and = wAt("and", 690), peak = wAt("$1.45 trillion.", 720), hit = wAt("hit", 650), high = wAt("high,", 670);
   const then = wAt("Then", 810), falling = wAt("falling.", 845);
   const jul24 = wAt("twenty-fourth,", 870), posted = wAt("posted", 900), former = wAt("Former", 950);
   const three = wAt("Three", 1000), b700 = wAt("$700 billion.", 1040);
@@ -32,7 +32,7 @@ export const S46_T = (() => {
   const dec4 = wAt("December 4,", 1580), both = wAt("both", 1610), stocks = wAt("stocks", 1620), fell = wAt("fell", 1630);
   const and2 = wAt("and", 1675), more = wAt("more", 1680), b36 = wAt("$36 billion", 1690);
   const T = {
-    jun16A: and + 2, jun16B: peak - 2,                                 // the line climbs JUN 12 → JUN 16 under "Forbes had him at"
+    jun16A: hit, jun16B: high + 8,                                     // ★ v5: the line climbs JUN 12 → JUN 16 on "hit its all-time high,"
     peak,                                                              // PEAK $1.45 TRILLION / FORBES, JUNE 16 rolls in on "$1.45 trillion."
     fallA: then + 4, fallB: falling,                                   // the line falls to JUN 25, under $1 TRILLION by "falling."
     fell: falling,
@@ -57,7 +57,7 @@ export const S46_T = (() => {
 const T = S46_T;
 
 // ── the look ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const C = {
+export const C = {
   ground0: "#061A38", ground1: "#030E22", panel: "#08214A", panel2: "#0A2856", edge: "#1A4174", grid: "#16365F", gridHi: "#7FA6D6",
   white: "#FFFFFF", ice: "#CFE3FA", light: "#93BDEB", mute: "#5F86B8", accent: "#55C2FF", accentDeep: "#1F7FD6", red: "#FF4F5E", redDeep: "#B5222F",
   hilite: "rgba(85,194,255,0.13)",
@@ -74,7 +74,7 @@ const layout = (ctx, s, tab, track) => {
   for (const ch of s) { xs.push(x); x += (tab && isDig(ch) ? cell : ctx.measureText(ch).width) + track; }
   return { xs, w: x - (s.length ? track : 0), cell };
 };
-const txt = (ctx, s, x, y, { px = 40, wt = 600, color = C.white, align = "left", tab = false, track = 0, alpha = 1 } = {}) => {
+export const txt = (ctx, s, x, y, { px = 40, wt = 600, color = C.white, align = "left", tab = false, track = 0, alpha = 1 } = {}) => {
   ctx.font = F(wt, px); ctx.textBaseline = "alphabetic"; ctx.fillStyle = color;
   const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * alpha;
   let w;
@@ -88,7 +88,7 @@ const txt = (ctx, s, x, y, { px = 40, wt = 600, color = C.white, align = "left",
   ctx.globalAlpha = a0;
   return w;
 };
-const width = (ctx, s, px, wt, tab = false, track = 0) => { ctx.font = F(wt, px); return tab || track ? layout(ctx, s, tab, track).w : ctx.measureText(s).width; };
+export const width = (ctx, s, px, wt, tab = false, track = 0) => { ctx.font = F(wt, px); return tab || track ? layout(ctx, s, tab, track).w : ctx.measureText(s).width; };
 // a figure that ROLLS from a to b (same length): each changed character rolls up in its own clipped cell, right to left, like a real
 // rolling display; t in 0..1 (the whole roll), returns the width
 const roll = (ctx, a, b, t, x, y, { px, wt = 800, color = C.white, align = "right", cap }) => {
@@ -114,7 +114,7 @@ const roll = (ctx, a, b, t, x, y, { px, wt = 800, color = C.white, align = "righ
   ctx.restore();
   return w;
 };
-const rrect = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+export const rrect = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
 const ground = (ctx, w, h) => {
   const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, C.ground0); g.addColorStop(1, C.ground1);
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
@@ -125,7 +125,7 @@ const ground = (ctx, w, h) => {
 const tri = (ctx, x, y, s, up, color) => { ctx.fillStyle = color; ctx.beginPath(); if (up) { ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.62, y); ctx.lineTo(x - s * 0.62, y); } else { ctx.moveTo(x, y); ctx.lineTo(x + s * 0.62, y - s); ctx.lineTo(x - s * 0.62, y - s); } ctx.closePath(); ctx.fill(); };
 
 // ── the live face: one canvas + texture per mounted component, redrawn only when the state key changes ─────────────────────────────
-const useFace = (id, W, H, key, draw, glow, fog) => {
+export const useFace = (id, W, H, key, draw, glow, fog) => {
   const st = useMemo(() => {
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
@@ -140,7 +140,7 @@ const useFace = (id, W, H, key, draw, glow, fog) => {
   st.m.color.setScalar(glow);
   return st.m;
 };
-const Face = ({ w, h, m }) => {
+export const Face = ({ w, h, m }) => {
   const g = useMemo(() => new THREE.PlaneGeometry(w, h), [w, h]);
   return <mesh geometry={g} material={m} userData={{ noShadow: true }} />;
 };

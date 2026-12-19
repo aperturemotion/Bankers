@@ -1,43 +1,39 @@
 // @ts-nocheck
-// ★ V41 station NEWS (builder B) — "Buffett passed away on December 1, at 96. His fortune is put at about $158 billion, almost all of it in
-//   Berkshire Hathaway shares."  THE DESK (b_desk41): a dark walnut desk at night in an Omaha office, the green banker's lamp, the blotter.
-//   · ARRIVAL (boundary 1): A settles on the calendar page (DECEMBER 3 · 2026) filling ≥ 60 %; a hard cut lands on the morning newspaper's
-//     front page at a similar size — the masthead THE OMAHA MORNING POST, WEDNESDAY, DECEMBER 2, 2026, WARREN E. BUFFETT / 1930 – 2026 — and
-//     glides slowly down over the dek ("passed away on December 1 in Omaha, at 96") while the line is spoken;
-//   · "His fortune is put at about $158 billion," — the camera glides down the page and reaches FORTUNE PUT AT ABOUT $158 BILLION on the word;
-//   · "almost all of it in Berkshire Hathaway shares." — it glides right into the lamp's pool onto the stack of engraved BERKSHIRE HATHAWAY
-//     INC. CLASS A COMMON STOCK certificates (lit warm under the lamp on "Berkshire Hathaway shares."), then pushes into the top certificate's
-//     paper (≥ 70 % of the frame at the window's end) — C lands on its own top certificate (boundary 2).
+// ★ V45 v5 (2026-12-19 evening) station NEWS (1001–1080; builder N) — "Three days later, he was below $700 billion."
+//   THE NEWSPAPER ON A WET SIDEWALK (n46_news.tsx): night after rain, a folded broadsheet THE DAILY LEDGER, MONDAY, JULY 27, 2026 lying
+//   in the warm pool of a bishop's-crook street lamp on wet concrete pavers; the wet street, the kerb, the hydrant, brick buildings with
+//   lit windows across the street in the blue fog.
+//   · hard cut in (1001) on the wide picture: the paper low in the frame in the lamp's pool, the post, the gleaming street, the buildings;
+//   · "Three days later, he was below" — one slow push DOWN onto the paper (fov 42 → 30), the camera arriving over the front page
+//     ON "$700 billion." (1048): MUSK BELOW / $700 BILLION (cap ≈ 0.046 m on the paper → ≥ 100 px at 1920), FORBES credit, the date line;
+//   · it keeps creeping in through end + 8; the vault (V) is a hard cut between two settled slow framings.
+//   Origin [−400, 0, 0]: its own place, far from the tower set at [0, 0, 0] (each of N's three places has its own origin, so every
+//   boundary is a real cut in Main's CUT_CHIPS without a hand-listed same-origin cut).
 import React from "react";
 import { WIN, wAt } from "./windows";
-import { cueAt } from "../bnx/SfxLayer";
-import { DeskSet, newsPt, certPt, TOP } from "./b_desk41";
-import { look, undriftShots } from "./b_cam41";
+import { NewsSet, paperPt } from "./n46_news";
 
-export const DESK_ORIGIN = [400, 0, 0];
-const O = DESK_ORIGIN;
-const Scene = ({ f }) => <DeskSet mode="news" origin={O} />;
+export const NEWS_ORIGIN = [-400, 0, 0];
+const O = NEWS_ORIGIN;
+const add = (p) => [p[0] + O[0], p[1] + O[1], p[2] + O[2]];
+const Scene = ({ f }) => <NewsSet f={f} />;
+const W0 = () => WIN().news;
+// the settled framing over the front page, tipped 20° from vertical (the masthead toward the top of the frame)
+export const newsSettle = (k = 0) => {
+  const t = paperPt(0.5, 0.43), d = 1.5 - 0.1 * k, a = (70 * Math.PI) / 180;
+  return { pos: add([t[0] + 0.01, t[1] + d * Math.sin(a), t[2] - d * Math.cos(a)]), target: add(t), fov: 30 };
+};
 const shots = () => {
-  const w = WIN().news, s0 = w.start;
-  const fDec = wAt("december1", s0), f96 = wAt("96", s0), fFort = wAt("fortune", s0), f158 = wAt("$158billion", s0), fAlmost = wAt("almost", s0), fBerk = wAt("berkshire", s0);
-  return undriftShots([
-    // the hard cut: the whole front page filling the frame (masthead at the top, the headline, the dek), the camera already gliding
-    { a: s0, b: s0, cut: true, ...look(O, newsPt(0.5, 0.42), 0.92, 82, 2, 38) },
-    // "Buffett passed away on December 1, at 96." — a slow glide in to the headline and the dek
-    { a: s0 + 1, b: f96 + 8, ...look(O, newsPt(0.5, 0.29), 0.84, 77, 1, 38) },
-    // "His fortune is put at about $158 billion," — down the page to the second headline, reached on the figure
-    { a: fFort - 10, b: f158 + 6, ...look(O, newsPt(0.42, 0.675), 0.8, 70, -2, 38) },
-    // held, creeping in while the figure is spoken
-    { a: f158 - 2, b: f158 + 44, ...look(O, newsPt(0.43, 0.685), 0.76, 70, -3, 38) },
-    // "almost all of it in Berkshire Hathaway shares." — right into the lamp's pool onto the whole certificate stack
-    { a: f158 + 36, b: fBerk + 10, ...look(O, certPt(0.5, 0.56), 1.0, 54, -15, 38) },
-    // … and up over it to the straight-down, upright top certificate at ~85 % of the frame width (C's arrival matches)
-    { a: fBerk - 6, b: w.end - 6, at: w.end - 6, ...look(O, certPt(0.5, 0.5), 0.9, 87, 0, 38) },
-  ]);
+  const w = W0(), f700 = wAt("$700 billion.", w.start);
+  return [
+    { a: w.start, b: w.start, cut: true, pos: add([-0.35, 1.6, -2.0]), target: add([0.0, 0.05, 0.35]), fov: 48 },
+    { a: w.start + 1, b: f700 + 12, ...newsSettle(0) },
+    { a: f700 + 8, b: w.end + 10, ...newsSettle(1) },
+  ];
 };
 const sfx = () => [];
 export const ST = {
-  id: "news", origin: O, from: WIN().news.start - 8, to: WIN().news.end + 8,
-  light: { target: [0.03, TOP, 0.05], shadowBox: 0.62, keyI: 1.1, fillI: 0.24, rimI: 0.8, key: [-4, 8, 5] },
+  id: "news", origin: O, get from() { return W0().start - 8; }, get to() { return W0().end + 8; },
+  light: { target: [0, 0, 0], shadowBox: 6, keyI: 0.35, fillI: 0.42, rimI: 0.5, key: [-6, 10, 4] },
   shots, Scene, sfx,
 };

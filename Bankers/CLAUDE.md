@@ -4970,3 +4970,7 @@ archived in `Archive/`. The palette is §2.1.
 
 Kept, because they are content or process rather than design: §0, §1, §3–§5, and the ban on 100bps
 branding.
+
+### Lessons, 2026-12-19 (V45 v5)
+- GPU watch loops count PREV_DONE markers only; never grep for "error" (a harmless webpack cache warning matched and printed a false RENDER_FAIL).
+- When copying a builder's work into the real project, copy its code, textures (public/tex) and sfx (public/sfx) together, and check that every cueAt name has a wav before rendering audio.
