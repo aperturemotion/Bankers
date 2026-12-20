@@ -152,3 +152,8 @@ construction instead, and never open two consecutive videos with the same one.
 - Closing's canclunk sfx were missing from public/sfx and existed nowhere, so they now use `flick`.
 - Known weak spots: the car is procedural and leans purple; the fair tag is readable just before "richest".
 - Not handed in.
+
+## 2026-12-20 — V45 v6 preview sent
+- Timur's v5 notes: hook snow from frame 0 + seal kept; desk scene without the man (calendar flip + $1.1T to $1.45T framed, 75% keyboard, props, carpet); hair edge, detailed phone, real X app, spots removed; realistic puddles; white Tesla Model 3 + booster aft end under the mount; light leak from the open station removed (43.7 s flash, 48 s October jump); steady tower boards (z-fight); dec4 caption spacing; detailed brick billboard building with lit rooms.
+- GPU: 1x L40S, ~4 min, 5 credits (his yes: "Render v6 preview"). 2466 f, -19.7 LUFS, -3.5 dBFS. Sweep: brightness jumps only on cuts (+1976 fair lamp); flicker flags = designed screen changes (727, 1584, 1693), car entry 1298, 2269 small.
+- Not handed in.
