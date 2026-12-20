@@ -24,7 +24,9 @@ export const deskScene = (id) => ({ f }) => (deskOwner(f) !== id ? null : (
     {/* ★ v6: with nobody in it, the chair is pushed back from the desk and turned aside (it stood where the camera now looks from) */}
     <group position={[0.85, 0, 0.35]} rotation={[0, -0.5, 0]}><Chair46 /></group>
     {/* ★ v6 (Timur): the man is gone from PEAK entirely (he hid the screens); he exists only in POST, standing at the glass */}
-    {standing(f) && <Man46 f={f} stand>{(M) => <PhoneInHand46 f={f} pf={M.refStand.pf} />}</Man46>}
+    {/* ★ v7: mounted 8 f before the cut, HIDDEN until post.start + 1 — the GPU sequence render dropped him on his first mounted frame
+        (869) while his model was still loading; mounting him early means he is loaded when the shot starts */}
+    {f > WIN().post.start - 8 && <group visible={standing(f)}><Man46 f={f} stand>{(M) => <PhoneInHand46 f={f} pf={M.refStand.pf} />}</Man46></group>}
   </group>
 ));
 // one light for both: a cool key from the upper left in front, a low navy fill, the window's blue rim from behind; POST aims it at him

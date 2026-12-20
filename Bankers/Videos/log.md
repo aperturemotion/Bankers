@@ -157,3 +157,10 @@ construction instead, and never open two consecutive videos with the same one.
 - Timur's v5 notes: hook snow from frame 0 + seal kept; desk scene without the man (calendar flip + $1.1T to $1.45T framed, 75% keyboard, props, carpet); hair edge, detailed phone, real X app, spots removed; realistic puddles; white Tesla Model 3 + booster aft end under the mount; light leak from the open station removed (43.7 s flash, 48 s October jump); steady tower boards (z-fight); dec4 caption spacing; detailed brick billboard building with lit rooms.
 - GPU: 1x L40S, ~4 min, 5 credits (his yes: "Render v6 preview"). 2466 f, -19.7 LUFS, -3.5 dBFS. Sweep: brightness jumps only on cuts (+1976 fair lamp); flicker flags = designed screen changes (727, 1584, 1693), car entry 1298, 2269 small.
 - Not handed in.
+
+## 2026-12-20 — V45 v7 FINAL handed in
+- Timur's v6 notes: $1.1T to $1.45T now counts up over about 1 s; lamp moved and turned clear of the monitor; phone display rounded inside the frame + detailed lock screen and X app (builder D); vault sound: gear ratchet over the handle turn, latch click as the door opens, rumble after; 58 s TV glare removed (matte screens).
+- GPU final (his yes: "Approve final render"): 1x L40S, full res, crf 14, jpeg 100, 4 processes, about 8 min, 9.11 credits.
+- Fixed in the final: one-frame drop of the man at 869 (first mount on GPU): code now pre-mounts him hidden; frame 869 re-rendered locally at full res and spliced in (crf 12).
+- Sweep: 2466 f, 82.2 s, -19.7 LUFS, -3.5 dBFS; brightness jumps only on cuts (+1976 fair lamp); flicker flags same as v6 plus the designed count-up (726, 730).
+- Handed in as FINAL on Video 12 of 15 with the .srt and CAPTION.txt: Bankers_FirstTrillionaire_2026-12-20_v7.mp4. Waiting for review.
