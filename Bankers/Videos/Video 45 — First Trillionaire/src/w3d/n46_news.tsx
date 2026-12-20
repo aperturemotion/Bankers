@@ -7,6 +7,7 @@
 //   real outlet), MONDAY, JULY 27, 2026, the headline MUSK BELOW $700 BILLION with the FORBES credit — paper with fibre, damp edges, a
 //   slight curl. Local coords: the paper at the origin, its masthead toward +z (the street); the camera stands on the building side (−z).
 import React, { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { canvasTex, rnd, Glow, Sky } from "./kit";
 import { Kit } from "./bld_kit";
@@ -151,20 +152,135 @@ const Street = () => {
     </group>
   );
 };
-// puddles: still water in the low spots of the paving and along the kerb (a mirror-smooth dark film 6 mm over the stone)
-const puddleGeo = (r, seed, sx = 1) => {
-  const s = new THREE.Shape(), N = 40;
-  for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2, k = 1 + 0.22 * Math.sin(a * 3 + seed) + 0.12 * Math.sin(a * 5 + seed * 2.1) + 0.06 * Math.sin(a * 9 + seed); const x = Math.cos(a) * r * k * sx, y = Math.sin(a) * r * k; i ? s.lineTo(x, y) : s.moveTo(x, y); }
-  const g = new THREE.ShapeGeometry(s, 4); g.rotateX(-Math.PI / 2); return g;
+// ★ v6 (Timur: "the puddles look like plain glass sheets") — REAL PUDDLES: each puddle is a soft-edged organic patch of water
+//   (an fbm-noise outline, never a clean polygon) lying in the paving, built from two layers:
+//   · the SOAKED RIM: a wider, blurred patch that darkens the stone and glosses it (water in the pores around the water's edge);
+//   · the WATER: thin at the edge (the stone shows through), deep and dark toward the middle, its surface broken by a fine ripple
+//     normal map (rain drops still falling off the eaves), so the lamp and the sky come back as a dim, broken, distorted reflection.
+//   (no slush: this is a July night after rain, so no snow at the edges.)
+const vn = (x, y, s) => {   // value noise, smooth
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const h = (i, j) => rnd(i * 57.31 + j * 113.7 + s * 19.13);
+  const a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), d = h(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+};
+const fbm = (x, y, s) => vn(x, y, s) * 0.5 + vn(x * 2.1, y * 2.1, s + 3) * 0.27 + vn(x * 4.3, y * 4.3, s + 7) * 0.15 + vn(x * 8.7, y * 8.7, s + 11) * 0.08;
+const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// one mask canvas per puddle: kind 0 = water (alpha = depth), kind 1 = soaked rim
+const puddleMask = (seed, kind) => {
+  const t = canvasTex(`n46_pud${kind}_${seed}`, 256, 256, (c, w, h) => {
+    const img = c.createImageData(w, h), d = img.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = (x / w) * 2 - 1, v = (y / h) * 2 - 1;
+      const r = Math.hypot(u, v), edgeT = sstep(1, 0.8, Math.max(Math.abs(u), Math.abs(v))), field = -1 + edgeT +  1 - r * 1.05 + 0.62 * (fbm(u * 2.2 + 5, v * 2.2 + 5, seed) - 0.5) + 0.12 * (fbm(u * 9, v * 9, seed + 40) - 0.5);
+      const a = kind === 0 ? 0.5 + 0.4 * sstep(0.05, 0.35, field) : 0;
+      const val = kind === 0 ? sstep(0.02, 0.045, field) * a : sstep(-0.12, 0.06, field) * (0.85 + 0.15 * fbm(u * 6, v * 6, seed + 90));
+      const o = (y * w + x) * 4; d[o] = d[o + 1] = d[o + 2] = Math.round(255 * Math.max(0, Math.min(1, val))); d[o + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+  });
+  t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
+  return t;
+};
+// the ripple normal map: a few overlapping rings from drops plus a fine wind chop (tiles)
+const rippleNormal = () => {
+  const t = canvasTex("n46_ripple_n", 512, 512, (c, w, h) => {
+    const H = new Float32Array(w * h);
+    const drops = Array.from({ length: 7 }, (_, i) => [rnd(i + 900) * w, rnd(i + 901) * h, 14 + 40 * rnd(i + 902), 0.15 + 0.2 * rnd(i + 903)]);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let z = 2.2 * fbm((x / w) * 4, (y / h) * 4, 5) + 0.12 * fbm((x / w) * 24, (y / h) * 24, 6);
+      for (const [dx0, dy0, R, k] of drops) {
+        for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
+          const dd = Math.hypot(x - dx0 - ox, y - dy0 - oy); if (dd > R * 1.3) continue;
+          z += k * Math.cos((dd - R) * 0.4) * Math.exp(-Math.pow((dd - R) / 6, 2)) * (1 - dd / (R * 1.3));
+        }
+      }
+      H[y * w + x] = z;
+    }
+    const img = c.createImageData(w, h), d = img.data, S = 2.2;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const hx = H[y * w + ((x + 1) % w)] - H[y * w + ((x - 1 + w) % w)], hy = H[((y + 1) % h) * w + x] - H[((y - 1 + h) % h) * w + x];
+      let nx = -hx * S, ny = -hy * S, nz = 1; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+      const o = (y * w + x) * 4; d[o] = (nx * 0.5 + 0.5) * 255; d[o + 1] = (-ny * 0.5 + 0.5) * 255; d[o + 2] = (nz * 0.5 + 0.5) * 255; d[o + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+  });
+  t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
+};
+// what the water mirrors: the NIGHT, not the house's white studio environment — a dark navy sky, the blue fog at the horizon with
+// the lit windows and shop fronts of the street in it, dark ground below (an equirect map, prefiltered by three for the roughness)
+const nightEnv = () => {
+  const t = canvasTex("n46_night_env", 1024, 512, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#111A30"); g.addColorStop(0.3, "#1B2E55"); g.addColorStop(0.47, "#1A3A66"); g.addColorStop(0.5, "#22324A"); g.addColorStop(0.53, "#0C0E12"); g.addColorStop(1, "#050506");
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    // the street's buildings all round, up to ~40° above the horizon: dark brick blocks with rows of lit and dark windows
+    let x = 0, k = 0;
+    while (x < w) {
+      const bw = 40 + 90 * rnd(k + 1400), top = h * (0.27 + 0.17 * rnd(k + 1401));
+      c.fillStyle = `rgb(${14 + 10 * rnd(k + 1402)},${14 + 8 * rnd(k + 1402)},${18 + 8 * rnd(k + 1402)})`; c.fillRect(x, top, bw, h * 0.5 - top);
+      for (let yy = top + 6; yy < h * 0.5 - 8; yy += 11) for (let xx = x + 5; xx < x + bw - 6; xx += 10) {
+        const r = rnd(xx * 7.1 + yy * 3.3 + k);
+        if (r < 0.42) { c.fillStyle = r < 0.3 ? `rgba(255,${180 + 40 * rnd(r * 99)},${110 + 40 * rnd(r * 77)},${0.55 + 0.4 * rnd(r * 55)})` : "rgba(150,190,240,0.6)"; c.fillRect(xx, yy, 5, 6); }
+      }
+      x += bw + 2; k++;
+    }
+    for (let i = 0; i < 14; i++) { const x0 = rnd(i + 1600) * w, y0 = h * 0.47, r = 30 + 50 * rnd(i + 1601); const gg = c.createRadialGradient(x0, y0, 0, x0, y0, r); gg.addColorStop(0, "rgba(255,190,120,0.4)"); gg.addColorStop(1, "rgba(255,190,120,0)"); c.fillStyle = gg; c.fillRect(x0 - r, y0 - r, 2 * r, 2 * r); }
+  });
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  return t;
+};
+// the lantern mirrored in the water: where the line from the lens to the lantern's mirror image (below the water plane) crosses the
+// water, the water shows a warm glow stretched toward the lens and broken by the ripples (computed in the water's own shader, so the
+// reflection exists only inside the water, exactly where optics put it, and moves correctly with the camera)
+const LANTERN = () => [LAMP.x - LAMP.reach, GLOW_Y, LAMP.z];
+const Puddle = ({ x, y, z, w, d, rot, seed }) => {
+  const gref = React.useRef(null), wref = React.useRef(null);
+  const m = useMemo(() => {
+    // the ripple tiles every 0.9 m: the water plane's uv runs in tiles, and its (unique) depth mask is scaled back to the whole plane
+    const geo = new THREE.PlaneGeometry(w, d), uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w) / 0.9, (uv.getY(i) * d) / 0.9);
+    const am = puddleMask(seed, 0); am.repeat.set(0.9 / w, 0.9 / d);
+    const rim = new THREE.MeshStandardMaterial({ color: "#000000", alphaMap: puddleMask(seed, 1), transparent: true, opacity: 0.38, roughness: 0.22, envMap: nightEnv(), envMapIntensity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    const water = new THREE.MeshPhysicalMaterial({ color: "#070B12", alphaMap: am, transparent: true, opacity: 0.8, roughness: 0.025, metalness: 0, ior: 1.33, normalMap: rippleNormal(), normalScale: new THREE.Vector2(0.18, 0.18), envMap: nightEnv(), envMapIntensity: 3.2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const U = { uR: { value: new THREE.Vector2(99, 99) }, uAx: { value: new THREE.Vector2(0, 1) }, uRc: { value: new THREE.Color("#FFC48A").multiplyScalar(2.2) } };
+    water.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vLoc;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLoc = position.xy;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vLoc; uniform vec2 uR; uniform vec2 uAx; uniform vec3 uRc;")
+        .replace("#include <opaque_fragment>", `{ vec2 q = vLoc - uR + mapN.xy * 0.4; float al = dot(q, uAx), ac = dot(q, vec2(-uAx.y, uAx.x));
+            float g = exp(-(al * al) / 0.05 - (ac * ac) / 0.0035) * 0.55 + exp(-dot(q, q) / 0.0012) * 1.4;
+            outgoingLight += uRc * g; }
+          #include <opaque_fragment>`);
+    };
+    water.customProgramCacheKey = () => "n46puddle";
+    return { rim, water, geo, U };
+  }, [seed, w, d]);
+  const L = useMemo(() => new THREE.Vector3(), []), C = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera }) => {
+    const g = gref.current, wm = wref.current; if (!g || !wm || !g.parent) return;
+    L.set(...LANTERN()); g.parent.localToWorld(L); wm.updateWorldMatrix(true, false); wm.worldToLocal(L);
+    C.copy(camera.position); wm.worldToLocal(C);
+    const lz = -L.z, t = C.z / (C.z - lz), px = C.x + t * (L.x - C.x), py = C.y + t * (L.y - C.y);
+    m.U.uR.value.set(px, py);
+    const ax = C.x - px, ay = C.y - py, n = Math.hypot(ax, ay) || 1; m.U.uAx.value.set(ax / n, ay / n);
+  }, -2);
+  return (
+    <group ref={gref} position={[x, y, z]} rotation={[0, rot, 0]}>
+      <mesh material={m.rim} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} scale={[1.45, 1.45, 1]} renderOrder={1} userData={{ noShadow: true }}><planeGeometry args={[w, d]} /></mesh>
+      <mesh ref={wref} material={m.water} geometry={m.geo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} renderOrder={2} userData={{ noShadow: true }} />
+    </group>
+  );
 };
 const Puddles = () => {
-  const m = useMemo(() => new THREE.MeshStandardMaterial({ color: "#03060B", roughness: 0.14, metalness: 0.0 }), []);
-  const P = useMemo(() => [[-1.1, 1.2, 0.5, 1, 2.0], [1.25, -0.6, 0.38, 2, 1.6], [0.2, 1.45, 0.3, 3, 3.2], [-1.6, -1.2, 0.45, 4, 1.4], [2.3, 1.3, 0.5, 5, 2.6], [-2.8, 0.9, 0.35, 6, 1.8]].map(([x, z, r, s, sx]) => ({ x, z, g: puddleGeo(r, s, sx) })), []);
-  const road = useMemo(() => [[1.5, 3.4, 1.1, 7, 2.5], [-2.4, 5.6, 1.4, 8, 3], [3.6, 7.4, 0.9, 9, 2], [-0.6, 9.8, 1.6, 10, 3.4]].map(([x, z, r, s, sx]) => ({ x, z, g: puddleGeo(r, s, sx) })), []);
+  // [x, z, width, depth, turn]: on the sidewalk (top at y 0) and in the street (top at y −0.16), clear of the paper
+  const side = [[-0.62, -0.95, 0.8, 0.46, -0.3], [-1.15, 1.15, 1.5, 0.85, 0.2], [1.3, -0.75, 1.0, 0.6, -0.4], [0.25, 1.45, 0.9, 0.42, 0.05], [-1.7, -1.25, 1.2, 0.8, 0.7], [2.4, 1.3, 1.3, 0.75, -0.15], [-2.9, 0.9, 0.9, 0.55, 0.4]];
+  const road = [[1.5, 3.4, 4.2, 2.0, 0.1], [-2.6, 5.6, 5.0, 2.4, -0.12], [3.8, 7.4, 3.4, 1.7, 0.25], [-0.6, 9.8, 6.0, 2.8, 0.05]];
   return (
     <group>
-      {P.map((p, i) => <mesh key={i} geometry={p.g} material={m} position={[p.x, 0.006, p.z]} />)}
-      {road.map((p, i) => <mesh key={"r" + i} geometry={p.g} material={m} position={[p.x, -0.154, p.z]} />)}
+      {side.map(([x, z, w, d, r], i) => <Puddle key={i} x={x} y={0} z={z} w={w} d={d} rot={r} seed={i + 1} />)}
+      {road.map(([x, z, w, d, r], i) => <Puddle key={"r" + i} x={x} y={-0.156} z={z} w={w} d={d} rot={r} seed={i + 21} />)}
     </group>
   );
 };

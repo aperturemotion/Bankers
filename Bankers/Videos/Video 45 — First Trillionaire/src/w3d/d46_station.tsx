@@ -21,8 +21,10 @@ export const deskScene = (id) => ({ f }) => (deskOwner(f) !== id ? null : (
     <Room46 />
     <DeskScene46 f={f} certs="none" />
     <FloorLamp46 />
-    <Chair46 />
-    <Man46 f={f} stand={standing(f)}>{(M) => <PhoneInHand46 f={f} pf={M.refStand.pf} />}</Man46>
+    {/* ★ v6: with nobody in it, the chair is pushed back from the desk and turned aside (it stood where the camera now looks from) */}
+    <group position={[0.85, 0, 0.35]} rotation={[0, -0.5, 0]}><Chair46 /></group>
+    {/* ★ v6 (Timur): the man is gone from PEAK entirely (he hid the screens); he exists only in POST, standing at the glass */}
+    {standing(f) && <Man46 f={f} stand>{(M) => <PhoneInHand46 f={f} pf={M.refStand.pf} />}</Man46>}
   </group>
 ));
 // one light for both: a cool key from the upper left in front, a low navy fill, the window's blue rim from behind; POST aims it at him

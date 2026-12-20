@@ -60,12 +60,14 @@ export const useStackMats = (env) => useMemo(() => {
   const fin = std("#FFFFFF", 0.5, 0.7, { map: finTex(), alphaTest: 0.5, side: THREE.DoubleSide, ...e });
   const finSide = std("#55595F", 0.45, 0.75, e);
   const bell = std("#3B3D42", 0.42, 0.75, { envMap: env, envMapIntensity: 0.8, side: THREE.DoubleSide });
+  const raptor = std("#8A8E95", 0.3, 0.75, { envMap: env, envMapIntensity: 1.1, side: THREE.DoubleSide });
   const dark = std("#1E2024", 0.6, 0.4, { envMap: env, envMapIntensity: 0.5 });
   const flap = std("#8E949C", 0.4, 0.7, e);
-  return { ship, boost, hot, plain, tile, fin, finSide, bell, dark, flap };
+  const raptorLip = std("#8A7A66", 0.38, 0.8, e);
+  return { ship, boost, hot, plain, tile, fin, finSide, bell, dark, flap, raptorLip, raptor };
 }, [env]);
 
-export const Stack = ({ y = 0, env, glow = 0 }) => {
+export const Stack = ({ y = 0, env, glow = 0, aft = false }) => {
   const M = useStackMats(env);
   const G = useMemo(() => {
     const ship = lathe(shipProfile(), SHIP_H);
@@ -80,7 +82,14 @@ export const Stack = ({ y = 0, env, glow = 0 }) => {
     const fin = new THREE.BoxGeometry(4.0, 1.2, 5.2);   // x = outward, y = up (cell depth), z = width
     const chine = new THREE.BoxGeometry(1.0, 30, 1.0);
     const raceway = new THREE.BoxGeometry(0.7, 60, 0.55);
-    return { ship, boost, hot, bellG, bells, aft, fwd, fin, chine, raceway };
+    // v6 (Starbase on the mount): the Raptor 2 as it hangs under the booster — a bell (throat Ø 0.44 → exit Ø 1.3 over 2.2 m) under its
+    //   powerhead; the aft skirt below the hull's base ring with the engine-bay heat shield
+    const bellPts = []; for (let i = 0; i <= 24; i++) { const t = i / 24; bellPts.push(new THREE.Vector2(0.22 + 0.43 * Math.pow(t, 0.62), -t * 2.2)); }
+    const raptor = new THREE.LatheGeometry(bellPts, 40);
+    const lipG = new THREE.TorusGeometry(0.652, 0.03, 8, 40).rotateX(Math.PI / 2).translate(0, -2.2, 0);
+    const head = new THREE.CylinderGeometry(0.32, 0.26, 1.1, 20);
+    const skirt = new THREE.CylinderGeometry(R_STACK, R_STACK, 1.6, SEG, 1, true);
+    return { ship, boost, hot, bellG, bells, aft, fwd, fin, chine, raceway, raptor, lipG, head, skirt };
   }, []);
   const yHot = BOOST_H, yShip = BOOST_H + HOT_H;
   // azimuth helpers: a part on the hull at world azimuth φ (deg), its local +x pointing outward
@@ -91,7 +100,20 @@ export const Stack = ({ y = 0, env, glow = 0 }) => {
       {/* SUPER HEAVY */}
       <mesh geometry={G.boost} material={M.boost} rotation={[0, Math.PI, 0]} />
       <mesh position={[0, 0.05, 0]} rotation={[Math.PI / 2, 0, 0]} material={M.dark}><circleGeometry args={[R_STACK - 0.14, 64]} /></mesh>
-      {G.bells.map(([x, z], i) => <mesh key={i} geometry={G.bellG} material={M.bell} position={[x, -0.8, z]} />)}
+      {!aft && G.bells.map(([x, z], i) => <mesh key={i} geometry={G.bellG} material={M.bell} position={[x, -0.8, z]} />)}
+      {aft && (
+        <group>
+          <mesh geometry={G.skirt} material={M.boost} position={[0, -0.8, 0]} />
+          <mesh position={[0, -1.58, 0]} rotation={[Math.PI / 2, 0, 0]} material={M.dark}><circleGeometry args={[R_STACK - 0.02, 64]} /></mesh>
+          {G.bells.map(([x, z], i) => (
+            <group key={i} position={[x * 0.97, -1.6, z * 0.97]}>
+              <mesh geometry={G.head} material={M.dark} position={[0, 0.3, 0]} />
+              <mesh geometry={G.raptor} material={M.raptor} position={[0, -0.25, 0]} />
+              <mesh geometry={G.lipG} material={M.raptorLip} position={[0, -0.25, 0]} />
+            </group>
+          ))}
+        </group>
+      )}
       {at(20, R_STACK + 0.12, 21, <mesh geometry={G.chine} material={M.plain} rotation={[0, Math.PI / 4, 0]} />)}
       {at(200, R_STACK + 0.12, 21, <mesh geometry={G.chine} material={M.plain} rotation={[0, Math.PI / 4, 0]} />)}
       {at(-62, R_STACK + 0.2, 34, <mesh geometry={G.raceway} material={M.plain} />)}

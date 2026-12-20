@@ -24,68 +24,156 @@ const postState = (f) => {
   const t = T46();
   return { on: q(smoother((f - t.jul24) / 6)), card: q(smoother((f - t.posted) / 8)) };
 };
-// the X mark (a thick and a thin stroke crossing), drawn in a box of size s at (x, y) — the app's own logo in its bar
-const xMark = (c, x, y, s, col) => {
-  c.save(); c.translate(x, y); c.fillStyle = col;
-  c.beginPath(); c.moveTo(0, 0); c.lineTo(s * 0.3, 0); c.lineTo(s, s); c.lineTo(s * 0.7, s); c.closePath(); c.fill();
-  c.lineWidth = s * 0.085; c.strokeStyle = col; c.beginPath(); c.moveTo(s * 0.93, s * 0.02); c.lineTo(s * 0.07, s * 0.98); c.stroke();
-  c.fillStyle = "#000"; c.beginPath(); c.moveTo(s * 0.33, s * 0.06); c.lineTo(s * 0.4, s * 0.06); c.lineTo(s * 0.94, s * 0.94); c.lineTo(s * 0.87, s * 0.94); c.closePath(); c.fill();
+// ★ v6 (Timur: "when he goes into the Twitter app it must actually look like the Twitter app"): the X app for iOS in dark mode, drawn
+//   at real proportions (430 pt wide → 1024 px, k = 2.38 px/pt): the status bar (time, signal, Wi-Fi, battery) round the Dynamic Island,
+//   the post-detail nav bar (back arrow, "Post"), the author row (a generic dark default avatar, NOT a photo; "Elon Musk", the blue
+//   verified badge, @elonmusk, the overflow dots), the post text exactly "(Former) Trillionaire", the date line "Jul 24, 2026" (no time:
+//   FACTCHECK gives none), the action row (reply, repost, like, bookmark, share — icons only, no counts), the pinned reply bar and the tab
+//   bar (home, search, communities, notifications, messages). Colours: #000 ground, #E7E9EA text, #71767B secondary, #2F3336 rules,
+//   #1D9BF0 blue. Face: Figtree (the project's sans, close to Chirp).
+const K = PW / 430;
+const XT = "#E7E9EA", XS = "#71767B", XR = "#2F3336", XB = "#1D9BF0";
+const line = (c, pts, lw, col) => { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
+const statusBar = (c, w, fg) => {
+  // the Dynamic Island
+  c.fillStyle = "#000"; rrect(c, w / 2 - 63 * K, 11 * K, 126 * K, 37 * K, 18.5 * K); c.fill();
+  txt(c, "9:41", 80 * K, 37 * K, { px: 17 * K, wt: 700, color: fg, align: "center" });
+  // signal (four bars), Wi-Fi (three arcs), battery
+  const sx = 304 * K, by = 34 * K;
+  for (let i = 0; i < 4; i++) { c.fillStyle = fg; rrect(c, sx + i * 5.2 * K, by - (4 + i * 2.6) * K, 3.4 * K, (4 + i * 2.6) * K, 0.9 * K); c.fill(); }
+  const wx = 338 * K, wy = 34.5 * K;
+  c.fillStyle = fg; c.beginPath(); c.moveTo(wx, wy); c.arc(wx, wy, 3.1 * K, -Math.PI * 0.75, -Math.PI * 0.25); c.closePath(); c.fill();
+  for (const r of [6.6, 10.2]) { c.strokeStyle = fg; c.lineWidth = 2.1 * K; c.lineCap = "round"; c.beginPath(); c.arc(wx, wy, r * K, -Math.PI * 0.75, -Math.PI * 0.25); c.stroke(); }
+  const bx = 356 * K, bh = 12.5 * K, bw = 25 * K, byy = 23.2 * K;
+  c.strokeStyle = fg; c.globalAlpha = 0.45; c.lineWidth = 1.1 * K; rrect(c, bx, byy, bw, bh, 3.8 * K); c.stroke(); c.globalAlpha = 1;
+  c.fillStyle = fg; rrect(c, bx + 2 * K, byy + 2 * K, (bw - 4 * K) * 0.8, bh - 4 * K, 2.2 * K); c.fill();
+  c.globalAlpha = 0.45; rrect(c, bx + bw + 1.2 * K, byy + 4.2 * K, 1.6 * K, 4.2 * K, 0.8 * K); c.fill(); c.globalAlpha = 1;
+};
+const homeBar = (c, w, h, col) => { c.fillStyle = col; rrect(c, w / 2 - 67 * K, h - 13 * K, 134 * K, 5 * K, 2.5 * K); c.fill(); };
+// the default avatar: a dark disc with the head-and-shoulders silhouette (no photo, no likeness)
+const avatar = (c, cx, cy, r) => {
+  c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
+  c.fillStyle = "#2B3036"; c.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  c.fillStyle = "#5C646D"; c.beginPath(); c.arc(cx, cy - r * 0.18, r * 0.36, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(cx, cy + r * 0.86, r * 0.7, r * 0.52, 0, 0, Math.PI * 2); c.fill();
   c.restore();
+};
+// the verified badge: a scalloped blue rosette with a white tick
+const badge = (c, cx, cy, R) => {
+  c.fillStyle = XB; c.beginPath();
+  for (let i = 0; i <= 96; i++) { const a = (i / 96) * Math.PI * 2, r = R * (1 + 0.085 * Math.cos(8 * a)); const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+  c.closePath(); c.fill();
+  line(c, [[cx - R * 0.42, cy + R * 0.02], [cx - R * 0.1, cy + R * 0.34], [cx + R * 0.45, cy - R * 0.3]], R * 0.2, "#FFFFFF");
+};
+// the action icons (22 pt boxes), outline style, X's own shapes
+const icon = (c, k, cx, cy, s, col) => {
+  const lw = 1.75 * K, h = s / 2;
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.lineJoin = "round";
+  if (k === "reply") {   // a speech bubble with a small tail at the lower left
+    c.beginPath(); c.moveTo(cx - h * 0.55, cy + h * 0.55); c.lineTo(cx - h * 0.55, cy + h * 0.95); c.lineTo(cx - h * 0.1, cy + h * 0.55);
+    c.lineTo(cx + h * 0.35, cy + h * 0.55); c.arcTo(cx + h * 0.95, cy + h * 0.55, cx + h * 0.95, cy - h * 0.1, h * 0.55); c.arcTo(cx + h * 0.95, cy - h * 0.7, cx + h * 0.2, cy - h * 0.7, h * 0.55);
+    c.lineTo(cx - h * 0.3, cy - h * 0.7); c.arcTo(cx - h * 0.95, cy - h * 0.7, cx - h * 0.95, cy - h * 0.05, h * 0.6); c.arcTo(cx - h * 0.95, cy + h * 0.55, cx - h * 0.55, cy + h * 0.55, h * 0.45); c.stroke();
+  } else if (k === "repost") {
+    line(c, [[cx - h * 0.62, cy + h * 0.35], [cx - h * 0.62, cy - h * 0.45], [cx + h * 0.2, cy - h * 0.45]], lw, col);
+    line(c, [[cx - h * 0.95, cy - h * 0.0], [cx - h * 0.62, cy + h * 0.35], [cx - h * 0.29, cy - h * 0.0]], lw, col);
+    line(c, [[cx + h * 0.62, cy - h * 0.35], [cx + h * 0.62, cy + h * 0.45], [cx - h * 0.2, cy + h * 0.45]], lw, col);
+    line(c, [[cx + h * 0.95, cy + h * 0.0], [cx + h * 0.62, cy - h * 0.35], [cx + h * 0.29, cy + h * 0.0]], lw, col);
+  } else if (k === "like") {
+    c.beginPath(); c.moveTo(cx, cy + h * 0.8);
+    c.bezierCurveTo(cx - h * 1.25, cy + h * 0.0, cx - h * 0.85, cy - h * 1.05, cx, cy - h * 0.42);
+    c.bezierCurveTo(cx + h * 0.85, cy - h * 1.05, cx + h * 1.25, cy + h * 0.0, cx, cy + h * 0.8); c.stroke();
+  } else if (k === "bookmark") {
+    c.beginPath(); c.moveTo(cx - h * 0.62, cy + h * 0.9); c.lineTo(cx - h * 0.62, cy - h * 0.62); c.arcTo(cx - h * 0.62, cy - h * 0.9, cx - h * 0.3, cy - h * 0.9, h * 0.28);
+    c.lineTo(cx + h * 0.34, cy - h * 0.9); c.arcTo(cx + h * 0.62, cy - h * 0.9, cx + h * 0.62, cy - h * 0.6, h * 0.28); c.lineTo(cx + h * 0.62, cy + h * 0.9); c.lineTo(cx, cy + h * 0.45); c.closePath(); c.stroke();
+  } else if (k === "share") {
+    line(c, [[cx, cy + h * 0.25], [cx, cy - h * 0.9]], lw, col); line(c, [[cx - h * 0.42, cy - h * 0.5], [cx, cy - h * 0.92], [cx + h * 0.42, cy - h * 0.5]], lw, col);
+    line(c, [[cx - h * 0.85, cy + h * 0.05], [cx - h * 0.85, cy + h * 0.85], [cx + h * 0.85, cy + h * 0.85], [cx + h * 0.85, cy + h * 0.05]], lw, col);
+  } else if (k === "home") {   // filled (the selected tab)
+    c.beginPath(); c.moveTo(cx, cy - h * 0.95); c.lineTo(cx + h * 0.95, cy - h * 0.12); c.lineTo(cx + h * 0.7, cy - h * 0.12); c.lineTo(cx + h * 0.7, cy + h * 0.9);
+    c.lineTo(cx + h * 0.2, cy + h * 0.9); c.lineTo(cx + h * 0.2, cy + h * 0.3); c.lineTo(cx - h * 0.2, cy + h * 0.3); c.lineTo(cx - h * 0.2, cy + h * 0.9);
+    c.lineTo(cx - h * 0.7, cy + h * 0.9); c.lineTo(cx - h * 0.7, cy - h * 0.12); c.lineTo(cx - h * 0.95, cy - h * 0.12); c.closePath(); c.fill();
+  } else if (k === "search") {
+    c.lineWidth = lw * 1.15; c.beginPath(); c.arc(cx - h * 0.12, cy - h * 0.12, h * 0.62, 0, Math.PI * 2); c.stroke();
+    line(c, [[cx + h * 0.33, cy + h * 0.33], [cx + h * 0.9, cy + h * 0.9]], lw * 1.15, col);
+  } else if (k === "people") {
+    c.beginPath(); c.arc(cx - h * 0.25, cy - h * 0.35, h * 0.35, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(cx - h * 0.25, cy + h * 0.85, h * 0.68, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
+    c.beginPath(); c.arc(cx + h * 0.48, cy - h * 0.28, h * 0.26, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(cx + h * 0.55, cy + h * 0.75, h * 0.5, Math.PI * 1.25, Math.PI * 1.92); c.stroke();
+  } else if (k === "bell") {
+    c.beginPath(); c.moveTo(cx - h * 0.78, cy + h * 0.5); c.quadraticCurveTo(cx - h * 0.55, cy + h * 0.25, cx - h * 0.55, cy - h * 0.15);
+    c.quadraticCurveTo(cx - h * 0.55, cy - h * 0.82, cx, cy - h * 0.82); c.quadraticCurveTo(cx + h * 0.55, cy - h * 0.82, cx + h * 0.55, cy - h * 0.15);
+    c.quadraticCurveTo(cx + h * 0.55, cy + h * 0.25, cx + h * 0.78, cy + h * 0.5); c.closePath(); c.stroke();
+    c.beginPath(); c.arc(cx, cy + h * 0.62, h * 0.22, 0.15, Math.PI - 0.15); c.stroke();
+  } else if (k === "mail") {
+    c.beginPath(); rrect(c, cx - h * 0.9, cy - h * 0.65, h * 1.8, h * 1.3, h * 0.18); c.stroke();
+    line(c, [[cx - h * 0.85, cy - h * 0.55], [cx, cy + h * 0.08], [cx + h * 0.85, cy - h * 0.55]], lw, col);
+  } else if (k === "back") {
+    line(c, [[cx + h * 0.85, cy], [cx - h * 0.85, cy]], lw * 1.2, col); line(c, [[cx - h * 0.2, cy - h * 0.65], [cx - h * 0.85, cy], [cx - h * 0.2, cy + h * 0.65]], lw * 1.2, col);
+  } else if (k === "dots") {
+    for (const dx of [-0.55, 0, 0.55]) { c.beginPath(); c.arc(cx + dx * h, cy, h * 0.13, 0, Math.PI * 2); c.fill(); }
+  }
+};
+const drawLock = (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#163E78"); g.addColorStop(0.55, "#0A2654"); g.addColorStop(1, "#040F26");
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const r = c.createRadialGradient(w * 0.7, h * 0.72, 40, w * 0.7, h * 0.72, h * 0.55); r.addColorStop(0, "rgba(90,150,235,0.28)"); r.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = r; c.fillRect(0, 0, w, h);
+  statusBar(c, w, "#FFFFFF");
+  txt(c, "Friday, July 24", w / 2, 140 * K, { px: 22 * K, wt: 600, color: "#E6EEFA", align: "center" });
+  txt(c, "9:41", w / 2, 238 * K, { px: 104 * K, wt: 700, color: "#FFFFFF", align: "center" });
+  // the two lock-screen buttons (torch, camera)
+  for (const x of [64 * K, w - 64 * K]) { c.fillStyle = "rgba(20,30,50,0.55)"; c.beginPath(); c.arc(x, h - 82 * K, 25 * K, 0, Math.PI * 2); c.fill(); }
+  c.strokeStyle = "#FFFFFF"; c.lineWidth = 1.8 * K;
+  { const x = 64 * K, y = h - 82 * K; c.beginPath(); rrect(c, x - 5 * K, y - 9 * K, 10 * K, 18 * K, 2 * K); c.stroke(); }
+  { const x = w - 64 * K, y = h - 82 * K; c.beginPath(); rrect(c, x - 11 * K, y - 7 * K, 22 * K, 15 * K, 3 * K); c.stroke(); c.beginPath(); c.arc(x, y + 0.5 * K, 4.2 * K, 0, Math.PI * 2); c.stroke(); }
+  homeBar(c, w, h, "rgba(255,255,255,0.9)");
+};
+const drawApp = (c, w, h) => {
+  c.fillStyle = "#000000"; c.fillRect(0, 0, w, h);
+  statusBar(c, w, "#FFFFFF");
+  // the nav bar
+  icon(c, "back", 30 * K, 76 * K, 20 * K, XT);
+  txt(c, "Post", w / 2, 83 * K, { px: 17 * K, wt: 700, color: XT, align: "center" });
+  c.fillStyle = XR; c.fillRect(0, 103 * K, w, 0.7 * K);
+  // the author row
+  const top = 115 * K, L = 16 * K;
+  avatar(c, L + 20 * K, top + 20 * K, 20 * K);
+  const nx = L + 52 * K;
+  const nw = txt(c, "Elon Musk", nx, top + 16 * K, { px: 15.5 * K, wt: 700, color: XT });
+  badge(c, nx + nw + 11 * K, top + 10.5 * K, 8.2 * K);
+  txt(c, "@elonmusk", nx, top + 36 * K, { px: 15 * K, wt: 500, color: XS });
+  icon(c, "dots", w - L - 10 * K, top + 10 * K, 18 * K, XS);
+  // the post (exact words), the date line
+  const ty = top + 52 * K;
+  txt(c, "(Former) Trillionaire", L, ty + 22 * K, { px: 23 * K, wt: 500, color: XT });
+  txt(c, "Jul 24, 2026", L, ty + 56 * K, { px: 15 * K, wt: 500, color: XS });
+  c.fillStyle = XR; c.fillRect(L, ty + 74 * K, w - 2 * L, 0.7 * K);
+  const ay = ty + 98 * K;
+  ["reply", "repost", "like", "bookmark", "share"].forEach((k, i) => icon(c, k, L + 11 * K + i * ((w - 2 * L - 22 * K) / 4), ay, 21 * K, XS));
+  c.fillStyle = XR; c.fillRect(0, ay + 24 * K, w, 0.7 * K);
+  // the pinned reply bar, the tab bar, the home indicator
+  const rb = h - 128 * K;
+  c.fillStyle = XR; c.fillRect(0, rb, w, 0.7 * K);
+  avatar(c, L + 15 * K, rb + 24 * K, 15 * K);
+  txt(c, "Post your reply", L + 42 * K, rb + 30 * K, { px: 16 * K, wt: 500, color: XS });
+  const tb = h - 82 * K;
+  c.fillStyle = XR; c.fillRect(0, tb, w, 0.7 * K);
+  ["home", "search", "people", "bell", "mail"].forEach((k, i) => icon(c, k, w * (0.1 + i * 0.2), tb + 25 * K, 24 * K, k === "home" ? XT : XT));
+  homeBar(c, w, h, "rgba(255,255,255,0.92)");
 };
 const drawPost = (c, s) => {
   const w = PW, h = PH;
   c.fillStyle = "#000000"; c.fillRect(0, 0, w, h);
   if (s.on > 0) {
-    c.save(); c.globalAlpha = s.on * (1 - s.card);
-    // the lock screen: a deep blue wallpaper, the date big
-    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#14427F"); g.addColorStop(0.6, "#0A2654"); g.addColorStop(1, "#04112A");
-    c.fillStyle = g; c.fillRect(0, 0, w, h);
-    const r = c.createRadialGradient(w * 0.5, h * 0.36, 30, w * 0.5, h * 0.36, h * 0.6); r.addColorStop(0, "rgba(120,180,255,0.25)"); r.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = r; c.fillRect(0, 0, w, h);
-    txt(c, "JUL 24", w / 2, 560, { px: 250, wt: 800, color: "#FFFFFF", align: "center" });
-    txt(c, "2026", w / 2, 760, { px: 150, wt: 700, color: "#CFE3FA", align: "center", track: 10 });
-    c.fillStyle = "rgba(255,255,255,0.65)"; rrect(c, w / 2 - 150, h - 56, 300, 12, 6); c.fill();
-    c.restore();
-    if (s.card > 0) {
-      // the app: black ground, the bar with the X mark, one post, sliding up into place
-      c.save(); c.globalAlpha = s.on * s.card; c.translate(0, (1 - s.card) * 140);
-      c.fillStyle = "#000000"; c.fillRect(0, 0, w, h);
-      xMark(c, w / 2 - 38, 120, 76, "#FFFFFF");
-      c.fillStyle = "#2F3336"; c.fillRect(0, 238, w, 3);
-      // the post
-      const ax = 70, ay = 330;
-      const av = c.createLinearGradient(ax, ay, ax + 150, ay + 150); av.addColorStop(0, "#3B6FB6"); av.addColorStop(1, "#0F2E5E");
-      c.fillStyle = av; c.beginPath(); c.arc(ax + 72, ay + 72, 72, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = "rgba(255,255,255,0.18)"; c.lineWidth = 3; c.stroke();
-      txt(c, "Elon Musk", ax + 180, ay + 62, { px: 66, wt: 800, color: "#E7E9EA" });
-      txt(c, "JUL 24, 2026", ax + 180, ay + 132, { px: 48, wt: 500, color: "#8B98A5", tab: true });
-      // the two words, as big as the screen allows (both lines fit inside 70 px margins)
-      const inner = w - 2 * ax;
-      const big = Math.floor(200 * inner / Math.max(width(c, "Trillionaire", 200, 800), width(c, "(Former)", 200, 800), 1));
-      txt(c, "(Former)", ax, 560 + big * 0.74, { px: big, wt: 800, color: "#FFFFFF" });
-      txt(c, "Trillionaire", ax, 560 + big * 0.74 + big * 1.1, { px: big, wt: 800, color: "#FFFFFF" });
-      // the action row (reply, repost, like, views) as plain icons, no counts
-      const yy = 560 + big * 1.84 + 140;
-      c.fillStyle = "#2F3336"; c.fillRect(ax, yy - 60, inner, 2);
-      c.strokeStyle = "#71767B"; c.lineWidth = 7;
-      [0, 1, 2, 3].forEach((k) => {
-        const cx = ax + 40 + k * (inner - 80) / 3;
-        c.beginPath();
-        if (k === 0) { rrect(c, cx - 30, yy - 22, 60, 44, 20); }
-        else if (k === 1) { c.moveTo(cx - 30, yy + 6); c.lineTo(cx - 30, yy - 16); c.lineTo(cx + 20, yy - 16); c.moveTo(cx + 30, yy - 6); c.lineTo(cx + 30, yy + 16); c.lineTo(cx - 20, yy + 16); }
-        else if (k === 2) { c.moveTo(cx, yy + 22); c.bezierCurveTo(cx - 44, yy - 6, cx - 22, yy - 36, cx, yy - 14); c.bezierCurveTo(cx + 22, yy - 36, cx + 44, yy - 6, cx, yy + 22); }
-        else { c.moveTo(cx - 24, yy + 22); c.lineTo(cx - 24, yy); c.moveTo(cx - 6, yy + 22); c.lineTo(cx - 6, yy - 18); c.moveTo(cx + 12, yy + 22); c.lineTo(cx + 12, yy - 6); c.moveTo(cx + 30, yy + 22); c.lineTo(cx + 30, yy - 26); }
-        c.stroke();
-      });
-      c.fillStyle = "#2F3336"; c.fillRect(0, yy + 90, w, 3);
-      c.fillStyle = "rgba(255,255,255,0.55)"; rrect(c, w / 2 - 150, h - 56, 300, 12, 6); c.fill();
-      c.restore();
+    c.save(); c.globalAlpha = s.on * (1 - s.card); drawLock(c, w, h); c.restore();
+    if (s.card > 0) {   // the app opens: it rises from the bottom as the lock screen goes (iOS's own slide)
+      c.save(); c.globalAlpha = s.on * Math.min(1, s.card * 1.6); c.translate(0, (1 - s.card) * 220); drawApp(c, w, h); c.restore();
     }
   }
-  // the front camera's punch hole; the display's rounded corners
-  c.fillStyle = "#000000"; c.beginPath(); c.arc(w / 2, 58, 22, 0, Math.PI * 2); c.fill();
+  // the display's rounded corners
   c.save(); c.fillStyle = "#000000"; c.beginPath(); c.rect(0, 0, w, h);
-  { const x = 4, y = 4, ww = w - 8, hh = h - 8, r = 120; c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); }
+  { const x = 0, y = 0, ww = w, hh = h, r = 55 * K; c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); }
   c.fill("evenodd"); c.restore();
 };
 export const PostFace46 = ({ f, w, h }) => {
@@ -94,58 +182,92 @@ export const PostFace46 = ({ f, w, h }) => {
   return <Face w={w} h={h} m={m} />;
 };
 
-// the city's lights lying faintly on the glass (a soft additive layer over the screen, fixed to the phone)
-const reflTex = () => canvasTex("d46_phone_refl", 256, 512, (c, w, h) => {
+// ★ v6 (Timur: "blue and red spots on the phone"): they were this layer's painted city-light dots (warm and cool discs, additive). Gone.
+//   What is left is what real cover glass shows at night: one broad soft sheen across a corner, very faint, and nothing else.
+const sheenTex = () => canvasTex("d46_phone_sheen2", 256, 512, (c, w, h) => {
   c.fillStyle = "#000"; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 160; i++) {
-    const x = rnd(i * 1.3) * w, y = (0.25 + 0.75 * rnd(i * 2.9)) * h, r = 2 + rnd(i * 4.1) * 9;
-    const g = c.createRadialGradient(x, y, 0, x, y, r); const warm = rnd(i * 6.6) < 0.4;
-    g.addColorStop(0, warm ? "rgba(255,200,140,0.9)" : "rgba(170,200,255,0.9)"); g.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
-  const s = c.createLinearGradient(0, 0, w, h); s.addColorStop(0, "rgba(255,255,255,0)"); s.addColorStop(0.45, "rgba(255,255,255,0)"); s.addColorStop(0.5, "rgba(200,220,255,0.35)"); s.addColorStop(0.56, "rgba(255,255,255,0)");
+  const s = c.createLinearGradient(0, 0, w, h * 0.55);
+  s.addColorStop(0, "rgba(0,0,0,0)"); s.addColorStop(0.38, "rgba(0,0,0,0)"); s.addColorStop(0.5, "rgba(150,165,185,0.55)"); s.addColorStop(0.66, "rgba(0,0,0,0)");
   c.fillStyle = s; c.fillRect(0, 0, w, h);
 });
+// a rounded-rectangle shape (w × l, corner r) centred on the origin
+const rrShape = (w, l, r) => {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2 + r, -l / 2); s.lineTo(w / 2 - r, -l / 2); s.quadraticCurveTo(w / 2, -l / 2, w / 2, -l / 2 + r);
+  s.lineTo(w / 2, l / 2 - r); s.quadraticCurveTo(w / 2, l / 2, w / 2 - r, l / 2); s.lineTo(-w / 2 + r, l / 2);
+  s.quadraticCurveTo(-w / 2, l / 2, -w / 2, l / 2 - r); s.lineTo(-w / 2, -l / 2 + r); s.quadraticCurveTo(-w / 2, -l / 2, -w / 2 + r, -l / 2);
+  return s;
+};
 
-/** the phone in his right hand: placed by the solved stand pose (pf = { C, q } desk-local) */
+/** the phone in his right hand: placed by the solved stand pose (pf = { C, q } desk-local). ★ v6: a real modern phone — a polished
+ *  titanium band (rounded sides, a chamfered lip front and back, antenna breaks, the action button and volume keys on the left, the
+ *  side key on the right, the USB-C port and speaker holes at the bottom), a thin black border under flat cover glass, the display
+ *  inset with its own rounded corners, frosted glass back with the three-lens camera plateau (ringed lenses, flash). */
 export const PhoneInHand46 = ({ f, pf }) => {
   const t = T46();
   const G = useMemo(() => {
-    const P = PHONE_IN_HAND46, r = 0.0105, w = P.w - 0.0012, l = P.l - 0.0012;
-    const s = new THREE.Shape();
-    s.moveTo(-w / 2 + r, -l / 2); s.lineTo(w / 2 - r, -l / 2); s.quadraticCurveTo(w / 2, -l / 2, w / 2, -l / 2 + r);
-    s.lineTo(w / 2, l / 2 - r); s.quadraticCurveTo(w / 2, l / 2, w / 2 - r, l / 2); s.lineTo(-w / 2 + r, l / 2);
-    s.quadraticCurveTo(-w / 2, l / 2, -w / 2, l / 2 - r); s.lineTo(-w / 2, -l / 2 + r); s.quadraticCurveTo(-w / 2, -l / 2, -w / 2 + r, -l / 2);
-    const body = new THREE.ExtrudeGeometry(s, { depth: P.t - 0.0012, bevelEnabled: true, bevelThickness: 0.0006, bevelSize: 0.0006, bevelSegments: 4, curveSegments: 20 });
-    body.translate(0, 0, -(P.t - 0.0012) / 2);
-    const bump = new RoundedBoxGeometry(0.034, 0.034, 0.0018, 3, 0.0075).translate(-w / 2 + 0.021, l / 2 - 0.021, -P.t / 2 - 0.0008);
-    const lens = new THREE.CylinderGeometry(0.0058, 0.0058, 0.0012, 40).rotateX(Math.PI / 2);
-    const lenses = mergeGeometries([[-0.008, 0.008], [-0.008, -0.008], [0.008, 0.0]].map(([a, b]) => lens.clone().translate(-w / 2 + 0.021 + a, l / 2 - 0.021 + b, -P.t / 2 - 0.0019)));
-    const keys = mergeGeometries([new RoundedBoxGeometry(0.0012, 0.022, 0.0028, 2, 0.0005).translate(w / 2 + 0.0009, 0.03, 0), new RoundedBoxGeometry(0.0012, 0.014, 0.0028, 2, 0.0005).translate(-w / 2 - 0.0009, 0.035, 0)]);
-    const SW = P.w - 0.0045, SL = P.l - 0.0058;
-    return { body, bump, lenses, keys, SW, SL };
+    const P = PHONE_IN_HAND46, r = 0.0112, w = P.w, l = P.l, T = P.t;
+    // the band: the rounded slab with a generous bevel (its sides are the metal band)
+    const band = new THREE.ExtrudeGeometry(rrShape(w - 0.0016, l - 0.0016, r - 0.0008), { depth: T - 0.0016, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 5, curveSegments: 28 });
+    band.translate(0, 0, -(T - 0.0016) / 2);
+    // the cover glass: a thin slab 0.35 mm proud of the band's lip, inset 0.55 mm (the polished lip shows round it)
+    const cover = new THREE.ExtrudeGeometry(rrShape(w - 0.0011, l - 0.0011, r - 0.0006), { depth: 0.0003, bevelEnabled: true, bevelThickness: 0.0002, bevelSize: 0.0002, bevelSegments: 2, curveSegments: 28 });
+    cover.translate(0, 0, T / 2 - 0.0001);
+    const back = cover.clone().translate(0, 0, -T - 0.0002);
+    // antenna breaks: thin dark strips across the band near each corner
+    const ant = [];
+    for (const sy of [-1, 1]) for (const sx of [-1, 1]) ant.push(new THREE.BoxGeometry(0.0009, 0.0011, T * 0.9).translate(sx * (w / 2 - 0.0002), sy * (l / 2 - 0.016), 0));
+    for (const sy of [-1, 1]) ant.push(new THREE.BoxGeometry(0.0011, 0.0009, T * 0.9).translate(sy * 0.018, sy * (l / 2 - 0.0002), 0));
+    const breaks = mergeGeometries(ant);
+    // keys: left = the action button, volume up, volume down; right = the side key
+    const key = (len, y, side) => new RoundedBoxGeometry(0.0011, len, 0.0032, 2, 0.0005).translate(side * (w / 2 + 0.0004), y, 0);
+    const keys = mergeGeometries([key(0.0075, 0.047, -1), key(0.0135, 0.028, -1), key(0.0135, 0.010, -1), key(0.019, 0.022, 1)]);
+    // the bottom edge: USB-C port and the speaker / microphone holes (dark)
+    const holes = [new RoundedBoxGeometry(0.0086, 0.0012, 0.0026, 2, 0.0011).translate(0, -l / 2 - 0.0001, 0)];
+    for (let i = 0; i < 6; i++) for (const sx of [-1, 1]) holes.push(new THREE.CylinderGeometry(0.00045, 0.00045, 0.001, 10).translate(sx * (0.009 + i * 0.0021), -l / 2 + 0.0002, 0));
+    const ports = mergeGeometries(holes.map((g) => (g.index ? g.toNonIndexed() : g)));
+    // the camera plateau on the back with three ringed lenses and the flash
+    const plat = new RoundedBoxGeometry(0.035, 0.036, 0.0016, 3, 0.0078).translate(-w / 2 + 0.0215, l / 2 - 0.0215, -T / 2 - 0.0009);
+    const lp = [[-0.0085, 0.0085], [-0.0085, -0.0085], [0.0085, 0.0]];
+    const rings = mergeGeometries(lp.map(([a, b]) => new THREE.CylinderGeometry(0.0067, 0.0067, 0.0016, 40).rotateX(Math.PI / 2).translate(-w / 2 + 0.0215 + a, l / 2 - 0.0215 + b, -T / 2 - 0.0022)));
+    const lenses = mergeGeometries(lp.map(([a, b]) => new THREE.CylinderGeometry(0.0052, 0.0052, 0.0006, 40).rotateX(Math.PI / 2).translate(-w / 2 + 0.0215 + a, l / 2 - 0.0215 + b, -T / 2 - 0.0028)));
+    const flash = new THREE.CylinderGeometry(0.0022, 0.0022, 0.0004, 24).rotateX(Math.PI / 2).translate(-w / 2 + 0.0215 + 0.0085, l / 2 - 0.0215 + 0.0105, -T / 2 - 0.0018);
+    // the display: inset 1.45 mm each side from the band (the black border), its own rounded corners drawn in the face
+    const SW = w - 0.0029 - 0.0012, SL = l - 0.0029 - 0.0012;
+    return { band, cover, back, breaks, keys, ports, plat, rings, lenses, flash, SW, SL };
   }, []);
   const M = useMemo(() => {
-    const br = brushed46(); const bt = br.clone(); bt.source = br.source; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(2, 2); bt.needsUpdate = true;
-    const rt = reflTex();
+    const br = brushed46(); const bt = br.clone(); bt.source = br.source; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(1, 6); bt.needsUpdate = true;
     return {
-      alu: new THREE.MeshStandardMaterial({ map: bt, color: "#8D96A2", roughness: 0.28, metalness: 0.92 }),
-      glass: new THREE.MeshPhysicalMaterial({ color: "#07090D", roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03, metalness: 0.1 }),
-      lens: new THREE.MeshPhysicalMaterial({ color: "#050608", roughness: 0.02, clearcoat: 1, metalness: 0.3 }),
-      refl: new THREE.MeshBasicMaterial({ map: rt, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
+      ti: new THREE.MeshPhysicalMaterial({ map: bt, color: "#9AA0A8", roughness: 0.22, metalness: 0.95, clearcoat: 0.3, clearcoatRoughness: 0.15, envMapIntensity: 1.1 }),
+      black: new THREE.MeshPhysicalMaterial({ color: "#050506", roughness: 0.2, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.04 }),
+      // the cover glass over the face: clear, only its reflections show (no colour of its own)
+      cover: new THREE.MeshPhysicalMaterial({ color: "#000000", roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.12, depthWrite: false, envMapIntensity: 0.6 }),
+      backGlass: new THREE.MeshPhysicalMaterial({ color: "#3A3F46", roughness: 0.55, metalness: 0.1, clearcoat: 0.5, clearcoatRoughness: 0.4 }),
+      plastic: new THREE.MeshStandardMaterial({ color: "#2A2D31", roughness: 0.6 }),
+      hole: new THREE.MeshBasicMaterial({ color: "#020202" }),
+      lens: new THREE.MeshPhysicalMaterial({ color: "#07080B", roughness: 0.03, clearcoat: 1, metalness: 0.2 }),
+      flash: new THREE.MeshStandardMaterial({ color: "#D9D2BE", roughness: 0.4 }),
+      sheen: new THREE.MeshBasicMaterial({ map: sheenTex(), transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
     };
   }, []);
   const on = smoother((f - t.jul24) / 6);
+  const T = PHONE_IN_HAND46.t;
   return (
     <group position={pf.C} quaternion={pf.q}>
-      <mesh geometry={G.body} material={[M.glass, M.alu]} />
-      <mesh geometry={G.bump} material={M.glass} />
+      <mesh geometry={G.band} material={[M.black, M.ti]} />
+      <mesh geometry={G.back} material={[M.backGlass, M.backGlass]} />
+      <mesh geometry={G.breaks} material={M.plastic} />
+      <mesh geometry={G.keys} material={M.ti} />
+      <mesh geometry={G.ports} material={M.hole} />
+      <mesh geometry={G.plat} material={M.backGlass} />
+      <mesh geometry={G.rings} material={M.ti} />
       <mesh geometry={G.lenses} material={M.lens} />
-      <mesh geometry={G.keys} material={M.alu} />
-      <group position={[0, 0, PHONE_IN_HAND46.t / 2 + 0.0002]}>
+      <mesh geometry={G.flash} material={M.flash} />
+      <group position={[0, 0, T / 2 + 0.00012]}>
         <PostFace46 f={f} w={G.SW} h={G.SL} />
-        <mesh material={M.refl} position={[0, 0, 0.0004]} renderOrder={3} userData={{ noShadow: true }}><planeGeometry args={[G.SW, G.SL]} /></mesh>
       </group>
+      <mesh material={M.sheen} position={[0, 0, T / 2 + 0.0006]} renderOrder={4} userData={{ noShadow: true }}><planeGeometry args={[G.SW, G.SL]} /></mesh>
       {/* the screen's glow on his hand and shirt (it comes up with the screen) */}
       <pointLight position={[0, 0.0, 0.05]} intensity={0.35 * on} distance={0.45} decay={2} color="#A9C8FF" />
     </group>

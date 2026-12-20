@@ -19,7 +19,7 @@ import { padEdge, leatherTex } from "./b45_tex";
 import { ChartFace, QuoteFace, PhoneFace } from "./s46_screens";
 import { calPage46, leafBack46, PAGE46, brushed46 } from "./d46_tex";
 import { pbr, pbrNormal } from "./d46_pbr";
-import { Keyboard46, Mouse46, Cup46, Pen46 } from "./d46_props";
+import { Keyboard46, Mouse46, Cup46, Pen46, Books46, Plant46, Notepad46 } from "./d46_props";
 import {
   O46, TOP46, DESK46, MON46, monL, monR, monPt, PHONE46, CAL46, LAMP46, BLOT46, PAPER_Y46, CERTS46, STACK46, T46, LEAVES46, DEC46,
 } from "./d46_lay";
@@ -56,7 +56,7 @@ const Desk = ({ M }) => {
 const Blotter = () => {
   const g = useMemo(() => rbox(BLOT46.w, BLOT46.t, BLOT46.d, 0.0018, 3), []);
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: inlayTex(), metalnessMap: inlayMR(), roughnessMap: inlayMR(), metalness: 1, roughness: 1,
-    bumpMap: inlayBump(), bumpScale: 0.55, envMapIntensity: 0.55, normalMap: pbrNormal("brown_leather", [2.4, 1.5]), normalScale: new THREE.Vector2(0.7, 0.7) }), []);
+    bumpMap: inlayBump(), bumpScale: 0.8, envMapIntensity: 0.6, normalMap: pbrNormal("brown_leather", [1.6, 1.0]), normalScale: new THREE.Vector2(1.8, 1.8) }), []);   // ★ v6: the leather grain reads (Timur: "more texturized")
   return <mesh geometry={g} material={mat} position={[BLOT46.x, TOP46 + BLOT46.t / 2, BLOT46.z]} />;
 };
 
@@ -277,7 +277,7 @@ export const DeskScene46 = ({ f, certs = "none" }) => {
       <Monitor m={monR} Face={QuoteFace} f={f} M={M} />
       {f <= T46().W.post.start && <Phone f={f} M={M} />}
       <Calendar f={f} />
-      <Keyboard46 /><Mouse46 /><Cup46 /><Pen46 />
+      <Keyboard46 /><Mouse46 /><Cup46 /><Pen46 /><Books46 /><Plant46 /><Notepad46 />
       {certs === "sheets" && <CertSheet45 co="spacex" position={[CERTS46.spacex.x, PAPER_Y46, CERTS46.spacex.z]} rotation={[0, CERTS46.spacex.yaw, 0]} />}
       {certs === "sheets" && <CertSheet45 co="tesla" position={[CERTS46.tesla.x, PAPER_Y46, CERTS46.tesla.z]} rotation={[0, CERTS46.tesla.yaw, 0]} />}
       {certs === "stack" && <CertStack45 co="spacex" height={STACK46.h} loose={6} seed={4} position={[STACK46.x, TOP46 + BLOT46.t + 0.0002, STACK46.z]} rotation={[0, STACK46.yaw, 0]} />}

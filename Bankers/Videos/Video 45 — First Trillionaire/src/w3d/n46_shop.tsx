@@ -96,27 +96,34 @@ export const picture = (key, c, w, h, M, tv) => {
     case "spx": case "tsla": {
       ground(c, w, h, "#0A2652", "#040F22");
       const spx = key === "spx", pad = w * 0.06;
-      const lab = Math.min(0.07, tv.h * 0.09) * M, price = Math.min(0.225, tv.h * 0.28) * M;
+      // ★ v6 (Timur: "the line is too close to $410.59 / to the orange text"): the rule sits just under the header, and the price
+      //   is set at least 0.32 of its own cap below the rule (smaller on the small TV), the ▼ line and the chart follow under it
+      const lab = Math.min(0.07, tv.h * 0.09) * M, price = Math.min(0.225, tv.h * 0.24) * M;
       say(c, spx ? "SPACEX" : "TESLA", pad, lab * 1.9, lab, { color: WH, align: "left", track: 0.12 });
       if (spx) say(c, "NASDAQ: SPCX", w - pad, lab * 1.9, lab * 0.62, { color: LBL, align: "right", track: 0.14, weight: 700 });
       say(c, "DECEMBER 4, 2026", w - pad, spx ? lab * 2.95 : lab * 1.9, lab * 0.62, { color: LBL, align: "right", track: 0.14, weight: 700 });
-      c.fillStyle = "rgba(179,206,239,0.35)"; c.fillRect(pad, lab * 3.4, w - 2 * pad, Math.max(2, 0.004 * M));
-      say(c, spx ? "$131.54" : "$410.59", cx, h * 0.6, price, { font: FIGURE, weight: 400, color: RED, track: 0.02, maxW: mW });
+      const ruleY = spx ? lab * 3.5 : lab * 2.6;
+      c.fillStyle = "rgba(179,206,239,0.35)"; c.fillRect(pad, ruleY, w - 2 * pad, Math.max(2, 0.004 * M));
+      const pY = Math.max(h * 0.6, ruleY + price * 1.32);
+      say(c, spx ? "$131.54" : "$410.59", cx, pY, price, { font: FIGURE, weight: 400, color: RED, track: 0.02, maxW: mW });
       // ▼ ABOUT −5% / −3%
-      const sub = price * 0.36, sw = say(c, spx ? "ABOUT \u22125%" : "ABOUT \u22123%", cx + sub * 0.6, h * 0.6 + sub * 1.75, sub, { color: RED, track: 0.06, maxW: mW });
-      const tx = cx - sw / 2 - sub * 0.25, ty = h * 0.6 + sub * 1.75; c.fillStyle = RED; c.beginPath(); c.moveTo(tx - sub * 0.9, ty - sub); c.lineTo(tx, ty - sub); c.lineTo(tx - sub * 0.45, ty); c.closePath(); c.fill();
-      falling(c, pad, h * 0.76, w - pad, h * 0.95, spx ? 1.3 : 4.1, "rgba(255,75,62,1)");
+      const sub = price * 0.36, sw = say(c, spx ? "ABOUT \u22125%" : "ABOUT \u22123%", cx + sub * 0.6, pY + sub * 1.75, sub, { color: RED, track: 0.06, maxW: mW });
+      const tx = cx - sw / 2 - sub * 0.25, ty = pY + sub * 1.75; c.fillStyle = RED; c.beginPath(); c.moveTo(tx - sub * 0.9, ty - sub); c.lineTo(tx, ty - sub); c.lineTo(tx - sub * 0.45, ty); c.closePath(); c.fill();
+      falling(c, pad, Math.max(h * 0.76, ty + sub * 0.6), w - pad, h * 0.95, spx ? 1.3 : 4.1, "rgba(255,75,62,1)");
       return;
     }
     case "m36": {
       ground(c, w, h, "#0A2E66", "#03122B");
-      const big = 0.235 * M;
-      say(c, "DECEMBER 4, 2026", cx, h * 0.17, 0.05 * M, { color: LBL, track: 0.22, weight: 700 });
-      say(c, "MORE THAN", cx, h * 0.36, 0.085 * M, { color: WH, track: 0.16 });
-      say(c, "$36 BILLION", cx, h * 0.36 + 0.07 * M + big, big, { font: FIGURE, weight: 400, color: RED, track: 0.02, maxW: mW });
-      say(c, "LOST IN ONE DAY", cx, h * 0.36 + 0.17 * M + big + 0.085 * M, 0.085 * M, { color: WH, track: 0.12, maxW: mW });
-      c.fillStyle = "rgba(179,206,239,0.4)"; c.fillRect(cx - 0.3 * M, h * 0.88 - 0.075 * M, 0.6 * M, Math.max(2, 0.004 * M));
-      say(c, "FORBES", cx, h * 0.88, 0.045 * M, { color: LBL, track: 0.34, weight: 700 });
+      // ★ v6 (Timur: "the FORBES credit and its line overlap LOST IN ONE DAY"): the stack re-spaced top to bottom in metres of
+      //   screen, so the credit and its rule sit clearly under the caption: date 0.12, MORE THAN 0.30, $36 BILLION 0.595,
+      //   LOST IN ONE DAY 0.75, rule 0.835, FORBES 0.92 (of a 1.055 m tall screen; 0.135 m clear below)
+      const big = 0.235 * M, yL = 0.75 * M;
+      say(c, "DECEMBER 4, 2026", cx, 0.12 * M, 0.05 * M, { color: LBL, track: 0.22, weight: 700 });
+      say(c, "MORE THAN", cx, 0.3 * M, 0.085 * M, { color: WH, track: 0.16 });
+      say(c, "$36 BILLION", cx, 0.595 * M, big, { font: FIGURE, weight: 400, color: RED, track: 0.02, maxW: mW });
+      say(c, "LOST IN ONE DAY", cx, yL, 0.085 * M, { color: WH, track: 0.12, maxW: mW });
+      c.fillStyle = "rgba(179,206,239,0.4)"; c.fillRect(cx - 0.3 * M, yL + 0.085 * M, 0.6 * M, Math.max(2, 0.004 * M));
+      say(c, "FORBES", cx, yL + 0.17 * M, 0.045 * M, { color: LBL, track: 0.34, weight: 700 });
       return;
     }
   }

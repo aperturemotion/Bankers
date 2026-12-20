@@ -213,7 +213,7 @@ const Floor = ({ f, M }) => {
   );
 };
 
-const Hall = ({ M }) => {
+const Hall = ({ M, lit }) => {
   const G = useMemo(() => {
     // the clock wall: walnut panels in fields, a cornice; the quote screen's black frame
     const fields = []; for (let i = -4; i <= 4; i++) fields.push(B(i * 2.2 - 1.05, i * 2.2 + 1.05, 0.12, CEIL - 0.4, WALL_Z + 0.0, WALL_Z + 0.04, 0.01));
@@ -244,14 +244,14 @@ const Hall = ({ M }) => {
       </group>
       <Sky zenith="#123A74" mid="#2F66AE" horizon="#8DB6E8" glowAt={0.5} radius={260} />
       {/* the dawn's cool light through the windows; the troughs' soft light over the rows */}
-      <directionalLight position={[-30, 12, 4]} intensity={0.9} color="#9CC2F2" />
+      {lit !== false && <directionalLight position={[-30, 12, 4]} intensity={0.9} color="#9CC2F2" />}   {/* v6: only inside the station's own window — mounted 8 f early/late it lit the rocket pad and the October room (48 s jump) */}
       {ROWS_Z.map((z, i) => <pointLight key={i} position={[0, CEIL - 0.4, z]} intensity={1.1} distance={9} decay={2} color="#DCE6F4" />)}
       <pointLight position={[0, 4.4, WALL_Z + 2.2]} intensity={1.2} distance={6} decay={2} color="#FFD8A8" />
     </group>
   );
 };
 
-export const OpenScene46 = ({ f }) => {
+export const OpenScene46 = ({ f, lit }) => {
   const M = useMemo(() => ({
     carpet: pbr("Carpet016", [2 * XW / 0.9, (ZF - WALL_Z) / 0.9], { color: "#7C8AA2", ns: 1.2, env: 0.2 }),
     ceil: pbr("painted_plaster_wall", [11, 9], { color: "#7A889E", env: 0.1 }),
@@ -275,7 +275,7 @@ export const OpenScene46 = ({ f }) => {
   }), []);
   return (
     <group>
-      <Hall M={M} />
+      <Hall M={M} lit={lit} />
       <Floor f={f} M={M} />
       {CLOCKS.map((_, k) => <Clock key={k} k={k} f={f} M={M} />)}
       <group position={[0, QS.y, WALL_Z + 0.141]}><QuoteFace f={f} /></group>

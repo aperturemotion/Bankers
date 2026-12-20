@@ -11,3 +11,4 @@ All CC0 (public domain), 1k JPG, downloaded 2026-12-19.
 | blue_metal_plate | Poly Haven | https://polyhaven.com/a/blue_metal_plate | the truck body (normal + roughness under the enamel), the box's interior steel |
 | rusty_painted_metal | Poly Haven | https://polyhaven.com/a/rusty_painted_metal | normal + roughness of the black-painted steel (bumper, rails, frames), the steel door |
 | DiamondPlate008A | ambientCG | https://ambientcg.com/view?id=DiamondPlate008A | the box floor, the rear sill, the step bumper (colour, normal, roughness, metalness) |
+| brown_brick_02 | Poly Haven | https://polyhaven.com/a/brown_brick_02 | v6: the brick facade of the billboard building across the street (h46_bldg.tsx) |

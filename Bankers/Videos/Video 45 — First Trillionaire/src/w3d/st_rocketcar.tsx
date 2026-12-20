@@ -4,7 +4,7 @@
 //   same screen place and size, MATCH_rocket.md), the SPACEX wordmark running down the steel under it; on "rocket company," (1265) the
 //   camera pulls back and down the whole stack — the hot-staging ring, the grid fins, the booster, the launch tower with its chopsticks
 //   and floodlight masts, the launch mount on its pad — and keeps going back across the grass flats until, on "and a car company." (1302),
-//   a red Tesla Model S parked on the pad road fills the foreground, its T badge on the nose toward the camera; a gentle push on it
+//   a WHITE Tesla Model 3 (l46_tesla, v6) parked on the pad road fills the foreground, its T badge on the nose toward the camera; a gentle push on it
 //   to the window's end.
 import { WIN, wAt } from "./windows";
 import { Starbase, L, CF, FWD, RIGHT, CAR_AT, AZ, CAR_YAW } from "./l46_base";
@@ -27,10 +27,10 @@ const shots = () => {
     const v = (ang, d, h) => L(CAR_AT[0] + Math.sin(ang) * d, h, CAR_AT[2] + Math.cos(ang) * d);
     return [
       { a: w.start, b: w.start, cut: true, pos: v(CAR_YAW + Math.PI / 2, 6, 0.8), target: T, fov: 40 },
-      { a: 1306, b: 1306, cut: true, pos: v(CAR_YAW + Math.PI / 2 + 0.6, 6, 1.0), target: T, fov: 40 },
-      { a: 1312, b: 1312, cut: true, pos: v(CAR_YAW, 7, 1.0), target: T, fov: 40 },
-      { a: 1318, b: 1318, cut: true, pos: v(CAR_YAW + 1.0, 5.5, 1.6), target: T, fov: 40 },
-      { a: 1324, b: 1324, cut: true, pos: v(CAR_YAW + Math.PI + 0.7, 6.5, 1.3), target: T, fov: 40 },
+      { a: 1300, b: 1300, cut: true, pos: v(CAR_YAW + 1.0, 5.5, 1.6), target: T, fov: 40 },
+      { a: 1306, b: 1306, cut: true, pos: v(CAR_YAW + Math.PI / 2 + 0.55, 6.5, 1.1), target: T, fov: 40 },
+      { a: 1312, b: 1312, cut: true, pos: v(CAR_YAW - 0.02, 7.5, 1.0), target: T, fov: 40 },
+      { a: 1318, b: 1318, cut: true, pos: v(CAR_YAW + Math.PI / 2 + 0.25, 3.2, 1.5), target: [T[0] + Math.cos(CAR_YAW) * 1.9, 0.6, T[2] - Math.sin(CAR_YAW) * 1.9], fov: 40 },
     ];
   }
   return [

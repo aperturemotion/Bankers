@@ -47,32 +47,42 @@ export const OTS1 = raw([0.275, 1.86, 1.40], [0.17, 0.91, 0.25], 34);
 const onPhone = (d, fov, dz = 0, ux = -0.033, uy = 0.94, uz = 0.33) => { const n = Math.hypot(ux, uy, uz); const T: [number, number, number] = [PHN[0], PHN[1], PHN[2] + dz]; return raw([T[0] + d * ux / n, T[1] + d * uy / n, T[2] + d * uz / n], T, fov); };
 export const PH1 = onPhone(0.34, 25, 0.015);
 
-// ★ V45 v5 PEAK (613–868): behind him, high over his right shoulder — never his face (the camera stays behind his back, ≤ ~40° off it,
-//   and above his head). One continuous glide: wide on the desk (the calendar's leaves fall JUNE 12 → 16 on "Four days later,") → in over
-//   his shoulder onto the left monitor (the line climbs on "hit its all-time high," PEAK $1.45 TRILLION on "$1.45 trillion.") → a slow
-//   push to the peak point ("That was the top.") → easing back and down so the chart AND the phone by his right hand share the frame
-//   (the line turns down on "falling.") → the last metres down onto the phone (the transition: the next scene opens on the phone).
-const PK = monPt(monL, 0.12, 0.5);
+// ★ V45 v6 PEAK (613–868) — Timur: "fully delete the person … he's closing all the important visuals"; "the calendar is not seen at all";
+//   "on the computer the graph should be changing from 1.1 to 1.4". The man is gone; the camera now stands where he sat, a little to
+//   the left, so the two things the scene is about share ONE frame: the tear-off calendar in front (its leaves fall FRIDAY JUNE 12 →
+//   TUESDAY JUNE 16 on "Four days later,") and, right behind it, the left monitor's NET WORTH chart ($1.1 TRILLION, the line climbing
+//   on "hit its all-time high," and PEAK $1.45 TRILLION rolling in on "$1.45 trillion."). One continuous glide: close on the calendar →
+//   rising back so the chart's readout fills the upper frame over the calendar → a slow push onto the peak point ("That was the top.")
+//   → easing back as the line turns down ("falling.").
+const add = (p, d) => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+const PKP = monPt(monL, 0.12, 0.5);
 export const shotsPeak = () => {
   const t = T46(), w = t.W.peak;
+  const calA = view(CAL_C, CAL_AZ + 3, 13, 1.12, 30, 0.075);
+  const calB = view(CAL_C, CAL_AZ + 2, 13, 1.0, 30, 0.07);
+  const both = view([-0.5, 0.99, -0.02], 9, 8, 1.8, 30);
+  const peak = view(monPt(monL, 0.33, 0.34), ML_AZ + 32, 7, 1.28, 30);
+  const fall = view([-0.4, 0.98, -0.03], 3, 19, 1.8, 30);   // easing back over the keyboard: the line's fall, the desk
   return [
-    sh(w.start, w.start, raw([0.40, 1.80, 1.95], [-0.16, 0.98, -0.12], 34), { cut: true, fc: w.start }),
-    sh(w.start + 1, t.stock + 6, raw([0.38, 1.79, 1.86], [-0.17, 0.98, -0.12], 34), { fc: t.later }),
-    sh(t.stock - 10, t.tril145 - 4, raw([0.46, 1.58, 1.38], [-0.30, 1.10, -0.20], 30), { fc: t.tril145 }),
-    sh(t.tril145 + 16, t.top + 4, raw([0.40, 1.50, 1.10], [PK[0] + 0.04, PK[1] - 0.02, PK[2]], 25), { fc: t.top }),
-    sh(t.top + 14, t.falling + 2, raw([0.34, 1.74, 1.12], [-0.10, 0.90, -0.02], 33), { fc: t.falling }),
-    sh(t.falling + 2, w.end + 8, raw([0.34, 1.52, 0.98], [0.24, 0.80, 0.25], 30), { fc: w.end }),
+    sh(w.start, w.start, calA, { cut: true, fc: w.start }),
+    sh(w.start + 1, t.stock, calB, { fc: t.later }),
+    sh(t.stock + 2, t.high + 12, both, { fc: t.tril145 }),
+    sh(t.forbes + 30, t.top + 4, peak, { fc: t.top }),
+    sh(t.then, w.end + 8, fall, { fc: t.falling }),
   ];
 };
 // ★ V45 v5 POST (868–1001): the window corner, him standing at the glass, from behind over his right shoulder; the phone in his hand is
 //   the frame's subject from the cut (it opens where PEAK's push into the phone ended); one slow push in until the post fills the frame
 //   by "Former"; the city below through the glass behind it.
 const PC = [5.15, 1.30, -0.84];
+// ★ v6: the post sits in the top third of the real X layout, so the push ends on it (the aim moved ~4 cm up the screen, the lens longer)
+const PT = [PC[0] + 0.007, PC[1] + 0.026, PC[2] - 0.022];
 export const shotsPost = () => {
   const t = T46(), w = t.W.post;
   return [
     sh(w.start, w.start, raw([5.34, 1.95, -0.10], [PC[0] + 0.01, PC[1] + 0.02, PC[2]], 27), { cut: true, fc: w.start }),
-    sh(w.start + 1, t.former - 4, raw([5.33, 1.74, -0.44], [PC[0] + 0.005, PC[1] + 0.01, PC[2]], 17), { fc: t.former }),
-    sh(t.former - 4, w.end + 8, raw([5.32, 1.735, -0.46], [PC[0] + 0.005, PC[1] + 0.01, PC[2]], 16.5), { fc: w.end }),
+    sh(w.start + 1, t.posted + 6, raw([5.33, 1.74, -0.44], [PC[0] + 0.005, PC[1] + 0.012, PC[2] - 0.006], 17), { fc: t.posted }),
+    sh(t.posted + 6, t.former - 2, raw([5.325, 1.735, -0.45], PT, 11.5), { fc: t.former }),
+    sh(t.former - 2, w.end + 8, raw([5.32, 1.735, -0.46], PT, 10.5), { fc: w.end }),
   ];
 };

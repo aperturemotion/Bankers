@@ -357,7 +357,10 @@ const Billboards = ({ season }) => {
       {items.map(({ b: [x, y, z, w, h, ry], m }, i) => (
         <group key={i} position={[x, y, z]} rotation={[0, ry, 0]}>
           <mesh material={frame} position={[0, 0, -0.18]}><boxGeometry args={[w + 0.5, h + 0.5, 0.3]} /></mesh>
-          <mesh material={m} position={[0, 0, -0.02]}><planeGeometry args={[w, h]} /></mesh>
+          {/* ★ v6 (Timur: "the two screens beside the round screen glitch"): the picture stood 1 cm in front of its steel frame's face
+              (frame front at −0.03), which the depth buffer cannot separate at 60–90 m — the frame stitched through the picture as the
+              camera moved (z-fighting). The picture now stands 8 cm proud of the frame. */}
+          <mesh material={m} position={[0, 0, 0.05]}><planeGeometry args={[w, h]} /></mesh>
           <mesh material={lamp} position={[0, h / 2 + 0.4, 0.16]}><boxGeometry args={[w, 0.1, 0.1]} /></mesh>
           {season === "dec" && <mesh material={snow} position={[0, h / 2 + 0.28, -0.18]}><boxGeometry args={[w + 0.46, 0.05, 0.3]} /></mesh>}
         </group>

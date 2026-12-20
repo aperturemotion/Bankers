@@ -4974,3 +4974,5 @@ branding.
 ### Lessons, 2026-12-19 (V45 v5)
 - GPU watch loops count PREV_DONE markers only; never grep for "error" (a harmless webpack cache warning matched and printed a false RENDER_FAIL).
 - When copying a builder's work into the real project, copy its code, textures (public/tex) and sfx (public/sfx) together, and check that every cueAt name has a wav before rendering audio.
+- (2026-12-20, V45 v6) Stations stay mounted 8 frames before and after their window, and a scene's own directionalLight is global: it lit the next and previous scenes (the "flash" on the Tesla at 43.7 s and the October room going lighter then darker at 48 s). Lights inside a station's Scene must render only inside its own window (see d46_open `lit`). After integrating, scan each cut for a brightness step 8 frames later.
+- (2026-12-20) Disk: each still job bundles all of public/ (~140 MB) into /tmp. With several builders at once the disk fills: give builders TMPDIR=/dev/shm/<letter>, and clear their old still folders between rounds.

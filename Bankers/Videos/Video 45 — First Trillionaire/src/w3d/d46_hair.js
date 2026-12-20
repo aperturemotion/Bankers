@@ -95,23 +95,49 @@ export function addHair46(man) {
   const si = g0.attributes.skinIndex, sw = g0.attributes.skinWeight;
   const siA = new (si.array.constructor)(keep.length * 4), swA = new Float32Array(keep.length * 4);
   keep.forEach((v, i) => { for (let j = 0; j < 4; j++) { siA[i * 4 + j] = si.array[v * 4 + j]; swA[i * 4 + j] = sw.array[v * 4 + j]; } });
+  // ★ v6 (Timur: "a glowish plastic thing at the bottom of his hair"): the shells ended in a hard 11 mm step along the hairline, whose
+  //   lit lip read as a shiny band. Each vertex now knows its distance (along the scalp, cm) from the hair region's edge; near the edge
+  //   the shells sink back onto the scalp and thin out (vertex alpha against the per-shell alpha test), so the hair feathers into the
+  //   skin over ~3.5 cm instead of stopping in a wall.
+  const wkey = (i) => `${Math.round(pos0[i * 3] * 20)},${Math.round(pos0[i * 3 + 1] * 20)},${Math.round(pos0[i * 3 + 2] * 20)}`;
+  const weld = new Map(), wid = new Int32Array(keep.length);
+  for (let i = 0; i < keep.length; i++) { const k = wkey(i); if (!weld.has(k)) weld.set(k, weld.size); wid[i] = weld.get(k); }
+  const ecount = new Map(), adj = Array.from({ length: weld.size }, () => []);
+  const wpos = new Float32Array(weld.size * 3); for (let i = 0; i < keep.length; i++) for (let j = 0; j < 3; j++) wpos[wid[i] * 3 + j] = pos0[i * 3 + j];
+  for (let t = 0; t < remap.length; t += 3) for (let e = 0; e < 3; e++) {
+    const a = wid[remap[t + e]], b = wid[remap[t + (e + 1) % 3]]; if (a === b) continue;
+    const k = a < b ? a + '_' + b : b + '_' + a; ecount.set(k, (ecount.get(k) || 0) + 1);
+    const L = Math.hypot(wpos[a * 3] - wpos[b * 3], wpos[a * 3 + 1] - wpos[b * 3 + 1], wpos[a * 3 + 2] - wpos[b * 3 + 2]);
+    adj[a].push([b, L]); adj[b].push([a, L]);
+  }
+  const dist = new Float32Array(weld.size).fill(1e9), queue = [];
+  for (const [k, n] of ecount) if (n === 1) { const [a, b] = k.split('_').map(Number); dist[a] = 0; dist[b] = 0; }
+  for (let i = 0; i < weld.size; i++) if (dist[i] === 0) queue.push(i);
+  // a simple label-correcting pass (a few hundred vertices: plenty fast)
+  for (let qi = 0; qi < queue.length; qi++) { const a = queue[qi]; for (const [b, L] of adj[a]) if (dist[a] + L < dist[b] - 1e-4) { dist[b] = dist[a] + L; queue.push(b); } }
+  const FEATHER = 3.5;
+  const edgeW = new Float32Array(keep.length);
+  for (let i = 0; i < keep.length; i++) { const x = Math.min(1, dist[wid[i]] / FEATHER); edgeW[i] = x * x * (3 - 2 * x); }
+  const col0 = new Float32Array(keep.length * 4);
+  for (let i = 0; i < keep.length; i++) { const w = edgeW[i]; col0[i * 4] = col0[i * 4 + 1] = col0[i * 4 + 2] = 0.82 + 0.18 * w; col0[i * 4 + 3] = 0.12 + 0.88 * w; }
   const { a: alpha, nm } = strandTex();
   const group = new THREE.Group(); group.name = 'd46 hair shells';
   const color = headMat.map;
   for (let k = 0; k < N; k++) {
     const t = (k + 1) / N, h = H0 + (H1 - H0) * Math.pow(t, 1.15);
     const pos = new Float32Array(pos0.length);
-    for (let i = 0; i < keep.length; i++) for (let j = 0; j < 3; j++) pos[i * 3 + j] = pos0[i * 3 + j] + nor0[i * 3 + j] * h;
+    for (let i = 0; i < keep.length; i++) for (let j = 0; j < 3; j++) pos[i * 3 + j] = pos0[i * 3 + j] + nor0[i * 3 + j] * h * (0.08 + 0.92 * edgeW[i]);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor0.slice(), 3));
     g.setAttribute('uv', new THREE.BufferAttribute(uv0.slice(), 2));
     g.setAttribute('skinIndex', new THREE.BufferAttribute(siA.slice(), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(swA.slice(), 4));
+    g.setAttribute('color', new THREE.BufferAttribute(col0.slice(), 4));
     g.setIndex(remap);
     const shade = 0.42 + 0.7 * t;                                   // roots darker, tips catch the light
     const m = new THREE.MeshPhysicalMaterial({
       map: color, alphaMap: alpha, alphaTest: 0.08 + 0.86 * t, color: new THREE.Color(shade * 0.95, shade * 0.86, shade * 0.8),
-      normalMap: nm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.52, metalness: 0,
-      sheen: 0.55, sheenColor: new THREE.Color(0.75, 0.62, 0.5), sheenRoughness: 0.35, specularIntensity: 0.45, side: THREE.FrontSide,
+      normalMap: nm, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.62, metalness: 0,
+      sheen: 0.22, sheenColor: new THREE.Color(0.55, 0.45, 0.36), sheenRoughness: 0.6, specularIntensity: 0.28, side: THREE.FrontSide, vertexColors: true,
     });
     const s = new THREE.SkinnedMesh(g, m);
     s.bind(head.skeleton, head.bindMatrix);

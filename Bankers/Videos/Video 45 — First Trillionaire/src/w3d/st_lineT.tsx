@@ -34,4 +34,5 @@ const shots = () => {
 const sfx = () => [];
 export const ST = { id: "lineT", origin: O, get from() { return W0().start - 8; }, get to() { return W0().end + 8; },
   light: { target: [0, 1.5, -2], shadowBox: 11, keyI: 1.45, fillI: 0.7, rimI: 1.2, key: [3, 22, 8] },
-  lightGain: (f) => 1 + 0.3 * ease(f, wAt("price", 2270), wAt("opens.", 2330) + 10), shots, Scene, sfx };
+  // v6: every light at its final level from the first frame (the brief's hard rule; was a 1 → 1.3 ramp from "price" to "opens.")
+  lightGain: () => 1.3, shots, Scene, sfx };

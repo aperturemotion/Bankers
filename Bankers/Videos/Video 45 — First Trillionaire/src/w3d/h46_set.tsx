@@ -14,7 +14,8 @@ import { useThree } from "@react-three/fiber";
 import { std, canvasTex, rnd, Glow } from "./kit";
 import { h46Tex, pbrMat } from "./h46_tex";
 import { uvBox, uvPlane, slab } from "./h46_geo";
-import { yellowTex, facadeTex, facadeEmis, boardTex } from "./h46_print";
+import { yellowTex, boardTex } from "./h46_print";
+import { FarBuilding } from "./h46_bldg";
 
 export const SET = { dockX: -1.9, dockTop: 1.2, wallX: -3.4, rightX: 4.6, streetZ0: -10, streetZ1: -17, farZ: -18.6, board: { x: 0.6, y: 12.2, z: -20.55, w: 5.6, h: 3.2 } };
 const MC = new Map();
@@ -34,7 +35,6 @@ const mats = () => ({
   doorPaint: M("dp", () => pbrMat("rusty_painted_metal", [1, 1], { color: "#566A7C", noMap: true, metalness: 0.3, normalScale: 0.6 }, "doorP")),
   rubber: M("rub", () => std("#121212", 0.9, 0)),
   yellow: M("yel", () => new THREE.MeshStandardMaterial({ map: yellowTex(), transparent: true, depthWrite: false, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2 })),
-  facade: M("fac", () => { const m = new THREE.MeshStandardMaterial({ map: facadeTex(true), normalMap: h46Tex("concrete_floor_worn_001", "nor_gl", [4, 4]), roughnessMap: h46Tex("concrete_floor_worn_001", "rough", [4, 4]), roughness: 0.9, color: "#A9A39C", emissive: "#ffffff", emissiveMap: facadeEmis(), emissiveIntensity: 1.6 }); m.normalScale = new THREE.Vector2(0.8, 0.8); return m; }),
   stone: M("stone", () => pbrMat("concrete_floor_worn_001", [1, 1], { color: "#9C968E", normalScale: 1.0 }, "stone")),
   glass: M("gl", () => new THREE.MeshPhysicalMaterial({ color: "#0C1520", roughness: 0.05, clearcoat: 1, envMapIntensity: 1.4 })),
   iron: M("iron", () => std("#1E2124", 0.6, 0.7)),
@@ -127,26 +127,6 @@ const ShopFront = ({ m }) => (
     <mesh geometry={slab(30, 1.2, 0.18, 0.04)} material={m.dsteel} position={[0, 3.7, 0.65]} rotation={[-Math.PI / 2, 0, 0]} />
   </group>
 );
-// ── the far building's windows: a grid of real window openings (glass, a stone sill, some lit warm), clear of the board ─────
-const FarWindows = () => {
-  const objs = useMemo(() => {
-    const B = SET.board, cells = [];
-    for (let c = -7; c <= 7; c++) for (let r = 0; r < 6; r++) {
-      const x = 0.5 + c * 2.4, y = 5.2 + r * 3.0;
-      if (Math.abs(x - B.x) < B.w / 2 + 0.9 && Math.abs(y - B.y) < B.h / 2 + 1.1) continue;
-      cells.push([x, y, rnd(c * 13 + r * 7 + 3) > 0.72]);
-    }
-    const mk = (geo, mat, list, dz, dy = 0) => { const m = new THREE.InstancedMesh(geo, mat, list.length); const M4 = new THREE.Matrix4(); list.forEach((p, i) => m.setMatrixAt(i, M4.clone().makeTranslation(p[0], p[1] + dy, SET.farZ + dz))); m.instanceMatrix.needsUpdate = true; return m; };
-    const lit = cells.filter((q) => q[2]), dark = cells.filter((q) => !q[2]);
-    return [
-      mk(new THREE.PlaneGeometry(1.4, 1.9), new THREE.MeshStandardMaterial({ color: "#3A2A18", emissive: "#E9A04A", emissiveIntensity: 0.8, roughness: 0.2 }), lit, 0.012),
-      mk(new THREE.PlaneGeometry(1.4, 1.9), new THREE.MeshPhysicalMaterial({ color: "#05090F", roughness: 0.08, clearcoat: 1, envMapIntensity: 0.5 }), dark, 0.012),
-      mk(new THREE.BoxGeometry(1.62, 0.12, 0.16), std("#8C877F", 0.8, 0), cells, 0.08, -1.0),
-      mk(new THREE.BoxGeometry(0.08, 1.9, 0.05), std("#3A3836", 0.6, 0.3), cells, 0.035),
-    ];
-  }, []);
-  return <>{objs.map((o, i) => <primitive key={i} object={o} />)}</>;
-};
 // ── the LED board's screen material, per state ───────────────────────────────────────────────────────────────────────
 const boardMats = new Map();
 const boardMat = (state) => {
@@ -222,15 +202,8 @@ export const DockSet = ({ f, season = "jun", board = "off", dawn = 0 }) => {
       <StreetLamp x={-6.5} z={-10.4} m={m} dir={-1} I={18} />
       <StreetLamp x={8.5} z={-17.4} m={m} dir={1} I={12} />
       {/* ── across the street: the stone office building, its LED quote board ── */}
-      <mesh geometry={uvBox(48, 24, 3, 9)} material={m.stone} position={[0.5, 11, SET.farZ - 1.5]} />
       <ShopFront m={m} />
-      <FarWindows />
-      <group position={[B.x, B.y, SET.farZ]}>
-        <mesh geometry={slab(B.w + 0.36, B.h + 0.36, 0.3, 0.03)} material={m.black} position={[0, 0, 0.17]} />
-        <mesh material={boardMat(board)} position={[0, 0, 0.325]}><planeGeometry args={[B.w, B.h]} /></mesh>
-        {[-1.6, 1.6].map((x) => <mesh key={x} material={m.dsteel} position={[x, B.h / 2 + 0.35, 0.12]}><boxGeometry args={[0.1, 0.5, 0.24]} /></mesh>)}
-        {dec && <mesh geometry={slab(B.w + 0.3, 0.26, 0.06, 0.025)} material={m.snow} position={[0, B.h / 2 + 0.2, 0.18]} rotation={[-Math.PI / 2, 0, 0]} />}
-      </group>
+      <FarBuilding FZ={SET.farZ} B={B} boardMaterial={boardMat(board)} dec={dec} groundMat={m.stone} />
       {/* ── wet June: puddles and the lamps' reflections in them ── */}
       {!dec && <Puddles />}
       {!dec && (

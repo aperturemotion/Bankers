@@ -12,6 +12,7 @@ import { ease, Sky } from "./kit";
 import { ArmoredTruck } from "./h46_truck";
 import { DockSet } from "./h46_set";
 import { useH46Invalidate } from "./h46_tex";
+import { useThree } from "@react-three/fiber";
 
 const D2R = Math.PI / 180;
 // the heavy door: velocity ramps up over `up` frames to vmax (°/f), then falls linearly to vEnd over T frames; there the hold-back
@@ -49,14 +50,9 @@ export const TruckScene = ({ f, mode }) => {
   // mode: "hook" | "lineT"
   useH46Invalidate();
   const h = H46();
-  const june = mode === "hook" && f < h.six;              // the December picture is first drawn ON "Six" (Main: SAME_ORIGIN_CUTS 118)
-  if (june) return (
-    <group>
-      <Sky zenith="#020A1A" mid="#06213F" horizon="#2E5C96" />
-      <DockSet f={f} season="jun" board="off" />
-      <ArmoredTruck wet tag />
-    </group>
-  );
+  // ★ v6 (Timur): the snow (falling, on the ground, on the truck) is there from frame 0 and constant through the whole hook, and the
+  //   SECURITY SEAL stays on the right leaf's keeper through the cut (and later, the same truck): one December picture throughout;
+  //   the cut on "Six" stays a cut in the camera (Main: SAME_ORIGIN_CUTS 118)
   const open = mode === "lineT";
   const dR = doorDeg(open ? 999 : f, h.doorR, T_R), dL = doorDeg(open ? 999 : f, h.doorL, T_L);
   const hR = open ? 1.45 : 1.45 * ease(f, h.handleR[0], h.handleR[1]), hL = open ? 1.45 : 1.45 * ease(f, h.handleL[0], h.handleL[1]);
@@ -70,7 +66,7 @@ export const TruckScene = ({ f, mode }) => {
     <group>
       <Sky zenith={open ? "#0A2650" : "#020A1A"} mid={open ? "#24548F" : "#06213F"} horizon={open ? "#7E9CCB" : "#2E5C96"} />
       <DockSet f={f} season="dec" board={board} dawn={open ? 1 : 0} />
-      <ArmoredTruck snow doorR={dR * D2R} doorL={dL * D2R} handleR={hR} handleL={hL} light={light} />
+      <ArmoredTruck snow tag doorR={dR * D2R} doorL={dL * D2R} handleR={hR} handleL={hL} light={light} />
     </group>
   );
 };

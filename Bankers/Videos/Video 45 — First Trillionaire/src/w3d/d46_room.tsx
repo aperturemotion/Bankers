@@ -94,7 +94,7 @@ const DOWN46 = [[-1.2, 0.2], [1.2, 0.2], [-1.2, 2.0], [1.2, 2.0], [3.4, 0.6], [5
 
 export const Room46 = () => {
   const M = useMemo(() => ({
-    floor: pbr("Carpet012", [(XR46 - XL46) / 1.2, (ZB46 - WIN_Z46) / 1.2], { color: "#9AA8C2", ns: 1.4, env: 0.25 }),
+    floor: pbr("Carpet012", [(XR46 - XL46) / 0.7, (ZB46 - WIN_Z46) / 0.7], { color: "#9AA8C2", ns: 2.6, env: 0.2 }),   // ★ v6: a deeper, finer pile (Timur: "the carpet more texturized")
     panel: pbr("american_walnut_veneer", [1.2, 1.4], { color: "#9A6A48", ns: 0.8, env: 0.5, phys: { clearcoat: 0.35, clearcoatRoughness: 0.4 } }),
     field: pbr("american_walnut_veneer", [0.5, 1.6], { color: "#A87452", ns: 0.8, env: 0.5, phys: { clearcoat: 0.35, clearcoatRoughness: 0.35 } }),
     cab: pbr("walnut_veneer", [5, 0.4], { color: "#7A4E34", ns: 0.7, env: 0.5, phys: { clearcoat: 0.45, clearcoatRoughness: 0.28 } }),

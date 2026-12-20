@@ -11,12 +11,14 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { useThree, useFrame } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
 import { std, rnd, Glow, canvasTex } from "./kit";
 import { Stack } from "./l46_rocket";
 import { skyTex, padTex } from "./l46_tex";
 import { useDuskEnv, PAD_Y } from "./l46_set";
 import { lpbr, useL46Invalidate } from "./l46_pbr";
-import { ModelS } from "./l46_car";
+import { Tesla3 } from "./l46_tesla";
+import { WIN } from "./windows";
 
 export const ORIGIN = [2400, 0, 0];
 export const L = (x, y, z) => [ORIGIN[0] + x, ORIGIN[1] + y, ORIGIN[2] + z];
@@ -54,47 +56,76 @@ const SkyDome = () => {
 };
 
 // ══ THE ORBITAL LAUNCH MOUNT ═════════════════════════════════════════════════════════════════════════════════════
+// v6 (Timur: "around 43 s the rocket kind of breaks off … under the platform there should be also some parts of the rocket"): the table is
+//   a 1.5 m steel ring-table (18.8 → 20.3 m) on its six legs, the launch ring collar and twenty hold-down clamps gripping the booster's base,
+//   the booster's aft skirt sunk into the ring, and its 33 Raptor bells hanging through the opening BELOW the table, seen between the legs;
+//   under them the water-cooled steel deflector plate on its concrete pedestal, the deluge ring under the table, the feed pipes.
+const T_BOT = 18.8, T_TOP = 20.3;
 const tableGeo = () => {
   const s = new THREE.Shape(); const h = 12;
   s.moveTo(-h, -h); s.lineTo(h, -h); s.lineTo(h, h); s.lineTo(-h, h); s.closePath();
   const hole = new THREE.Path(); hole.absarc(0, 0, 5.3, 0, Math.PI * 2, true); s.holes.push(hole);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 4.6, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 2, curveSegments: 64 });
+  const g = new THREE.ExtrudeGeometry(s, { depth: T_TOP - T_BOT - 0.24, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 2, curveSegments: 64 });
   g.rotateX(-Math.PI / 2);
   return g;
 };
+const ringGeo = (ri, ro, y0, y1) => new THREE.LatheGeometry([[ri, y0], [ro, y0], [ro, y1], [ri, y1], [ri, y0]].map(([r, y]) => new THREE.Vector2(r, y)), 96);
 const Mount = () => {
   const M = useMemo(() => ({
-    steel: std("#7A7F87", 0.5, 0.6), dark: std("#3E4248", 0.6, 0.5), plate: std("#4E5257", 0.42, 0.75), clamp: std("#2E3135", 0.5, 0.6),
+    steel: std("#7A7F87", 0.5, 0.6), dark: std("#3E4248", 0.6, 0.5), plate: std("#55595F", 0.38, 0.8), clamp: std("#34373C", 0.45, 0.65),
     pipe: std("#9AA0A7", 0.35, 0.75), leg: lpbr("concrete_floor_02", [1, 4], { color: "#C9CDD2", ns: 1.2 }),
-    rib: std("#5B6067", 0.5, 0.6),
+    rib: std("#5B6067", 0.5, 0.6), under: std("#2C2F34", 0.7, 0.4), ped: lpbr("concrete_floor_02", [4, 0.4], { color: "#AEB2B8", ns: 1.2 }),
   }), []);
-  const G = useMemo(() => ({ table: tableGeo() }), []);
+  const G = useMemo(() => ({ table: tableGeo(), collar: ringGeo(4.95, 5.9, T_TOP, T_TOP + 0.45), lip: ringGeo(5.3, 5.55, T_BOT - 0.5, T_BOT + 0.02),
+    deluge: new THREE.TorusGeometry(6.2, 0.26, 12, 96).rotateX(Math.PI / 2) }), []);
   const legs = [30, 90, 150, 210, 270, 330].map((a) => [Math.sin(a * D2R) * 9.6, Math.cos(a * D2R) * 9.6, a]);
+  const LH = T_BOT;
   return (
     <group>
-      <mesh geometry={G.table} material={M.steel} position={[0, 15.6, 0]} />
+      <mesh geometry={G.table} material={M.steel} position={[0, T_BOT + 0.12, 0]} />
+      {/* the table's dark underside and the stiffened lip round the opening */}
+      <mesh material={M.under} rotation={[Math.PI / 2, 0, 0]} position={[0, T_BOT - 0.01, 0]}>
+        <ringGeometry args={[5.3, 11.9, 96, 1]} />
+      </mesh>
+      <mesh geometry={G.lip} material={M.dark} />
+      <mesh geometry={G.deluge} material={M.pipe} position={[0, T_BOT - 0.55, 0]} />
+      {/* under-table girders (radial) */}
+      {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <mesh key={"g" + i} material={M.dark} position={[Math.sin(a) * 8.4, T_BOT - 0.35, Math.cos(a) * 8.4]} rotation={[0, a, 0]}><boxGeometry args={[0.5, 0.7, 6.0]} /></mesh>; })}
       {/* the table's stiffening ribs on its outer faces */}
       {[0, 1, 2, 3].map((k) => (
         <group key={k} rotation={[0, (k * Math.PI) / 2, 0]}>
-          {Array.from({ length: 9 }, (_, i) => <mesh key={i} material={M.rib} position={[-9.6 + i * 2.4, 17.9, 12.2]}><boxGeometry args={[0.35, 4.4, 0.3]} /></mesh>)}
-          <mesh material={M.rib} position={[0, 19.9, 12.25]}><boxGeometry args={[24.2, 0.4, 0.4]} /></mesh>
+          {Array.from({ length: 9 }, (_, i) => <mesh key={i} material={M.rib} position={[-9.6 + i * 2.4, (T_BOT + T_TOP) / 2, 12.2]}><boxGeometry args={[0.35, T_TOP - T_BOT, 0.3]} /></mesh>)}
+          <mesh material={M.rib} position={[0, T_TOP - 0.4, 12.25]}><boxGeometry args={[24.2, 0.4, 0.4]} /></mesh>
         </group>
       ))}
       {legs.map(([x, z, a], i) => (
         <group key={i} position={[x, 0, z]} rotation={[0, -a * D2R, 0]}>
-          <mesh material={M.leg} position={[0, 7.9, 0]}><boxGeometry args={[2.6, 15.6, 3.4]} /></mesh>
+          <mesh material={M.leg} position={[0, LH / 2, 0]}><boxGeometry args={[2.6, LH, 3.4]} /></mesh>
           <mesh material={M.dark} position={[0, 0.5, 0]}><boxGeometry args={[4.0, 1.0, 4.8]} /></mesh>
-          <mesh material={M.steel} position={[0, 14.8, 0]}><boxGeometry args={[3.2, 1.6, 4.0]} /></mesh>
-          {/* the steel corner angles down each leg */}
-          {[[-1.32, -1.72], [1.32, -1.72], [-1.32, 1.72], [1.32, 1.72]].map(([ax, az], j) => <mesh key={j} material={M.rib} position={[ax, 7.9, az]}><boxGeometry args={[0.16, 15.4, 0.16]} /></mesh>)}
+          <mesh material={M.steel} position={[0, LH - 0.8, 0]}><boxGeometry args={[3.2, 1.6, 4.0]} /></mesh>
+          {[[-1.32, -1.72], [1.32, -1.72], [-1.32, 1.72], [1.32, 1.72]].map(([ax, az], j) => <mesh key={j} material={M.rib} position={[ax, LH / 2, az]}><boxGeometry args={[0.16, LH - 0.2, 0.16]} /></mesh>)}
         </group>
       ))}
-      {Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return <mesh key={i} material={M.clamp} position={[Math.sin(a) * 5.9, 20.95, Math.cos(a) * 5.9]} rotation={[0, a, 0]}><boxGeometry args={[0.9, 1.1, 1.0]} /></mesh>; })}
+      {/* the launch ring collar on the table and the twenty hold-down clamps gripping the booster's base ring */}
+      <mesh geometry={G.collar} material={M.steel} />
+      {Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return (
+        <group key={i} rotation={[0, a, 0]}>
+          <mesh material={M.clamp} position={[0, T_TOP + 0.45 + 0.6, 5.2]}><boxGeometry args={[0.8, 1.2, 0.7]} /></mesh>
+          <mesh material={M.clamp} position={[0, T_TOP + 0.45 + 1.15, 4.82]} rotation={[0.35, 0, 0]}><boxGeometry args={[0.6, 0.32, 0.7]} /></mesh>
+          <mesh material={M.pipe} position={[0.28, T_TOP + 0.45 + 0.4, 5.62]}><cylinderGeometry args={[0.09, 0.09, 0.8, 12]} /></mesh>
+        </group>
+      ); })}
+      {/* the booster quick-disconnect on the tower side, its umbilical */}
       <mesh material={M.dark} position={[8.0, 22.0, 0]}><boxGeometry args={[4.4, 3.2, 3.6]} /></mesh>
       <mesh material={M.pipe} position={[8.0, 18.0, 2.6]}><cylinderGeometry args={[0.45, 0.45, 9, 24]} /></mesh>
-      {/* propellant lines from the tower side along the ground to the mount */}
+      {/* propellant and deluge water lines from the tower side along the ground to the mount */}
       {[-1.2, 0, 1.2].map((o, i) => <mesh key={i} material={M.pipe} position={[16, 0.9 + i * 0.05, o + 3]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.38, 0.38, 14, 24]} /></mesh>)}
-      <mesh material={M.plate} position={[0, 0.35, 0]}><cylinderGeometry args={[8.5, 9.2, 0.7, 64]} /></mesh>
+      {[0, 1].map((i) => <mesh key={"w" + i} material={M.pipe} position={[-4 - i * 1.6, 1.9, -13]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.55, 0.55, 8, 24]} /></mesh>)}
+      {/* the deflector: a concrete pedestal and the water-cooled steel plate on it, its plate seams, the water feed ring */}
+      <mesh material={M.ped} position={[0, 0.7, 0]}><cylinderGeometry args={[9.6, 10.2, 1.4, 64]} /></mesh>
+      <mesh material={M.plate} position={[0, 1.58, 0]}><cylinderGeometry args={[8.8, 8.9, 0.36, 64]} /></mesh>
+      {Array.from({ length: 8 }, (_, i) => <mesh key={"s" + i} material={M.dark} position={[0, 1.77, 0]} rotation={[0, (i * Math.PI) / 8, 0]}><boxGeometry args={[17.4, 0.03, 0.08]} /></mesh>)}
+      <mesh material={M.pipe} position={[0, 1.6, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[9.05, 0.32, 12, 96]} /></mesh>
     </group>
   );
 };
@@ -432,11 +463,11 @@ const RoadLights = () => {
     </group>
   );
 };
-// a soft, warm, low fill from the camera side, its cone just wide enough for the car (so the Multi-Coat Red reads red at dusk)
+// a soft, neutral, low fill from the camera side, its cone just wide enough for the car (so the Pearl White reads white at dusk)
 const CarFill = () => {
   const tg = useMemo(() => { const o = new THREE.Object3D(); o.position.set(CAR_AT[0], 0.65, CAR_AT[2]); return o; }, []);
   const p = [CF[0] + RIGHT[0] * 0.6, 0.9, CF[2] + RIGHT[1] * 0.6];
-  return (<><primitive object={tg} /><spotLight position={p} target={tg} intensity={5.5} distance={16} decay={1} angle={0.3} penumbra={0.9} color="#FFC8A2" /></>);
+  return (<><primitive object={tg} /><spotLight position={p} target={tg} intensity={4.2} distance={16} decay={1} angle={0.3} penumbra={0.9} color="#F3F1EC" /></>);
 };
 // a soft contact shadow under the car (one alpha layer, 12 mm over the road)
 const contactTex = () => canvasTex("l46_contact", 256, 128, (c, w, h) => {
@@ -445,6 +476,39 @@ const contactTex = () => canvasTex("l46_contact", 256, 128, (c, w, h) => {
   g.addColorStop(0, "rgba(0,0,0,0.85)"); g.addColorStop(0.6, "rgba(0,0,0,0.55)"); g.addColorStop(1, "rgba(0,0,0,0)");
   c.save(); c.scale(1, h / w * 2); c.fillStyle = g; c.fillRect(0, 0, w, w / 2 * 2); c.restore();
 });
+
+// two ground floodlights on the camera side aimed at the booster's aft end and its engines under the table (the pad is lit all night):
+//   constant from the station's first frame, so the Raptors read between the mount's legs from the low road
+const EngineFloods = () => {
+  const tg = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 17.5, 0); return o; }, []);
+  return (
+    <>
+      <primitive object={tg} />
+      <spotLight position={[-30, 1.2, 40]} target={tg} intensity={2.4} distance={0} decay={0} angle={0.2} penumbra={0.6} color="#E6EEFF" />
+      <spotLight position={[34, 1.2, 36]} target={tg} intensity={1.6} distance={0} decay={0} angle={0.2} penumbra={0.6} color="#E6EEFF" />
+    </>
+  );
+};
+// ★ v6 (Timur: "around 43 s a flash lights up the car and the rocket"): the NEXT station (open, at another origin) mounts 8 frames before its
+//   window and its directional light is global, so for 1312–1320 it lit Starbase from the side. While this station's picture is on screen
+//   (start + 1 … end) every light that is not part of THIS station's group is switched off here and switched back on after, so the
+//   light on the pad never changes inside the scene. (Those other stations are not visible in these frames.)
+const ForeignLights = ({ f }) => {
+  const ref = useRef(null), off = useRef(new Set());
+  const { scene } = useThree();
+  const restore = () => { off.current.forEach((l) => (l.visible = true)); off.current.clear(); };
+  useEffect(() => restore, []);
+  useFrame(() => {
+    const w = WIN().rocketcar, on = f >= w.start + 1 && f <= w.end;
+    if (!on) { restore(); return; }
+    let g = ref.current;
+    while (g && !(g.position && Math.abs(g.position.x - ORIGIN[0]) < 1e-6 && Math.abs(g.position.y - ORIGIN[1]) < 1e-6 && Math.abs(g.position.z - ORIGIN[2]) < 1e-6)) g = g.parent;
+    if (!g) return;
+    const mine = new Set(); g.traverse((o) => { if (o.isLight) mine.add(o); });
+    scene.traverse((o) => { if (o.isLight && !mine.has(o) && o.visible) { o.visible = false; off.current.add(o); } });
+  }, -3);
+  return <group ref={ref} />;
+};
 
 // ══ THE SET ═════════════════════════════════════════════════════════════════════════════════════════════════════
 export const Starbase = ({ f }) => {
@@ -462,12 +526,14 @@ export const Starbase = ({ f }) => {
       <Tower />
       <Masts />
       <TankFarm />
-      <Stack y={PAD_Y} env={env} />
+      <Stack y={PAD_Y} env={env} aft />
       <RoadLights />
+      <ForeignLights f={f} />
+      <EngineFloods />
       <CarFill />
       <group position={[CAR_AT[0], 0.06, CAR_AT[2]]} rotation={[0, CAR_YAW, 0]}>
-        <ModelS env={env} />
-        <mesh material={cm} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]} userData={{ noShadow: true }}><planeGeometry args={[5.6, 2.5]} /></mesh>
+        <Tesla3 />
+        <mesh material={cm} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.025, 0]} userData={{ noShadow: true }}><planeGeometry args={[5.3, 2.35]} /></mesh>
       </group>
     </group>
   );
