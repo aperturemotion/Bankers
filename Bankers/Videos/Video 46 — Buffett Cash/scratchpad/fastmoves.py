@@ -11,7 +11,8 @@ for f in range(N - 1):
     pts = np.array(k0["target"]) + cloud * dist * 0.35
     a, za = proj(k0, pts); b, zb = proj(k1, pts); ok = (za > 0.05) & (zb > 0.05)
     if ok.sum() >= 5: M[f] = np.median(np.linalg.norm(b[ok] - a[ok], axis=1))
-for c in cuts: M[max(0, c - 1):c + 1] = 0
+for c in cuts:
+    if c > 0: M[c - 1:c + 1] = 0   # a pre-roll cut (c < 0) once zeroed the whole film through a negative slice end
 M = np.convolve(M, np.ones(3) / 3, mode="same")
 moves = []; f = 0
 while f < N:

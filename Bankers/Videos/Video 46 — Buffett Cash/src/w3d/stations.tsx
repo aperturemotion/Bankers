@@ -1,20 +1,18 @@
 // @ts-nocheck
-// ★ V45 v5 (2026-12-19, Timur's v4 notes): fourteen stations, each place used once (rule 15), V41-level detail with CC0 PBR textures.
-//   hook/lineT armored truck (H, 4000) · listing Nasdaq studio + closing warehouse (A, -3000 z) · peak/post/open the desk (D, 800)
-//   news/dec4/now street, shop window, the one tower shot (N, -400/-800/0) · vault (V, 1600) · rocketcar Starbase + Tesla (L, 2400)
-//   oct/fair October room + money hall (W, 3200/3240).
+// ★ V46 BuffettCash — all fifteen stations in story order (builders V, G, T, C, B; integrated 2026-12-20).
 import { ST as hook } from "./st_hook";
-import { ST as listing } from "./st_listing";
-import { ST as closing } from "./st_closing";
-import { ST as peak } from "./st_peak";
-import { ST as post } from "./st_post";
-import { ST as news } from "./st_news";
-import { ST as vault } from "./st_vault";
-import { ST as rocketcar } from "./st_rocketcar";
-import { ST as open } from "./st_open";
-import { ST as oct } from "./st_oct";
-import { ST as dec4 } from "./st_dec4";
-import { ST as now } from "./st_now";
-import { ST as fair } from "./st_fair";
-import { ST as lineT } from "./st_lineT";
-export const STATIONS = [hook, listing, closing, peak, post, news, vault, rocketcar, open, oct, dec4, now, fair, lineT];
+import { ST as inflow } from "./st_inflow";
+import { ST as dec1 } from "./st_dec1";
+import { ST as filing } from "./st_filing";
+import { ST as grid } from "./st_grid";
+import { ST as abel } from "./st_abel";
+import { ST as loan } from "./st_loan";
+import { ST as steps } from "./st_steps";
+import { ST as conveyor } from "./st_conveyor";
+import { ST as fill } from "./st_fill";
+import { ST as perday } from "./st_perday";
+import { ST as bars } from "./st_bars";
+import { ST as honest1 } from "./st_honest1";
+import { ST as honest2 } from "./st_honest2";
+import { ST as question } from "./st_question";
+export const STATIONS = [hook, inflow, dec1, filing, grid, abel, loan, steps, conveyor, fill, perday, bars, honest1, honest2, question];
