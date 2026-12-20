@@ -101,12 +101,12 @@ export const SiloFill = ({ f, F0, F1 }) => {
 // the brass sign's two engraved lines, each fading in over 6 f on its word
 export const SIGN = { w: 2.5, h: 1.18, y: SL.plateY, z: SL.zf + 0.22 };
 const SignLines = ({ a1, a2 }) => {
-  const t1 = useMemo(() => plateText("15b", "$15B A YEAR", 2048, 520, 380, FIGURE, 10), []);
-  const t2 = useMemo(() => plateText("btax", "BEFORE TAX", 2048, 300, 260, FIGURE, 16), []);
+  const t1 = useMemo(() => plateText("15b", "$15B A YEAR", 2048, 520, 380, FIGURE, 10, true), []);
+  const t2 = useMemo(() => plateText("btax", "BEFORE TAX", 2048, 300, 260, FIGURE, 16, true), []);
   return (
     <group>
-      <mesh position={[0, 0.17, 0.021]} renderOrder={6}><planeGeometry args={[2.3, 2.3 * 520 / 2048]} /><meshStandardMaterial map={t1} transparent opacity={a1} roughness={0.6} metalness={0.2} depthWrite={false} /></mesh>
-      <mesh position={[0, -0.36, 0.021]} renderOrder={6}><planeGeometry args={[2.3, 2.3 * 300 / 2048]} /><meshStandardMaterial map={t2} transparent opacity={a2} roughness={0.6} metalness={0.2} depthWrite={false} /></mesh>
+      <mesh position={[0, 0.17, 0.021]} renderOrder={6}><planeGeometry args={[2.3, 2.3 * 520 / 2048]} /><meshStandardMaterial map={t1} emissiveMap={t1} emissive="#8a6a30" emissiveIntensity={0.55} transparent opacity={a1} roughness={0.4} metalness={0.3} depthWrite={false} /></mesh>
+      <mesh position={[0, -0.36, 0.021]} renderOrder={6}><planeGeometry args={[2.3, 2.3 * 300 / 2048]} /><meshStandardMaterial map={t2} emissiveMap={t2} emissive="#8a6a30" emissiveIntensity={0.55} transparent opacity={a2} roughness={0.4} metalness={0.3} depthWrite={false} /></mesh>
     </group>
   );
 };

@@ -185,13 +185,18 @@ export const scaleTex = (hM) => canvasTex("c47_scale_" + hM, 256, 2048, (c, w, h
 });
 
 // ── engraved plate text: dark engraved letters with a light lower lip, on transparent (laid 5 mm proud over a brass plate) ───────────
-export const plateText = (key, text, w, h, px, font = FIGURE, track = 6) => canvasTex("c47_pt_" + key, w, h, (c) => {
+export const plateText = (key, text, w, h, px, font = FIGURE, track = 6, gilt = false) => canvasTex("c47_pt_" + key + (gilt ? "_g" : ""), w, h, (c) => {
   c.clearRect(0, 0, w, h);
   c.textAlign = "center"; c.textBaseline = "alphabetic";
   c.font = `400 ${px}px ${font}`; if ("letterSpacing" in c) c.letterSpacing = track + "px";
   const y = h / 2 + px * 0.36;
-  c.fillStyle = "rgba(255,236,190,0.55)"; c.fillText(text, w / 2 + 2, y + 4);
-  c.fillStyle = "#1E1406"; c.fillText(text, w / 2, y);
+  if (gilt) {   // V46 integrator: gilt letters in a dark engraved bed, so the figure reads on the dim bronze (was dark on bronze, low contrast)
+    c.fillStyle = "rgba(8,6,2,0.85)"; c.fillText(text, w / 2 + 5, y + 7);
+    c.fillStyle = "#FFE6A8"; c.fillText(text, w / 2, y);
+  } else {
+    c.fillStyle = "rgba(255,236,190,0.55)"; c.fillText(text, w / 2 + 2, y + 4);
+    c.fillStyle = "#1E1406"; c.fillText(text, w / 2, y);
+  }
   if ("letterSpacing" in c) c.letterSpacing = "0px";
 });
 

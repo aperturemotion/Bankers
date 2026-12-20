@@ -18,5 +18,5 @@ const shots = () => {
     { a: t.billions + 24, b: end + 12, pos: W([2.3, 10.7, 1.3]), target: W([-27, 0.4, 7.2]), fov: 39 },
   ];
 };
-export const ST = { id: "conveyor", origin: O_C, from: w0.start - 8, to: w0.end + 8, light: LIGHT, shots,
+export const ST = { id: "conveyor", origin: O_C, from: w0.start - 8, to: w0.end + 8, light: LIGHT, lightGain: () => 1.5,   /* V46 integrator: the aisle read dim and flat */ shots,
   Scene: gatedScene(w0.start - 8, w0.end + 8, -1e9), sfx: () => [] };
