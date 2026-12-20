@@ -19,7 +19,7 @@ export const monPt = (m, u, v, out = 0) => {
 export const monN = (m) => [Math.sin(m.yaw), 0, Math.cos(m.yaw)];
 export const PHONE46 = { x: 0.26, z: 0.27, yaw: -0.1, w: 0.0716, l: 0.1476, t: 0.0079, glassW: 0.0676, glassL: 0.1466 };
 export const CAL46 = { x: -0.53, z: 0.17, yaw: 0.32 };       // the tear-off calendar, left front, turned toward the chair
-export const LAMP46 = { x: -0.78, z: -0.18 };
+export const LAMP46 = { x: -0.84, z: -0.17 };   // v7 (Timur 12/20: the lamp went into the computer): 6 cm left, shade turned further toward the front (d46_desk yaw)
 export const BLOT46 = { x: 0, z: 0.2, w: 0.766, d: 0.48, t: 0.004 };
 export const PAPER_Y46 = TOP46 + BLOT46.t + 0.0012;
 export const CERTS46 = { spacex: { x: -0.175, z: 0.2, yaw: 0.06 }, tesla: { x: 0.175, z: 0.215, yaw: -0.07 } };

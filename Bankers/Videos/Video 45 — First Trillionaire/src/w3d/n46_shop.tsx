@@ -134,7 +134,8 @@ const Screen = ({ tv, f }) => {
     const W = tv.w > 1.3 ? 2048 : 1024, H = Math.round((W * tv.h) / tv.w);
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const m = new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#FFFFFF", emissiveMap: tex, emissiveIntensity: 1.0, roughness: 0.12, metalness: 0.1 });
+    // matte anti-glare panel: no hot spot from the window light (Timur 12/20, the 58 s glare)
+    const m = new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#FFFFFF", emissiveMap: tex, emissiveIntensity: 1.0, roughness: 0.75, metalness: 0.0 });
     return { cv, tex, m, last: null, M: W / tv.w };
   }, []);
   const st = tvState(tv, f), key = `${st.prev}|${st.cur}|${Math.round(st.t * 24)}`;

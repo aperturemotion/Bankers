@@ -178,7 +178,7 @@ const valAt = (d) => { for (let i = 1; i < PTS.length; i++) if (d <= PTS[i].d) {
 // THE READOUT (the terminal's header value box): the current labelled point, big; each new one rolls in on its word (6 f)
 const READ = () => [
   { at: -999, d: 11, v: 1.10, kick: "", num: "$1.1", unit: "TRILLION", date: "JUNE 12", src: "BLOOMBERG AND FORBES" },
-  { at: T.peak, d: 15, v: 1.45, kick: "PEAK", num: "$1.45", unit: "TRILLION", date: "JUNE 16", src: "FORBES" },
+  { at: T.peak - 8, dur: 32, count: 1.10, d: 15, v: 1.45, kick: "PEAK", num: "$1.45", unit: "TRILLION", date: "JUNE 16", src: "FORBES" },
   { at: T.jul700, d: 56, v: 0.6957, kick: "BELOW", num: "$700", unit: "BILLION", date: "JULY 27", src: "FORBES" },
   { at: T.days3, d: 127, v: 1.05, kick: "ABOVE", num: "$1", unit: "TRILLION", date: "OCTOBER 5–7", src: "BLOOMBERG" },
 ];
@@ -209,7 +209,7 @@ const w0 = CW;
 const chartState = (f) => {
   const D = chartDay(f), R = READ();
   let cur = 0; for (let i = 1; i < R.length; i++) if (f >= R[i].at) cur = i;
-  const roll = cur > 0 ? q(clamp01((f - R[cur].at) / LAND)) : 1;
+  const roll = cur > 0 ? q(clamp01((f - R[cur].at) / (R[cur].dur ?? LAND))) : 1;
   const band = q(clamp01((D - 126) / 3)), panel = q(smoother((f - T.panel) / 10));
   const pm = q(eIn(f, T.more)), p36 = q(eIn(f, T.b36)), p1 = q(eIn(f, T.oneDay));
   const tip = f >= T.jun16A && f < T.decB + 30 ? q(0.5 + 0.5 * Math.sin(f * 0.21), 20) : 0;
@@ -227,7 +227,12 @@ const drawChart = (ctx, s) => {
   ctx.save(); ctx.beginPath(); ctx.rect(40, RB0 + 10, w - 80, RB1 - RB0 - 20); ctx.clip();
   const R = READ();
   if (s.roll >= 1 || s.cur === 0) readout(ctx, R[s.cur], 0);
-  else { readout(ctx, R[s.cur - 1], -s.roll); readout(ctx, R[s.cur], 1 - s.roll); }
+  else if (R[s.cur].count != null) {
+    // ★ v7 (Timur 12/20, "1.1 to 1.45 is too fast … make it smoother"): the figure COUNTS up in place, $1.10 → $1.45 over ~1 s,
+    //   the date and source switch halfway, the PEAK tag appears once the count has landed
+    const r = R[s.cur], p = R[s.cur - 1], v = r.count + (r.v - r.count) * s.roll;
+    readout(ctx, { ...(s.roll < 0.5 ? p : r), kick: "", num: "$" + v.toFixed(2), unit: r.unit }, 0);
+  } else { readout(ctx, R[s.cur - 1], -s.roll); readout(ctx, R[s.cur], 1 - s.roll); }
   ctx.restore();
   ctx.fillStyle = C.edge; ctx.fillRect(40, RB1, w - 80, 2);
   // month bands + month ticks

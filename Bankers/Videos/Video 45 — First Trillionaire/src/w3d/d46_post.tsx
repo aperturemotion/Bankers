@@ -34,22 +34,12 @@ const postState = (f) => {
 const K = PW / 430;
 const XT = "#E7E9EA", XS = "#71767B", XR = "#2F3336", XB = "#1D9BF0";
 const line = (c, pts, lw, col) => { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); };
-const statusBar = (c, w, fg) => {
-  // the Dynamic Island
-  c.fillStyle = "#000"; rrect(c, w / 2 - 63 * K, 11 * K, 126 * K, 37 * K, 18.5 * K); c.fill();
-  txt(c, "9:41", 80 * K, 37 * K, { px: 17 * K, wt: 700, color: fg, align: "center" });
-  // signal (four bars), Wi-Fi (three arcs), battery
-  const sx = 304 * K, by = 34 * K;
-  for (let i = 0; i < 4; i++) { c.fillStyle = fg; rrect(c, sx + i * 5.2 * K, by - (4 + i * 2.6) * K, 3.4 * K, (4 + i * 2.6) * K, 0.9 * K); c.fill(); }
-  const wx = 338 * K, wy = 34.5 * K;
-  c.fillStyle = fg; c.beginPath(); c.moveTo(wx, wy); c.arc(wx, wy, 3.1 * K, -Math.PI * 0.75, -Math.PI * 0.25); c.closePath(); c.fill();
-  for (const r of [6.6, 10.2]) { c.strokeStyle = fg; c.lineWidth = 2.1 * K; c.lineCap = "round"; c.beginPath(); c.arc(wx, wy, r * K, -Math.PI * 0.75, -Math.PI * 0.25); c.stroke(); }
-  const bx = 356 * K, bh = 12.5 * K, bw = 25 * K, byy = 23.2 * K;
-  c.strokeStyle = fg; c.globalAlpha = 0.45; c.lineWidth = 1.1 * K; rrect(c, bx, byy, bw, bh, 3.8 * K); c.stroke(); c.globalAlpha = 1;
-  c.fillStyle = fg; rrect(c, bx + 2 * K, byy + 2 * K, (bw - 4 * K) * 0.8, bh - 4 * K, 2.2 * K); c.fill();
-  c.globalAlpha = 0.45; rrect(c, bx + bw + 1.2 * K, byy + 4.2 * K, 1.6 * K, 4.2 * K, 0.8 * K); c.fill(); c.globalAlpha = 1;
-};
 const homeBar = (c, w, h, col) => { c.fillStyle = col; rrect(c, w / 2 - 67 * K, h - 13 * K, 134 * K, 5 * K, 2.5 * K); c.fill(); };
+// ★ v6b: the display's corner radius in canvas pixels; the display mesh (PhoneInHand46) uses the same radius, so the picture's own
+//   corners and the mesh's corners are one curve.
+const DISP_SW = PHONE_IN_HAND46.w - 0.0041, DISP_SL = PHONE_IN_HAND46.l - 0.0041;   // the display opening (m): 2.05 mm in from the band
+const DISP_RM = 0.0112 - 0.00205;                                                     // its corner radius (m): concentric with the band's 11.2 mm
+const DISP_R = (DISP_RM / DISP_SW) * PW;
 // the default avatar: a dark disc with the head-and-shoulders silhouette (no photo, no likeness)
 const avatar = (c, cx, cy, r) => {
   c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
@@ -65,101 +55,217 @@ const badge = (c, cx, cy, R) => {
   c.closePath(); c.fill();
   line(c, [[cx - R * 0.42, cy + R * 0.02], [cx - R * 0.1, cy + R * 0.34], [cx + R * 0.45, cy - R * 0.3]], R * 0.2, "#FFFFFF");
 };
-// the action icons (22 pt boxes), outline style, X's own shapes
-const icon = (c, k, cx, cy, s, col) => {
-  const lw = 1.75 * K, h = s / 2;
+// a polyline with rounded corners (radius rr) — for the clean outline glyphs
+const rline = (c, pts, rr, lw, col) => {
+  c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) c.arcTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], rr);
+  c.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); c.stroke();
+};
+// the action / tab glyphs (s = the icon box), thin outline style
+const icon = (c, k, cx, cy, s, col, lw0 = 1.7) => {
+  const lw = lw0 * K, h = s / 2;
   c.strokeStyle = col; c.fillStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.lineJoin = "round";
-  if (k === "reply") {   // a speech bubble with a small tail at the lower left
-    c.beginPath(); c.moveTo(cx - h * 0.55, cy + h * 0.55); c.lineTo(cx - h * 0.55, cy + h * 0.95); c.lineTo(cx - h * 0.1, cy + h * 0.55);
-    c.lineTo(cx + h * 0.35, cy + h * 0.55); c.arcTo(cx + h * 0.95, cy + h * 0.55, cx + h * 0.95, cy - h * 0.1, h * 0.55); c.arcTo(cx + h * 0.95, cy - h * 0.7, cx + h * 0.2, cy - h * 0.7, h * 0.55);
-    c.lineTo(cx - h * 0.3, cy - h * 0.7); c.arcTo(cx - h * 0.95, cy - h * 0.7, cx - h * 0.95, cy - h * 0.05, h * 0.6); c.arcTo(cx - h * 0.95, cy + h * 0.55, cx - h * 0.55, cy + h * 0.55, h * 0.45); c.stroke();
-  } else if (k === "repost") {
-    line(c, [[cx - h * 0.62, cy + h * 0.35], [cx - h * 0.62, cy - h * 0.45], [cx + h * 0.2, cy - h * 0.45]], lw, col);
-    line(c, [[cx - h * 0.95, cy - h * 0.0], [cx - h * 0.62, cy + h * 0.35], [cx - h * 0.29, cy - h * 0.0]], lw, col);
-    line(c, [[cx + h * 0.62, cy - h * 0.35], [cx + h * 0.62, cy + h * 0.45], [cx - h * 0.2, cy + h * 0.45]], lw, col);
-    line(c, [[cx + h * 0.95, cy + h * 0.0], [cx + h * 0.62, cy - h * 0.35], [cx + h * 0.29, cy + h * 0.0]], lw, col);
+  if (k === "reply") {   // a rounded speech bubble, its tail at the lower left
+    c.beginPath(); c.moveTo(cx - h * 0.5, cy + h * 0.52);
+    c.lineTo(cx - h * 0.62, cy + h * 0.92); c.lineTo(cx - h * 0.08, cy + h * 0.6);
+    c.lineTo(cx + h * 0.28, cy + h * 0.6); c.arcTo(cx + h * 0.92, cy + h * 0.6, cx + h * 0.92, cy - h * 0.05, h * 0.62);
+    c.arcTo(cx + h * 0.92, cy - h * 0.72, cx + h * 0.2, cy - h * 0.72, h * 0.62);
+    c.lineTo(cx - h * 0.22, cy - h * 0.72); c.arcTo(cx - h * 0.92, cy - h * 0.72, cx - h * 0.92, cy - h * 0.02, h * 0.66);
+    c.arcTo(cx - h * 0.92, cy + h * 0.5, cx - h * 0.5, cy + h * 0.52, h * 0.5); c.stroke();
+  } else if (k === "repost") {   // two arrows chasing round a square loop
+    rline(c, [[cx - h * 0.6, cy + h * 0.55], [cx - h * 0.6, cy - h * 0.5], [cx + h * 0.28, cy - h * 0.5]], h * 0.32, lw, col);
+    line(c, [[cx - h * 0.95, cy + h * 0.2], [cx - h * 0.6, cy + h * 0.58], [cx - h * 0.25, cy + h * 0.2]], lw, col);
+    rline(c, [[cx + h * 0.6, cy - h * 0.55], [cx + h * 0.6, cy + h * 0.5], [cx - h * 0.28, cy + h * 0.5]], h * 0.32, lw, col);
+    line(c, [[cx + h * 0.95, cy - h * 0.2], [cx + h * 0.6, cy - h * 0.58], [cx + h * 0.25, cy - h * 0.2]], lw, col);
   } else if (k === "like") {
-    c.beginPath(); c.moveTo(cx, cy + h * 0.8);
-    c.bezierCurveTo(cx - h * 1.25, cy + h * 0.0, cx - h * 0.85, cy - h * 1.05, cx, cy - h * 0.42);
-    c.bezierCurveTo(cx + h * 0.85, cy - h * 1.05, cx + h * 1.25, cy + h * 0.0, cx, cy + h * 0.8); c.stroke();
+    c.beginPath(); c.moveTo(cx, cy + h * 0.78);
+    c.bezierCurveTo(cx - h * 0.35, cy + h * 0.5, cx - h * 1.0, cy + h * 0.05, cx - h * 0.92, cy - h * 0.36);
+    c.bezierCurveTo(cx - h * 0.84, cy - h * 0.82, cx - h * 0.2, cy - h * 0.95, cx, cy - h * 0.42);
+    c.bezierCurveTo(cx + h * 0.2, cy - h * 0.95, cx + h * 0.84, cy - h * 0.82, cx + h * 0.92, cy - h * 0.36);
+    c.bezierCurveTo(cx + h * 1.0, cy + h * 0.05, cx + h * 0.35, cy + h * 0.5, cx, cy + h * 0.78); c.closePath(); c.stroke();
   } else if (k === "bookmark") {
-    c.beginPath(); c.moveTo(cx - h * 0.62, cy + h * 0.9); c.lineTo(cx - h * 0.62, cy - h * 0.62); c.arcTo(cx - h * 0.62, cy - h * 0.9, cx - h * 0.3, cy - h * 0.9, h * 0.28);
-    c.lineTo(cx + h * 0.34, cy - h * 0.9); c.arcTo(cx + h * 0.62, cy - h * 0.9, cx + h * 0.62, cy - h * 0.6, h * 0.28); c.lineTo(cx + h * 0.62, cy + h * 0.9); c.lineTo(cx, cy + h * 0.45); c.closePath(); c.stroke();
+    c.beginPath(); c.moveTo(cx - h * 0.6, cy + h * 0.9); c.lineTo(cx - h * 0.6, cy - h * 0.6); c.arcTo(cx - h * 0.6, cy - h * 0.9, cx - h * 0.3, cy - h * 0.9, h * 0.28);
+    c.lineTo(cx + h * 0.32, cy - h * 0.9); c.arcTo(cx + h * 0.6, cy - h * 0.9, cx + h * 0.6, cy - h * 0.6, h * 0.28); c.lineTo(cx + h * 0.6, cy + h * 0.9); c.lineTo(cx, cy + h * 0.48); c.closePath(); c.stroke();
   } else if (k === "share") {
-    line(c, [[cx, cy + h * 0.25], [cx, cy - h * 0.9]], lw, col); line(c, [[cx - h * 0.42, cy - h * 0.5], [cx, cy - h * 0.92], [cx + h * 0.42, cy - h * 0.5]], lw, col);
-    line(c, [[cx - h * 0.85, cy + h * 0.05], [cx - h * 0.85, cy + h * 0.85], [cx + h * 0.85, cy + h * 0.85], [cx + h * 0.85, cy + h * 0.05]], lw, col);
-  } else if (k === "home") {   // filled (the selected tab)
-    c.beginPath(); c.moveTo(cx, cy - h * 0.95); c.lineTo(cx + h * 0.95, cy - h * 0.12); c.lineTo(cx + h * 0.7, cy - h * 0.12); c.lineTo(cx + h * 0.7, cy + h * 0.9);
-    c.lineTo(cx + h * 0.2, cy + h * 0.9); c.lineTo(cx + h * 0.2, cy + h * 0.3); c.lineTo(cx - h * 0.2, cy + h * 0.3); c.lineTo(cx - h * 0.2, cy + h * 0.9);
-    c.lineTo(cx - h * 0.7, cy + h * 0.9); c.lineTo(cx - h * 0.7, cy - h * 0.12); c.lineTo(cx - h * 0.95, cy - h * 0.12); c.closePath(); c.fill();
+    line(c, [[cx, cy + h * 0.28], [cx, cy - h * 0.9]], lw, col); line(c, [[cx - h * 0.42, cy - h * 0.48], [cx, cy - h * 0.92], [cx + h * 0.42, cy - h * 0.48]], lw, col);
+    rline(c, [[cx - h * 0.85, cy + h * 0.02], [cx - h * 0.85, cy + h * 0.86], [cx + h * 0.85, cy + h * 0.86], [cx + h * 0.85, cy + h * 0.02]], h * 0.16, lw, col);
+  } else if (k === "home") {   // the selected tab: a filled house with its door cut out
+    c.beginPath(); c.moveTo(cx, cy - h * 0.95); c.lineTo(cx + h * 0.92, cy - h * 0.18); c.lineTo(cx + h * 0.92, cy + h * 0.9); c.lineTo(cx + h * 0.24, cy + h * 0.9);
+    c.lineTo(cx + h * 0.24, cy + h * 0.28); c.lineTo(cx - h * 0.24, cy + h * 0.28); c.lineTo(cx - h * 0.24, cy + h * 0.9); c.lineTo(cx - h * 0.92, cy + h * 0.9);
+    c.lineTo(cx - h * 0.92, cy - h * 0.18); c.closePath(); c.fill();
   } else if (k === "search") {
-    c.lineWidth = lw * 1.15; c.beginPath(); c.arc(cx - h * 0.12, cy - h * 0.12, h * 0.62, 0, Math.PI * 2); c.stroke();
-    line(c, [[cx + h * 0.33, cy + h * 0.33], [cx + h * 0.9, cy + h * 0.9]], lw * 1.15, col);
+    c.lineWidth = lw * 1.1; c.beginPath(); c.arc(cx - h * 0.12, cy - h * 0.12, h * 0.64, 0, Math.PI * 2); c.stroke();
+    line(c, [[cx + h * 0.36, cy + h * 0.36], [cx + h * 0.9, cy + h * 0.9]], lw * 1.1, col);
+  } else if (k === "assist") {   // the assistant tab: a rounded square with a diagonal stroke (a generic mark, not a logo)
+    c.beginPath(); rrect(c, cx - h * 0.82, cy - h * 0.82, h * 1.64, h * 1.64, h * 0.42); c.stroke();
+    line(c, [[cx - h * 0.32, cy + h * 0.38], [cx + h * 0.36, cy - h * 0.38]], lw, col);
   } else if (k === "people") {
     c.beginPath(); c.arc(cx - h * 0.25, cy - h * 0.35, h * 0.35, 0, Math.PI * 2); c.stroke();
     c.beginPath(); c.arc(cx - h * 0.25, cy + h * 0.85, h * 0.68, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
     c.beginPath(); c.arc(cx + h * 0.48, cy - h * 0.28, h * 0.26, 0, Math.PI * 2); c.stroke();
     c.beginPath(); c.arc(cx + h * 0.55, cy + h * 0.75, h * 0.5, Math.PI * 1.25, Math.PI * 1.92); c.stroke();
   } else if (k === "bell") {
-    c.beginPath(); c.moveTo(cx - h * 0.78, cy + h * 0.5); c.quadraticCurveTo(cx - h * 0.55, cy + h * 0.25, cx - h * 0.55, cy - h * 0.15);
-    c.quadraticCurveTo(cx - h * 0.55, cy - h * 0.82, cx, cy - h * 0.82); c.quadraticCurveTo(cx + h * 0.55, cy - h * 0.82, cx + h * 0.55, cy - h * 0.15);
-    c.quadraticCurveTo(cx + h * 0.55, cy + h * 0.25, cx + h * 0.78, cy + h * 0.5); c.closePath(); c.stroke();
-    c.beginPath(); c.arc(cx, cy + h * 0.62, h * 0.22, 0.15, Math.PI - 0.15); c.stroke();
+    c.beginPath(); c.moveTo(cx - h * 0.8, cy + h * 0.5); c.quadraticCurveTo(cx - h * 0.56, cy + h * 0.25, cx - h * 0.56, cy - h * 0.15);
+    c.quadraticCurveTo(cx - h * 0.56, cy - h * 0.82, cx, cy - h * 0.82); c.quadraticCurveTo(cx + h * 0.56, cy - h * 0.82, cx + h * 0.56, cy - h * 0.15);
+    c.quadraticCurveTo(cx + h * 0.56, cy + h * 0.25, cx + h * 0.8, cy + h * 0.5); c.closePath(); c.stroke();
+    c.beginPath(); c.arc(cx, cy + h * 0.6, h * 0.24, 0.2, Math.PI - 0.2); c.stroke();
   } else if (k === "mail") {
-    c.beginPath(); rrect(c, cx - h * 0.9, cy - h * 0.65, h * 1.8, h * 1.3, h * 0.18); c.stroke();
-    line(c, [[cx - h * 0.85, cy - h * 0.55], [cx, cy + h * 0.08], [cx + h * 0.85, cy - h * 0.55]], lw, col);
+    c.beginPath(); rrect(c, cx - h * 0.9, cy - h * 0.66, h * 1.8, h * 1.32, h * 0.2); c.stroke();
+    line(c, [[cx - h * 0.82, cy - h * 0.52], [cx, cy + h * 0.1], [cx + h * 0.82, cy - h * 0.52]], lw, col);
   } else if (k === "back") {
     line(c, [[cx + h * 0.85, cy], [cx - h * 0.85, cy]], lw * 1.2, col); line(c, [[cx - h * 0.2, cy - h * 0.65], [cx - h * 0.85, cy], [cx - h * 0.2, cy + h * 0.65]], lw * 1.2, col);
   } else if (k === "dots") {
-    for (const dx of [-0.55, 0, 0.55]) { c.beginPath(); c.arc(cx + dx * h, cy, h * 0.13, 0, Math.PI * 2); c.fill(); }
+    for (const dx of [-0.55, 0, 0.55]) { c.beginPath(); c.arc(cx + dx * h, cy, h * 0.12, 0, Math.PI * 2); c.fill(); }
+  } else if (k === "settings") {   // the reply-settings glyph in the nav bar: two sliders
+    line(c, [[cx - h * 0.85, cy - h * 0.4], [cx + h * 0.85, cy - h * 0.4]], lw, col); line(c, [[cx - h * 0.85, cy + h * 0.4], [cx + h * 0.85, cy + h * 0.4]], lw, col);
+    c.fillStyle = "#000"; for (const [dx, dy] of [[0.3, -0.4], [-0.3, 0.4]]) { c.beginPath(); c.arc(cx + dx * h, cy + dy * h, h * 0.24, 0, Math.PI * 2); c.fill(); c.stroke(); }
   }
 };
-const drawLock = (c, w, h) => {
-  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#163E78"); g.addColorStop(0.55, "#0A2654"); g.addColorStop(1, "#040F26");
-  c.fillStyle = g; c.fillRect(0, 0, w, h);
-  const r = c.createRadialGradient(w * 0.7, h * 0.72, 40, w * 0.7, h * 0.72, h * 0.55); r.addColorStop(0, "rgba(90,150,235,0.28)"); r.addColorStop(1, "rgba(0,0,0,0)");
-  c.fillStyle = r; c.fillRect(0, 0, w, h);
-  statusBar(c, w, "#FFFFFF");
-  txt(c, "Friday, July 24", w / 2, 140 * K, { px: 22 * K, wt: 600, color: "#E6EEFA", align: "center" });
-  txt(c, "9:41", w / 2, 238 * K, { px: 104 * K, wt: 700, color: "#FFFFFF", align: "center" });
-  // the two lock-screen buttons (torch, camera)
-  for (const x of [64 * K, w - 64 * K]) { c.fillStyle = "rgba(20,30,50,0.55)"; c.beginPath(); c.arc(x, h - 82 * K, 25 * K, 0, Math.PI * 2); c.fill(); }
-  c.strokeStyle = "#FFFFFF"; c.lineWidth = 1.8 * K;
-  { const x = 64 * K, y = h - 82 * K; c.beginPath(); rrect(c, x - 5 * K, y - 9 * K, 10 * K, 18 * K, 2 * K); c.stroke(); }
-  { const x = w - 64 * K, y = h - 82 * K; c.beginPath(); rrect(c, x - 11 * K, y - 7 * K, 22 * K, 15 * K, 3 * K); c.stroke(); c.beginPath(); c.arc(x, y + 0.5 * K, 4.2 * K, 0, Math.PI * 2); c.stroke(); }
-  homeBar(c, w, h, "rgba(255,255,255,0.9)");
+// the status bar; on the lock screen the time is the big clock, so the bar's own time is left out
+const statusBarV = (c, w, fg, withTime) => {
+  c.fillStyle = "#000"; rrect(c, w / 2 - 63 * K, 11 * K, 126 * K, 37 * K, 18.5 * K); c.fill();
+  // the island's front camera: a faint dark lens at its right end
+  c.fillStyle = "#0B0D14"; c.beginPath(); c.arc(w / 2 + 44 * K, 29.5 * K, 6 * K, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "rgba(60,70,110,0.35)"; c.beginPath(); c.arc(w / 2 + 45 * K, 28 * K, 2 * K, 0, Math.PI * 2); c.fill();
+  if (withTime) txt(c, "9:41", 80 * K, 37 * K, { px: 17 * K, wt: 700, color: fg, align: "center" });
+  const sx = 304 * K, by = 34 * K;
+  for (let i = 0; i < 4; i++) { c.fillStyle = fg; rrect(c, sx + i * 5.2 * K, by - (4 + i * 2.6) * K, 3.4 * K, (4 + i * 2.6) * K, 0.9 * K); c.fill(); }
+  const wx = 338 * K, wy = 34.5 * K;
+  c.fillStyle = fg; c.beginPath(); c.moveTo(wx, wy); c.arc(wx, wy, 3.1 * K, -Math.PI * 0.75, -Math.PI * 0.25); c.closePath(); c.fill();
+  for (const r of [6.6, 10.2]) { c.strokeStyle = fg; c.lineWidth = 2.1 * K; c.lineCap = "round"; c.beginPath(); c.arc(wx, wy, r * K, -Math.PI * 0.75, -Math.PI * 0.25); c.stroke(); }
+  const bx = 356 * K, bh = 12.5 * K, bw = 25 * K, byy = 23.2 * K;
+  c.strokeStyle = fg; c.globalAlpha *= 0.45; c.lineWidth = 1.1 * K; rrect(c, bx, byy, bw, bh, 3.8 * K); c.stroke(); c.globalAlpha /= 0.45;
+  c.fillStyle = fg; rrect(c, bx + 2 * K, byy + 2 * K, (bw - 4 * K) * 0.8, bh - 4 * K, 2.2 * K); c.fill();
+  c.globalAlpha *= 0.45; rrect(c, bx + bw + 1.2 * K, byy + 4.2 * K, 1.6 * K, 4.2 * K, 0.8 * K); c.fill(); c.globalAlpha /= 0.45;
 };
+// ── the lock screen ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+// the wallpaper: a night-blue abstract of layered rolling dunes, each lit along its crest and casting a soft shadow on the one behind
+// (the depth), a fine grain over all; the front-most dune is drawn after the clock so it passes just in front of the digits' feet
+// (iOS's depth effect) without hiding them.
+const dune = (c, w, h, y0, amp, ph, top, bot, rim, shadow) => {
+  const path = () => {
+    c.beginPath(); c.moveTo(-20, h + 20); c.lineTo(-20, y0 + amp * Math.sin(ph));
+    for (let x = -20; x <= w + 20; x += 16) { const u = x / w; c.lineTo(x, y0 + amp * Math.sin(ph + u * 3.1) + amp * 0.35 * Math.sin(ph * 1.7 + u * 7.3)); }
+    c.lineTo(w + 20, h + 20); c.closePath();
+  };
+  const g = c.createLinearGradient(0, y0 - amp, 0, Math.min(h, y0 + 520 * K)); g.addColorStop(0, top); g.addColorStop(1, bot);
+  c.save(); c.shadowColor = `rgba(0,0,10,${shadow})`; c.shadowBlur = 70 * K; c.shadowOffsetY = -14 * K; path(); c.fillStyle = g; c.fill(); c.restore();
+  // the lit crest: a thin bright rim fading down into the body
+  c.save(); path(); c.clip();
+  c.save(); c.translate(0, 9 * K); path(); c.restore();
+  c.strokeStyle = rim; c.lineWidth = 2.2 * K; path(); c.stroke();
+  c.restore();
+};
+const drawLock = (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#07142E"); g.addColorStop(0.35, "#0E2552"); g.addColorStop(0.7, "#1B2A6A"); g.addColorStop(1, "#0A0F2A");
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const r = c.createRadialGradient(w * 0.72, h * 0.36, 30, w * 0.72, h * 0.36, h * 0.5); r.addColorStop(0, "rgba(120,160,255,0.30)"); r.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = r; c.fillRect(0, 0, w, h);
+  statusBarV(c, w, "#FFFFFF", false);
+  // the padlock under the island
+  { const x = w / 2, y = 72 * K; c.strokeStyle = "#FFFFFF"; c.lineWidth = 2 * K; c.beginPath(); c.arc(x, y - 3 * K, 4.6 * K, Math.PI, 0); c.lineTo(x + 4.6 * K, y + 1 * K); c.moveTo(x - 4.6 * K, y - 3 * K); c.lineTo(x - 4.6 * K, y + 1 * K); c.stroke();
+    c.fillStyle = "#FFFFFF"; rrect(c, x - 7.5 * K, y, 15 * K, 11 * K, 2.2 * K); c.fill(); }
+  txt(c, "Friday, July 24", w / 2, 128 * K, { px: 21 * K, wt: 600, color: "rgba(232,238,252,0.92)", align: "center" });
+  // the clock (a faint shadow lifts it off the wallpaper)
+  c.save(); c.shadowColor = "rgba(0,0,20,0.35)"; c.shadowBlur = 24 * K; c.shadowOffsetY = 3 * K;
+  txt(c, "9:41", w / 2, 232 * K, { px: 108 * K, wt: 700, color: "rgba(246,248,255,0.96)", align: "center" });
+  c.restore();
+  // the dunes, back to front: the first one's crest passes just in front of the clock's feet; each nearer one sits lower and casts its
+  // soft shadow up onto the one behind it
+  dune(c, w, h, 262 * K, 22 * K, 3.3, "#2E4FA6", "#0E1C50", "rgba(190,215,255,0.55)", 0.45);
+  dune(c, w, h, 430 * K, 34 * K, 0.6, "#3A4AB0", "#141A52", "rgba(190,185,255,0.5)", 0.6);
+  dune(c, w, h, 590 * K, 40 * K, 2.2, "#2F63BC", "#0E1E52", "rgba(165,210,255,0.55)", 0.65);
+  dune(c, w, h, 745 * K, 36 * K, 4.6, "#3B3E9C", "#0B0D30", "rgba(185,170,255,0.5)", 0.7);
+  dune(c, w, h, 860 * K, 26 * K, 5.6, "#1D3A86", "#060A22", "rgba(150,185,255,0.45)", 0.7);
+  // the grain
+  for (let i = 0; i < 9000; i++) { c.fillStyle = rnd(i * 3 + 1) < 0.5 ? "rgba(255,255,255,0.035)" : "rgba(0,0,0,0.06)"; c.fillRect(rnd(i * 3 + 2) * w, rnd(i * 3 + 3) * h, 1.6, 1.6); }
+  // one widget row: three round frosted widgets (battery ring, activity rings, the moon), monochrome as iOS tints them, no figures
+  const wy = 318 * K, rw = 27 * K;
+  [-74, 0, 74].forEach((dx, i) => {
+    const x = w / 2 + dx * K;
+    c.fillStyle = "rgba(255,255,255,0.16)"; c.beginPath(); c.arc(x, wy, rw, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "rgba(255,255,255,0.12)"; c.lineWidth = 1 * K; c.stroke();
+    c.lineCap = "round";
+    if (i === 0) {   // battery: a ring 80 % round, a small phone glyph inside
+      c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = 3.2 * K; c.beginPath(); c.arc(x, wy, rw - 5 * K, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = "#FFFFFF"; c.beginPath(); c.arc(x, wy, rw - 5 * K, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.8); c.stroke();
+      c.fillStyle = "#FFFFFF"; rrect(c, x - 4.5 * K, wy - 8 * K, 9 * K, 16 * K, 2 * K); c.fill();
+      c.fillStyle = "rgba(40,60,120,1)"; rrect(c, x - 3.2 * K, wy - 6.5 * K, 6.4 * K, 13 * K, 1.2 * K); c.fill();
+    } else if (i === 1) {   // activity: three concentric arcs
+      [[18, 0.72], [13.5, 0.55], [9, 0.86]].forEach(([rr, p]) => {
+        c.strokeStyle = "rgba(255,255,255,0.22)"; c.lineWidth = 3.4 * K; c.beginPath(); c.arc(x, wy, rr * K, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = "#FFFFFF"; c.beginPath(); c.arc(x, wy, rr * K, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); c.stroke();
+      });
+    } else {   // the night's weather: a crescent moon and a small cloud
+      c.fillStyle = "#FFFFFF"; c.beginPath(); c.arc(x - 2 * K, wy - 3 * K, 10 * K, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "rgba(48,72,150,1)"; c.beginPath(); c.arc(x + 3 * K, wy - 7 * K, 9 * K, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#FFFFFF"; c.beginPath(); c.arc(x + 2 * K, wy + 9 * K, 5.5 * K, 0, Math.PI * 2); c.arc(x + 9 * K, wy + 7 * K, 7 * K, 0, Math.PI * 2); c.arc(x + 15 * K, wy + 10 * K, 4.5 * K, 0, Math.PI * 2); c.fill();
+      c.fillRect(x + 2 * K, wy + 9 * K, 13 * K, 5.5 * K);
+    }
+  });
+  // the torch and camera buttons: frosted discs with their glyphs
+  const by = h - 88 * K;
+  for (const x of [66 * K, w - 66 * K]) {
+    c.fillStyle = "rgba(255,255,255,0.15)"; c.beginPath(); c.arc(x, by, 25 * K, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "rgba(255,255,255,0.10)"; c.lineWidth = 1 * K; c.stroke();
+  }
+  { // the torch: a flared head, the barrel, its switch
+    const x = 66 * K, y = by; c.fillStyle = "#FFFFFF";
+    c.beginPath(); c.moveTo(x - 7 * K, y - 11 * K); c.lineTo(x + 7 * K, y - 11 * K); c.lineTo(x + 7 * K, y - 8 * K); c.lineTo(x + 4.2 * K, y - 3 * K); c.lineTo(x - 4.2 * K, y - 3 * K); c.lineTo(x - 7 * K, y - 8 * K); c.closePath(); c.fill();
+    rrect(c, x - 4.2 * K, y - 2 * K, 8.4 * K, 14 * K, 1.6 * K); c.fill();
+    c.fillStyle = "rgba(40,60,120,1)"; c.beginPath(); c.arc(x, y + 3 * K, 1.6 * K, 0, Math.PI * 2); c.fill();
+  }
+  { // the camera: the body with its hump and the lens
+    const x = w - 66 * K, y = by + 1 * K; c.fillStyle = "#FFFFFF";
+    rrect(c, x - 12 * K, y - 7 * K, 24 * K, 16 * K, 3.2 * K); c.fill(); rrect(c, x - 5 * K, y - 10 * K, 10 * K, 5 * K, 1.4 * K); c.fill();
+    c.fillStyle = "rgba(40,60,120,1)"; c.beginPath(); c.arc(x, y + 1 * K, 5 * K, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#FFFFFF"; c.beginPath(); c.arc(x, y + 1 * K, 3.1 * K, 0, Math.PI * 2); c.fill();
+  }
+  homeBar(c, w, h, "rgba(255,255,255,0.92)");
+};
+// ── the post in the app (dark mode) ───────────────────────────────────────────────────────────────────────────────────────────────────
+const rule = (c, x, y, ww) => { c.fillStyle = XR; c.fillRect(x, y, ww, Math.max(1.5, 0.6 * K)); };
 const drawApp = (c, w, h) => {
   c.fillStyle = "#000000"; c.fillRect(0, 0, w, h);
-  statusBar(c, w, "#FFFFFF");
-  // the nav bar
-  icon(c, "back", 30 * K, 76 * K, 20 * K, XT);
+  statusBarV(c, w, "#FFFFFF", true);
+  // the nav bar: back, the title, reply settings
+  icon(c, "back", 30 * K, 77 * K, 20 * K, XT);
   txt(c, "Post", w / 2, 83 * K, { px: 17 * K, wt: 700, color: XT, align: "center" });
-  c.fillStyle = XR; c.fillRect(0, 103 * K, w, 0.7 * K);
-  // the author row
-  const top = 115 * K, L = 16 * K;
+  icon(c, "settings", w - 30 * K, 77 * K, 19 * K, XT, 1.6);
+  rule(c, 0, 103 * K, w);
+  // the author row: avatar, name + badge, handle; the overflow dots at the right
+  const top = 116 * K, L = 16 * K;
   avatar(c, L + 20 * K, top + 20 * K, 20 * K);
   const nx = L + 52 * K;
   const nw = txt(c, "Elon Musk", nx, top + 16 * K, { px: 15.5 * K, wt: 700, color: XT });
   badge(c, nx + nw + 11 * K, top + 10.5 * K, 8.2 * K);
   txt(c, "@elonmusk", nx, top + 36 * K, { px: 15 * K, wt: 500, color: XS });
-  icon(c, "dots", w - L - 10 * K, top + 10 * K, 18 * K, XS);
+  icon(c, "dots", w - L - 10 * K, top + 12 * K, 18 * K, XS);
   // the post (exact words), the date line
-  const ty = top + 52 * K;
-  txt(c, "(Former) Trillionaire", L, ty + 22 * K, { px: 23 * K, wt: 500, color: XT });
-  txt(c, "Jul 24, 2026", L, ty + 56 * K, { px: 15 * K, wt: 500, color: XS });
-  c.fillStyle = XR; c.fillRect(L, ty + 74 * K, w - 2 * L, 0.7 * K);
-  const ay = ty + 98 * K;
+  const ty = top + 54 * K;
+  txt(c, "(Former) Trillionaire", L, ty + 24 * K, { px: 23 * K, wt: 500, color: XT });
+  txt(c, "Jul 24, 2026", L, ty + 60 * K, { px: 15 * K, wt: 500, color: XS });
+  rule(c, L, ty + 78 * K, w - 2 * L);
+  // the action row: reply, repost, like, bookmark, share (no counts)
+  const ay = ty + 102 * K;
   ["reply", "repost", "like", "bookmark", "share"].forEach((k, i) => icon(c, k, L + 11 * K + i * ((w - 2 * L - 22 * K) / 4), ay, 21 * K, XS));
-  c.fillStyle = XR; c.fillRect(0, ay + 24 * K, w, 0.7 * K);
-  // the pinned reply bar, the tab bar, the home indicator
-  const rb = h - 128 * K;
-  c.fillStyle = XR; c.fillRect(0, rb, w, 0.7 * K);
-  avatar(c, L + 15 * K, rb + 24 * K, 15 * K);
-  txt(c, "Post your reply", L + 42 * K, rb + 30 * K, { px: 16 * K, wt: 500, color: XS });
-  const tb = h - 82 * K;
-  c.fillStyle = XR; c.fillRect(0, tb, w, 0.7 * K);
-  ["home", "search", "people", "bell", "mail"].forEach((k, i) => icon(c, k, w * (0.1 + i * 0.2), tb + 25 * K, 24 * K, k === "home" ? XT : XT));
+  rule(c, L, ay + 24 * K, w - 2 * L);
+  // the reply composer: his own (default) avatar, the prompt, the Reply button (dimmed until there is text)
+  const cy = ay + 60 * K;
+  avatar(c, L + 18 * K, cy, 18 * K);
+  txt(c, "Post your reply", L + 48 * K, cy + 6 * K, { px: 17 * K, wt: 500, color: XS });
+  c.fillStyle = "rgba(29,155,240,0.5)"; rrect(c, w - L - 66 * K, cy - 16 * K, 66 * K, 32 * K, 16 * K); c.fill();
+  txt(c, "Reply", w - L - 33 * K, cy + 5.5 * K, { px: 15 * K, wt: 700, color: "rgba(255,255,255,0.55)", align: "center" });
+  rule(c, 0, cy + 34 * K, w);
+  // the tab bar: home (selected), search, the assistant, communities, notifications, messages
+  const tb = h - 86 * K;
+  rule(c, 0, tb, w);
+  ["home", "search", "assist", "people", "bell", "mail"].forEach((k, i) => icon(c, k, w * ((i + 0.5) / 6), tb + 27 * K, 23 * K, XT, 1.75));
+  // the floating compose button: a blue disc with a white plus and a soft shadow
+  { const fx = w - 16 * K - 28 * K, fy = tb - 16 * K - 28 * K;
+    c.save(); c.shadowColor = "rgba(120,140,170,0.35)"; c.shadowBlur = 14 * K; c.shadowOffsetY = 2 * K;
+    c.fillStyle = XB; c.beginPath(); c.arc(fx, fy, 28 * K, 0, Math.PI * 2); c.fill(); c.restore();
+    line(c, [[fx - 10 * K, fy], [fx + 10 * K, fy]], 2.6 * K, "#FFFFFF"); line(c, [[fx, fy - 10 * K], [fx, fy + 10 * K]], 2.6 * K, "#FFFFFF"); }
   homeBar(c, w, h, "rgba(255,255,255,0.92)");
 };
 const drawPost = (c, s) => {
@@ -171,15 +277,32 @@ const drawPost = (c, s) => {
       c.save(); c.globalAlpha = s.on * Math.min(1, s.card * 1.6); c.translate(0, (1 - s.card) * 220); drawApp(c, w, h); c.restore();
     }
   }
-  // the display's rounded corners
+  // the display's rounded corners (the same radius as the display mesh; painted black a hair inside so no texel past the curve lights)
   c.save(); c.fillStyle = "#000000"; c.beginPath(); c.rect(0, 0, w, h);
-  { const x = 0, y = 0, ww = w, hh = h, r = 55 * K; c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); }
+  { const x = 1, y = 1, ww = w - 2, hh = h - 2, r = DISP_R; c.moveTo(x + r, y); c.arcTo(x + ww, y, x + ww, y + hh, r); c.arcTo(x + ww, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + ww, y, r); c.closePath(); }
   c.fill("evenodd"); c.restore();
 };
 export const PostFace46 = ({ f, w, h }) => {
   const s = postState(f);
   const m = useFace("d46post", PW, PH, JSON.stringify(s), (c) => drawPost(c, s), 1, true);
-  return <Face w={w} h={h} m={m} />;
+  return <mesh geometry={dispGeo()} material={m} userData={{ noShadow: true }} />;
+};
+// ★ v6b (Timur: "the screen is rectangular and goes out past the phone's edges"): the display is a rounded-rectangle mesh (true circular
+//   corners, DISP_RM), no bigger than the opening inside the black border, its UVs spanning the canvas 0..1 — so no square corner exists
+//   to poke out past the titanium band at any angle.
+let _dg = null;
+const dispGeo = () => {
+  if (_dg) return _dg;
+  const w = DISP_SW, l = DISP_SL, r = DISP_RM, s = new THREE.Shape();
+  s.moveTo(-w / 2 + r, -l / 2); s.lineTo(w / 2 - r, -l / 2); s.absarc(w / 2 - r, -l / 2 + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(w / 2, l / 2 - r); s.absarc(w / 2 - r, l / 2 - r, r, 0, Math.PI / 2, false);
+  s.lineTo(-w / 2 + r, l / 2); s.absarc(-w / 2 + r, l / 2 - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(-w / 2, -l / 2 + r); s.absarc(-w / 2 + r, -l / 2 + r, r, Math.PI, Math.PI * 1.5, false);
+  const g = new THREE.ShapeGeometry(s, 24);
+  const P = g.attributes.position, U = g.attributes.uv;
+  for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / w + 0.5, P.getY(i) / l + 0.5);
+  U.needsUpdate = true;
+  _dg = g; return g;
 };
 
 // ★ v6 (Timur: "blue and red spots on the phone"): they were this layer's painted city-light dots (warm and cool discs, additive). Gone.
@@ -233,7 +356,7 @@ export const PhoneInHand46 = ({ f, pf }) => {
     const lenses = mergeGeometries(lp.map(([a, b]) => new THREE.CylinderGeometry(0.0052, 0.0052, 0.0006, 40).rotateX(Math.PI / 2).translate(-w / 2 + 0.0215 + a, l / 2 - 0.0215 + b, -T / 2 - 0.0028)));
     const flash = new THREE.CylinderGeometry(0.0022, 0.0022, 0.0004, 24).rotateX(Math.PI / 2).translate(-w / 2 + 0.0215 + 0.0085, l / 2 - 0.0215 + 0.0105, -T / 2 - 0.0018);
     // the display: inset 1.45 mm each side from the band (the black border), its own rounded corners drawn in the face
-    const SW = w - 0.0029 - 0.0012, SL = l - 0.0029 - 0.0012;
+    const SW = DISP_SW, SL = DISP_SL;
     return { band, cover, back, breaks, keys, ports, plat, rings, lenses, flash, SW, SL };
   }, []);
   const M = useMemo(() => {
@@ -267,7 +390,7 @@ export const PhoneInHand46 = ({ f, pf }) => {
       <group position={[0, 0, T / 2 + 0.00012]}>
         <PostFace46 f={f} w={G.SW} h={G.SL} />
       </group>
-      <mesh material={M.sheen} position={[0, 0, T / 2 + 0.0006]} renderOrder={4} userData={{ noShadow: true }}><planeGeometry args={[G.SW, G.SL]} /></mesh>
+      <mesh geometry={dispGeo()} material={M.sheen} position={[0, 0, T / 2 + 0.0006]} renderOrder={4} userData={{ noShadow: true }} />
       {/* the screen's glow on his hand and shirt (it comes up with the screen) */}
       <pointLight position={[0, 0.0, 0.05]} intensity={0.35 * on} distance={0.45} decay={2} color="#A9C8FF" />
     </group>

@@ -71,7 +71,7 @@ const Lamp = ({ aim }) => {
   const H = 0.36, X = LAMP46.x, Z = LAMP46.z;
   const tgt = useMemo(() => { const o = new THREE.Object3D(); o.position.set(...aim); return o; }, [aim[0], aim[1], aim[2]]);
   // the shade turned a little toward the blotter
-  const yaw = -0.35;
+  const yaw = -0.6;   // v7: clear of the left monitor (shade end ≈7 cm from its left edge)
   return (
     <group>
       <group position={[X, TOP46, Z]} rotation={[0, yaw, 0]}>

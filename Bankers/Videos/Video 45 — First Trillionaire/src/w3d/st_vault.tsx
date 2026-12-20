@@ -101,7 +101,11 @@ const shots = () => {
 };
 const sfx = () => {
   const t = T();
-  return [cueAt("e45_latch", t.never - 4, 14, 0.3), cueAt("a45_rumble", t.never + 2, 70, 0.15)];   // the bolts let go; the heavy door moving
+  return [
+    cueAt("b45_gear", t.never - 24, 22, 0.55),    // the capstan wheel turning (wheelAt: never-24 .. never-2)
+    cueAt("e45_latch", t.never - 1, 14, 0.3),     // the bolts click as the door starts to open
+    cueAt("a45_rumble", t.never + 6, 70, 0.15),   // the heavy door swinging, after the click
+  ];
 };
 const w0 = WIN().vault;
 export const ST = { id: "vault", origin: O_V, from: w0.start - 8, to: w0.end + 8,
