@@ -20,8 +20,10 @@ const shots = () => {
   return [
     { a: A, b: A, cut: true, pos: w([-1.5, 2.65, 6.2]), target: w([0.05, 2.72, 0]), fov: 34 },
     { a: A + 1, b: dl + 8, pos: w([-0.75, 2.45, 3.2]), target: w([0.02, 2.4, 0]), fov: 34 },
-    { a: dl + 4, b: dec, pos: w([-0.16, ym + 0.05, 1.55]), target: w([0.0, ym, POSTER_AT.z]), fov: 32 },
-    { a: dec, b: E + 10, pos: w([-0.13, ym + 0.045, 1.42]), target: w([0.0, ym, POSTER_AT.z]), fov: 32 },
+    // ★ F2: framed so the whole notice's width (its text block) fits the 9:16 frame and LEGAL NOTICE → CLAIM DEADLINE / DEC 28 / 2026
+    //   → HOW TO GET A PAYMENT all sit above the caption band (only the website / administrator fine print runs under it)
+    { a: dl + 4, b: dec, pos: w([-0.15, POSTER_AT.top - 0.5 + 0.05, POSTER_AT.z + 1.88]), target: w([0.0, POSTER_AT.top - 0.5, POSTER_AT.z]), fov: 32 },
+    { a: dec, b: E + 10, pos: w([-0.12, POSTER_AT.top - 0.478 + 0.045, POSTER_AT.z + 1.8]), target: w([0.0, POSTER_AT.top - 0.478, POSTER_AT.z]), fov: 32 },
   ];
 };
 

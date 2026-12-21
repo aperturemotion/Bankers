@@ -38,7 +38,9 @@ const drift = (f) => [0.06 * Math.sin(f / 97), 0.04 * Math.sin(f / 131 + 1), 0.0
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 // the opening distance: the 0.597 m tall 9:16 portrait panel fills the 40° frame at 0.820 m; at 0.816 m the frame is a hair inside it
-export const DC_OPEN = { d: 0.816, fov: 40 };
+// ★ F1: 0.780 m (the panel overfills the frame by ≈ 5 %): at 0.816 (and still at 0.800) rack LEDs far down the right row showed past the
+//   panel's right edge at 946 (x ≈ 1040–1080, y ≈ 880–1090) — tiny marks on the code frame
+export const DC_OPEN = { d: 0.78, fov: 40 };
 const shots = () => {
   const T = DC_T(), P = cartPanel(), c = P.c, n = P.n;
   const open = add(c, n, DC_OPEN.d);

@@ -29,8 +29,9 @@ const shots = () => {
     { a: A, b: A, cut: true, ...look(1.696, -0.95, 0.5, 64, 0, A), fov: 40 },
     { a: A + 1, b: t.loans + 4, ...look(1.698, -0.875, 0.52, 63, 1, t.loans), fov: 40 },
     { a: t.loans + 4, b: t.ins + 16, ...look(1.815, -0.835, 0.76, 61, 2, t.ins + 16), fov: 40 },
-    { a: t.other - 6, b: t.serv + 20, ...look(1.835, -0.86, 1.4, 52, 3, t.serv + 20), fov: 42 },
-    { a: t.serv + 20, b: E + 10, ...look(1.835, -0.865, 1.46, 51, 4, E + 10), fov: 42 },
+    // ★ F2: the wide is a steep, portrait look at the whole stack (top forms → loan + insurance → wireless), filling the 9:16 frame
+    { a: t.other - 6, b: t.serv + 20, ...look(1.825, -0.775, 1.22, 66, 3, t.serv + 20), fov: 42 },
+    { a: t.serv + 20, b: E + 10, ...look(1.825, -0.78, 1.26, 67, 4, E + 10), fov: 42 },
   ];
 };
 

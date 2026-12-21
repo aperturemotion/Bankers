@@ -18,7 +18,8 @@
 //     into the dark round grommet under rack B12 at (1.2, −9.3) — the hole the camera follows it into (dark at t.branch).
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { std, ease, rnd } from "./kit";
+import { std, ease, rnd, canvasTex } from "./kit";
+import { BODY } from "./fonts3d";
 import { bevelBox } from "./mx";
 import { pbr, grain, warm } from "./d1eq_pbr";
 import { B, P } from "./deq_parts";
@@ -43,14 +44,16 @@ const TB = ({ s, p = [0, 0, 0], r = [0, 0, 0], m }) => (
   <mesh position={p} rotation={r} material={m}><boxGeometry args={s} /></mesh>
 );
 // every map this set uses starts loading at module load, so the first rendered frame already holds them (a map still loading renders black)
-warm(["concrete_block_wall", "OfficeCeiling001", "concrete_floor_worn_001", "Metal009", "box_profile_metal_sheet", "grey_oak_veneer_01", "painted_metal_shutter", "DiamondPlate008A"]);
+warm(["concrete_block_wall", "OfficeCeiling001", "concrete_floor_worn_001", "Metal009", "white_oak_veneer", "box_profile_metal_sheet", "grey_oak_veneer_01", "painted_metal_shutter", "DiamondPlate008A"]);
 const M0 = {};
 const mats = () => M0.ok ? M0 : Object.assign(M0, {
   ok: true,
   wall: pbr("concrete_block_wall", [4, 1.8], { color: "#D9DEE6", rough: 1, env: 0.25 }),
   wallS: pbr("concrete_block_wall", [1.2, 0.6], { color: "#D9DEE6", rough: 1, env: 0.25 }),
   ceil: pbr("OfficeCeiling001", [7, 16], { color: "#EEF0F2", rough: 1, env: 0.3 }),
-  slab: pbr("concrete_floor_worn_001", [5, 12], { color: "#8B9097", rough: 1, env: 0.3 }),
+  // ★ F1: the slab is sealed concrete (a satin sheen from the sealer, the worn aggregate at ≈ 1 m a tile), with dust, scuffs, stains and
+  //   saw-cut control joints over it (slabDust below)
+  slab: pbr("concrete_floor_worn_001", [8.4, 19.2], { color: "#A3A7AC", rough: 0.55, env: 0.55, ns: 1.4 }),
   rack: grain("Metal009", [1, 3], "#15171B", { rough: 0.5, metal: 0.6 }),
   rackPost: grain("Metal009", [1, 4], "#22252B", { rough: 0.45, metal: 0.7 }),
   zinc: grain("Metal009", [2, 2], "#B7BEC7", { rough: 0.35, metal: 0.95 }),
@@ -58,7 +61,13 @@ const mats = () => M0.ok ? M0 : Object.assign(M0, {
   steelBlk: grain("Metal009", [1, 2], "#2A2E35", { rough: 0.5, metal: 0.6 }),
   steelGry: grain("box_profile_metal_sheet", [1, 1], "#8C939C", { rough: 0.5, metal: 0.6 }),
   alu: grain("Metal009", [1, 4], "#B9C0C8", { rough: 0.4, metal: 0.9 }),
-  benchTop: pbr("grey_oak_veneer_01", [1.4, 0.7], { rough: 0.8, color: "#F2DFC4" }),
+  // ★ F1: the bench top is real oak (white_oak_veneer, its grain along the length, a satin lacquer) and the frame brushed steel (the
+  //   Metal009 colour map: fine brush lines) — the grain-only materials on bevelled boxes rendered the frame flat black
+  benchTop: pbr("white_oak_veneer", [1.1, 0.55], { rough: 0.62, color: "#E8C9A0", env: 0.55, ns: 1.2 }),
+  benchEdge: pbr("white_oak_veneer", [0.08, 1.1], { rough: 0.62, color: "#D9B486", env: 0.5, rot: Math.PI / 2 }),
+  benchSteel: pbr("Metal009", [0.3, 2.2], { color: "#B4BCC6", rough: 0.42, metal: 0.85, env: 0.9, ns: 0.6 }),
+  benchSteelH: pbr("Metal009", [3.0, 0.2], { color: "#B4BCC6", rough: 0.42, metal: 0.85, env: 0.9, ns: 0.6, rot: Math.PI / 2 }),
+  benchShelf: pbr("Metal009", [2.0, 1.0], { color: "#8E97A2", rough: 0.5, metal: 0.8, env: 0.8, ns: 0.6 }),
   crac: pbr("painted_metal_shutter", [2, 2], { color: "#E2E5E8", rough: 0.8 }),
   pipeRed: std("#B32730", 0.45, 0.2), rubber: std("#141518", 0.85, 0), yellowDuct: grain("Metal009", [1, 8], "#E6B91E", { rough: 0.55, metal: 0.05 }),
   black: new THREE.MeshBasicMaterial({ color: "#000000", side: THREE.DoubleSide }), led: new THREE.MeshBasicMaterial({ color: "#EEF4FF", toneMapped: false }),
@@ -66,6 +75,32 @@ const mats = () => M0.ok ? M0 : Object.assign(M0, {
   glass: new THREE.MeshStandardMaterial({ color: "#D5E4F2", roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.2, depthWrite: false, envMapIntensity: 1.3 }),
   label: (t) => new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }),
   basic: (t) => new THREE.MeshBasicMaterial({ map: t, toneMapped: false }),
+});
+// ★ F1: the plenum slab's dust layer (a transparent decal over the sealed concrete): settled grey dust drifts thicker along the
+//   pedestal lines and walls, scuff tracks where the installers knelt along the tray, dark sealer stains, saw-cut joints every 3 m
+const slabDustTex = () => canvasTex("d1eq_f1_slabdust", 1024, 2048, (c, w, h) => {
+  c.clearRect(0, 0, w, h);
+  const sx = w / 8.4, sz = h / 19.2;                      // px per metre (x across, z along the room, z0 at the top)
+  for (let i = 0; i < 260; i++) {
+    const x = rnd(i * 3 + 1) * w, y = rnd(i * 3 + 2) * h, r = (0.15 + rnd(i * 3 + 7) * 0.7) * sx;
+    const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(196,192,184,${0.10 + rnd(i + 9) * 0.16})`); g.addColorStop(1, "rgba(196,192,184,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill();
+  }
+  for (let i = 0; i < 40000; i++) { c.fillStyle = `rgba(${rnd(i) < 0.6 ? "205,200,192" : "60,62,66"},${0.05 + rnd(i + 1) * 0.18})`; c.fillRect(rnd(i + 2) * w, rnd(i + 3) * h, 1 + rnd(i + 4) * 2, 1 + rnd(i + 5) * 2); }
+  // dust drifted against the side walls
+  for (const e of [0, 1]) { const g = c.createLinearGradient(e ? w : 0, 0, e ? w - 0.5 * sx : 0.5 * sx, 0); g.addColorStop(0, "rgba(190,186,178,0.38)"); g.addColorStop(1, "rgba(190,186,178,0)"); c.fillStyle = g; c.fillRect(e ? w - 0.5 * sx : 0, 0, 0.5 * sx, h); }
+  // scuffed tracks along the tray (x ≈ 1.1 m → room x0 −4.2)
+  const tx = (1.1 + 4.2) * sx;
+  for (let i = 0; i < 90; i++) { const y = rnd(i + 300) * h, L = (0.2 + rnd(i + 301) * 0.6) * sz; c.strokeStyle = `rgba(70,72,76,${0.05 + rnd(i + 302) * 0.08})`; c.lineWidth = 2 + rnd(i + 303) * 6; c.beginPath(); c.moveTo(tx + (rnd(i + 304) - 0.5) * 0.9 * sx, y); c.lineTo(tx + (rnd(i + 305) - 0.5) * 0.9 * sx, y + L); c.stroke(); }
+  // dark sealer / water stains
+  for (let i = 0; i < 14; i++) {
+    const x = rnd(i + 500) * w, y = rnd(i + 501) * h, r = (0.3 + rnd(i + 502) * 0.6) * sx;
+    c.save(); c.translate(x, y); c.scale(1, 0.5 + rnd(i + 503)); const g = c.createRadialGradient(0, 0, r * 0.4, 0, 0, r); g.addColorStop(0, "rgba(52,54,58,0.16)"); g.addColorStop(0.85, "rgba(52,54,58,0.10)"); g.addColorStop(1, "rgba(52,54,58,0)"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 6.3); c.fill(); c.restore();
+  }
+  // saw-cut control joints every 3 m (dark, with a dust line in them)
+  c.strokeStyle = "rgba(30,32,36,0.55)"; c.lineWidth = 3;
+  for (let x = 3; x < 8.4; x += 3) { c.beginPath(); c.moveTo(x * sx, 0); c.lineTo(x * sx, h); c.stroke(); }
+  for (let z = 1.2; z < 19.2; z += 3) { c.beginPath(); c.moveTo(0, z * sz); c.lineTo(w, z * sz); c.stroke(); }
 });
 const tileMat = (perf, w, d, under = false) => {
   const t = (under ? tileUnder(perf) : tileTop(perf)).clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 0.6, d / 0.6); t.needsUpdate = true;
@@ -134,6 +169,7 @@ const RaisedFloor = () => {
       {grid.map((o, i) => <primitive key={i} object={o} />)}
       {/* the slab and the plenum's perimeter walls */}
       <P w={ROOM.x1 - ROOM.x0} h={ROOM.z0 - ROOM.z1} p={[0, ROOM.slab, (ROOM.z0 + ROOM.z1) / 2]} r={[-Math.PI / 2, 0, 0]} m={m.slab} />
+      <P w={ROOM.x1 - ROOM.x0} h={ROOM.z0 - ROOM.z1} p={[0, ROOM.slab + 0.002, (ROOM.z0 + ROOM.z1) / 2]} r={[-Math.PI / 2, 0, 0]} m={useMemo(() => new THREE.MeshStandardMaterial({ map: slabDustTex(), transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }), [])} />
       {/* the H2 grommet: a black brush grommet ring under the cut-out, the bristles, and the rack's dark cable-entry collar above */}
       <Grommet x={H2.x} z={H2.z} r={H2.r} real />
       {[[1.2, -4.5], [-1.2, -6.3], [1.2, -11.7], [-1.2, -11.1], [1.2, -14.1]].map(([x, z], i) => <Grommet key={i} x={x} z={z} r={0.1} />)}
@@ -321,6 +357,86 @@ const Containment = () => {
     </group>
   );
 };
+// ── ★ F1: THE FAR END of cold aisle 1 (what the laptop shot looks down the aisle at; it was a dark block void above the racks) ──────
+//   the containment's far end closed by a pair of sliding glass doors under a header with the aisle sign; over the containment roof
+//   the end wall in light painted block, washed by its own light; a cross cable ladder along it (the room's ladder racks turn into
+//   it) with dressed bundles on drop rods, a VESDA sampling pipe, a steel exit door with its lit EXIT sign, a row of ceiling troffers.
+const exitTex = () => canvasTex("d1eq_f1_exit", 512, 192, (c, w, h) => {
+  c.fillStyle = "#F4F6F2"; c.fillRect(0, 0, w, h);
+  c.fillStyle = "#1F8E4A"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 118px ${BODY}`; c.fillText("EXIT", w / 2 + 18, h / 2 + 6);
+  c.beginPath(); c.moveTo(70, h / 2); c.lineTo(118, h / 2 - 40); c.lineTo(118, h / 2 - 16); c.lineTo(150, h / 2 - 16); c.lineTo(150, h / 2 + 16); c.lineTo(118, h / 2 + 16); c.lineTo(118, h / 2 + 40); c.closePath(); c.fill();
+});
+const endSignTex = () => canvasTex("d1eq_f1_endsign", 1024, 256, (c, w, h) => {
+  c.fillStyle = "#1E2B3D"; c.fillRect(0, 0, w, h);
+  c.fillStyle = "#FFFFFF"; c.textAlign = "center"; c.textBaseline = "alphabetic"; if ("letterSpacing" in c) c.letterSpacing = "8px";
+  c.font = `800 96px ${BODY}`; c.fillText("COLD AISLE 1", w / 2, 128);
+  if ("letterSpacing" in c) c.letterSpacing = "2px"; c.font = `600 46px ${BODY}`; c.fillStyle = "#AFC3DC"; c.fillText("Rows A / B   Racks 01 to 19", w / 2, 206);
+});
+const doorTex = () => canvasTex("d1eq_f1_door", 256, 512, (c, w, h) => {
+  c.fillStyle = "#7B8592"; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1400; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "40,46,54" : "200,206,214"},${rnd(i + 1) * 0.08})`; c.fillRect(rnd(i + 2) * w, rnd(i + 3) * h, 1, 3); }
+  c.fillStyle = "#C9D3DE"; c.fillRect(70, 60, 116, 150); c.strokeStyle = "#3B424C"; c.lineWidth = 6; c.strokeRect(70, 60, 116, 150);
+  c.fillStyle = "#2F353D"; c.fillRect(20, 290, 216, 14);
+  c.fillStyle = "#F2F3F0"; c.fillRect(78, 380, 100, 50); c.fillStyle = "#B3202C"; c.font = `700 22px ${BODY}`; c.textAlign = "center"; c.fillText("FIRE DOOR", 128, 404); c.fillStyle = "#333"; c.font = `600 15px ${BODY}`; c.fillText("KEEP CLOSED", 128, 423);
+});
+const FarEnd = () => {
+  const m = mats();
+  const M = useMemo(() => ({
+    wall: pbr("concrete_block_wall", [4.2, 2.0], { color: "#F1F3F6", rough: 1, env: 0.3 }),
+    exit: new THREE.MeshBasicMaterial({ map: exitTex(), toneMapped: false }),
+    sign: m.label(endSignTex()),
+    door: new THREE.MeshStandardMaterial({ map: doorTex(), roughness: 0.45, metalness: 0.5 }),
+  }), []);
+  const ze = RZ1 - 0.04, zw = ROOM.z1;
+  const geo = useMemo(() => {
+    const rungs = [], rods = [];
+    for (let x = -3.6; x <= 3.6; x += 0.3) rungs.push(T(x, 2.62, zw + 0.55));
+    for (let x = -3.3; x <= 3.4; x += 1.5) for (const dz of [-0.24, 0.24]) rods.push(T(x, 2.96, zw + 0.55 + dz));
+    const bund = [[-0.12, "#8B929C", 0.045], [0.0, "#2B6FD6", 0.04], [0.12, "#D9DCDF", 0.045]].map(([dz, col, r], i) => {
+      const pts = []; for (let k = 0; k <= 10; k++) pts.push(new THREE.Vector3(-3.7 + (k / 10) * 7.4, 2.65 + r, zw + 0.55 + dz + 0.01 * Math.sin(k * 1.3 + i)));
+      const t = bundleTex(col).clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(20, 1); t.needsUpdate = true;
+      return { g: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, r, 16, false), m: new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }) };
+    });
+    return { rungs: inst(new THREE.BoxGeometry(0.03, 0.02, 0.46), m.steelGry, rungs), rods: inst(new THREE.CylinderGeometry(0.005, 0.005, 0.68, 8), m.zinc, rods), bund };
+  }, []);
+  return (
+    <group>
+      {/* the end wall, re-faced in light painted block (just proud of the shell's) */}
+      <P w={ROOM.x1 - ROOM.x0 - 0.02} h={ROOM.ceil - 0.02} p={[0, ROOM.ceil / 2, zw + 0.012]} m={M.wall} ns />
+      {/* the containment's far end: posts, header with the sign, two closed sliding glass leaves, their handles and the track */}
+      {[-1, 1].map((s) => <TB key={s} s={[0.05, 2.25, 0.06]} p={[s * (AISLE - 0.025), 1.125, ze]} m={m.alu} />)}
+      <TB s={[1.8, 0.26, 0.08]} p={[0, 2.13, ze]} m={m.alu} />
+      <mesh position={[0, 2.13, ze + 0.042]} material={M.sign}><planeGeometry args={[0.86, 0.215]} /></mesh>
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * 0.43, 0, ze + 0.005]}>
+          <TB s={[0.86, 0.04, 0.03]} p={[0, 1.99, 0]} m={m.alu} /><TB s={[0.86, 0.1, 0.03]} p={[0, 0.06, 0]} m={m.alu} />
+          <TB s={[0.04, 2.0, 0.03]} p={[-0.41, 1.01, 0]} m={m.alu} /><TB s={[0.04, 2.0, 0.03]} p={[0.41, 1.01, 0]} m={m.alu} />
+          <mesh position={[0, 1.03, 0]} material={m.glass} userData={{ noShadow: true }}><planeGeometry args={[0.78, 1.86]} /></mesh>
+          <TB s={[0.025, 0.3, 0.025]} p={[-s * 0.34, 1.05, 0.028]} m={m.steelBlk} />
+        </group>
+      ))}
+      {/* the steel exit door in the end wall, its frame, the lit EXIT sign over it */}
+      <TB s={[1.06, 2.16, 0.05]} p={[0, 1.08, zw + 0.03]} m={m.steelGry} />
+      <mesh position={[0, 1.04, zw + 0.058]} material={M.door}><planeGeometry args={[0.92, 2.04]} /></mesh>
+      <TB s={[0.14, 0.03, 0.05]} p={[0.36, 1.05, zw + 0.08]} m={m.alu} />
+      <TB s={[0.4, 0.17, 0.06]} p={[0, 2.42, zw + 0.06]} m={std("#E9ECEE", 0.5, 0.1)} />
+      <mesh position={[0, 2.42, zw + 0.0915]} material={M.exit}><planeGeometry args={[0.36, 0.135]} /></mesh>
+      {/* the cross cable ladder along the end wall, on drop rods, with its bundles */}
+      {[-0.23, 0.23].map((dz) => <TB key={dz} s={[7.4, 0.07, 0.02]} p={[0, 2.63, zw + 0.55 + dz]} m={m.steelGry} />)}
+      <primitive object={geo.rungs} /><primitive object={geo.rods} />
+      {geo.bund.map((b, i) => <mesh key={i} geometry={b.g} material={b.m} />)}
+      {/* the VESDA smoke-sampling pipe (red), clipped under the ceiling along the wall */}
+      <mesh position={[0, 3.18, zw + 0.25]} rotation={[0, 0, Math.PI / 2]} material={m.pipeRed}><cylinderGeometry args={[0.013, 0.013, 8.2, 16]} /></mesh>
+      {/* a row of troffers over the far end */}
+      {[-2.7, 0, 2.7].map((x) => (
+        <group key={x} position={[x, ROOM.ceil - 0.01, zw + 1.2]}>
+          <TB s={[0.62, 0.03, 1.22]} p={[0, 0, 0]} m={m.alu} />
+          <P w={0.56} h={1.16} p={[0, -0.016, 0]} r={[Math.PI / 2, 0, 0]} m={m.led} ns />
+        </group>
+      ))}
+    </group>
+  );
+};
 // ── OVERHEAD + SHELL ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const Overhead = () => {
   const m = mats();
@@ -448,10 +564,18 @@ const Bench = () => {
   const { x, z, top } = BENCH;
   return (
     <group>
-      <TB s={[1.5, 0.04, 0.72]} p={[x, top - 0.02, z]} m={m.benchTop} />
-      {[[-0.72, -0.33], [0.72, -0.33], [-0.72, 0.33], [0.72, 0.33]].map(([dx, dz], i) => <B key={i} s={[0.04, top - 0.04, 0.04]} p={[x + dx, (top - 0.04) / 2, z + dz]} m={m.steelBlk} bev={0.004} />)}
-      <B s={[1.44, 0.03, 0.03]} p={[x, top - 0.07, z + 0.33]} m={m.steelBlk} /><B s={[1.44, 0.03, 0.03]} p={[x, top - 0.07, z - 0.33]} m={m.steelBlk} />
-      <B s={[1.44, 0.025, 0.64]} p={[x, 0.18, z]} m={m.steelGry} bev={0.003} />
+      <TB s={[1.5, 0.036, 0.72]} p={[x, top - 0.018, z]} m={m.benchTop} />
+      {/* the top's oak edge banding (front and back), a steel apron under it */}
+      <TB s={[1.502, 0.038, 0.004]} p={[x, top - 0.019, z + 0.361]} m={m.benchEdge} /><TB s={[1.502, 0.038, 0.004]} p={[x, top - 0.019, z - 0.361]} m={m.benchEdge} />
+      {[[-0.72, -0.33], [0.72, -0.33], [-0.72, 0.33], [0.72, 0.33]].map(([dx, dz], i) => <group key={i}>
+        <TB s={[0.04, top - 0.04, 0.04]} p={[x + dx, (top - 0.04) / 2, z + dz]} m={m.benchSteel} />
+        {/* the levelling foot */}
+        <mesh position={[x + dx, 0.008, z + dz]} material={m.rubber}><cylinderGeometry args={[0.022, 0.024, 0.016, 24]} /></mesh>
+      </group>)}
+      <TB s={[1.44, 0.05, 0.02]} p={[x, top - 0.061, z + 0.33]} m={m.benchSteelH} /><TB s={[1.44, 0.05, 0.02]} p={[x, top - 0.061, z - 0.33]} m={m.benchSteelH} />
+      <TB s={[0.02, 0.05, 0.62]} p={[x - 0.72, top - 0.061, z]} m={m.benchSteel} /><TB s={[0.02, 0.05, 0.62]} p={[x + 0.72, top - 0.061, z]} m={m.benchSteel} />
+      <TB s={[1.44, 0.022, 0.64]} p={[x, 0.18, z]} m={m.benchShelf} />
+      <TB s={[1.44, 0.03, 0.012]} p={[x, 0.18, z + 0.326]} m={m.benchSteelH} />
       {/* on the lower shelf: two boxed spare drives */}
       <B s={[0.3, 0.12, 0.22]} p={[x - 0.3, 0.253, z]} m={std("#B79B70", 0.9, 0)} bev={0.006} />
       <B s={[0.26, 0.1, 0.2]} p={[x + 0.1, 0.243, z + 0.02]} m={std("#C2A77D", 0.9, 0)} bev={0.006} />
@@ -602,6 +726,7 @@ export const ServerRoomSet = ({ f, t }) => (
     <RaisedFloor />
     <Racks />
     <Containment />
+    <FarEnd />
     <Bench />
     <DeskCalendar f={f} t={t} />
     <Cart q={t.noteQ(f)} />
@@ -618,6 +743,8 @@ export const ServerRoomLights = () => (
     <pointLight position={[1.1, 1.55, 0.25]} color="#FFE2BC" intensity={3.2} distance={2.8} decay={2} />
     {/* the aisle under the containment roof's LED strips */}
     {[-3.6, -6.6, -9.6, -12.6, -15.0].map((z) => <pointLight key={z} position={[0, 1.9, z]} color="#E6EFFF" intensity={4.5} distance={4.5} decay={2} />)}
+    {/* ★ F1: the far end wall washed by its troffers (over the containment roof) */}
+    <pointLight position={[0, 3.0, -15.0]} color="#EEF3FF" intensity={6} distance={5} decay={2} />
     <pointLight position={[-0.2, 1.5, -4.6]} color="#CFE0FF" intensity={0.8} distance={1.6} decay={2} />
     {/* the plenum: cool low lights along the tray */}
     {[-5.6, -7.6, -9.6, -11.4].map((z) => <pointLight key={z} position={[0.75, -0.3, z]} color="#8FB2E8" intensity={1.1} distance={2.4} decay={2} />)}

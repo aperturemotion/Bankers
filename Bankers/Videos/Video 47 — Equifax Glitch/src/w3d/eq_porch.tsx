@@ -26,16 +26,17 @@ export const porchAnim = (f) => {
   return { lid, rise };
 };
 
+// (integrator, rev 2) the cheque close-ups pulled back to 0.74–0.80 m and centred: the whole 216-mm cheque fits the portrait frame with margin
 const shots = () => {
   const A = WIN().porch.start, E = WIN().porch.end, est = wAt("estimated", 660), fig = wAt("$95 to $280", 700), valid = wAt("valid", 770);
   const cz = MBOX.z + ENV_Z;     // the cheque plane
   return [
     { a: A, b: A, cut: true, pos: w([-0.75, 2.0, 5.3]), target: w([0.4, 1.6, 0.2]), fov: 36 },
     { a: A + 1, b: est + 12, pos: w([0.3, 1.98, 3.0]), target: w([0.75, 1.82, 0.15]), fov: 35 },
-    { a: est - 12, b: fig - 4, pos: w([MBOX.x + 0.012, RIM - 0.02, cz + 0.62]), target: w([MBOX.x + 0.012, RIM - 0.035, cz]), fov: 32 },
-    { a: fig - 4, b: valid - 22, pos: w([MBOX.x + 0.016, RIM - 0.022, cz + 0.6]), target: w([MBOX.x + 0.016, RIM - 0.037, cz]), fov: 32 },
-    { a: valid - 24, b: valid + 10, pos: w([MBOX.x + 0.035, RIM + 0.012, cz + 0.5]), target: w([MBOX.x + 0.03, RIM - 0.002, cz]), fov: 32 },
-    { a: valid + 10, b: E + 10, pos: w([MBOX.x + 0.036, RIM + 0.011, cz + 0.47]), target: w([MBOX.x + 0.031, RIM - 0.003, cz]), fov: 32 },
+    { a: est - 12, b: fig - 4, pos: w([MBOX.x, RIM - 0.02, cz + 0.8]), target: w([MBOX.x, RIM - 0.035, cz]), fov: 32 },
+    { a: fig - 4, b: valid - 22, pos: w([MBOX.x, RIM - 0.022, cz + 0.78]), target: w([MBOX.x, RIM - 0.037, cz]), fov: 32 },
+    { a: valid - 24, b: valid + 10, pos: w([MBOX.x, RIM + 0.012, cz + 0.76]), target: w([MBOX.x, RIM - 0.002, cz]), fov: 32 },
+    { a: valid + 10, b: E + 10, pos: w([MBOX.x, RIM + 0.011, cz + 0.74]), target: w([MBOX.x, RIM - 0.003, cz]), fov: 32 },
   ];
 };
 

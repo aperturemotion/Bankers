@@ -41,24 +41,57 @@ const M = () => ({
   steel: TN("Metal009", 0.4, "#596270", { rough: 0.4, metal: 0.8 }),
 });
 
-// coir: rows of bristle tufts (each tuft a burst of short fibres), warm brown with light and dark fibres; also its own bump map
-const coirTex = () => canvasTex("r2eq_coir_v3", 2048, 1240, (c, w, h) => {
-  c.fillStyle = "#86663F"; c.fillRect(0, 0, w, h);
-  const cols = 170, rows = 103, dx = w / cols, dy = h / rows;
-  const tone = ["#A07D4E", "#7A5A35", "#93714A", "#8C6B41", "#B08C5C"];
-  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
-    const cx = (q + 0.5 + (r % 2) * 0.5) * dx, cy = (r + 0.5) * dy, k = r * cols + q;
-    for (let i = 0; i < 12; i++) {
-      const a = rnd(k * 31 + i) * Math.PI * 2, l = 2 + 5 * rnd(k * 7 + i * 3);
-      c.strokeStyle = tone[Math.floor(rnd(k * 13 + i * 5) * tone.length)]; c.lineWidth = 1.2;
-      const ox = (rnd(k + i * 17) - 0.5) * dx * 0.7, oy = (rnd(k * 3 + i * 19) - 0.5) * dy * 0.7;
-      c.beginPath(); c.moveTo(cx + ox, cy + oy); c.lineTo(cx + ox + Math.cos(a) * l, cy + oy + Math.sin(a) * l); c.stroke();
+// ★ F2 coir (v4): a real coir mat seen close — dense coconut-fibre bristles set in staggered tufts on a dark latex backing, every
+//   fibre a coarse straw-to-tobacco strand brushed in one direction (the pile's lay), its cut tip lighter. Drawn twice from one seeded
+//   stream: the colour map and a height map (roots dark, tips bright) that drives the bristle relief as a bump map. 4096 px across
+//   0.76 m (≈ 5.4 px per mm) so it holds at scale 1 next to the card.
+const coirDraw = (bump) => (c, w, h) => {
+  const rng = (seed) => { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const px = w / 0.76 / 1000;                       // px per mm
+  c.fillStyle = bump ? "#000000" : "#3A2A17"; c.fillRect(0, 0, w, h);
+  const body = bump ? ["#5A5A5A", "#666666", "#707070"] : ["#7A5230", "#683F22", "#8A5D34", "#57361B", "#94673A", "#9E7042", "#71492A"];
+  const tip = bump ? ["#E8E8E8", "#F6F6F6", "#D8D8D8"] : ["#B98A54", "#A97A48", "#C49662", "#9C6C3F", "#CFA470"];
+  const lay = -Math.PI / 2 + 0.18;                 // the brushed direction of the pile (toward the texture's top, a little skewed)
+  const fibre = (g, x, y, len, ang, wd, bi, ti) => {
+    const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len, mx = x + (ex - x) * 0.62, my = y + (ey - y) * 0.62;
+    // the strand's own shadow edge (it is round, the light grazes it): a darker, wider stroke under it
+    g.lineWidth = wd * 1.7; g.strokeStyle = bump ? "#202020" : "rgba(28,16,6,0.55)"; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke();
+    g.lineWidth = wd; g.strokeStyle = body[bi % body.length]; g.beginPath(); g.moveTo(x, y); g.lineTo(mx, my); g.stroke();
+    g.lineWidth = wd * 0.85; g.strokeStyle = tip[ti % tip.length]; g.beginPath(); g.moveTo(mx, my); g.lineTo(ex, ey); g.stroke();
+  };
+  // 24 tuft stamps (each a splayed brush of 44 coarse fibres leaning with the lay, a shadow pocket at its root), drawn once, then placed
+  const S = Math.ceil(16 * px), ox = S / 2, oy = S * 0.78, R1 = rng(0x51ED27);
+  const stamps = [...Array(24)].map(() => {
+    const cv = document.createElement("canvas"); cv.width = cv.height = S; const g = cv.getContext("2d"); g.lineCap = "round";
+    g.fillStyle = bump ? "rgba(0,0,0,0.8)" : "rgba(24,14,6,0.6)"; g.beginPath(); g.ellipse(ox, oy + 1.2 * px, 2.4 * px, 1.6 * px, 0, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 44; i++) {
+      const a = lay + (R1() - 0.5) * 0.95, r0 = R1() * 1.6 * px, a0 = R1() * Math.PI * 2;
+      fibre(g, ox + Math.cos(a0) * r0, oy + Math.sin(a0) * r0, (4 + 4.5 * R1()) * px, a, (0.35 + 0.3 * R1()) * px, (R1() * 7) | 0, (R1() * 5) | 0);
     }
-    c.fillStyle = "rgba(50,35,18,0.35)"; c.fillRect(cx - 1, cy - 1, 2, 2);   // the tuft root
-  }
-  const g = c.createRadialGradient(w / 2, h * 0.55, 20, w / 2, h * 0.55, w * 0.45); g.addColorStop(0, "rgba(40,28,15,0.12)"); g.addColorStop(1, "rgba(40,28,15,0)");
-  c.fillStyle = g; c.fillRect(0, 0, w, h);
-});
+    return cv;
+  });
+  const R = rng(0x9E3779B9);
+  const dy = 6.5 * px, dx = 6 * px;
+  const place = (offx, offy) => {
+    for (let y = -dy; y < h + dy; y += dy) {
+      const row = Math.round(y / dy);
+      for (let x0 = -dx; x0 < w + dx; x0 += dx) {
+        const cx = x0 + offx + (row % 2 ? dx / 2 : 0) + (R() - 0.5) * 1.2 * px, cy = y + offy + (R() - 0.5) * 1.2 * px;
+        c.drawImage(stamps[(R() * 24) | 0], cx - ox, cy - oy);
+      }
+    }
+  };
+  place(dx * 0.25, dy * 0.5);     // the under-layer (offset half a row) so no backing shows through as holes
+  place(0, 0);                    // the main tufts in their staggered rows
+  c.lineCap = "round";
+  // a few long stray strands lying across the pile, and the faint wear in the middle where feet land
+  for (let i = 0; i < 350; i++) { const x = R() * w, y = R() * h; fibre(c, x, y, (9 + 10 * R()) * px, R() * Math.PI * 2, 0.45 * px, (R() * 7) | 0, (R() * 5) | 0); }
+  if (!bump) { const g = c.createRadialGradient(w / 2, h * 0.55, 20, w / 2, h * 0.55, w * 0.45); g.addColorStop(0, "rgba(30,20,10,0.10)"); g.addColorStop(1, "rgba(30,20,10,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+};
+const coirTex = () => canvasTex("f2_coir_v6", 4096, 2480, coirDraw(false));
+const coirBump = () => { const t = canvasTex("f2_coirb_v6", 4096, 2480, coirDraw(true)); t.colorSpace = THREE.NoColorSpace; return t; };
+// the moulded rubber border: fine diagonal ribs (a bump map), as on a real rubber-backed coir mat
+const ribTex = () => { const t = canvasTex("f2_rib_v1", 512, 512, (c, w, h) => { c.fillStyle = "#808080"; c.fillRect(0, 0, w, h); for (let i = -h; i < w + h; i += 16) { c.strokeStyle = "#E0E0E0"; c.lineWidth = 6; c.beginPath(); c.moveTo(i, 0); c.lineTo(i + h, h); c.stroke(); c.strokeStyle = "#303030"; c.lineWidth = 3; c.beginPath(); c.moveTo(i + 8, 0); c.lineTo(i + 8 + h, h); c.stroke(); } }); t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6); return t; };
 
 // the notice's path: pushed through the slot (flat), released, tips nose-down and falls fluttering, lands, slides, settles
 export const envPose = (f, t0) => {
@@ -88,7 +121,8 @@ const PANELS = [[0.25, 0.69], [0.89, 1.49], [1.59, 1.92]].flatMap(([y0, y1]) => 
 export const HallSet = ({ f, env, flap }) => {
   const m = useMemo(M, []);
   const coir = coirTex(), cardTex = claimCardTex();
-  const coirM = useMemo(() => new THREE.MeshStandardMaterial({ map: coir, bumpMap: coir, bumpScale: 2.5, roughness: 0.97, normalMap: T("hessian_230", 0.12).normalMap, normalScale: new THREE.Vector2(0.6, 0.6) }), [coir]);
+  const coirM = useMemo(() => new THREE.MeshStandardMaterial({ map: coir, bumpMap: coirBump(), bumpScale: 6, roughness: 1 }), [coir]);
+  const rubberM = useMemo(() => new THREE.MeshStandardMaterial({ color: "#16171A", roughness: 0.82, bumpMap: ribTex(), bumpScale: 1.2 }), []);
   const slotHole = { x0: -SLOT.w / 2, x1: SLOT.w / 2, y0: SLOT.y - SLOT.h / 2, y1: SLOT.y + SLOT.h / 2 };
   const slabG = useMemo(() => holeWall(-HW, HW, 0, DOOR.h, DOOR.t, DOOR.t, [slotHole]), []);
   const frameG = useMemo(() => holeWall(-HW, HW, 0, DOOR.h, DOOR.t + FR, FR, [...PANELS, slotHole]), []);
@@ -155,6 +189,10 @@ export const HallSet = ({ f, env, flap }) => {
       <B p={[-0.77, 0.12, 0.0]} s={[0.36, 0.06, 0.08]} m={m.trim} />
       {/* the coir mat in its black rubber tray */}
       <mesh position={[MAT.x, 0.004, MAT.z]} geometry={bevelBox(MAT.w + 0.05, 0.008, MAT.d + 0.05, 0.003, 2)} material={m.rubber} />
+      {/* ★ F2: the raised moulded rubber border round the coir (a 22 mm lip, ribbed, rounded edges) */}
+      {[[0, MAT.d / 2 + 0.011, MAT.w + 0.044, 0.022], [0, -MAT.d / 2 - 0.011, MAT.w + 0.044, 0.022], [MAT.w / 2 + 0.011, 0, 0.022, MAT.d], [-MAT.w / 2 - 0.011, 0, 0.022, MAT.d]].map(([x, z, ww, dd], i) => (
+        <mesh key={"rb" + i} position={[MAT.x + x, 0.0105, MAT.z + z]} geometry={bevelBox(ww, 0.013, dd, 0.005, 3)} material={rubberM} />
+      ))}
       <mesh position={[MAT.x, 0.008 + (MAT.t - 0.008) / 2, MAT.z]} geometry={bevelBox(MAT.w, MAT.t - 0.008, MAT.d, 0.003, 2)} material={coirM} />
       <Blob p={[MAT.x, 0.0015, MAT.z]} w={MAT.w + 0.16} d={MAT.d + 0.16} k={0.28} />
       {/* the notice */}

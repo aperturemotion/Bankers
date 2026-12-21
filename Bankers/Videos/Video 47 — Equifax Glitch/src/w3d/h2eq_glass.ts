@@ -173,7 +173,7 @@ vec3 h2room(vec3 P, out float isRoom) {
   // the roller blinds: every room its own height (some fully up), slats as fine horizontal lines
   float bl = mix(0.52, 1.02, h2h(vec3(cu * 1.7, cy * 2.3, 5.0)));
   if (fy > 1.0) { return vec3(0.16, 0.17, 0.19); }
-  if (fy > bl) { float sl = 0.82 + 0.18 * smoothstep(0.35, 0.5, abs(fract(fy * ${ROOM.RH.toFixed(2)} * 22.0) - 0.5)); return vec3(0.78, 0.79, 0.78) * sl; }
+  if (fy > bl) { float sl = 0.82 + 0.18 * smoothstep(0.35, 0.5, abs(fract(fy * ${ROOM.RH.toFixed(2)} * 22.0) - 0.5)); return vec3(0.56, 0.58, 0.60) * sl; }
   float tx = r.x > 0.0 ? (1.0 - fu) / r.x : -fu / r.x;
   float ty = r.y > 0.0 ? (1.0 - fy) / r.y : -fy / r.y;
   float tz = 1.0 / max(r.z, 1e-4);
@@ -182,7 +182,7 @@ vec3 h2room(vec3 P, out float isRoom) {
   if (t == tz) { col = rgnA(vec2(fu + r.x * t, fy + r.y * t), vec2(0.0, 0.0), lod + 0.5).rgb; depth = 1.0; }
   else if (t == ty) {
     vec2 q = vec2(fu + r.x * t, r.z * t);
-    if (r.y > 0.0) col = rgnA(vec2(q.x, 1.0 - q.y), vec2(0.0, 1024.0), lod + 0.5).rgb;   // ceiling
+    if (r.y > 0.0) col = rgnA(vec2(q.x, 1.0 - q.y), vec2(0.0, 1024.0), lod + 0.5).rgb * ${day ? "0.62" : "1.0"};   // ceiling (★ F1: by day seen from below it was the white that flattened the upper floors)
     else col = rgnA(vec2(q.x, 1.0 - q.y), vec2(1024.0, 0.0), lod + 0.5).rgb;            // floor
     depth = q.y;
   } else { vec2 q = vec2(r.z * t, fy + r.y * t); col = rgnA(r.x > 0.0 ? q : vec2(q.x, q.y), vec2(1024.0, 1024.0), lod + 0.5).rgb; depth = q.x; }
@@ -202,23 +202,29 @@ vec3 h2room(vec3 P, out float isRoom) {
 }
 `);
     // the glass: base colour dark (the reflection lives in the emissive term below with a fresnel), the room behind added as light
+    // ★ F1: by day the scene's key/fill lights' direct specular on this near-mirror (roughness 0.07, Fresnel → 1 at the grazing angle the
+    //   pull-out sees the upper floors at) and the room environment's specular washed the top of the tower to a flat white; the glass's
+    //   reflection is the emissive term below
+    if (day) s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.15;");
     s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 {
   float isRoom; vec3 room = h2room(vWP2, isRoom);
   vec3 V = normalize(vWP2 - cameraPosition), NN = ${v3(F.n)};
-  float cosT = clamp(dot(-V, NN), 0.0, 1.0), fr = 0.08 + 0.92 * pow(1.0 - cosT, 4.0);
+  float cosT = clamp(dot(-V, NN), 0.0, 1.0), fr = min(0.08 + 0.92 * pow(1.0 - cosT, 4.0), ${day ? "0.42" : "1.0"});   // ★ F1: capped by day (seen steeply from below the upper floors went to a flat white sky mirror)
   vec3 R = reflect(V, NN);
   // the reflected world: an overcast sky above the horizon, the street and the towers across it below (soft verticals)
   float ry = R.y;
-  vec3 sky = ${day ? "mix(vec3(0.50, 0.58, 0.70), vec3(0.27, 0.37, 0.53), smoothstep(0.0, 0.6, ry))" : "mix(vec3(0.10, 0.16, 0.28), vec3(0.02, 0.05, 0.12), smoothstep(0.0, 0.6, ry))"};
-  float bands = smoothstep(0.42, 0.5, fract(atan(R.x, R.z) * 5.3 + 0.3)) * (1.0 - smoothstep(0.08, 0.32, ry));
-  vec3 refl = mix(sky, sky * ${day ? "0.62" : "0.5"}, bands);
+  vec3 sky = ${day ? "mix(vec3(0.40, 0.47, 0.58), vec3(0.20, 0.28, 0.42), smoothstep(0.0, 0.5, ry))" : "mix(vec3(0.10, 0.16, 0.28), vec3(0.02, 0.05, 0.12), smoothstep(0.0, 0.6, ry))"};
+  float bands = smoothstep(0.42, 0.5, fract(atan(R.x, R.z) * 5.3 + 0.3)) * (1.0 - smoothstep(${day ? "0.3, 0.75" : "0.08, 0.32"}, ry));
+  // ★ F1: by day the reflected sky carries soft cloud masses and the towers across the street rise high in it (no flat white field)
+  float cl = ${day ? "0.5 + 0.5 * sin(R.x * 7.0 + sin(R.y * 9.0) * 1.7) * sin(R.z * 5.0 + R.y * 4.0)" : "0.5"};
+  vec3 refl = mix(sky * ${day ? "(0.72 + 0.4 * cl)" : "1.0"}, sky * ${day ? "0.5" : "0.5"}, bands);
   refl = mix(refl, ${day ? "vec3(0.30, 0.33, 0.36)" : "vec3(0.03, 0.04, 0.06)"}, smoothstep(0.0, -0.25, ry));
   // each unitised pane its own slight tilt/tint (real curtain walls are never one mirror), per 1.5 m bay and floor
   float pv = h2h(vec3(floor((dot(vWP2, ${v3(F.ax)}) + 60.0) / 1.5), floor((vWP2.y - 8.0) / 4.0), 3.0));
   refl *= 0.86 + 0.26 * pv;
   float tr = ${day ? "0.34" : "0.9"} * (1.0 - fr);
-  totalEmissiveRadiance += room * tr * vec3(0.9, 0.96, 1.0) * ${lit.toFixed(3)} + refl * (${day ? "0.2" : "0.12"} + 0.6 * fr);
+  totalEmissiveRadiance += room * tr * vec3(0.9, 0.96, 1.0) * ${lit.toFixed(3)} + refl * (${day ? "0.15" : "0.12"} + ${day ? "0.5" : "0.6"} * fr);
 }`);
   };
   m.customProgramCacheKey = () => "h2glass" + key;

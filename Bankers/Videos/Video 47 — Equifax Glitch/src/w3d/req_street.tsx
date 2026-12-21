@@ -25,11 +25,13 @@ const TY = TABLE.top;
 export const LAY = {
   loan: { p: [1.70, TY + 0.0004, -0.86], ry: 0.03 },
   card: { p: [1.752, TY + 0.0014, -0.835], ry: -0.22 },
-  pen: { p: [1.615, TY + 0.0012, -0.76], ry: 0.55 },
+  pen: { p: [1.652, TY + 0.0012, -0.765], ry: 0.55 },   // ★ F2: in from the edge so the wide shot never cuts it
   ins: { p: [1.94, TY + 0.0014, -0.885], ry: -0.05 },
-  lease: { p: [1.615, TY + 0.0004, -1.165], ry: 0.07 },
-  rental: { p: [1.83, TY + 0.0004, -1.19], ry: -0.05 },
-  wire: { p: [2.045, TY + 0.0004, -1.16], ry: 0.09 },
+  // ★ F2: a portrait layout — two small forms above the loan / insurance pair, the wireless form below them (toward the camera), so the
+  //   wide shot's 9:16 frame is filled top to bottom with papers instead of a bare third of table
+  lease: { p: [1.70, TY + 0.0004, -1.125], ry: 0.06 },
+  rental: { p: [1.915, TY + 0.0004, -1.13], ry: -0.05 },
+  wire: { p: [1.83, TY + 0.0004, -0.6], ry: 0.04 },
 };
 /** the beat frames (all from the take's words) */
 export const TS = () => {
@@ -171,7 +173,7 @@ export const TableSet = ({ f }) => {
   const bulb = useMemo(() => new THREE.SphereGeometry(0.05, 24, 16), []);
   const card = slideIn(f, t.card, LAY.card, 0.22, 0.06, -0.5);
   const ins = slideIn(f, t.insIn, LAY.ins, 0.36, 0.02, -0.3);
-  const s1 = setDown(f, t.s1, LAY.lease), s2 = setDown(f, t.s2, LAY.rental, 0.3, 0.16, -0.2), s3 = setDown(f, t.s3, LAY.wire, 0.32, 0.16, 0.22);
+  const s1 = setDown(f, t.s1, LAY.lease), s2 = setDown(f, t.s2, LAY.rental, 0.3, 0.16, -0.2), s3 = setDown(f, t.s3, LAY.wire, -0.3, 0.16, 0.22);   // ★ F2: set down from the bottom of the frame (toward the camera)
   // an object lying on a set-down paper rides with it (its paper-local offset turned by the paper's current turn)
   const on = (o, q, ry2 = 0) => { const c = Math.cos(o.ry), s = Math.sin(o.ry); return { p: [o.p[0] + c * q[0] + s * q[2], o.p[1] + q[1], o.p[2] - s * q[0] + c * q[2]], ry: o.ry + ry2 }; };
   const fob = on(s1, [0.025, 0.0006, 0.03], 0.5), keys = on(s2, [0.0, 0.0006, 0.035], 0.2), ph = on(s3, [0.012, 0.0006, 0.012], -0.15);

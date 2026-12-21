@@ -89,7 +89,8 @@ export const Lobby = () => {
   useH2Invalidate();
   const m = useMemo(() => ({
     floor: pbr("marble014", { tile: 2.4, world: true, tint: "#E7E3DB", rough: 0.35, grid: [1.2, 1.2, 0.003, 0.3] }),
-    inlay: pbr("marble023", { tile: 1.8, world: true, tint: "#D4D8DE", rough: 0.35, grid: [1.2, 1.2, 0.003, 0.3] }),
+    // ★ F1: the inlay is a honed warm-grey marble (not a dark polished field: under the band it read as a mirror with a ghost of the pallet in it)
+    inlay: pbr("marble020", { tile: 1.6, world: true, tint: "#B9B1A6", rough: 0.85, env: 0.35, grid: [1.2, 1.2, 0.003, 0.3] }),
     slat: pbr("smoked_walnut_veneer", { tile: 1.6, world: true, tint: "#B58E6A", rot: Math.PI / 2 }),
     reveal: new THREE.MeshStandardMaterial({ color: "#1B1815", roughness: 0.9 }),
     dark: pbr("marble016", { tile: 2.4, world: true, tint: "#C8CCD2", rough: 0.4, grid: [1.2, 2.4, 0.004, 0.45] }),
@@ -156,6 +157,8 @@ export const Lobby = () => {
       {/* floors: the marble field, the dark inlay under the display (5 mm proud), the entrance mat zone */}
       <mesh material={m.floor} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0.5]} userData={{ noShadow: false }}><planeGeometry args={[24, 19]} /></mesh>
       <mesh material={m.inlay} position={[0, 0.0025, 0]}><boxGeometry args={[3.6, 0.005, 3.6]} /></mesh>
+      {/* ★ F1: a brushed-steel border strip round the inlay */}
+      {[[0, 1.81, 3.64, 0.04], [0, -1.81, 3.64, 0.04], [1.81, 0, 0.04, 3.58], [-1.81, 0, 0.04, 3.58]].map(([x, z, w, d], i) => <mesh key={"ib" + i} material={m.steel} position={[x, 0.003, z]}><boxGeometry args={[w, 0.006, d]} /></mesh>)}
       {geo.map((b, i) => <mesh key={i} geometry={b.geometry} material={m[b.key]} userData={b.key === "ceil" || b.key === "plaster" || b.key === "slat" || b.key === "reveal" || b.key === "dark" ? { noShadow: true } : {}} />)}
       {/* the speed gates' glass wings */}
       {[-1, 1].flatMap((s) => [0, 1].map((i) => <mesh key={s + "w" + i} material={m.gwing} position={[s * (4.6 + i * 0.95 + 0.475), 0.75, -4.4]} userData={{ noShadow: true }}><boxGeometry args={[0.7, 0.9, 0.012]} /></mesh>))}
@@ -216,11 +219,15 @@ export const Lobby = () => {
 export const LobbyLights = () => {
   const t1 = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0.7, 0); return o; }, []);
   const t2 = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 3.6, WALLZ); return o; }, []);
+  const t3 = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0.35, 0.5); return o; }, []);
   return (<>
     <primitive object={t1} /><primitive object={t2} />
     <spotLight position={[0.6, LOB.h - 0.1, 2.6]} target={t1} color="#FFE2BC" intensity={42} distance={14} angle={0.42} penumbra={0.75} decay={1.5} />
     <spotLight position={[0, LOB.h - 0.1, -4.2]} target={t2} color="#FFE6C8" intensity={34} distance={12} angle={0.9} penumbra={0.9} decay={1.5} />
     <pointLight position={[0, 5.5, 4]} color="#FFEBD2" intensity={10} distance={18} decay={1.6} />
+    {/* ★ F1: a soft low front fill on the display's lower half (under the band it fell into shadow and read as a reflection) */}
+    <primitive object={t3} />
+    <spotLight position={[0.3, 1.2, 3.4]} target={t3} color="#FFE8CC" intensity={20} distance={8} angle={0.3} penumbra={0.85} decay={1.6} />
   </>);
 };
 // the lobby's air: a light Bankers-blue haze (deterministic: set every frame while the lobby is mounted, whatever ran before)

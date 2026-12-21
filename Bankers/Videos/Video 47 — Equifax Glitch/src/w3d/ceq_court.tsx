@@ -169,8 +169,14 @@ const useRoomMats = () => useMemo(() => ({
   walnut: pbrMat("walnut_veneer", [1 / 1.4, 1 / 1.4], { color: "#B08A6A", rough: 0.85, ns: 0.7 }),
   walnutV: pbrMat("walnut_veneer", [1 / 1.4, 1 / 1.4], { color: "#9C7656", rough: 0.85, ns: 0.7, rot: Math.PI / 2 }),
   dark: pbrMat("smoked_walnut_veneer", [1 / 1.2, 1 / 1.2], { color: "#8E705A", rough: 0.8, ns: 0.7 }),
-  plaster: pbrMat("rough_linen", [1 / 0.6, 1 / 0.6], { color: "#6A7D99", rough: 1, ns: 0.8 }),
-  ceil: pbrMat("white_plaster_02", [1 / 2.5, 1 / 2.5], { color: "#E2DDD2", rough: 1, ns: 0.3 }),
+  // ★ F2: the upper wall is a warm ivory lime plaster (real trowelled texture), not a flat blue-grey; mouldings in painted plaster
+  // (painted: the maps' relief and roughness only, an even warm-ivory paint colour — the raw plaster photo read as grey concrete)
+  plaster: pbrMat("painted_plaster_wall", [1 / 1.2, 1 / 1.2], { color: "#D9CCB2", rough: 0.9, ns: 1.4, noDiff: true }),
+  trim: pbrMat("painted_plaster_wall", [1 / 0.6, 1 / 0.6], { color: "#EFE6D2", rough: 0.55, ns: 0.5, noDiff: true }),
+  gavelWood: pbrMat("walnut_veneer", [1 / 0.45, 1 / 0.45], { color: "#6B4E3C", rough: 0.42, ns: 0.6, phys: { clearcoat: 0.55, clearcoatRoughness: 0.28 } }),
+  seatLeather: pbrMat("brown_leather", [1 / 0.3, 1 / 0.3], { color: "#1F3054", rough: 0.55, ns: 1.8, noDiff: true }),   // navy-dyed leather: its grain from the normal/roughness maps
+  piping: pbrMat("brown_leather", [1 / 0.2, 1 / 0.2], { color: "#141E33", rough: 0.45, ns: 0.8, noDiff: true }),
+  ceil: pbrMat("painted_plaster_wall", [1 / 2, 1 / 2], { color: "#E4DCCB", rough: 0.95, ns: 0.8, noDiff: true }),
   carpet: pbrMat("Carpet016", [1 / 1.5, 1 / 1.5], { color: "#3E5884", rough: 1, ns: 0.8 }),
   floorWood: pbrMat("herringbone_parquet", [1 / 1.6, 1 / 1.6], { color: "#A07E60", rough: 0.7 }),
   leather: pbrMat("brown_leather", [1 / 0.8, 1 / 0.8], { color: "#3B2418", rough: 0.75, ns: 0.8 }),
@@ -217,6 +223,52 @@ const buildRoom = () => {
   P.box("walnut", -3.0, 3.0, 1.7, 4.3, RZ0 + 0.06, RZ0 + 0.1, 0.01);
   P.box("walnut", -2.82, 2.82, 1.88, 4.12, RZ0 + 0.1, RZ0 + 0.125, 0.006);
   for (const x of [-4.9, 4.9]) { P.box("walnut", x - 0.9, x + 0.9, 0.3, 4.3, RZ0 + 0.06, RZ0 + 0.1, 0.01); P.box("walnut", x - 0.76, x + 0.76, 0.44, 4.16, RZ0 + 0.1, RZ0 + 0.125, 0.006); }
+  // ★ F2: THE UPPER WALLS — full-height walnut panelling above the wainscot on both side walls (two tiers of raised and fielded panels per
+  //   bay between the pilasters, a mid rail), an entablature ring at 5.1–5.5 m round the room (architrave, frieze board, dentils, a
+  //   two-step cornice), and above it the ivory plaster band with moulded plaster frames — read as a real federal courtroom finish.
+  const sb = (sx, d0, d1, y0, y1, z0, z1, m, r = 0.004) => P.box(m, sx < 0 ? -RX + d0 : RX - d1, sx < 0 ? -RX + d1 : RX - d0, y0, y1, z0, z1, r);
+  const bays = [[RZ0 + 0.05, -6.82], [-6.38, -2.42], [-1.98, 1.98], [2.42, 6.38], [6.82, RZ1 - 0.05]];
+  for (const sx of [-1, 1]) {
+    sb(sx, 0, 0.03, 1.15, 5.1, RZ0, RZ1, "walnutV", 0);
+    sb(sx, 0.03, 0.06, 3.08, 3.2, RZ0, RZ1, "dark");
+    for (const [z0, z1] of bays) {
+      const n = Math.max(1, Math.round((z1 - z0) / 1.0)), pw = (z1 - z0) / n;
+      for (let i = 0; i < n; i++) {
+        const a0 = z0 + i * pw + 0.08, a1 = z0 + (i + 1) * pw - 0.08;
+        for (const [y0, y1] of [[1.32, 2.98], [3.3, 4.94]]) {
+          sb(sx, 0.03, 0.048, y0, y1, a0, a1, "walnut");
+          sb(sx, 0.048, 0.056, y0 + 0.07, y1 - 0.07, a0 + 0.07, a1 - 0.07, "walnut", 0.003);
+        }
+        // the moulded plaster frame in the band above the cornice
+        const f0 = a0 + 0.06, f1 = a1 - 0.06;
+        sb(sx, 0, 0.022, 5.62, 5.66, f0, f1, "trim", 0.006); sb(sx, 0, 0.022, 6.0, 6.04, f0, f1, "trim", 0.006);
+        sb(sx, 0, 0.022, 5.62, 6.04, f0, f0 + 0.04, "trim", 0.006); sb(sx, 0, 0.022, 5.62, 6.04, f1 - 0.04, f1, "trim", 0.006);
+      }
+    }
+    // the entablature along the side wall
+    sb(sx, 0, 0.08, 5.1, 5.22, RZ0, RZ1, "dark", 0.006);
+    sb(sx, 0, 0.06, 5.22, 5.38, RZ0, RZ1, "walnutV", 0);
+    for (let z = RZ0 + 0.06; z < RZ1 - 0.04; z += 0.1) sb(sx, 0.06, 0.11, 5.32, 5.38, z, z + 0.045, "dark", 0.004);
+    sb(sx, 0, 0.15, 5.38, 5.44, RZ0, RZ1, "dark", 0.008);
+    sb(sx, 0, 0.21, 5.44, 5.5, RZ0, RZ1, "dark", 0.01);
+  }
+  // the back wall (behind the bench): pilasters carried up to the entablature, the same entablature, plaster frames between pilasters
+  for (const x of [-6.2, -3.6, 3.6, 6.2]) { P.box("dark", x - 0.24, x + 0.24, 4.9, 5.1, RZ0 + 0.06, RZ0 + 0.16, 0.01); P.box("dark", x - 0.3, x + 0.3, 5.06, 5.2, RZ0, RZ0 + 0.2, 0.01); }
+  P.box("walnutV", -RX, RX, 4.9, 5.1, RZ0, RZ0 + 0.05);
+  P.box("dark", -RX, RX, 5.1, 5.22, RZ0, RZ0 + 0.08, 0.006);
+  P.box("walnutV", -RX, RX, 5.22, 5.38, RZ0, RZ0 + 0.06);
+  for (let x = -RX + 0.06; x < RX - 0.04; x += 0.1) P.box("dark", x, x + 0.045, 5.32, 5.38, RZ0 + 0.06, RZ0 + 0.11, 0.004);
+  P.box("dark", -RX, RX, 5.38, 5.44, RZ0, RZ0 + 0.15, 0.008);
+  P.box("dark", -RX, RX, 5.44, 5.5, RZ0, RZ0 + 0.21, 0.01);
+  for (const [x0, x1] of [[-RX + 0.05, -6.5], [-5.9, -3.9], [-3.3, 3.3], [3.9, 5.9], [6.5, RX - 0.05]]) {
+    const f0 = x0 + 0.12, f1 = x1 - 0.12;
+    P.box("trim", f0, f1, 5.62, 5.66, RZ0, RZ0 + 0.022, 0.006); P.box("trim", f0, f1, 6.0, 6.04, RZ0, RZ0 + 0.022, 0.006);
+    P.box("trim", f0, f0 + 0.04, 5.62, 6.04, RZ0, RZ0 + 0.022, 0.006); P.box("trim", f1 - 0.04, f1, 5.62, 6.04, RZ0, RZ0 + 0.022, 0.006);
+  }
+  P.box("dark", -RX, RX, RH - 0.22, RH, RZ0, RZ0 + 0.18, 0.01);
+  // the entablature on the entrance wall too (the ring closes)
+  P.box("dark", -RX, RX, 5.1, 5.22, RZ1 - 0.08, RZ1, 0.006); P.box("walnutV", -RX, RX, 5.22, 5.38, RZ1 - 0.06, RZ1);
+  P.box("dark", -RX, RX, 5.38, 5.44, RZ1 - 0.15, RZ1, 0.008); P.box("dark", -RX, RX, 5.44, 5.5, RZ1 - 0.21, RZ1, 0.01);
   // the cornice under the ceiling and the coffered ceiling (beams on a grid)
   P.box("ceil", -RX, RX, RH, RH + 0.2, RZ0, RZ1);
   // ★ rev 2: no windows (a glowing pane read as a "blue glow"): the side walls carry tall walnut pilasters between the sconces instead
@@ -278,7 +330,7 @@ const buildRoom = () => {
   for (const s of [-1, 1]) { P.box("walnut", s * 0.56 - 0.5, s * 0.56 + 0.5, 0.06, 2.6, RZ1 - 0.14, RZ1 - 0.1, 0.005); P.box("brass", s * 0.12 - 0.015, s * 0.12 + 0.015, 1.0, 1.3, RZ1 - 0.2, RZ1 - 0.14); }
   // sconces on the side walls (brass backplate, arm, fabric shade)
   for (const z of [-1.0, 3.4, 7.6]) for (const s of [-1, 1]) {
-    const x = s * RX;
+    const x = s * (RX - 0.056);   // ★ F2: mounted on the face of the new upper panelling
     P.box("brass", x - s * 0.0 - 0.02 * s, x - s * 0.05, 2.15, 2.45, z - 0.06, z + 0.06, 0.005);
     P.box("brass", Math.min(x - s * 0.05, x - s * 0.22), Math.max(x - s * 0.05, x - s * 0.22), 2.3, 2.33, z - 0.015, z + 0.015);
     P.cyl("shade", x - s * 0.26, 2.42, 2.66, z, 0.13, 0.09);
@@ -292,9 +344,30 @@ const buildRoom = () => {
 /** a leather office/counsel chair (seat, back, arms, column, five-star base) facing +z by default, rotated by ry */
 const chairGeo = () => {
   const P = new Parts();
-  P.box("navyLeather", -0.27, 0.27, 0.44, 0.54, -0.25, 0.27, 0.05);
-  P.box("navyLeather", -0.26, 0.26, 0.56, 1.1, -0.34, -0.22, 0.05);
-  for (const s of [-1, 1]) { P.box("black", s * 0.3 - 0.03, s * 0.3 + 0.03, 0.55, 0.7, -0.2, 0.18, 0.015); P.box("black", s * 0.3 - 0.015, s * 0.3 + 0.015, 0.44, 0.56, 0.0, 0.04); }
+  // ★ F2: an upholstered counsel chair — a domed seat cushion and a tall back in grained leather, piping round each cushion, a
+  //   button-tufted back (3 × 3 deep buttons with the pleats running between them), a stitched seam across the seat, a black shell behind
+  P.box("black", -0.27, 0.27, 0.42, 0.46, -0.25, 0.27, 0.02);
+  P.box("seatLeather", -0.265, 0.265, 0.455, 0.535, -0.245, 0.265, 0.045);
+  for (const z of [-0.245, 0.265]) P.rodX("piping", -0.24, 0.24, 0.5, z, 0.008, 16);
+  for (const x of [-0.265, 0.265]) P.rodZ("piping", -0.22, 0.24, x, 0.5, 0.008, 16);
+  // channel-stitched seat: two sewn tucks front to back, a top-stitch line inside the piping all round
+  for (const x of [-0.09, 0.09]) P.box("piping", x - 0.004, x + 0.004, 0.532, 0.538, -0.21, 0.23, 0.002);
+  for (const z of [-0.215, 0.235]) P.box("piping", -0.23, 0.23, 0.533, 0.536, z - 0.0015, z + 0.0015, 0.001);
+  for (const x of [-0.235, 0.235]) P.box("piping", x - 0.0015, x + 0.0015, 0.533, 0.536, -0.215, 0.235, 0.001);
+  // the outside back: leather too, with a sewn panel (a welt round it) — this is the side the gallery sees
+  P.box("seatLeather", -0.26, 0.26, 0.56, 1.1, -0.345, -0.305, 0.02);
+  for (const y of [0.62, 1.04]) P.box("piping", -0.2, 0.2, y - 0.003, y + 0.003, -0.35, -0.343, 0.002);
+  for (const x of [-0.2, 0.2]) P.box("piping", x - 0.003, x + 0.003, 0.62, 1.04, -0.35, -0.343, 0.002);
+  P.box("seatLeather", -0.25, 0.25, 0.57, 1.09, -0.31, -0.24, 0.035);
+  for (const y of [0.57, 1.09]) P.rodX("piping", -0.22, 0.22, y, -0.245, 0.008, 16);
+  for (const x of [-0.25, 0.25]) { const g = new THREE.CylinderGeometry(0.008, 0.008, 0.48, 16); g.translate(x, 0.83, -0.245); P.geo("piping", g); }
+  for (const bx of [-0.13, 0, 0.13]) for (const by of [0.7, 0.83, 0.96]) {
+    const g = new THREE.SphereGeometry(0.011, 16, 10); g.scale(1, 1, 0.55); g.translate(bx, by, -0.238); P.geo("piping", g);
+  }
+  // the pleats between the buttons (shallow creases)
+  for (const by of [0.7, 0.83, 0.96]) P.box("piping", -0.13, 0.13, by - 0.002, by + 0.002, -0.241, -0.237, 0.001);
+  for (const bx of [-0.13, 0, 0.13]) P.box("piping", bx - 0.002, bx + 0.002, 0.7, 0.96, -0.241, -0.237, 0.001);
+  for (const s of [-1, 1]) { P.box("black", s * 0.3 - 0.03, s * 0.3 + 0.03, 0.55, 0.7, -0.2, 0.18, 0.015); P.box("seatLeather", s * 0.3 - 0.032, s * 0.3 + 0.032, 0.69, 0.72, -0.2, 0.16, 0.012); P.box("black", s * 0.3 - 0.015, s * 0.3 + 0.015, 0.44, 0.56, 0.0, 0.04); }
   P.cyl("chrome", 0, 0.1, 0.44, 0, 0.03, 0.03, 24); P.cyl("black", 0, 0.28, 0.44, 0, 0.045, 0.045, 24);
   for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5, g = new THREE.BoxGeometry(0.33, 0.035, 0.05); g.translate(0.165, 0.09, 0); g.rotateY(a); P.geo("chrome", g); const w = new THREE.SphereGeometry(0.03, 24, 12); w.translate(0.31 * Math.cos(a), 0.03, -0.31 * Math.sin(a)); P.geo("black", w); }
   return P.build();
@@ -303,31 +376,48 @@ const Chair = ({ M, G, pos, ry }) => <group position={pos} rotation={[0, ry, 0]}
 /** ★ rev 2: the gavel (turned walnut head with brass bands, a tapered turned handle) and its sound block (a turned walnut disc on felt).
  *  `lift` 0…1 raises the head about the handle's far end (the hand that holds it stays out of frame, past the handle's end). */
 export const GAVEL = { x: 0.2, z: -6.5, top: 1.266 };   // the block's centre on the judge's writing surface (courtroom coords)
-const gavelHead = () => new THREE.LatheGeometry([[0, -0.058], [0.026, -0.058], [0.029, -0.054], [0.03, -0.046], [0.027, -0.04], [0.031, -0.03], [0.033, -0.012], [0.033, 0.012], [0.031, 0.03], [0.027, 0.04], [0.03, 0.046], [0.029, 0.054], [0.026, 0.058], [0, 0.058]].map(([r, y]) => new THREE.Vector2(r, y)), 64);
-const gavelHandle = () => new THREE.LatheGeometry([[0, 0], [0.008, 0], [0.0105, 0.01], [0.009, 0.03], [0.0075, 0.12], [0.009, 0.2], [0.0115, 0.235], [0.0125, 0.25], [0.01, 0.262], [0, 0.264]].map(([r, y]) => new THREE.Vector2(r, y)), 48);
-const blockGeo = () => new THREE.LatheGeometry([[0, 0], [0.074, 0], [0.078, 0.004], [0.078, 0.016], [0.072, 0.022], [0.066, 0.026], [0, 0.026]].map(([r, y]) => new THREE.Vector2(r, y)), 64);
+// ★ F2: a real turned walnut gavel. Lathe profiles in metres, UVs re-cut in metres (u round the circumference, v along the profile) so
+//   the walnut's long grain runs along the head and the handle at its true scale (the old 0..1 UVs blew the grain up ~7× = "toy").
+const lathe = (pts, seg = 64) => {
+  const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+  const rMax = Math.max(...pts.map((q) => q[0])), uv = g.attributes.uv, p = g.attributes.position;
+  let len = 0; const cum = [0]; for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); cum.push(len); }
+  const n = pts.length;
+  for (let i = 0; i < uv.count; i++) { const j = i % n; uv.setXY(i, uv.getX(i) * 2 * Math.PI * rMax, cum[j]); }
+  uv.needsUpdate = true; g.computeVertexNormals(); return g;
+};
+// the head: 125 mm long, 58 mm across — slightly domed striking faces, a chamfer, two incised rings near each end, a raised centre
+// collar where the handle enters
+const gavelHead = () => lathe([[0, -0.0625], [0.012, -0.0623], [0.022, -0.0615], [0.0265, -0.0598], [0.0285, -0.0575], [0.029, -0.052], [0.0272, -0.0495], [0.0272, -0.0475], [0.029, -0.045], [0.029, -0.038],
+  [0.0275, -0.0355], [0.0275, -0.0335], [0.0292, -0.031], [0.0298, -0.012], [0.0306, -0.009], [0.0306, 0.009], [0.0298, 0.012], [0.0292, 0.031], [0.0275, 0.0335], [0.0275, 0.0355],
+  [0.029, 0.038], [0.029, 0.045], [0.0272, 0.0475], [0.0272, 0.0495], [0.029, 0.052], [0.0285, 0.0575], [0.0265, 0.0598], [0.022, 0.0615], [0.012, 0.0623], [0, 0.0625]], 72);
+// the handle: 265 mm — a turned collar and bead at the head, a slim tapered shaft, a swelling grip and a rounded end knob
+const gavelHandle = () => lathe([[0, 0], [0.0085, 0], [0.0105, 0.004], [0.0112, 0.009], [0.0095, 0.013], [0.0108, 0.017], [0.0095, 0.021], [0.0082, 0.03], [0.0074, 0.07], [0.0078, 0.12],
+  [0.0092, 0.17], [0.0105, 0.205], [0.011, 0.228], [0.0098, 0.238], [0.0104, 0.243], [0.0128, 0.252], [0.0125, 0.259], [0.009, 0.2635], [0, 0.2645]], 48);
+// the sound block: 150 mm across, 30 mm tall, a cove under the top edge and a bead round the foot, a slightly dished top
+const blockGeo = () => flatTop(lathe([[0, 0], [0.071, 0], [0.075, 0.002], [0.075, 0.007], [0.072, 0.009], [0.0725, 0.012], [0.0705, 0.017], [0.0688, 0.022], [0.07, 0.026], [0.069, 0.029], [0.064, 0.03], [0.03, 0.0292], [0, 0.029]], 96), 0.0288);
+// the block's top shows flat-sawn grain across it (planar UVs on the top face), not a sunburst
+const flatTop = (g, y0) => { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) if (p.getY(i) >= y0) uv.setXY(i, p.getX(i), p.getZ(i)); uv.needsUpdate = true; return g; };
 const Gavel = ({ M, lift = 0, settle = 0 }) => {
   const head = useMemo(gavelHead, []), handle = useMemo(gavelHandle, []), block = useMemo(blockGeo, []);
-  const bandG = useMemo(() => new THREE.CylinderGeometry(0.0312, 0.0312, 0.006, 64, 1, true), []);
   const felt = useMemo(() => new THREE.MeshStandardMaterial({ color: "#1F3A28", roughness: 1 }), []);
-  // the head's centre rests on the block (block top 0.026 + head radius 0.033); the handle runs +x to its end, resting on the desk
-  const hy = 0.026 + 0.033, L = 0.264, end = [0.033 + L, 0.012];
+  // the head's centre rests on the block (block top 0.029 + head radius 0.030); the handle runs +x to its end, resting on the desk
+  const hy = 0.029 + 0.0298, L = 0.2645, end = [0.03 + L, 0.012];
   const a = lift * 0.5 - settle * 0.05;   // radians: the head rises about the handle's end
   return (
     <group position={[GAVEL.x, GAVEL.top, GAVEL.z]}>
-      <mesh position={[0, 0.001, 0]} material={felt}><cylinderGeometry args={[0.072, 0.072, 0.002, 64]} /></mesh>
-      <mesh position={[0, 0.002, 0]} geometry={block} material={M.dark} />
+      <mesh position={[0, 0.001, 0]} material={felt}><cylinderGeometry args={[0.07, 0.07, 0.002, 64]} /></mesh>
+      <mesh position={[0, 0.002, 0]} geometry={block} material={M.gavelWood} />
       {/* the pivot at the handle's end; the gavel hangs off it toward −x (the whole gavel turned so its head reads in three-quarter) */}
       <group rotation={[0, -0.55, 0]}><group position={[end[0], end[1], 0]} rotation={[0, 0, -a]}>
         <group position={[-end[0], -end[1], 0]}>
           {/* the head lies across the block, its axis along z (toward the camera) */}
           <group position={[0, hy, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <mesh geometry={head} material={M.dark} />
-            {[-0.036, 0.036].map((y) => <mesh key={y} position={[0, y, 0]} geometry={bandG} material={M.brass} />)}
+            <mesh geometry={head} material={M.gavelWood} />
           </group>
           {/* the handle from the head toward +x, sloping a little down to the desk */}
-          <group position={[0.028, hy, 0]} rotation={[0, 0, -Math.PI / 2 - Math.atan2(hy - end[1], L)]}>
-            <mesh geometry={handle} material={M.dark} />
+          <group position={[0.026, hy, 0]} rotation={[0, 0, -Math.PI / 2 - Math.atan2(hy - end[1], L)]}>
+            <mesh geometry={handle} material={M.gavelWood} />
           </group>
         </group>
       </group></group>

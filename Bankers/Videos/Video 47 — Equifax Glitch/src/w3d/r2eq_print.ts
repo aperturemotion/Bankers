@@ -60,7 +60,7 @@ const signature = (c, x, y, s) => {
 // 8.5 × 7 in (0.216 × 0.178 m); the cheque body is the top 3.5 in. Line bottoms from the TOP edge (m) for the two rise stages.
 export const CHQ = { w: 0.216, h: 0.178 };
 export const CHQ_LINES = { amount: 0.0495, per: 0.0585, memo: 0.074 };
-export const chequeTex = () => canvasTex("r2eq_cheque_v5", 2592, 2136, (c, w, h) => {
+export const chequeTex = () => canvasTex("r2eq_cheque_v6", 2592, 2136, (c, w, h) => {
   const k = w / CHQ.w;                // 12000 px per metre
   const X = (m) => m * k;
   paper(c, w, h, "#F7F8F3", 11, 0.02);
@@ -98,8 +98,13 @@ export const chequeTex = () => canvasTex("r2eq_cheque_v5", 2592, 2136, (c, w, h)
   // the amount box (right): EST. $95–$280
   const bx = X(0.142), by = X(0.031), bw = w - X(0.012) - bx, bh = X(0.0185);
   c.fillStyle = "#FFFFFF"; rr(c, bx, by, bw, bh, 14); c.fill(); c.strokeStyle = NAVY; c.lineWidth = 6; c.stroke();
-  T(c, "EST.", bx + X(0.0032), by + X(0.0062), X(0.0026), { w: 800, color: BLUE, track: 2 });
-  T(c, "$95–$280", bx + bw / 2 + X(0.0045), by + bh - X(0.0034), X(0.0096), { w: 800, color: NAVY, align: "center" });
+  // ★ F2: the label on its own line at the box's top-left, the figure on the line below it, sized to the box's inner width (margins
+  //   ≥ 2.5 mm each side) so nothing touches the border or the label
+  const mx = X(0.0028);
+  T(c, "EST. AMOUNT", bx + mx, by + X(0.0052), X(0.0022), { w: 800, color: BLUE, track: 2 });
+  c.font = `800 ${X(0.0084) / 0.7}px ${FIG}`; const aw = c.measureText("$95–$280").width;
+  const acap = X(0.0084) * Math.min(1, (bw - 2 * mx) / aw);
+  T(c, "$95–$280", bx + bw / 2, by + bh - X(0.0032), acap, { w: 800, color: NAVY, align: "center" });
   // amount in words, and PER VALID CLAIM printed under the amount box
   T(c, "NINETY-FIVE TO TWO HUNDRED EIGHTY (EST.)", X(0.012), X(0.0535), X(0.0027), { w: 600, font: MONO });
   rule(c, X(0.012), X(0.138), X(0.0545), 3, "#40505F");
