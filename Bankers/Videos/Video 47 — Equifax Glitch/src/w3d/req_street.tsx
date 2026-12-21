@@ -1,184 +1,85 @@
 // @ts-nocheck
-// ★ V47 builder R — STREET (454–565): a SUBURBAN STREET IN SPRING at blue hour, origin RQ.street. A white clapboard side-gable house on a
-//   brick foundation, the lawn, a concrete-paver sidewalk, the curb and the asphalt street, two blossoming cherry trees, the neighbours'
-//   houses fading into the blue fog. A real-estate yard sign (post-and-arm, hanging panel FOR SALE) stands in the lawn. The kitchen
-//   window's lower sash is raised: the camera pushes THROUGH that opening to the kitchen table (a lived-in kitchen: base and wall
-//   cabinets, counter, fridge, a pendant lamp over an oak table, two chairs, two mugs), where a LOAN APPLICATION lies with a payment card on
-//   it; an INSURANCE letter slides in beside it on "insurance".
-//   Local coordinates: the house's front wall face at z = 0 (the house goes −z), the street +z; ground y 0; the house floor y 0.45.
+// ★ V47 rev 2 builder R1 — STREET station (454–565) is now ONE PLACE: the kitchen table where the applications lie (Timur, 2026-12-21:
+//   "the scene … which shows a house for sale, is just should not be there. Delete it fully and just right away start from the scene where it
+//   says about the loan application"). A lived-in kitchen at evening: plank floor, a woven rug, a solid walnut table with turned legs and
+//   upholstered chairs, base and wall cabinets with a tiled backsplash, a pendant lamp. On the table, one by one:
+//     · the LOAN APPLICATION (a real form: lender mark, sections, labelled fields, check boxes, the credit-report authorisation, a signature)
+//       with a pen on it — there from the first frame;
+//     · "loans," (490): a credit card slides onto the form (ISO rounded card, chip, embossed sample number);
+//     · "insurance" (508): the INSURANCE application slides in beside it (real form: vehicles, coverage table, consumer report notice);
+//     · "other services." (530 → 556): three smaller real forms are set down from the top one by one, each with its object —
+//       VEHICLE LEASE + a car key fob, RENTAL APPLICATION + house keys, WIRELESS SERVICE + a smartphone (lock screen lit).
+//   Local coords (origin RQ.street): ground/floor y 0; the table centred at TABLE; +z toward the camera.
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { B, Cyl, Blob, Sheet, T, TN, S, holeWall, mergeBoxes, wbox, planeG } from "./req_kit";
-import { forSaleTex, SIGN, loanTex, insTex, cardTex, LETTER, CARD } from "./req_print";
-import { ease, easeOut, rnd, canvasTex, lerp } from "./kit";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { B, Cyl, Blob, T, TN, S, planeG } from "./r1eq_kit";
+import { loanTex, insTex, leaseTex, rentalTex, phoneTex, LETTER, HALF } from "./r1eq_print";
+import { PaperSheet, CreditCard, Phone, KeyFob, HouseKeys, Pen } from "./r1eq_props";
+import { easeOut, ease } from "./kit";
 import { wAt } from "./windows";
 
-export const FLOOR = 0.45;
-export const KW = { x0: 1.4, x1: 2.3, sill: 1.4, open: 2.05, top: 2.7 };   // the kitchen window (opening x0..x1; lower sash raised: open sill..open)
-export const TABLE = { x: 1.85, z: -0.93, w: 1.4, d: 0.9, top: FLOOR + 0.76 };
-export const FORM_AT = [1.85, TABLE.top + 0.0016, -0.85];
-export const INS_TO = [2.1, TABLE.top + 0.0026, -0.88];
-export const SIGN_AT = { post: [1.02, 0, 3.2], panel: [1.45, 1.28, 3.2] };
+export const TABLE = { x: 1.85, z: -0.95, w: 1.6, d: 0.95, top: 0.76 };
+const TY = TABLE.top;
+// paper layers (each its own height, ≥ 0.5 mm apart where they could overlap)
+export const LAY = {
+  loan: { p: [1.70, TY + 0.0004, -0.86], ry: 0.03 },
+  card: { p: [1.752, TY + 0.0014, -0.835], ry: -0.22 },
+  pen: { p: [1.615, TY + 0.0012, -0.76], ry: 0.55 },
+  ins: { p: [1.94, TY + 0.0014, -0.885], ry: -0.05 },
+  lease: { p: [1.615, TY + 0.0004, -1.165], ry: 0.07 },
+  rental: { p: [1.83, TY + 0.0004, -1.19], ry: -0.05 },
+  wire: { p: [2.045, TY + 0.0004, -1.16], ry: 0.09 },
+};
+/** the beat frames (all from the take's words) */
+export const TS = () => {
+  const loans = wAt("loans", 480), ins = wAt("insurance", 500), other = wAt("other", 520), serv = wAt("services", other);
+  return { loans, ins, other, serv, card: loans - 6, insIn: ins - 4, s1: other - 3, s2: other + 6, s3: serv + 6 };
+};
 
 // ── materials ─────────────────────────────────────────────────────────────────────────────────────
+const tableMat = (tile, o) => { const m = T("wood_table_001_2k", tile, o).clone(); m.roughnessMap = null; m.roughness = o.r2; return m; };
 const M = () => ({
-  siding: T("white_planks_clean", 1.2, { color: "#E4EAF2", rough: 1, rot: Math.PI / 2 }),
-  siding2: T("white_planks_clean", 1.2, { color: "#C9D6E6", rough: 1, rot: Math.PI / 2 }),
-  brick: T("red_brick_03", 1.0, { color: "#B99A8C" }),
-  roof: T("grey_roof_01", 1.6, { color: "#8E97A3" }),
-  trim: TN("painted_plaster_wall", 1, "#F3F4F2", { rough: 0.55, ns: 0.4 }),
-  lawn: T("leafy_grass", 1.6, { color: "#B8CDA0" }),
-  paving: T("rectangular_paving", 1.2, { color: "#D2D5D8" }),
-  asphalt: T("asphalt_02", 3, { color: "#9AA2AC" }),
-  concrete: T("concrete_pavement", 1.5, { color: "#C5C8CB" }),
-  mulch: T("rough_wood", 0.6, { color: "#6B4A33" }),
-  bark: TN("rough_wood", 0.5, "#4A3A2E", { rough: 0.95 }),
-  plaster: T("painted_plaster_wall", 1.5, { color: "#E9E1D2" }),
-  floor: T("plank_flooring_04", 1.6, { color: "#D9C2A3" }),
-  oak: T("grey_oak_veneer_01", 0.9, { color: "#E2C9A6", rough: 0.7 }),
-  cab: TN("grey_oak_veneer_01", 0.8, "#3B5675", { rough: 0.55, ns: 0.5 }),
+  floor: T("plank_flooring_04", 1.6, { color: "#C9AE8C" }),
+  rug: T("Carpet012", 0.7, { color: "#9FB0C8", rough: 1 }),
+  table: tableMat(0.9, { color: "#C9B5A2", ns: 0.8, r2: 0.62 }),
+  tableEnd: tableMat(0.5, { color: "#B29C88", rot: Math.PI / 2, r2: 0.7 }),
+  plaster: T("painted_plaster_wall", 1.5, { color: "#DCE3EC" }),
+  tile: T("interior_tiles", 0.6, { color: "#E9EEF2", rough: 0.4 }),
+  cab: TN("grey_oak_veneer_01", 0.8, "#2F4A6B", { rough: 0.55, ns: 0.5 }),
+  cabFrame: TN("grey_oak_veneer_01", 0.8, "#294260", { rough: 0.6, ns: 0.5 }),
   counter: T("marble_01", 1.2, { color: "#EDEDEA", rough: 0.35 }),
-  steel: TN("Metal009", 0.5, "#C8CDD3", { rough: 0.35, metal: 0.85 }),
-  door: TN("painted_plaster_wall", 1, "#173457", { rough: 0.45, ns: 0.3 }),
-  brass: S("#C9A45C", 0.3, 0.9),
+  steel: TN("Metal009", 0.5, "#C8CDD3", { rough: 0.3, metal: 0.9 }),
+  linen: T("rough_linen", 0.12, { color: "#8E7F70", rough: 1 }),
   black: S("#1A1D22", 0.45, 0.5),
-  white: S("#F4F5F2", 0.5),
+  white: S("#F1F2EF", 0.5),
 });
 
-// ── glass: ONE transparent layer per opening (no two transparent surfaces sorting) ─────────────────
-const glassMat = () => new THREE.MeshPhysicalMaterial({ color: "#BFD3EA", roughness: 0.06, metalness: 0, transparent: true, opacity: 0.22, envMapIntensity: 1.2, depthWrite: false });
-// warm lit room behind a window (a soft, blurred interior card: curtains, a lamp glow) — emissive, unlit
-const roomCard = (seed) => canvasTex("req_room_" + seed, 512, 512, (c, w, h) => {
-  const g = c.createRadialGradient(w * (0.3 + 0.4 * rnd(seed)), h * 0.45, 20, w / 2, h / 2, w * 0.8); g.addColorStop(0, "#FFE2AE"); g.addColorStop(0.5, "#E9A962"); g.addColorStop(1, "#6E4526");
-  c.fillStyle = g; c.fillRect(0, 0, w, h);
-  c.fillStyle = "rgba(240,230,210,0.55)"; c.fillRect(0, 0, w * 0.18, h); c.fillRect(w * 0.82, 0, w * 0.18, h);
-  c.fillStyle = "rgba(60,40,25,0.5)"; c.fillRect(w * 0.25, h * 0.72, w * 0.5, h * 0.28);
-});
-
-// ── a window: casing, sill, apron, the two sashes (lower raised when `open`), muntins; glass in the upper sash only ─────────────────
-const Window = ({ x0, x1, y0, y1, open = false, lit = null, m, interiorDepth = 0.35 }) => {
-  const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, mid = open ? KW.open : (y0 + y1) / 2;
-  const g = useMemo(glassMat, []);
-  const cas = 0.1, ct = 0.025;
+// ── a turned table leg (lathe, 48 segments) ─────────────────────────────────────────────
+const legGeo = (h) => {
+  const pr = [[0.0, 0], [0.026, 0], [0.026, 0.02], [0.02, 0.04], [0.022, 0.2], [0.03, 0.34], [0.022, 0.42], [0.028, 0.5], [0.032, h - 0.17], [0.03, h - 0.16], [0.032, h - 0.15], [0.032, h], [0, h]];
+  const g = new THREE.LatheGeometry(pr.map(([r, y]) => new THREE.Vector2(r, Math.min(y, h))), 48);
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.2, uv.getY(i) * h);
+  return g;
+};
+/** a dining chair: turned legs and back posts, a top rail, three spindles, an upholstered seat in woven fabric */
+const Chair = ({ m, p, ry }) => {
+  const leg = useMemo(() => legGeo(0.41), []);
+  const post = useMemo(() => legGeo(0.95), []);
+  const cushion = useMemo(() => { const g = new RoundedBoxGeometry(0.42, 0.05, 0.4, 4, 0.02); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.42, uv.getY(i) * 0.4); return g; }, []);
   return (
-    <group>
-      {/* casing (proud of the siding) */}
-      <B p={[x0 - cas / 2, (y0 + y1) / 2, ct / 2 + 0.006]} s={[cas, h + 2 * cas, ct]} m={m.trim} />
-      <B p={[x1 + cas / 2, (y0 + y1) / 2, ct / 2 + 0.006]} s={[cas, h + 2 * cas, ct]} m={m.trim} />
-      <B p={[cx, y1 + cas / 2 + 0.03, ct / 2 + 0.006]} s={[w + 2 * cas + 0.06, cas + 0.06, ct + 0.01]} m={m.trim} />
-      <B p={[cx, y0 - 0.025, 0.04]} s={[w + 2 * cas + 0.08, 0.045, 0.1]} m={m.trim} />
-      <B p={[cx, y0 - 0.12, ct / 2 + 0.006]} s={[w + 0.1, 0.12, ct]} m={m.trim} />
-      {/* reveal (jambs through the wall) */}
-      <B p={[x0 + 0.01, (y0 + y1) / 2, -0.075]} s={[0.02, h, 0.15]} m={m.trim} />
-      <B p={[x1 - 0.01, (y0 + y1) / 2, -0.075]} s={[0.02, h, 0.15]} m={m.trim} />
-      <B p={[cx, y1 - 0.01, -0.075]} s={[w, 0.02, 0.15]} m={m.trim} />
-      {/* upper sash (fixed) */}
-      {[[mid, y1]].map(([a, b], i) => (
-        <group key={i}>
-          <B p={[cx, b - 0.03, -0.05]} s={[w - 0.04, 0.05, 0.045]} m={m.white} />
-          <B p={[cx, a + 0.03, -0.05]} s={[w - 0.04, 0.06, 0.045]} m={m.white} />
-          <B p={[x0 + 0.045, (a + b) / 2, -0.05]} s={[0.05, b - a, 0.045]} m={m.white} />
-          <B p={[x1 - 0.045, (a + b) / 2, -0.05]} s={[0.05, b - a, 0.045]} m={m.white} />
-          <B p={[cx, (a + b) / 2, -0.05]} s={[0.022, b - a - 0.08, 0.03]} m={m.white} />
-          <mesh position={[cx, (a + b) / 2, -0.055]} geometry={planeG(w - 0.1, b - a - 0.08)} material={g} userData={{ noShadow: true }} renderOrder={3} />
-        </group>
-      ))}
-      {/* lower sash: closed below the meeting rail, or raised behind the upper sash (its frame only; its glass is hidden behind the upper pane) */}
-      {open ? (
-        <group>
-          <B p={[cx, KW.open + 0.035, -0.1]} s={[w - 0.04, 0.07, 0.04]} m={m.white} />
-          <B p={[cx, y1 - 0.04, -0.1]} s={[w - 0.04, 0.05, 0.04]} m={m.white} />
-        </group>
-      ) : (
-        <group>
-          <B p={[cx, y0 + 0.04, -0.1]} s={[w - 0.04, 0.07, 0.04]} m={m.white} />
-          <B p={[x0 + 0.045, (y0 + mid) / 2, -0.1]} s={[0.05, mid - y0, 0.04]} m={m.white} />
-          <B p={[x1 - 0.045, (y0 + mid) / 2, -0.1]} s={[0.05, mid - y0, 0.04]} m={m.white} />
-          <mesh position={[cx, (y0 + mid) / 2, -0.115]} geometry={planeG(w - 0.1, mid - y0 - 0.08)} material={g} userData={{ noShadow: true }} renderOrder={3} />
-        </group>
-      )}
-      {lit && <mesh position={[cx, (y0 + y1) / 2, -interiorDepth]} geometry={planeG(w + 0.3, h + 0.3)} userData={{ noShadow: true }}>
-        <meshBasicMaterial map={roomCard(lit)} toneMapped={false} color="#E8D2B0" />
-      </mesh>}
+    <group position={p} rotation={[0, ry, 0]}>
+      {[[-0.19, 0.18], [0.19, 0.18]].map(([x, z], i) => <mesh key={i} position={[x, 0, z]} geometry={leg} material={m.table} />)}
+      {[[-0.19, -0.18], [0.19, -0.18]].map(([x, z], i) => <mesh key={"p" + i} position={[x, 0, z]} geometry={post} material={m.table} />)}
+      <B p={[0, 0.425, 0]} s={[0.44, 0.03, 0.42]} m={m.table} />
+      <mesh position={[0, 0.465, 0.01]} geometry={cushion} material={m.linen} />
+      <B p={[0, 0.9, -0.18]} s={[0.46, 0.08, 0.03]} m={m.table} />
+      {[-0.1, 0, 0.1].map((x, i) => <Cyl key={i} p={[x, 0.67, -0.18]} r0={0.011} h={0.38} m={m.table} seg={24} />)}
+      {[-0.19, 0.19].map((x, i) => <B key={"s" + i} p={[x, 0.17, 0]} s={[0.022, 0.022, 0.36]} m={m.table} />)}
     </group>
   );
 };
-
-// ── the house (front wall at z = 0; `kitchen` = the kitchen window open and the room built behind it) ────────────────────
-export const House = ({ m, tint = "a", kitchen = false, seed = 1 }) => {
-  const W = 6.2, D = 9, eave = FLOOR + 2.7, ridge = FLOOR + 4.9;
-  const holes = [
-    { x0: KW.x0, x1: KW.x1, y0: KW.sill, y1: KW.top },
-    { x0: -4.6, x1: -2.6, y0: 1.3, y1: 2.7 },
-    { x0: -1.35, x1: -0.4, y0: FLOOR + 0.02, y1: FLOOR + 2.1 },
-    { x0: 4.75, x1: 5.65, y0: 1.4, y1: 2.7 },
-  ];
-  const wallG = useMemo(() => holeWall(-W, W, FLOOR, eave, 0, 0.15, holes), []);
-  const sideG = useMemo(() => {
-    // the gable ends: a pentagon (wall + gable) extruded 0.15
-    const s = new THREE.Shape(); s.moveTo(0.16, FLOOR); s.lineTo(D, FLOOR); s.lineTo(D, eave); s.lineTo(D / 2, ridge); s.lineTo(0.16, eave); s.closePath();
-    const g = new THREE.ExtrudeGeometry(s, { depth: 0.15, bevelEnabled: false }); return g;
-  }, []);
-  const roofLen = Math.hypot(D / 2 + 0.45, ridge - eave), roofAng = Math.atan2(ridge - eave, D / 2 + 0.45);
-  const sid = tint === "a" ? m.siding : m.siding2;
-  return (
-    <group>
-      {/* foundation */}
-      <mesh geometry={useMemo(() => mergeBoxes([[0, FLOOR / 2, -0.06, 2 * W + 0.06, FLOOR, 0.16]]), [])} material={m.brick} />
-      {/* front wall + interior face of the kitchen part */}
-      <mesh geometry={wallG} material={sid} userData={{ noShadow: true }} />
-      {/* corner boards, frieze board under the eave */}
-      <B p={[-W + 0.06, (FLOOR + eave) / 2, 0.012]} s={[0.12, eave - FLOOR, 0.024]} m={m.trim} ns />
-      <B p={[W - 0.06, (FLOOR + eave) / 2, 0.012]} s={[0.12, eave - FLOOR, 0.024]} m={m.trim} ns />
-      <B p={[0, eave - 0.08, 0.014]} s={[2 * W, 0.16, 0.028]} m={m.trim} ns />
-      {/* side walls with their gables */}
-      <mesh geometry={sideG} material={sid} rotation={[0, Math.PI / 2, 0]} position={[-W, 0, 0]} userData={{ noShadow: true }} />
-      <mesh geometry={sideG} material={sid} rotation={[0, Math.PI / 2, 0]} position={[W - 0.15, 0, 0]} userData={{ noShadow: true }} />
-      {/* the roof: front and back planes, fascia, gutter, ridge cap */}
-      <group position={[0, eave - 0.05, 0.45]} rotation={[roofAng, 0, 0]}>
-        <B p={[0, 0.05, -roofLen / 2]} s={[2 * W + 0.7, 0.06, roofLen]} m={m.roof} ns />
-        <B p={[0, -0.03, -0.02]} s={[2 * W + 0.7, 0.18, 0.03]} m={m.trim} ns />
-      </group>
-      <group position={[0, eave - 0.05, -D - 0.45]} rotation={[-roofAng, 0, 0]}>
-        <B p={[0, 0.05, roofLen / 2]} s={[2 * W + 0.7, 0.06, roofLen]} m={m.roof} ns />
-      </group>
-      <B p={[0, ridge + 0.12, -D / 2]} s={[2 * W + 0.7, 0.08, 0.3]} m={m.roof} ns />
-      <mesh position={[0, eave - 0.2, 0.5]} rotation={[0, 0, Math.PI / 2]} geometry={useMemo(() => new THREE.CylinderGeometry(0.06, 0.06, 2 * W + 0.7, 24, 1, true, 0, Math.PI), [])} material={m.white} userData={{ noShadow: true }} />
-      <B p={[W + 0.25, (eave) / 2, 0.47]} s={[0.07, eave, 0.07]} m={m.white} />
-      {/* windows */}
-      <Window x0={KW.x0} x1={KW.x1} y0={KW.sill} y1={KW.top} open={kitchen} lit={kitchen ? null : seed * 10 + 1} m={m} />
-      <Window x0={-4.6} x1={-3.6} y0={1.3} y1={2.7} lit={seed * 10 + 2} m={m} />
-      <Window x0={-3.6} x1={-2.6} y0={1.3} y1={2.7} lit={seed * 10 + 3} m={m} />
-      <Window x0={4.75} x1={5.65} y0={1.4} y1={2.7} lit={seed * 10 + 4} m={m} />
-      {/* shutters beside the living-room pair */}
-      {[-4.95, -2.25].map((x, i) => <B key={i} p={[x, 2.0, 0.03]} s={[0.4, 1.45, 0.03]} m={m.door} />)}
-      {/* front door, its casing, the stoop and the porch lamp */}
-      <B p={[-0.875, FLOOR + 1.05, -0.05]} s={[0.92, 2.08, 0.05]} m={m.door} />
-      {[[-0.875, FLOOR + 1.55], [-0.875, FLOOR + 0.6]].map(([x, y], i) => <B key={i} p={[x, y, -0.022]} s={[0.66, i ? 0.7 : 0.62, 0.012]} m={m.door} />)}
-      <mesh position={[-0.52, FLOOR + 1.0, -0.005]} geometry={useMemo(() => new THREE.SphereGeometry(0.03, 24, 16), [])} material={m.brass} />
-      <B p={[-1.43, FLOOR + 1.06, 0.015]} s={[0.12, 2.24, 0.03]} m={m.trim} />
-      <B p={[-0.32, FLOOR + 1.06, 0.015]} s={[0.12, 2.24, 0.03]} m={m.trim} />
-      <B p={[-0.875, FLOOR + 2.2, 0.02]} s={[1.3, 0.14, 0.04]} m={m.trim} />
-      <B p={[-0.875, FLOOR / 2, 0.55]} s={[1.6, FLOOR, 1.1]} m={m.concrete} />
-      <B p={[-0.875, FLOOR / 4, 1.3]} s={[1.6, FLOOR / 2, 0.4]} m={m.concrete} />
-      <group position={[-1.75, FLOOR + 1.75, 0.08]}>
-        <B p={[0, 0, -0.03]} s={[0.12, 0.2, 0.02]} m={m.black} />
-        <B p={[0, -0.02, 0.06]} s={[0.15, 0.24, 0.15]} m={m.black} />
-        <mesh position={[0, -0.02, 0.06]} geometry={useMemo(() => new THREE.BoxGeometry(0.12, 0.2, 0.12), [])} userData={{ noShadow: true }}><meshBasicMaterial color="#FFD49A" toneMapped={false} /></mesh>
-      </group>
-    </group>
-  );
-};
-
-// ── the kitchen behind the window (x 0.3..4.4, z −4.2..−0.15, floor FLOOR) ───────────────────────────────
-const CHAIR = ({ m, p, ry }) => (
-  <group position={p} rotation={[0, ry, 0]}>
-    <B p={[0, 0.45, 0]} s={[0.44, 0.035, 0.42]} m={m.oak} />
-    {[[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]].map(([x, z], i) => <B key={i} p={[x, 0.22, z]} s={[0.035, 0.44, 0.035]} m={m.oak} />)}
-    {[-0.19, 0.19].map((x, i) => <B key={i} p={[x, 0.72, 0.19]} s={[0.035, 0.52, 0.035]} m={m.oak} />)}
-    {[0.62, 0.78, 0.94].map((y, i) => <B key={i} p={[0, y, 0.19]} s={[0.36, 0.05, 0.02]} m={m.oak} />)}
-  </group>
-);
+/** a coffee mug (glazed, with coffee) */
 export const Mug = ({ p, color = "#2D4E77", ry = 0 }) => {
   const g = useMemo(() => {
     const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector2(0.04 + 0.002 * Math.sin(t * Math.PI), t * 0.095)); }
@@ -188,207 +89,121 @@ export const Mug = ({ p, color = "#2D4E77", ry = 0 }) => {
   const h = useMemo(() => new THREE.TorusGeometry(0.026, 0.007, 16, 48, Math.PI * 1.25), []);
   const mat = useMemo(() => new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 0.6 }), [color]);
   const coffee = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2A170C", roughness: 0.15 }), []);
+  const disc = useMemo(() => new THREE.CircleGeometry(0.0358, 48), []);
   return (
     <group position={p} rotation={[0, ry, 0]}>
       <mesh geometry={g} material={mat} />
-      <mesh position={[0, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={useMemo(() => new THREE.CircleGeometry(0.0358, 48), [])} material={coffee} />
+      <mesh position={[0, 0.07, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={disc} material={coffee} />
       <mesh position={[0.046, 0.05, 0]} rotation={[0, 0, -Math.PI * 0.625]} geometry={h} material={mat} />
     </group>
   );
 };
-const Kitchen = ({ m, f }) => {
-  const backZ = -4.2, x0 = 0.3, x1 = 4.4, ceil = FLOOR + 2.55;
-  const loan = loanTex(), ins = insTex(), card = cardTex();
-  // the insurance letter slides in on "insurance" (a 12-f ease-out across the table, turning square)
-  const t = easeOut(f, INS_AT(), INS_AT() + 12);
-  const insP = [lerp(2.52, INS_TO[0], t), INS_TO[1], lerp(-0.96, INS_TO[2], t)], insR = lerp(-0.42, -0.07, t);
+
+// a set-down move: from `lift` above and `back` metres further away (−z, the top of the frame), easing to rest at the layer's place
+const setDown = (f, a, L, back = 0.32, lift = 0.16, spin = 0.25) => {
+  const t = easeOut(f, a, a + 14), h = 1 - ease(f, a + 2, a + 14);
+  return { p: [L.p[0], L.p[1] + lift * h * h, L.p[2] - back * (1 - t)], ry: L.ry + spin * (1 - t), vis: f >= a - 1 };
+};
+const slideIn = (f, a, L, dx, dz = 0, spin = -0.35) => {
+  const t = easeOut(f, a, a + 12);
+  return { p: [L.p[0] + dx * (1 - t), L.p[1], L.p[2] + dz * (1 - t)], ry: L.ry + spin * (1 - t), vis: f >= a - 1 };
+};
+
+const Room = ({ m }) => {
+  const backZ = -4.2, x0 = -1.2, x1 = 5.2, ceil = 2.6;
+  const bowl = useMemo(() => new THREE.SphereGeometry(0.13, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), []);
   return (
     <group>
-      <B p={[(x0 + x1) / 2, FLOOR - 0.02, (backZ - 0.15) / 2]} s={[x1 - x0, 0.04, -backZ]} m={m.floor} />
-      <mesh geometry={useMemo(() => mergeBoxes([[(x0 + x1) / 2, FLOOR + 1.3, backZ - 0.05, x1 - x0, 2.6, 0.1], [x0 - 0.05, FLOOR + 1.3, backZ / 2, 0.1, 2.6, -backZ], [x1 + 0.05, FLOOR + 1.3, backZ / 2, 0.1, 2.6, -backZ]]), [])} material={m.plaster} userData={{ noShadow: true }} />
-      <mesh geometry={useMemo(() => holeWall(x0, x1, FLOOR, ceil, -0.151, 0.02, [{ x0: KW.x0, x1: KW.x1, y0: KW.sill, y1: KW.top }]), [])} material={m.plaster} userData={{ noShadow: true }} />
-      <B p={[(x0 + x1) / 2, ceil + 0.02, (backZ - 0.15) / 2]} s={[x1 - x0 + 0.2, 0.04, -backZ + 0.2]} m={m.plaster} ns />
-      {/* skirting */}
-      <B p={[(x0 + x1) / 2, FLOOR + 0.05, backZ + 0.01]} s={[x1 - x0, 0.1, 0.02]} m={m.white} />
-      {/* base cabinets + counter along the back wall, wall cabinets above, the fridge at the left */}
-      <B p={[2.75, FLOOR + 0.45, backZ + 0.3]} s={[3.2, 0.9, 0.6]} m={m.cab} />
-      {[...Array(6)].map((_, i) => <B key={i} p={[1.42 + i * 0.533, FLOOR + 0.5, backZ + 0.605]} s={[0.5, 0.68, 0.012]} m={m.cab} />)}
-      {[...Array(6)].map((_, i) => <B key={"h" + i} p={[1.42 + i * 0.533 + 0.17, FLOOR + 0.78, backZ + 0.618]} s={[0.12, 0.014, 0.014]} m={m.steel} />)}
-      <B p={[2.75, FLOOR + 0.92, backZ + 0.31]} s={[3.24, 0.04, 0.64]} m={m.counter} />
-      <B p={[2.9, FLOOR + 1.95, backZ + 0.18]} s={[2.6, 0.75, 0.36]} m={m.cab} />
-      {[...Array(5)].map((_, i) => <B key={"u" + i} p={[1.86 + i * 0.52, FLOOR + 1.95, backZ + 0.366]} s={[0.48, 0.69, 0.012]} m={m.cab} />)}
-      <B p={[0.72, FLOOR + 0.9, backZ + 0.36]} s={[0.78, 1.8, 0.7]} m={m.steel} />
-      <B p={[1.06, FLOOR + 1.2, backZ + 0.73]} s={[0.025, 0.5, 0.03]} m={m.steel} />
-      {/* the table */}
-      <B p={[TABLE.x, TABLE.top - 0.02, TABLE.z]} s={[TABLE.w, 0.04, TABLE.d]} m={m.oak} />
-      <B p={[TABLE.x, TABLE.top - 0.08, TABLE.z]} s={[TABLE.w - 0.12, 0.08, TABLE.d - 0.12]} m={m.oak} />
-      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b], i) => <B key={i} p={[TABLE.x + a * (TABLE.w / 2 - 0.08), FLOOR + 0.36, TABLE.z + b * (TABLE.d / 2 - 0.08)]} s={[0.06, 0.72, 0.06]} m={m.oak} />)}
-      <CHAIR m={m} p={[TABLE.x - 0.35, FLOOR, TABLE.z - 0.62]} ry={Math.PI} />
-      <CHAIR m={m} p={[TABLE.x + 0.95, FLOOR, TABLE.z + 0.05]} ry={Math.PI / 2 - 0.15} />
-      {/* on the table: the loan application with the card lying on it, a pen, two mugs, the insurance letter (slides in) */}
-      <Sheet tex={loan} w={LETTER.w} l={LETTER.l} p={FORM_AT} ry={0.02} />
-      <Sheet tex={card} w={CARD.w} l={CARD.l} p={[1.79, FORM_AT[1] + 0.0009, -0.75]} ry={0.26} th={0.0008} rough={0.35} />
-      <group position={[1.93, FORM_AT[1] + 0.005, -0.79]} rotation={[0, -0.5, Math.PI / 2]}>
-        <Cyl r0={0.0045} h={0.14} m={m.black} seg={24} />
-        <Cyl p={[0, 0.072, 0]} r0={0.0046} h={0.004} m={m.brass} seg={24} />
-      </group>
-      <Sheet tex={ins} w={LETTER.w} l={LETTER.l} p={insP} ry={insR} />
-      <Mug p={[1.43, TABLE.top, -1.14]} ry={0.6} />
-      <Mug p={[2.42, TABLE.top, -1.22]} color="#E9E6DF" ry={2.4} />
-      <Blob p={[1.43, TABLE.top + 0.0006, -1.14]} w={0.13} d={0.13} k={0.35} />
-      <Blob p={[2.42, TABLE.top + 0.0006, -1.22]} w={0.13} d={0.13} k={0.35} />
-      {/* the pendant lamp over the table */}
-      <Cyl p={[TABLE.x, ceil - 0.3, TABLE.z]} r0={0.004} h={0.6} m={m.black} seg={12} />
-      <mesh position={[TABLE.x, ceil - 0.68, TABLE.z]} geometry={useMemo(() => new THREE.LatheGeometry([new THREE.Vector2(0.03, 0.17), new THREE.Vector2(0.06, 0.14), new THREE.Vector2(0.17, 0.02), new THREE.Vector2(0.2, 0)], 64), [])} material={useMemo(() => new THREE.MeshStandardMaterial({ color: "#1C2B3E", roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide }), [])} />
-      <mesh position={[TABLE.x, ceil - 0.64, TABLE.z]} geometry={useMemo(() => new THREE.SphereGeometry(0.05, 24, 16), [])} userData={{ noShadow: true }}><meshBasicMaterial color="#FFE6B8" toneMapped={false} /></mesh>
-    </group>
-  );
-};
-export const INS_AT = () => wAt("insurance", 500) - 2;   // the letter starts sliding 2 f before "insurance" and is square by +10
-
-// ── a blossoming cherry tree: a trunk, forking boughs, blossom clusters (instanced) ───────────────────────────────
-const Cherry = ({ m, p, seed = 1, h = 4.2, s = 1 }) => {
-  const parts = useMemo(() => {
-    const out = [], tips = [];
-    const grow = (o, dir, len, r, depth) => {
-      const end = o.clone().addScaledVector(dir, len);
-      out.push({ o, end, r0: r, r1: r * 0.68 });
-      if (depth === 0) { tips.push(end); return; }
-      const n = depth > 1 ? 3 : 2;
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + rnd(seed * 17 + depth * 5 + i) * 1.4, tilt = 0.45 + 0.35 * rnd(seed * 23 + i + depth);
-        const d = new THREE.Vector3(Math.cos(a) * Math.sin(tilt), Math.cos(tilt), Math.sin(a) * Math.sin(tilt)).add(dir.clone().multiplyScalar(0.6)).normalize();
-        grow(end, d, len * (0.62 + 0.15 * rnd(seed * 3 + i + depth * 7)), r * 0.62, depth - 1);
-      }
-    };
-    grow(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.05, 1, 0.02).normalize(), h * 0.42 * s, 0.13 * s, 3);
-    return { out, tips };
-  }, [seed]);
-  const blossom = useMemo(() => {
-    const geo = new THREE.IcosahedronGeometry(0.085 * s, 1);
-    const mat = new THREE.MeshStandardMaterial({ color: "#F6D7E2", roughness: 0.8, emissive: "#3A2230", emissiveIntensity: 0.25 });
-    const per = 46, n = parts.tips.length * per;
-    const im = new THREE.InstancedMesh(geo, mat, n);
-    const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
-    let k = 0;
-    parts.tips.forEach((t, ti) => {
-      for (let j = 0; j < per; j++) {
-        const r = 0.55 * s * Math.cbrt(rnd(seed * 1000 + k)), a = rnd(seed * 77 + k) * 6.283, b = Math.acos(2 * rnd(seed * 55 + k) - 1);
-        v.set(t.x + r * Math.sin(b) * Math.cos(a), t.y + 0.15 * s + r * 0.7 * Math.cos(b), t.z + r * Math.sin(b) * Math.sin(a));
-        const z = 0.6 + 0.8 * rnd(seed * 31 + k); sc.set(z, z * 0.8, z);
-        q.setFromEuler(new THREE.Euler(rnd(k) * 3, rnd(k + 1) * 3, 0));
-        mm.compose(v, q, sc); im.setMatrixAt(k, mm);
-        c.set(rnd(seed * 9 + k) > 0.8 ? "#FFFFFF" : rnd(seed * 13 + k) > 0.5 ? "#F4C6D6" : "#EBB3C8"); im.setColorAt(k, c);
-        k++;
-      }
-    });
-    im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
-    return im;
-  }, [parts]);
-  return (
-    <group position={p}>
-      {parts.out.map((b, i) => {
-        const d = b.end.clone().sub(b.o), L = d.length(), mid = b.o.clone().add(b.end).multiplyScalar(0.5);
-        const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
-        return <mesh key={i} position={mid} quaternion={q} geometry={useMemo(() => new THREE.CylinderGeometry(b.r1, b.r0, L, 16, 1), [])} material={m.bark} />;
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(x0 + x1) / 2, 0, -1.2]} geometry={planeG(x1 - x0, 6.4)} material={m.floor} />
+      {/* a woven rug under the table (6 mm thick) */}
+      <B p={[TABLE.x, 0.003, TABLE.z]} s={[2.5, 0.006, 1.85]} m={m.rug} />
+      {/* walls: back, sides, the ceiling */}
+      <B p={[(x0 + x1) / 2, ceil / 2, backZ - 0.05]} s={[x1 - x0, ceil, 0.1]} m={m.plaster} ns />
+      <B p={[x0 - 0.05, ceil / 2, -1.2]} s={[0.1, ceil, 6.4]} m={m.plaster} ns />
+      <B p={[x1 + 0.05, ceil / 2, -1.2]} s={[0.1, ceil, 6.4]} m={m.plaster} ns />
+      <B p={[(x0 + x1) / 2, ceil + 0.02, -1.2]} s={[x1 - x0, 0.04, 6.4]} m={m.white} ns />
+      <B p={[(x0 + x1) / 2, 0.05, backZ + 0.01]} s={[x1 - x0, 0.1, 0.02]} m={m.white} />
+      {/* base cabinets (shaker doors: frame + recessed panel + bar pull), the counter, the backsplash tiles, wall cabinets, the fridge */}
+      <B p={[2.75, 0.45, backZ + 0.3]} s={[3.2, 0.9, 0.6]} m={m.cabFrame} />
+      {[...Array(6)].map((_, i) => {
+        const cx = 1.42 + i * 0.533;
+        return (
+          <group key={i}>
+            <B p={[cx, 0.5, backZ + 0.607]} s={[0.5, 0.68, 0.014]} m={m.cab} />
+            <B p={[cx, 0.5, backZ + 0.616]} s={[0.38, 0.56, 0.006]} m={m.cabFrame} />
+            <B p={[cx + 0.17, 0.72, backZ + 0.635]} s={[0.014, 0.12, 0.014]} m={m.steel} />
+          </group>
+        );
       })}
-      <primitive object={blossom} />
-      <Blob p={[0, 0.01, 0]} w={2.6 * s} d={2.6 * s} k={0.35} />
+      <B p={[2.75, 0.92, backZ + 0.31]} s={[3.24, 0.04, 0.64]} m={m.counter} />
+      <B p={[2.9, 1.27, backZ + 0.012]} s={[2.9, 0.66, 0.02]} m={m.tile} />
+      <B p={[2.9, 1.95, backZ + 0.18]} s={[2.6, 0.75, 0.36]} m={m.cabFrame} />
+      {[...Array(5)].map((_, i) => {
+        const cx = 1.86 + i * 0.52;
+        return (
+          <group key={"u" + i}>
+            <B p={[cx, 1.95, backZ + 0.367]} s={[0.48, 0.69, 0.014]} m={m.cab} />
+            <B p={[cx, 1.95, backZ + 0.376]} s={[0.36, 0.57, 0.006]} m={m.cabFrame} />
+            <B p={[cx + 0.16, 1.68, backZ + 0.395]} s={[0.014, 0.1, 0.014]} m={m.steel} />
+          </group>
+        );
+      })}
+      <B p={[0.72, 0.9, backZ + 0.36]} s={[0.78, 1.8, 0.7]} m={m.steel} />
+      <B p={[0.72, 1.24, backZ + 0.716]} s={[0.76, 0.012, 0.01]} m={m.black} />
+      <B p={[1.04, 1.5, backZ + 0.74]} s={[0.025, 0.42, 0.03]} m={m.steel} />
+      <B p={[1.04, 0.8, backZ + 0.74]} s={[0.025, 0.42, 0.03]} m={m.steel} />
+      {/* a kettle and a fruit bowl on the counter */}
+      <Cyl p={[2.1, 1.03, backZ + 0.32]} r0={0.085} r1={0.07} h={0.18} m={m.steel} />
+      <mesh position={[3.4, 1.07, backZ + 0.3]} geometry={bowl} material={m.white} />
+      {[[3.36, 0.03, 0, "#C8452F"], [3.45, 0.02, 0.05, "#E0A43A"], [3.4, 0.05, -0.04, "#7FA53A"]].map(([x, dy, dz, c], i) => (
+        <mesh key={i} position={[x, 1.0 + dy, backZ + 0.3 + dz]}><sphereGeometry args={[0.045, 32, 24]} /><meshStandardMaterial color={c} roughness={0.45} /></mesh>
+      ))}
     </group>
   );
 };
 
-// fallen petals on the lawn and the walk (one instanced cloud, fixed)
-const Petals = () => {
-  const im = useMemo(() => {
-    const n = 900, g = new THREE.CircleGeometry(0.012, 6); g.rotateX(-Math.PI / 2);
-    const mat = new THREE.MeshStandardMaterial({ color: "#F3CBD9", roughness: 0.9 });
-    const o = new THREE.InstancedMesh(g, mat, n), mm = new THREE.Matrix4();
-    for (let i = 0; i < n; i++) {
-      const cx = i % 2 ? -4.6 : 5.4, cz = i % 2 ? 4.6 : 7.4, r = 2.4 * Math.sqrt(rnd(i * 3 + 1)), a = rnd(i * 7 + 2) * 6.283;
-      mm.compose(new THREE.Vector3(cx + r * Math.cos(a), 0.012 + 0.002 * rnd(i), cz + r * Math.sin(a)), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rnd(i) * 6, 0)), new THREE.Vector3(1, 1, 0.7 + 0.6 * rnd(i + 5)));
-      o.setMatrixAt(i, mm);
-    }
-    o.userData.noShadow = true;
-    return o;
-  }, []);
-  return <primitive object={im} />;
-};
-
-// a shrub: a dense cluster of leafy lumps (instanced), on a mulch bed
-const Shrubs = ({ m, list }) => {
-  const im = useMemo(() => {
-    const per = 28, n = list.length * per, g = new THREE.IcosahedronGeometry(0.16, 1);
-    const mat = new THREE.MeshStandardMaterial({ color: "#3F6A3A", roughness: 0.9, normalMap: m.lawn.normalMap, normalScale: new THREE.Vector2(1.2, 1.2) });
-    const o = new THREE.InstancedMesh(g, mat, n), mm = new THREE.Matrix4(), c = new THREE.Color();
-    let k = 0;
-    list.forEach(([x, z, rr, hh], si) => {
-      for (let j = 0; j < per; j++) {
-        const a = rnd(si * 100 + j) * 6.283, r = rr * Math.sqrt(rnd(si * 50 + j * 3)), y = hh * (0.25 + 0.6 * rnd(si * 70 + j));
-        const sc = 0.8 + 0.7 * rnd(j + si);
-        mm.compose(new THREE.Vector3(x + r * Math.cos(a), y, z + r * Math.sin(a) * 0.7), new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(j), rnd(j + 3) * 3, 0)), new THREE.Vector3(sc, sc * 0.85, sc));
-        o.setMatrixAt(k, mm); c.set(rnd(j * 5 + si) > 0.5 ? "#4C7A42" : "#36602F"); o.setColorAt(k, c); k++;
-      }
-    });
-    o.instanceColor.needsUpdate = true;
-    return o;
-  }, []);
-  return <primitive object={im} />;
-};
-
-// the yard sign: a white post-and-arm (PVC) with the hanging FOR SALE panel on two S-hooks; the panel sways a hair
-const YardSign = ({ m, f }) => {
-  const tex = forSaleTex();
-  const face = useMemo(() => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }), [tex]);
-  const edge = m.white;
-  const sway = 0.035 * Math.sin(f / 23) + 0.015 * Math.sin(f / 9.7 + 1);
-  const [px, , pz] = SIGN_AT.post, arm = 1.68;
-  return (
-    <group>
-      <B p={[px, 0.975, pz]} s={[0.1, 1.95, 0.1]} m={m.white} />
-      <B p={[px, 1.97, pz]} s={[0.13, 0.04, 0.13]} m={m.white} />
-      <B p={[px + 0.45, arm, pz]} s={[1.0, 0.09, 0.09]} m={m.white} />
-      <B p={[px + 0.1, arm - 0.12, pz]} s={[0.2, 0.025, 0.06]} m={m.white} r={[0, 0, 0.78]} />
-      <Blob p={[px + 0.2, 0.012, pz + 0.1]} w={0.6} d={0.4} k={0.4} />
-      {[-0.24, 0.24].map((dx, i) => <Cyl key={i} p={[SIGN_AT.panel[0] + dx, arm - 0.07, pz]} r0={0.004} h={0.05} m={m.steel} seg={12} />)}
-      <group position={[SIGN_AT.panel[0], arm - 0.1, pz]} rotation={[sway, 0, 0]}>
-        <mesh position={[0, -SIGN.h / 2 - 0.01, 0]} geometry={useMemo(() => new THREE.BoxGeometry(SIGN.w, SIGN.h, 0.008), [])} material={[edge, edge, edge, edge, face, face]} />
-      </group>
-    </group>
-  );
-};
-
-export const StreetSet = ({ f }) => {
+export const TableSet = ({ f }) => {
   const m = useMemo(M, []);
+  const t = TS();
+  const leg = useMemo(() => legGeo(TY - 0.035), []);
+  const shade = useMemo(() => new THREE.LatheGeometry([new THREE.Vector2(0.03, 0.17), new THREE.Vector2(0.06, 0.14), new THREE.Vector2(0.17, 0.02), new THREE.Vector2(0.2, 0)], 64), []);
+  const shadeM = useMemo(() => new THREE.MeshStandardMaterial({ color: "#1C2B3E", roughness: 0.4, metalness: 0.6, side: THREE.DoubleSide }), []);
+  const bulb = useMemo(() => new THREE.SphereGeometry(0.05, 24, 16), []);
+  const card = slideIn(f, t.card, LAY.card, 0.22, 0.06, -0.5);
+  const ins = slideIn(f, t.insIn, LAY.ins, 0.36, 0.02, -0.3);
+  const s1 = setDown(f, t.s1, LAY.lease), s2 = setDown(f, t.s2, LAY.rental, 0.3, 0.16, -0.2), s3 = setDown(f, t.s3, LAY.wire, 0.32, 0.16, 0.22);
+  // an object lying on a set-down paper rides with it (its paper-local offset turned by the paper's current turn)
+  const on = (o, q, ry2 = 0) => { const c = Math.cos(o.ry), s = Math.sin(o.ry); return { p: [o.p[0] + c * q[0] + s * q[2], o.p[1] + q[1], o.p[2] - s * q[0] + c * q[2]], ry: o.ry + ry2 }; };
+  const fob = on(s1, [0.025, 0.0006, 0.03], 0.5), keys = on(s2, [0.0, 0.0006, 0.035], 0.2), ph = on(s3, [0.012, 0.0006, 0.012], -0.15);
   return (
     <group>
-      {/* ground: lawn, foundation bed, walk to the door, sidewalk, curb, street */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]} geometry={planeG(60, 8)} material={m.lawn} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -20]} geometry={planeG(60, 40)} material={m.lawn} />
-      <B p={[0, 0.01, 0.55]} s={[12.2, 0.04, 0.9]} m={m.mulch} />
-      <B p={[-0.875, 0.015, 4.8]} s={[1.1, 0.03, 6.6]} m={m.paving} />
-      <B p={[0, 0.02, 8.8]} s={[60, 0.04, 1.6]} m={m.paving} />
-      <B p={[0, 0.0, 10.0]} s={[60, 0.2, 0.18]} m={m.concrete} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.09, 14.5]} geometry={planeG(60, 9)} material={m.asphalt} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0, 22]} geometry={planeG(60, 6)} material={m.lawn} />
-      {/* the house and its neighbours (each its own lot, set back the same, receding into the fog) */}
-      <House m={m} kitchen seed={1} />
-      <group position={[-15.5, 0, -0.6]} rotation={[0, 0.04, 0]}><House m={m} tint="b" seed={2} /></group>
-      <group position={[15.5, 0, -0.4]} rotation={[0, -0.03, 0]}><House m={m} tint="b" seed={3} /></group>
-      <Kitchen m={m} f={f} />
-      <Shrubs m={m} list={[[-5.4, 0.55, 0.45, 0.85], [-2.0, 0.55, 0.4, 0.75], [0.6, 0.55, 0.35, 0.7], [3.0, 0.55, 0.4, 0.75], [5.2, 0.55, 0.45, 0.85], [-1.6, 1.6, 0.25, 0.5]]} />
-      <Cherry m={m} p={[-4.6, 0, 4.6]} seed={3} h={4.4} />
-      <Cherry m={m} p={[5.4, 0, 7.4]} seed={7} h={4.8} s={1.1} />
-      <Cherry m={m} p={[-12, 0, 7.6]} seed={11} h={4.6} />
-      <Cherry m={m} p={[13, 0, 7.6]} seed={5} h={4.6} />
-      <Petals />
-      <YardSign m={m} f={f} />
-      {/* a street lamp at the curb (warm) */}
-      <group position={[-7.5, 0, 9.6]}>
-        <Cyl p={[0, 2.1, 0]} r0={0.05} r1={0.07} h={4.2} m={m.black} />
-        <B p={[0, 4.25, 0]} s={[0.36, 0.08, 0.36]} m={m.black} />
-        <mesh position={[0, 4.05, 0]} geometry={useMemo(() => new THREE.CylinderGeometry(0.14, 0.1, 0.32, 24), [])} userData={{ noShadow: true }}><meshBasicMaterial color="#FFD9A0" toneMapped={false} /></mesh>
-      </group>
+      <Room m={m} />
+      {/* the table: a thick solid top, apron, turned legs */}
+      <B p={[TABLE.x, TY - 0.0175, TABLE.z]} s={[TABLE.w, 0.035, TABLE.d]} m={m.table} />
+      <B p={[TABLE.x, TY - 0.08, TABLE.z]} s={[TABLE.w - 0.14, 0.09, TABLE.d - 0.14]} m={m.tableEnd} />
+      {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b], i) => <mesh key={i} position={[TABLE.x + a * (TABLE.w / 2 - 0.1), 0.006, TABLE.z + b * (TABLE.d / 2 - 0.1)]} geometry={leg} material={m.table} />)}
+      <Chair m={m} p={[TABLE.x - 0.3, 0.006, TABLE.z - 0.72]} ry={0} />
+      <Chair m={m} p={[TABLE.x + 0.45, 0.006, TABLE.z - 0.74]} ry={0.1} />
+      <Chair m={m} p={[TABLE.x + 1.05, 0.006, TABLE.z + 0.05]} ry={-Math.PI / 2 + 0.12} />
+      {/* the pendant lamp over the table */}
+      <Cyl p={[TABLE.x, 2.6 - 0.35, TABLE.z]} r0={0.004} h={0.7} m={m.black} seg={12} />
+      <mesh position={[TABLE.x, 2.6 - 0.88, TABLE.z]} geometry={shade} material={shadeM} />
+      <mesh position={[TABLE.x, 2.6 - 0.84, TABLE.z]} geometry={bulb} userData={{ noShadow: true }}><meshBasicMaterial color="#FFE6B8" toneMapped={false} /></mesh>
+      {/* on the table */}
+      <PaperSheet tex={loanTex()} w={LETTER.w} l={LETTER.l} p={LAY.loan.p} ry={LAY.loan.ry} />
+      <Pen p={LAY.pen.p} ry={LAY.pen.ry} />
+      {card.vis && <CreditCard p={card.p} ry={card.ry} />}
+      {ins.vis && <PaperSheet tex={insTex()} w={LETTER.w} l={LETTER.l} p={ins.p} ry={ins.ry} />}
+      {s1.vis && <PaperSheet tex={leaseTex()} w={HALF.w} l={HALF.l} p={s1.p} ry={s1.ry} />}
+      {s1.vis && <KeyFob p={fob.p} ry={fob.ry} />}
+      {s2.vis && <PaperSheet tex={rentalTex()} w={HALF.w} l={HALF.l} p={s2.p} ry={s2.ry} />}
+      {s2.vis && <HouseKeys p={keys.p} ry={keys.ry} />}
+      {s3.vis && <PaperSheet tex={phoneTex()} w={HALF.w} l={HALF.l} p={s3.p} ry={s3.ry} />}
+      {s3.vis && <Phone p={ph.p} ry={ph.ry} />}
+      <Mug p={[1.3, TY, -1.12]} ry={0.6} />
+      <Blob p={[1.3, TY + 0.0003, -1.12]} w={0.13} d={0.13} k={0.35} />
+      <Mug p={[2.45, TY, -0.72]} color="#E9E6DF" ry={2.4} />
+      <Blob p={[2.45, TY + 0.0003, -0.72]} w={0.13} d={0.13} k={0.35} />
     </group>
   );
 };

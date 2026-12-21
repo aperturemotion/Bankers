@@ -1,44 +1,61 @@
 // @ts-nocheck
-// ★ V47 builder R — POST OFFICE (1366–1444): a SNOWY SMALL-TOWN POST OFFICE at dusk, origin RQ.postoffice. A brick facade (soldier-course
-//   lintels, a stone base course, a stone cornice), the raised-letter POST OFFICE sign on a stone band over the big front window, the
-//   entrance door beside it (a wreath, a brass push plate), the lobby lit warm behind the glass (P.O. box wall, the counter — blurred),
-//   wall sconces, snow on the sills, the cornice and the sidewalk, a cast-iron STREET CLOCK on a post at the curb, falling snow.
-//   In the window, taped inside the glass: the printed notice CLAIM DEADLINE / DEC 28.
+// ★ V47 rev 2 (builder R2) — POST OFFICE (1366–1444): a SNOWY SMALL-TOWN POST OFFICE at dusk, origin RQ.postoffice. Rebuilt on Timur's
+//   notes ("make the claim deadline more realistic … how the claim actually looked in real life … fix the texture of the house itself, the
+//   post office sign … a lot more detailed and realistic"):
+//   · a 1930s brick post office: running-bond brick with a limestone base course, limestone window surrounds with keystones, a carved
+//     limestone frieze POST OFFICE cut into the stone, a dentilled stone cornice, a bronze plaque UNITED STATES POST OFFICE / MAPLE GROVE /
+//     BUILT 1936 by the door, two gooseneck lamps;
+//   · the big front window with an aluminium frame, a divided transom, and behind the glass the LIT LOBBY: a wall of brass P.O. box doors
+//     with their numbers, the RETAIL counter and its sign, a terrazzo floor and ceiling lights;
+//   · the entrance door: aluminium-framed glass, the white vinyl retail/lobby hours on the glass, a push bar, a wreath;
+//   · in the window, taped inside the glass, the real printed 24 × 32 in LEGAL NOTICE (court header, the class definition, the CLAIM
+//     DEADLINE band and DEC 28 / 2026, how to claim, the website and phone) — every word real, sharp;
+//   · a cast-iron street clock at the curb, snow on every ledge, the sidewalk and the street, falling snow.
 //   Local coords: the facade's brick face at z = 0 (the street +z).
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { B, Cyl, Blob, T, TN, S, holeWall, planeG, mergeBoxes } from "./req_kit";
-import { poSignTex, deadlineTex, poInteriorTex, POSTER } from "./req_print";
+import { friezeTex, plaqueTex, hoursTex, deadlineTex, lobbyTex, POSTER as PSRC } from "./r2eq_print";
+import { Wreath } from "./r2eq_parts";
 import { canvasTex } from "./kit";
 import { bevelBox } from "./mx";
 import { Snow } from "./req_snow";
 
-export const PWIN = { x0: -0.7, x1: 0.7, y0: 1.2, y1: 2.68 };            // the front window opening
-export const POSTER_AT = { x: 0, top: 2.6, z: -0.07 };                   // the notice, taped inside the glass
-export const PO_SIGN = { y: 2.98, w: 1.0, h: 0.26 };
-export const CLOCK_AT = [-1.45, 0, 1.55];
+export const PWIN = { x0: -0.75, x1: 0.75, y0: 1.15, y1: 2.75 };            // the front window opening
+export const POSTER = { w: 0.61, h: 0.61 * PSRC.h / PSRC.w };             // the 24 × 32 in print of the notice
+export const POSTER_AT = { x: 0, top: 2.58, z: -0.062 };                    // taped inside the glass
+// line positions on the poster (from its top edge, metres, at this print size)
+const KS = 0.61 / PSRC.w;
+export const POSTER_LINES = { band: (0.29 + 0.034) * KS, date: (0.29 + 0.122) * KS };
+export const CLOCK_AT = [-1.55, 0, 1.75];
+const DOORW = { x0: 1.15, x1: 2.15, y0: 0.32, y1: 2.6 };
 
 const M = () => ({
-  brick: T("red_brick_03", 1.0, { color: "#B49384" }),
-  stone: T("sandstone_blocks_04", 1.2, { color: "#D9D4CC" }),
+  brick: T("red_brick_03", 1.0, { color: "#B48E80" }),
+  stone: T("sandstone_blocks_04", 1.2, { color: "#DCD6CC" }),
+  lime: TN("concrete_floor_worn_001", 0.8, "#BDB2A0", { rough: 0.85, ns: 0.8 }),
   snow: T("snow_02", 1.2, { color: "#EEF3FA", rough: 0.9 }),
-  walk: T("asphalt_snow", 2.0, { color: "#D6DEE8" }),
-  frame: TN("Metal009", 0.4, "#21262D", { rough: 0.4, metal: 0.6 }),
+  walk: T("concrete_pavement", 1.6, { color: "#C9D2DE" }),
+  street: T("asphalt_snow", 2.0, { color: "#D6DEE8" }),
+  frame: TN("Metal009", 0.4, "#8C939C", { rough: 0.35, metal: 0.85 }),
   iron: TN("Metal009", 0.3, "#14171B", { rough: 0.45, metal: 0.7 }),
-  brass: S("#C9A45C", 0.3, 0.9),
-  door: TN("painted_plaster_wall", 1, "#173457", { rough: 0.42, ns: 0.3 }),
+  brass: TN("Metal009", 0.3, "#C2994F", { rough: 0.3, metal: 0.9, ns: 0.3 }),
+  terrazzo: T("interior_tiles", 1.0, { color: "#D8CBB4" }),
+  plaster: T("painted_plaster_wall", 1.4, { color: "#EADCC2" }),
+  glass: new THREE.MeshPhysicalMaterial({ color: "#C8D8EC", roughness: 0.05, transparent: true, opacity: 0.14, depthWrite: false, envMapIntensity: 1.3 }),
 });
 
-const clockFace = () => canvasTex("req_clockface_v1", 1024, 1024, (c, w, h) => {
+const clockFace = () => canvasTex("r2eq_clockface_v1", 1024, 1024, (c, w, h) => {
   c.fillStyle = "#F4F1E8"; c.beginPath(); c.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2); c.fill();
   c.strokeStyle = "#1A1D22"; c.lineWidth = 18; c.beginPath(); c.arc(w / 2, h / 2, w / 2 - 30, 0, Math.PI * 2); c.stroke();
   for (let i = 0; i < 60; i++) {
     const a = (i / 60) * Math.PI * 2, big = i % 5 === 0, r0 = w / 2 - (big ? 120 : 75), r1 = w / 2 - 50;
     c.lineWidth = big ? 22 : 7; c.beginPath(); c.moveTo(w / 2 + Math.sin(a) * r0, h / 2 - Math.cos(a) * r0); c.lineTo(w / 2 + Math.sin(a) * r1, h / 2 - Math.cos(a) * r1); c.stroke();
   }
+  c.fillStyle = "#1A1D22"; c.font = "700 92px serif"; c.textAlign = "center"; c.textBaseline = "middle";
+  ["XII", "III", "VI", "IX"].forEach((s, i) => { const a = (i / 4) * Math.PI * 2, r = w / 2 - 200; c.fillText(s, w / 2 + Math.sin(a) * r, h / 2 - Math.cos(a) * r); });
 });
 
-// the street clock: a fluted cast-iron post on a stepped base, a two-faced round head with a bezel, hands at 4:38, a finial
 const StreetClock = ({ m, p }) => {
   const face = clockFace();
   const faceM = useMemo(() => new THREE.MeshStandardMaterial({ map: face, roughness: 0.5, emissive: "#FFF3D8", emissiveMap: face, emissiveIntensity: 0.55 }), [face]);
@@ -53,7 +70,7 @@ const StreetClock = ({ m, p }) => {
       <mesh geometry={flutes} material={m.iron} />
       <Cyl p={[0, 2.5, 0]} r0={0.12} r1={0.08} h={0.12} m={m.iron} />
       <Cyl p={[0, 2.62, 0]} r0={0.06} r1={0.12} h={0.14} m={m.iron} />
-      <group position={[0, H - R + 0.25 - 0.05, 0]}>
+      <group position={[0, H - R + 0.2, 0]}>
         <mesh rotation={[Math.PI / 2, 0, 0]} geometry={useMemo(() => new THREE.CylinderGeometry(R + 0.04, R + 0.04, 0.16, 64), [])} material={m.iron} />
         {[1, -1].map((s) => <group key={s} rotation={[0, s > 0 ? 0 : Math.PI, 0]}>
           <mesh position={[0, 0, 0.081]} geometry={useMemo(() => new THREE.CircleGeometry(R, 64), [])} material={faceM} />
@@ -71,89 +88,107 @@ const StreetClock = ({ m, p }) => {
   );
 };
 
-const Wreath = ({ p, r = 0.22 }) => {
-  const g = useMemo(() => new THREE.TorusGeometry(r, 0.06, 12, 48), [r]);
-  const sprays = useMemo(() => {
-    const n = 300, cg = new THREE.ConeGeometry(0.02, 0.1, 5); cg.rotateX(Math.PI / 2);
-    const o = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ color: "#2C4A30", roughness: 0.85 }), n), mm = new THREE.Matrix4();
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; mm.compose(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0.03 + 0.04 * ((i * 37) % 7) / 7), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.4 * Math.sin(i), 0.4 * Math.cos(i * 1.7), a * 9)), new THREE.Vector3(1, 1, 1)); o.setMatrixAt(i, mm); }
-    return o;
-  }, [r]);
+// a gooseneck barn lamp over the facade (arm from the wall, a shade, a warm bulb)
+const Gooseneck = ({ m, p }) => {
+  const arm = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.12, 0.12), new THREE.Vector3(0, 0.16, 0.3), new THREE.Vector3(0, 0.1, 0.42)]), 32, 0.012, 12), []);
   return (
     <group position={p}>
-      <mesh geometry={g} material={useMemo(() => new THREE.MeshStandardMaterial({ color: "#1F3524", roughness: 0.9 }), [])} />
-      <primitive object={sprays} />
-      <B p={[0, -r, 0.08]} s={[0.12, 0.07, 0.03]} m={S("#EFE4CC", 0.55)} />
+      <Cyl p={[0, 0, 0.01]} r0={0.06} h={0.02} m={m.iron} rot={[Math.PI / 2, 0, 0]} />
+      <mesh geometry={arm} material={m.iron} />
+      <mesh position={[0, 0.06, 0.44]} geometry={useMemo(() => new THREE.CylinderGeometry(0.03, 0.17, 0.1, 48, 1, true), [])} material={useMemo(() => { const x = m.iron.clone(); x.side = THREE.DoubleSide; return x; }, [])} />
+      <mesh position={[0, 0.02, 0.44]} geometry={useMemo(() => new THREE.SphereGeometry(0.045, 24, 12), [])} userData={{ noShadow: true }}><meshBasicMaterial color="#FFE0A8" toneMapped={false} /></mesh>
+      <mesh position={[0, 0.115, 0.44]} geometry={useMemo(() => new THREE.CylinderGeometry(0.05, 0.12, 0.025, 32), [])} material={m.snow} />
     </group>
   );
 };
 
 export const PostOfficeSet = ({ f }) => {
   const m = useMemo(M, []);
-  const sign = poSignTex(), poster = deadlineTex(), inside = poInteriorTex();
-  const holes = [{ x0: PWIN.x0, x1: PWIN.x1, y0: PWIN.y0, y1: PWIN.y1 }, { x0: 1.1, x1: 2.1, y0: 0.32, y1: 2.6 }, { x0: -2.6, x1: -1.5, y0: 1.2, y1: 2.68 }];
-  const wallG = useMemo(() => holeWall(-4.5, 4.5, 0.3, 4.6, 0, 0.3, holes), []);
-  const glass = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#C8D8EC", roughness: 0.05, transparent: true, opacity: 0.16, depthWrite: false, envMapIntensity: 1.3 }), []);
-  const signM = useMemo(() => new THREE.MeshStandardMaterial({ map: sign, roughness: 0.5, metalness: 0.1 }), [sign]);
-  const posterM = useMemo(() => new THREE.MeshStandardMaterial({ map: poster, roughness: 0.85, emissive: "#3A2E1C", emissiveIntensity: 0.15 }), [poster]);
-  const inM = useMemo(() => new THREE.MeshBasicMaterial({ map: inside, toneMapped: false, color: "#E2C79F" }), [inside]);
-  const winFrame = (x0, x1, y0, y1, bars = 1) => {
-    const w = x1 - x0, cx = (x0 + x1) / 2;
+  const frieze = friezeTex(), plaque = plaqueTex(), hours = hoursTex(), poster = deadlineTex(), lobby = lobbyTex();
+  const holes = [{ x0: PWIN.x0, x1: PWIN.x1, y0: PWIN.y0, y1: PWIN.y1 }, DOORW, { x0: -2.7, x1: -1.6, y0: 1.15, y1: 2.75 }];
+  const wallG = useMemo(() => holeWall(-4.5, 4.5, 0.36, 4.6, 0, 0.3, holes), []);
+  const friezeM = useMemo(() => new THREE.MeshStandardMaterial({ map: frieze, bumpMap: frieze, bumpScale: 3, roughness: 0.9, normalMap: m.lime.normalMap }), [frieze]);
+  const plaqueM = useMemo(() => new THREE.MeshStandardMaterial({ map: plaque, bumpMap: plaque, bumpScale: 2, roughness: 0.4, metalness: 0.75 }), [plaque]);
+  const hoursM = useMemo(() => new THREE.MeshBasicMaterial({ map: hours, transparent: true, depthWrite: false, toneMapped: false, color: "#D9DEE4" }), [hours]);
+  const posterM = useMemo(() => new THREE.MeshStandardMaterial({ map: poster, roughness: 0.85, emissive: "#FFFFFF", emissiveMap: poster, emissiveIntensity: 0.12 }), [poster]);
+  const lobbyM = useMemo(() => new THREE.MeshBasicMaterial({ map: lobby, toneMapped: false, color: "#E6D2B0" }), [lobby]);
+  const tapeM = useMemo(() => new THREE.MeshStandardMaterial({ color: "#F3F0E6", roughness: 0.3, transparent: true, opacity: 0.55, depthWrite: false }), []);
+  // stone surround of a window: jambs, a head with a keystone, a sill
+  const surround = (x0, x1, y0, y1) => {
+    const cx = (x0 + x1) / 2, w = x1 - x0;
     return (
       <group>
-        <B p={[cx, y1 - 0.04, -0.06]} s={[w, 0.08, 0.08]} m={m.frame} /><B p={[cx, y0 + 0.05, -0.06]} s={[w, 0.1, 0.08]} m={m.frame} />
-        <B p={[x0 + 0.04, (y0 + y1) / 2, -0.06]} s={[0.08, y1 - y0, 0.08]} m={m.frame} /><B p={[x1 - 0.04, (y0 + y1) / 2, -0.06]} s={[0.08, y1 - y0, 0.08]} m={m.frame} />
-        {bars > 1 && [...Array(bars - 1)].map((_, i) => <B key={i} p={[x0 + (w * (i + 1)) / bars, (y0 + y1) / 2, -0.06]} s={[0.04, y1 - y0, 0.06]} m={m.frame} />)}
-        <mesh position={[cx, (y0 + y1) / 2, -0.035]} geometry={planeG(w - 0.08, y1 - y0 - 0.1)} material={glass} userData={{ noShadow: true }} renderOrder={3} />
-        {/* stone sill with snow, soldier-course lintel */}
-        <B p={[cx, y0 - 0.05, 0.06]} s={[w + 0.2, 0.1, 0.18]} m={m.stone} />
-        <mesh position={[cx, y0 + 0.02, 0.07]} geometry={bevelBox(w + 0.16, 0.05, 0.16, 0.02, 3)} material={m.snow} />
-        <B p={[cx, y1 + 0.12, 0.012]} s={[w + 0.16, 0.24, 0.024]} m={m.brick} />
+        {[x0 - 0.09, x1 + 0.09].map((x, i) => <B key={i} p={[x, (y0 + y1) / 2, 0.02]} s={[0.18, y1 - y0, 0.04]} m={m.lime} />)}
+        <B p={[cx, y1 + 0.12, 0.025]} s={[w + 0.36, 0.24, 0.05]} m={m.lime} />
+        <B p={[cx, y1 + 0.13, 0.055]} s={[0.16, 0.3, 0.03]} m={m.lime} />
+        <B p={[cx, y0 - 0.06, 0.06]} s={[w + 0.44, 0.12, 0.16]} m={m.lime} />
+        <mesh position={[cx, y0 + 0.012, 0.07]} geometry={bevelBox(w + 0.4, 0.05, 0.15, 0.02, 3)} material={m.snow} />
+        <mesh position={[cx, y1 + 0.26, 0.035]} geometry={bevelBox(w + 0.34, 0.035, 0.06, 0.014, 3)} material={m.snow} />
       </group>
     );
   };
-  const sconce = (x) => (
-    <group position={[x, 2.35, 0]}>
-      <B p={[0, 0, 0.015]} s={[0.12, 0.2, 0.03]} m={m.iron} />
-      <B p={[0, 0, 0.09]} s={[0.03, 0.03, 0.14]} m={m.iron} />
-      <mesh position={[0, -0.02, 0.18]} geometry={useMemo(() => new THREE.CylinderGeometry(0.07, 0.05, 0.2, 24), [])} userData={{ noShadow: true }}><meshBasicMaterial color="#FFD39A" toneMapped={false} /></mesh>
-      <mesh position={[0, 0.09, 0.18]} geometry={useMemo(() => new THREE.ConeGeometry(0.1, 0.06, 24), [])} material={m.iron} />
-    </group>
-  );
+  // an aluminium storefront frame in an opening: perimeter, a transom bar, mullions; the glass
+  const storefront = (x0, x1, y0, y1, bars = 1, transom = 0.32) => {
+    const w = x1 - x0, cx = (x0 + x1) / 2, ty = y1 - transom;
+    return (
+      <group>
+        <B p={[cx, y1 - 0.03, -0.08]} s={[w, 0.06, 0.1]} m={m.frame} /><B p={[cx, y0 + 0.05, -0.08]} s={[w, 0.1, 0.1]} m={m.frame} />
+        <B p={[x0 + 0.03, (y0 + y1) / 2, -0.08]} s={[0.06, y1 - y0, 0.1]} m={m.frame} /><B p={[x1 - 0.03, (y0 + y1) / 2, -0.08]} s={[0.06, y1 - y0, 0.1]} m={m.frame} />
+        <B p={[cx, ty, -0.08]} s={[w, 0.05, 0.1]} m={m.frame} />
+        {[...Array(bars - 1)].map((_, i) => <B key={i} p={[x0 + (w * (i + 1)) / bars, (y0 + y1) / 2, -0.08]} s={[0.045, y1 - y0, 0.09]} m={m.frame} />)}
+        {[-1, 1].map((s) => <B key={s} p={[cx + s * w / 6, (ty + y1) / 2, -0.08]} s={[0.03, transom, 0.08]} m={m.frame} />)}
+        <mesh position={[cx, (y0 + y1) / 2, -0.045]} geometry={planeG(w - 0.06, y1 - y0 - 0.08)} material={m.glass} userData={{ noShadow: true }} renderOrder={4} />
+      </group>
+    );
+  };
   return (
     <group>
-      {/* facade: brick wall cut around the window, the door and a second window; a stone base course and cornice; a parapet with snow */}
+      {/* ── facade: brick cut around the openings; limestone base course, quoins at the corners, frieze, cornice, parapet with snow */}
       <mesh geometry={wallG} material={m.brick} userData={{ noShadow: true }} />
-      <mesh geometry={useMemo(() => mergeBoxes([[0, 0.16, 0.0, 9.2, 0.32, 0.3]]), [])} material={m.stone} />
-      <B p={[0, 4.66, 0.06]} s={[9.2, 0.16, 0.42]} m={m.stone} />
-      <B p={[0, 4.55, 0.03]} s={[9.1, 0.08, 0.36]} m={m.stone} />
-      <mesh position={[0, 4.77, 0.08]} geometry={bevelBox(9.1, 0.07, 0.38, 0.03, 3)} material={m.snow} />
-      {/* the sign band: stone, the printed raised-letter board */}
-      <B p={[0, PO_SIGN.y, 0.03]} s={[PO_SIGN.w + 0.24, PO_SIGN.h + 0.14, 0.06]} m={m.stone} />
-      <mesh position={[0, PO_SIGN.y, 0.066]} geometry={useMemo(() => new THREE.BoxGeometry(PO_SIGN.w, PO_SIGN.h, 0.012), [])} material={[m.frame, m.frame, m.frame, m.frame, signM, m.frame]} />
-      <mesh position={[0, PO_SIGN.y + PO_SIGN.h / 2 + 0.085, 0.05]} geometry={bevelBox(PO_SIGN.w + 0.22, 0.04, 0.1, 0.015, 3)} material={m.snow} />
-      {winFrame(PWIN.x0, PWIN.x1, PWIN.y0, PWIN.y1)}
-      {winFrame(-2.6, -1.5, 1.2, 2.68, 2)}
-      {/* the notice taped inside the window glass (tape strips at its corners) */}
-      <mesh position={[POSTER_AT.x, POSTER_AT.top - POSTER.h / 2, POSTER_AT.z]} geometry={planeG(POSTER.w, POSTER.h)} material={posterM} />
-      {[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, b], i) => <mesh key={i} position={[POSTER_AT.x + a * (POSTER.w / 2 - 0.01), POSTER_AT.top - POSTER.h / 2 + b * (POSTER.h / 2 - 0.01), POSTER_AT.z + 0.002]} rotation={[0, 0, a * b * 0.7]} geometry={planeG(0.07, 0.025)} material={useMemo(() => new THREE.MeshStandardMaterial({ color: "#EDE7D3", roughness: 0.4, transparent: true, opacity: 0.85, depthWrite: false }), [])} renderOrder={2} />)}
-      {/* the lit lobby behind the glass */}
-      <mesh position={[0, 1.9, -1.6]} geometry={planeG(6, 3)} material={inM} userData={{ noShadow: true }} />
-      {/* the entrance door: aluminium-framed glass door, a brass push plate, a wreath, a transom, a stone step with snow */}
-      <B p={[1.6, 1.47, -0.08]} s={[0.98, 2.3, 0.05]} m={m.frame} />
-      <mesh position={[1.6, 1.6, -0.05]} geometry={planeG(0.78, 1.7)} material={glass} userData={{ noShadow: true }} renderOrder={3} />
-      <B p={[1.6, 0.48, -0.05]} s={[0.78, 0.22, 0.012]} m={m.frame} />
-      <B p={[1.25, 1.35, -0.045]} s={[0.07, 0.3, 0.01]} m={m.brass} />
-      <Wreath p={[1.6, 2.05, -0.02]} />
-      <B p={[1.6, 0.21, 0.25]} s={[1.3, 0.12, 0.5]} m={m.stone} />
-      <mesh position={[1.6, 0.29, 0.25]} geometry={bevelBox(1.26, 0.04, 0.46, 0.015, 3)} material={m.snow} />
-      {sconce(-0.98)}
-      {sconce(0.98)}
-      {/* sidewalk, snow banks at the curb, the street */}
+      <B p={[0, 0.18, 0.03]} s={[9.2, 0.36, 0.36]} m={m.lime} />
+      <mesh position={[0, 0.37, 0.12]} geometry={bevelBox(9.2, 0.04, 0.2, 0.015, 3)} material={m.snow} />
+      <B p={[0, 3.32, 0.03]} s={[9.2, 0.06, 0.06]} m={m.lime} />
+      <mesh position={[0, 3.6, 0.03]} geometry={useMemo(() => new THREE.BoxGeometry(2.2, 0.39, 0.05), [])} material={[m.lime, m.lime, m.lime, m.lime, friezeM, m.lime]} />
+      <B p={[0, 3.88, 0.03]} s={[9.2, 0.06, 0.06]} m={m.lime} />
+      <B p={[0, 4.55, 0.08]} s={[9.2, 0.14, 0.44]} m={m.lime} />
+      <mesh geometry={useMemo(() => mergeBoxes([...Array(60)].map((_, i) => [-4.48 + i * 0.152, 4.44, 0.1, 0.07, 0.08, 0.12])), [])} material={m.lime} />
+      <B p={[0, 4.66, 0.06]} s={[9.2, 0.08, 0.38]} m={m.lime} />
+      <mesh position={[0, 4.73, 0.1]} geometry={bevelBox(9.1, 0.07, 0.38, 0.03, 3)} material={m.snow} />
+      <mesh geometry={useMemo(() => mergeBoxes([...Array(14)].map((_, i) => [i % 2 ? -4.33 : -4.38, 0.55 + i * 0.29, 0.02, i % 2 ? 0.3 : 0.4, 0.27, 0.04])), [])} material={m.lime} />
+      {/* ── the front window, surround, storefront frame, the notice taped inside, the lit lobby */}
+      {surround(PWIN.x0, PWIN.x1, PWIN.y0, PWIN.y1)}
+      {storefront(PWIN.x0, PWIN.x1, PWIN.y0, PWIN.y1, 1, 0.3)}
+      {surround(-2.7, -1.6, 1.15, 2.75)}
+      {storefront(-2.7, -1.6, 1.15, 2.75, 2, 0.3)}
+      <mesh position={[POSTER_AT.x, POSTER_AT.top - POSTER.h / 2, POSTER_AT.z]} geometry={useMemo(() => new THREE.PlaneGeometry(POSTER.w, POSTER.h), [])} material={posterM} />
+      {[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, b], i) => <mesh key={i} position={[POSTER_AT.x + a * (POSTER.w / 2 - 0.012), POSTER_AT.top - POSTER.h / 2 + b * (POSTER.h / 2 - 0.012), POSTER_AT.z + 0.003]} rotation={[0, 0, a * b * 0.7]} geometry={planeG(0.05, 0.018)} material={tapeM} renderOrder={2} />)}
+      <mesh position={[0.35, 1.62, -2.2]} geometry={useMemo(() => new THREE.PlaneGeometry(5.2, 2.6), [])} material={lobbyM} userData={{ noShadow: true }} />
+      {[-1.65, 2.35].map((x, i) => <mesh key={i} position={[x, 1.6, -1.25]} rotation={[0, i ? -Math.PI / 2 : Math.PI / 2, 0]} geometry={planeG(1.9, 2.6)} material={m.plaster} />)}
+      <mesh position={[-2.15, 1.95, -0.7]} geometry={planeG(1.3, 1.7)} material={m.plaster} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.37, -1.25]} geometry={planeG(3.6, 1.9)} material={m.terrazzo} />
+      <mesh position={[0.2, 2.9, -1.25]} rotation={[Math.PI / 2, 0, 0]} geometry={planeG(3.6, 1.9)} material={m.plaster} />
+      {[-0.6, 0.8].map((x, i) => <mesh key={i} position={[x, 2.88, -1.2]} rotation={[Math.PI / 2, 0, 0]} geometry={planeG(0.6, 0.6)} userData={{ noShadow: true }}><meshBasicMaterial color="#FFF0D2" toneMapped={false} side={THREE.DoubleSide} /></mesh>)}
+      {/* ── the entrance: stone surround, glass door with the hours vinyl, push bar, wreath, stone step */}
+      {surround(DOORW.x0, DOORW.x1, 0.4, DOORW.y1)}
+      <B p={[1.65, (DOORW.y0 + DOORW.y1) / 2, -0.09]} s={[1.0, DOORW.y1 - DOORW.y0, 0.05]} m={m.frame} />
+      <mesh position={[1.65, 1.5, -0.062]} geometry={planeG(0.78, 1.75)} material={m.glass} userData={{ noShadow: true }} renderOrder={4} />
+      <mesh position={[1.65, 1.62, -0.058]} geometry={useMemo(() => new THREE.PlaneGeometry(0.42, 0.51), [])} material={hoursM} renderOrder={5} />
+      <B p={[1.65, 0.46, -0.06]} s={[0.78, 0.2, 0.012]} m={m.frame} />
+      <B p={[1.65, 1.12, -0.03]} s={[0.7, 0.035, 0.035]} m={m.frame} />
+      {[-0.3, 0.3].map((x, i) => <B key={i} p={[1.65 + x, 1.12, -0.05]} s={[0.025, 0.025, 0.04]} m={m.frame} />)}
+      <Wreath p={[1.65, 2.25, -0.02]} R={0.18} />
+      <B p={[1.65, 0.21, 0.3]} s={[1.4, 0.12, 0.6]} m={m.lime} />
+      <mesh position={[1.65, 0.29, 0.32]} geometry={bevelBox(1.36, 0.04, 0.54, 0.015, 3)} material={m.snow} />
+      <mesh position={[2.6, 1.55, 0.012]} geometry={bevelBox(0.36, 0.24, 0.02, 0.004, 2)} material={m.brass} />
+      <mesh position={[2.6, 1.55, 0.023]} geometry={useMemo(() => new THREE.PlaneGeometry(0.34, 0.226), [])} material={plaqueM} />
+      <Gooseneck m={m} p={[-1.05, 3.05, 0]} />
+      <Gooseneck m={m} p={[1.05, 3.05, 0]} />
+      {/* ── sidewalk, curb, snow banks, the street */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0, 2.6]} geometry={planeG(20, 5.2)} material={m.walk} />
+      <B p={[0, -0.06, 5.25]} s={[20, 0.15, 0.2]} m={m.lime} />
       <mesh position={[0, 0.05, 5.0]} geometry={bevelBox(20, 0.25, 0.8, 0.1, 3)} material={m.snow} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 14]} geometry={planeG(30, 18)} material={m.snow} />
-      <mesh position={[0, 0.03, 0.25]} geometry={bevelBox(9.2, 0.08, 0.5, 0.03, 3)} material={m.snow} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.13, 14]} geometry={planeG(30, 18)} material={m.street} />
+      <mesh position={[0, 0.03, 0.42]} geometry={bevelBox(9.2, 0.06, 0.4, 0.025, 3)} material={m.snow} />
       <StreetClock m={m} p={CLOCK_AT} />
       <Snow f={f} box={{ c: [0, 3.5, 4.5], s: [10, 7, 9] }} n={7000} size={0.06} opacity={0.8} />
     </group>

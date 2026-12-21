@@ -1,15 +1,17 @@
 // @ts-nocheck
-// ★ V47 builder C — THE RATE SHEET: a loan officer's desk at evening. Walnut desk, a navy leather desk pad, the printed lender RATE SHEET
-//   (30-YEAR FIXED, rate tiers by score band — the bands and the other tiers blurred) lying on a short stack of papers, an amber acrylic
-//   line-reading guide on the 7.15 % tier (it slides up one tier to 7.40 % on "helps set"), a ballpoint, a desktop calculator (display
-//   off), a coffee mug, a brass banker's lamp with a green glass shade, manila folders; behind: the monitor, a window with blinds at dusk,
-//   a bookcase with binders. Local metres; the desk top at y 0.77, its front edge at z 0.42 (the camera side).
+// ★ V47 rev 2 I1 — THE RATE SHEET: a loan officer's desk at evening. Walnut desk, a navy leather desk pad, the printed lender RATE SHEET
+//   (i1eq_print: real header, product lines, CREDIT SCORE / POINTS / MONTHLY P&I / RATE table, footnotes; no blurred lines) on a short stack
+//   of papers, an amber acrylic line guide with printed ruler ticks on the 7.15 % tier (it slides up one tier to 7.40 % on "helps set"),
+//   a ballpoint, a desk calculator with real legends on raised keys, a coffee mug, a brass banker's lamp with a green glass shade, manila
+//   folders; behind: the monitor (a pricing-engine page with words), a window with blinds at dusk, a bookcase with binders.
+//   Local metres; the desk top at y 0.77, its front edge at z 0.42 (the camera side).
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Parts, blobTex } from "./ceq_kit";
 import { pbrMat } from "./ceq_pbr";
-import { Glow, rnd } from "./kit";
-import { rateSheetTex, RS, bgScreenTex, duskTex } from "./ceq_print";
+import { rnd } from "./kit";
+import { duskTex } from "./ceq_print";
+import { rateSheetTex, RS, guideTex, calcTex, lenderScreenTex } from "./i1eq_print";
 
 export const TOP = 0.77;
 export const SHEET = { x: -0.02, y: TOP + 0.005 + 0.0055, z: 0.02, w: 0.216, h: 0.2795, ry: 0.035 };
@@ -35,7 +37,9 @@ const useMats = () => useMemo(() => ({
   coffee: new THREE.MeshStandardMaterial({ color: "#2A160B", roughness: 0.15 }),
   shade: new THREE.MeshPhysicalMaterial({ color: "#0E5A36", roughness: 0.15, clearcoat: 1, emissive: "#0A3A22", emissiveIntensity: 0.5 }),
   shadeIn: new THREE.MeshStandardMaterial({ color: "#FFF2D6", emissive: "#FFD9A0", emissiveIntensity: 2.2, side: THREE.BackSide }),
-  screen: new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#FFFFFF", emissiveMap: bgScreenTex(), emissiveIntensity: 0.55 }),
+  screen: new THREE.MeshStandardMaterial({ color: "#000000", roughness: 0.25, emissive: "#FFFFFF", emissiveMap: lenderScreenTex(), emissiveIntensity: 0.62 }),
+  calcTop: new THREE.MeshStandardMaterial({ map: calcTex(), roughness: 0.5 }),
+  calcKey: new THREE.MeshStandardMaterial({ map: calcTex(), roughness: 0.45 }),
   dusk: new THREE.MeshStandardMaterial({ map: duskTex(), emissive: "#FFFFFF", emissiveMap: duskTex(), emissiveIntensity: 0.7 }),
   slat: new THREE.MeshStandardMaterial({ color: "#C9D2DE", roughness: 0.6 }),
   binder: [new THREE.MeshStandardMaterial({ color: "#1C3766", roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: "#2A2F3A", roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: "#6B7B92", roughness: 0.6 })],
@@ -58,8 +62,6 @@ const build = () => {
   // the calculator (right): body, a sloped display window (off), 5 × 5 keys
   const cx = 0.33, cz = -0.02;
   P.box("plastic", cx - 0.07, cx + 0.07, TOP, TOP + 0.022, cz - 0.095, cz + 0.095, 0.008);
-  P.box("display", cx - 0.055, cx + 0.055, TOP + 0.0225, TOP + 0.027, cz - 0.085, cz - 0.05, 0.002);
-  for (let r = 0; r < 5; r++) for (let k = 0; k < 4; k++) P.box(r === 0 ? "keyLight" : "keys", cx - 0.055 + k * 0.029, cx - 0.055 + k * 0.029 + 0.023, TOP + 0.022, TOP + 0.03, cz - 0.035 + r * 0.025, cz - 0.035 + r * 0.025 + 0.019, 0.003);
   // manila folders (left, a short stack)
   for (let i = 0; i < 4; i++) P.boxC("manila", [-0.48 + 0.004 * i, TOP + 0.003 + i * 0.006, -0.12 + 0.003 * i], [0.24, 0.005, 0.31], 0.12 - 0.05 * i, 0.001);
   // the paper stack under the rate sheet (5 sheets of dressing)
@@ -97,13 +99,32 @@ const Lamp = ({ M, pos }) => (
     <mesh position={[0, 0.389, 0]} scale={[1.85, 0.58, 0.58]} material={M.shadeIn}><sphereGeometry args={[0.1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
   </group>
 );
+// the calculator: body top printed with calcTex (display, labels, key wells), 20 raised keys whose tops carry the same atlas (real legends)
+const CX = 0.33, CZ = -0.02, CW = 0.14, CD = 0.19, TW = 512, TH = 720;
+const keyGeo = (px, py, pw, ph) => {
+  const w = pw / TW * CW, d = ph / TH * CD, g = new THREE.BoxGeometry(w, 0.006, d), uv = g.attributes.uv;
+  const set = (i, u, v) => uv.setXY(i, (px + u * pw) / TW, 1 - (py + (1 - v) * ph) / TH);
+  set(8, 0, 1); set(9, 1, 1); set(10, 0, 0); set(11, 1, 0); uv.needsUpdate = true;
+  return { g, x: CX - CW / 2 + (px + pw / 2) / TW * CW, z: CZ - CD / 2 + (py + ph / 2) / TH * CD };
+};
+const CalcKeys = ({ M }) => {
+  const keys = useMemo(() => { const a = []; for (let r = 0; r < 5; r++) for (let i = 0; i < 4; i++) a.push(keyGeo(30 + i * 118, 230 + r * 96, 100, 78)); return a; }, []);
+  return (
+    <group>
+      <mesh position={[CX, TOP + 0.0222, CZ]} rotation={[-Math.PI / 2, 0, 0]} material={M.calcTop}><planeGeometry args={[CW - 0.004, CD - 0.004]} /></mesh>
+      {keys.map((k, i) => <mesh key={i} geometry={k.g} position={[k.x, TOP + 0.0245, k.z]} material={M.calcKey} />)}
+    </group>
+  );
+};
 /** the amber acrylic reading guide: lies on the sheet; its local z follows the tier */
 export const Guide = ({ z }) => {
   const mat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#FFC766", transparent: true, opacity: 0.3, roughness: 0.15, clearcoat: 1, depthWrite: false }), []);
   const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#C9741A", roughness: 0.3 }), []);
+  const ticks = useMemo(() => new THREE.MeshBasicMaterial({ map: guideTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), []);
   return (
     <group position={[0, 0.0022, z]}>
       <mesh material={mat} renderOrder={3} userData={{ noShadow: true }}><boxGeometry args={[0.26, 0.003, 0.026]} /></mesh>
+      <mesh position={[0, 0.00155, 0]} rotation={[-Math.PI / 2, 0, 0]} material={ticks} renderOrder={4} userData={{ noShadow: true }}><planeGeometry args={[0.26, 0.0254]} /></mesh>
       {[-1, 1].map((s) => <mesh key={s} position={[0, 0.0005, s * 0.0137]} material={edge}><boxGeometry args={[0.26, 0.0035, 0.0014]} /></mesh>)}
     </group>
   );
@@ -137,7 +158,7 @@ export const RateDesk = ({ guideZ }) => {
         <mesh position={[0, 0.3, 0.0131]} material={M.screen}><planeGeometry args={[0.54, 0.305]} /></mesh>
       </group>
       <mesh position={[-0.55, TOP + 0.001, -0.3]} rotation={[-Math.PI / 2, 0, 0]} material={blob}><planeGeometry args={[0.3, 0.3]} /></mesh>
-      <Glow position={[-0.55, TOP + 0.33, -0.3]} size={0.5} color="#FFD9A0" opacity={0.35} />
+      <CalcKeys M={M} />
       {/* the lamp's warm pool on the desk, a cool fill from the window */}
       <pointLight position={[-0.5, TOP + 0.3, -0.25]} intensity={1.6} distance={2.5} decay={2} color="#FFD3A0" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-bias={-0.002} />
       <pointLight position={[0.8, 2.0, -1.2]} intensity={2.2} distance={6} decay={2} color="#8FB4EA" />

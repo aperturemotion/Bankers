@@ -1,33 +1,36 @@
 // @ts-nocheck
-// ★ V47 station STREET (builder R, 454–565) — "It hit people applying for loans, insurance and other services."
-//   454 cut: spring street at blue hour, the white clapboard house, blossoming cherries; the FOR SALE yard sign on the lawn in front
-//   of the kitchen window, the camera pushing slowly in on it (readable 456 → 482, on "applying" 472). On "for" (482) a matching cut to
-//   just outside the kitchen window's raised lower sash and one glide through it (aim held on the form) onto the kitchen table: the
-//   LOAN APPLICATION with a payment card on it on "loans," (490 → settled ~497); on "insurance" (508) an INSURANCE letter slides in
-//   beside it (506–518) and the camera drifts over to it, a gentle push to the end.
+// ★ V47 rev 2 builder R1 — STREET station (454–565): "It hit people applying for loans, insurance and other services."
+//   Timur 2026-12-21: the FOR SALE house is deleted; the station opens straight on the LOAN APPLICATION on a kitchen table.
+//   454 (cut, moving): close over the form's header (lender mark, LOAN APPLICATION, section 1), a slow push down the form with the pen on it;
+//   "loans," (490): a credit card slides onto the form; "insurance" (508): the INSURANCE application slides in at its right and the camera
+//   eases right and back to hold both; "other services." (530–556): three smaller forms are set down from the top of the frame one by one
+//   (VEHICLE LEASE + key fob, RENTAL APPLICATION + house keys, WIRELESS SERVICE + phone) while the camera rises to show the whole table.
 import React from "react";
-import { ReqRedraw } from "./req_kit";
+import { R1Redraw } from "./r1eq_kit";
 import { WIN, wAt } from "./windows";
-import { StreetSet, TABLE, FORM_AT, INS_TO, SIGN_AT } from "./req_street";
+import { TableSet, TABLE, TS } from "./req_street";
 
 export const RQ = { street: [1600, 0, 0], porch: [1600, 0, 150], postoffice: [1600, 0, 300], doormat: [1600, 0, 450] };
 const O = RQ.street;
 const w = (p) => [p[0] + O[0], p[1] + O[1], p[2] + O[2]];
+const TY = TABLE.top;
+// a camera `d` metres from the aim point, pitched `pd` degrees down, yawed `yd` degrees (positive = from the right)
+// kit.makeCam adds an idle drift (±6 cm) to every pose — at a 0.5 m close-up that swings the view ~15°. Each pose here is authored with
+// the drift at its settle frame `at` subtracted, so the camera lands exactly where it is drawn.
+export const drift = (f) => [0.06 * Math.sin(f / 97), 0.04 * Math.sin(f / 131 + 1), 0.05 * Math.sin(f / 113 + 2)];
+const look = (tx, tz, d, pd, yd = 0, at = 0, ty = TY) => {
+  const p = (pd * Math.PI) / 180, y = (yd * Math.PI) / 180, k = drift(at);
+  return { pos: w([tx + d * Math.cos(p) * Math.sin(y) - k[0], ty + d * Math.sin(p) - k[1], tz + d * Math.cos(p) * Math.cos(y) - k[2]]), target: w([tx, ty, tz]) };
+};
 
 const shots = () => {
-  const A = WIN().street.start, E = WIN().street.end, ins = wAt("insurance", 500);
-  const fr = wAt("for", 476), loans = wAt("loans", 480);
-  const T = [1.85, FORM_AT[1], -0.9];   // the LOAN APPLICATION title block
+  const A = WIN().street.start, E = WIN().street.end, t = TS();
   return [
-    // the street: the FOR SALE sign on the lawn in front of the kitchen window, a slow push in (sign readable 456 → the cut)
-    { a: A, b: A, cut: true, pos: w([1.2, 1.75, 6.8]), target: w([1.55, 1.25, 0.0]), fov: 36 },
-    { a: A + 1, b: fr + 4, pos: w([1.4, 1.8, 5.85]), target: w([1.6, 1.3, 0.0]), fov: 36 },
-    // on "for": a matching cut to just outside the open sash, then one glide through it onto the table (target held on the form)
-    { a: fr, b: fr, cut: true, pos: w([1.85, 2.0, 0.9]), target: w(T), fov: 38 },
-    { a: fr + 1, b: loans + 11, raw: true, pos: w([1.85, 1.72, -0.58]), target: w(T), fov: 38 },
-    // on "insurance": over to the letter sliding in beside the form
-    { a: ins - 6, b: ins + 36, pos: w([2.162, 1.764, -0.704]), target: w([2.112, FORM_AT[1], -0.99]), fov: 38 },
-    { a: ins + 36, b: E + 10, pos: w([2.157, 1.736, -0.721]), target: w([2.112, FORM_AT[1], -0.99]), fov: 38 },
+    { a: A, b: A, cut: true, ...look(1.696, -0.95, 0.5, 64, 0, A), fov: 40 },
+    { a: A + 1, b: t.loans + 4, ...look(1.698, -0.875, 0.52, 63, 1, t.loans), fov: 40 },
+    { a: t.loans + 4, b: t.ins + 16, ...look(1.815, -0.835, 0.76, 61, 2, t.ins + 16), fov: 40 },
+    { a: t.other - 6, b: t.serv + 20, ...look(1.835, -0.86, 1.4, 52, 3, t.serv + 20), fov: 42 },
+    { a: t.serv + 20, b: E + 10, ...look(1.835, -0.865, 1.46, 51, 4, E + 10), fov: 42 },
   ];
 };
 
@@ -36,11 +39,11 @@ const Scene = ({ f }) => {
   const on = f >= W.start - 8 && f <= W.end + 8;
   return (
     <group>
-      <ReqRedraw />
-      <StreetSet f={f} />
-      {/* the pendant lamp's warm light over the kitchen table (rendered only inside this station's window) */}
-      {on && <pointLight position={[TABLE.x, 2.28, TABLE.z]} intensity={2.2} distance={5} decay={2} color="#FFD7A0" />}
-      {on && <pointLight position={[-1.75, 2.2, 0.35]} intensity={0.8} distance={4} decay={2} color="#FFC98A" />}
+      <R1Redraw />
+      <TableSet f={f} />
+      {/* the pendant's warm pool on the table and a soft kitchen fill (rendered only inside this station's window) */}
+      {on && <pointLight position={[TABLE.x, 1.7, TABLE.z]} intensity={1.6} distance={4} decay={2} color="#FFD7A0" />}
+      {on && <pointLight position={[3.6, 2.2, -2.6]} intensity={0.9} distance={6} decay={2} color="#FFE2BC" />}
     </group>
   );
 };
@@ -48,6 +51,6 @@ const Scene = ({ f }) => {
 export const ST = {
   id: "street", origin: O,
   get from() { return WIN().street.start - 8; }, get to() { return WIN().street.end + 8; },
-  light: { target: [1.2, 1.0, 0.5], shadowBox: 9, keyI: 1.9, fillI: 0.55, rimI: 1.0, key: [-8, 13, 9] },
+  light: { target: [TABLE.x, TY, TABLE.z], shadowBox: 3.2, keyI: 1.7, fillI: 0.6, rimI: 0.8, key: [-3.5, 9, 5] },
   shots, Scene, sfx: () => [],
 };

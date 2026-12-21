@@ -37,5 +37,5 @@ export const shotsHook = () => [
 // the hook draws the set until its `to`; fund draws it after (never both)
 const Scene = ({ f }) => (f <= HOOK_TO ? <HeqScene f={f} mode="night" dark /> : null);
 // while fund is also mounted (its from … hook's to) the two identical lights each get half the blend weight: the hook's doubles, fund's is 0
-const lightGain = (f) => (f >= WIN().fund.start - 8 ? 2 : 1);
+const lightGain = (f) => 1;
 export const ST = { id: "hook", origin: O_H, from: w0.start - 8, to: HOOK_TO, light: LIGHT_H, lightGain, shots: shotsHook, Scene, sfx: () => [] };

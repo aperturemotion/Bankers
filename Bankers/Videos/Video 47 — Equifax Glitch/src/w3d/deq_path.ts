@@ -1,5 +1,6 @@
 // @ts-nocheck
-// ★ V47 builder D — the data path's word timings (dates + cables share one place and one set). Frames only from wAt().
+// ★ V47 builder D (rev 2: D1) — the data path's word timings (dates + cables share one place, the server room). Frames only from wAt().
+//   t.branch (= some + 5 = 402) is FIXED: builder B opens the lender's branch there out of the matching dark cable hole.
 import { WIN, wAt } from "./windows";
 import { ease } from "./kit";
 
@@ -9,22 +10,23 @@ export const PATH_T = () => {
   const W = WIN();
   const d0 = W.dates.start, c0 = W.cables.start, c1 = W.cables.end;
   const march = wAt("march 17", d0 - 8), april = wAt("april 8, 2022,", march);
-  const coding = wAt("coding", c0 - 8), at = wAt("at", coding), eq = wAt("equifax", at), sent = wAt("sent", eq), lenders = wAt("lenders", sent);
+  const coding = wAt("coding", c0 - 8), issue = wAt("issue", coding), at = wAt("at", coding), eq = wAt("equifax", at), sent = wAt("sent", eq), lenders = wAt("lenders", sent);
   const some = wAt("some", lenders), wrong = wAt("wrong", some), credit = wAt("credit", wrong), scores = wAt("scores.", credit);
   const T = {
     d0, c0, c1, march, april,
     flip1: march - 8,          // the cover card turns: uncovered ≈ march − 1 … march
     flip2: april - 9,          // the March page turns: April uncovered ≈ april − 2 … april
-    turn: april + 24,          // the camera leaves the calendar (April readable ≥ 0.7 s while framed, then still in view as it turns)
-    coding, at, eq, sent, lenders, some, wrong, credit, scores,
-    rise: coding + 14,         // the camera lifts off the console and looks down into the open tile
-    dive: sent - 4,            // down through the tile into the plenum
-    look: sent - 3,            // the same-place cut from the console to the view down into the open tile (alert up 30 f by then)
-    under: sent + 12,          // following the pulse along the tray
-    branch: some + 5,          // the cut onto the branch desk (the cable surfacing from the grommet)
+    turn: april + 14,          // the camera leaves the calendar for the aisle (APRIL / 8 / 2022 readable while it eases away)
+    coding, issue, at, eq, sent, lenders, some, wrong, credit, scores,
+    note: coding,              // the laptop's notification starts sliding in on "coding", lands by "issue"
+    dive: at + 9,              // the camera leaves the laptop for the open floor tile
+    under: sent + 4,           // in the plenum, following the tray
+    branch: some + 5,          // the cut onto the branch desk (the cable surfacing from the grommet) — FIXED for builder B
     trayRed: wrong,
   };
-  T.kvmQ = (f) => Math.round(ease(f, coding, coding + 6) * 6) / 6;
+  // the notification's slide: 0 → 1 over 6 f (eased), quantised to 8 steps (cached canvas states)
+  T.noteQ = (f) => Math.round(ease(f, T.note, T.note + 6) * 8) / 8;
+  T.kvmQ = T.noteQ;
   T.red = (f) => Math.round(ease(f, wrong, wrong + 6) * 6) / 6;
   return (_t = T);
 };

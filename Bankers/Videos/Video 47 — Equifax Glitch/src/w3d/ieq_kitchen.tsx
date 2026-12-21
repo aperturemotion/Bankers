@@ -1,6 +1,6 @@
 // @ts-nocheck
 // ★ V47 builder I — MORTGAGE (1189–1366): "On a $400,000 mortgage, a rate a quarter point higher costs about $68 a month."
-//   A KITCHEN AT NIGHT: an island with navy shaker cabinets and a veined dark marble top under three dome pendants (warm, the practicals),
+//   A KITCHEN AT NIGHT: an island with navy shaker cabinets and a warm oak plank top under three dome pendants (warm, the practicals),
 //   a terracotta-tile floor, a run of glazed French doors to the dark garden behind (lawn, a timber fence, shrubs, a neighbour's lit window),
 //   a stainless fridge and tall cabinets at the side. On the island, near its far edge: a tri-folded MORTGAGE STATEMENT, its opened envelope,
 //   reading glasses, a pen, a mug, a fruit bowl.
@@ -9,66 +9,21 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTex, rnd, ease, clamp01 } from "./kit";
-import { DustMotes } from "./mx";
 import { ShadeLayer } from "./b_shade41";
-import { pbr, grain } from "./ieq_pbr";
-import { bx, lathe, Mx, rr, ft, greek, fibre, Mug, Pen, NAVY, INK } from "./ieq_kit";
+import { pbr, grain } from "./i1eq_pbr";
+import { bx, lathe, Mx, Mug, Pen } from "./i1eq_kit";
+import { statementTex, figTex, brkTex, noteTex, envTex, SPX, SPY, ROW, BRK, NOTE_PX, FW, FH } from "./i1eq_print";
 import { wAt } from "./windows";
 
-export const TOPY = 0.92;                       // the island's marble top surface
+export const TOPY = 0.92;                       // the island's oak top surface
 const IX0 = -1.0, IX1 = 1.0, IZ0 = -0.5, IZ1 = 0.5;
-// the statement: US letter, lying on the marble, its top toward −z, a little turned
-export const ST_W = 0.216, ST_H = 0.2794, ST_C = [0.06, TOPY + 0.0004, -0.16], ST_YAW = 0.07;
-const SPX = 1600, SPY = 2070;                    // canvas px (7.4 px/mm)
+// the statement: US letter, lying on the oak top, its top toward −z, a little turned
+export const ST_W = 0.216, ST_H = 0.2794, ST_C = [0.06, TOPY + 0.0012, -0.16], ST_YAW = 0.07;
 // a point on the statement from canvas px (x right, y down)
 export const stPt = (x, y, dy = 0) => {
   const u = (x / SPX - 0.5) * ST_W, v = (y / SPY - 0.5) * ST_H, c = Math.cos(ST_YAW), s = Math.sin(ST_YAW);
   return [ST_C[0] + u * c + v * s, ST_C[1] + dy, ST_C[2] - u * s + v * c];
 };
-// the tri-fold creases (mm of lift) as a function of v (0 top … 1 bottom)
-const crease = (v) => 0.0011 * (Math.exp(-Math.pow((v - 1 / 3) / 0.012, 2)) - 0.6 * Math.exp(-Math.pow((v - 2 / 3) / 0.012, 2)) + 0.3 * Math.exp(-Math.pow((v - 1 / 3) / 0.08, 2)));
-
-// ── the statement print ──────────────────────────────────────────────────────────────────────────────────────────────────
-export const ROW = { a: 600, b: 940, c: 1280 };
-export const NOTE_PX = [1150, 1180];   // the figures' baselines
-const FIGPX = 236;
-const statementTex = () => canvasTex("ieq_statement", SPX, SPY, (c, w, h) => {
-  c.fillStyle = "#F6F4EE"; c.fillRect(0, 0, w, h);
-  fibre(c, w, h, 7, 9000, 0.05);
-  // the lender block (unreadable), an account block, the page rule
-  c.fillStyle = "#1F5FB8"; rr(c, 110, 70, 58, 58, 10); c.fill();
-  greek(c, 186, 108, 360, 1, 30, 26, 3, "rgba(20,33,58,0.75)", 1.3);
-  greek(c, 110, 166, 420, 2, 34, 20, 5, "rgba(20,33,58,0.5)", 1.2);
-  greek(c, 1050, 96, 440, 3, 34, 20, 9, "rgba(20,33,58,0.5)", 1.2);
-  ft(c, "MORTGAGE STATEMENT", 110, 318, 98, 800, NAVY, "left", 1);
-  c.fillStyle = NAVY; c.fillRect(110, 350, w - 220, 6); c.fillRect(110, 364, w - 220, 2);
-  // the summary panel: three rows, their labels printed; the figures land as their own ink layers
-  c.fillStyle = "#EAF0F7"; rr(c, 90, 392, w - 180, 1000, 18); c.fill();
-  c.fillStyle = "rgba(11,31,58,0.15)"; c.fillRect(120, ROW.a + 64, w - 240, 3); c.fillRect(120, ROW.b + 64, w - 240, 3);
-  greek(c, 130, 446, 300, 1, 30, 24, 15, "rgba(20,33,58,0.55)", 1.2);
-  ft(c, "30-YEAR FIXED", 130, ROW.a + 150, 62, 700, INK, "left", 2);
-  ft(c, "MONTHLY PAYMENT", 130, ROW.b + 150, 62, 700, INK, "left", 2);
-  // the activity table (unreadable)
-  c.fillStyle = NAVY; c.fillRect(110, 1450, w - 220, 4);
-  greek(c, 110, 1500, 380, 1, 30, 24, 31, "rgba(20,33,58,0.7)", 1.2);
-  for (let r = 0; r < 9; r++) {
-    const y = 1560 + r * 50; if (r % 2 === 0) { c.fillStyle = "rgba(11,31,58,0.04)"; c.fillRect(110, y - 34, w - 220, 50); }
-    greek(c, 130, y, 240, 1, 30, 18, 40 + r, "rgba(20,33,58,0.5)", 1.1); greek(c, 520, y, 420, 1, 30, 18, 60 + r, "rgba(20,33,58,0.5)", 1.1); greek(c, 1250, y, 200, 1, 30, 18, 80 + r, "rgba(20,33,58,0.5)", 1.1);
-  }
-  c.fillStyle = "rgba(11,31,58,0.3)"; c.fillRect(110, 2020, w - 220, 2);
-  // the tri-fold creases: a faint line of shade and light
-  [1 / 3, 2 / 3].forEach((v, i) => { const y = v * h; const g = c.createLinearGradient(0, y - 14, 0, y + 14); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.45, i ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.07)"); g.addColorStop(0.55, i ? "rgba(0,0,0,0.07)" : "rgba(255,255,255,0.35)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, y - 14, w, 28); });
-});
-// one figure's ink (Figtree 800, navy) on a transparent strip, 1240 × 300 px of statement
-const FW = 1240, FH = 300;
-const figTex = (s, px = FIGPX) => canvasTex("ieq_fig_" + s + px, FW, FH, (c, w, h) => { ft(c, s, 20, 236, px, 800, NAVY, "left", 0); });
-const noteTex = () => canvasTex("ieq_note", 740, 740, (c, w, h) => {
-  c.fillStyle = "#F4E29A"; c.fillRect(0, 0, w, h);
-  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "rgba(160,120,20,0.10)"); g.addColorStop(0.15, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(120,90,10,0.06)"); c.fillStyle = g; c.fillRect(0, 0, w, h);
-  fibre(c, w, h, 21, 2200, 0.04);
-  ft(c, "+$68", w / 2, 400, 270, 800, NAVY, "center", 0);
-  ft(c, "A MONTH", w / 2, 590, 124, 800, NAVY, "center", 3);
-});
 
 // ── the garden beyond the French doors ─────────────────────────────────────────────────────────────────────────────────────
 const gardenTex = () => canvasTex("ieq_garden", 2048, 1024, (c, w, h) => {
@@ -140,7 +95,8 @@ const Room = () => {
 
 const Island = () => {
   const M = useMemo(() => ({
-    top: pbr("marble016", [1.1, 0.55], { color: "#D8DCE4", rough: 0.6, ns: 0.4, env: 0.9, phys: { clearcoat: 0.8, clearcoatRoughness: 0.12 } }),
+    top: pbr("laminate_floor_02", [1.2, 0.9], { color: "#E2C9AE", rough: 0.62, ns: 0.55, env: 0.45, rot: Math.PI / 2, phys: { clearcoat: 0.35, clearcoatRoughness: 0.35 } }),
+    edge: pbr("laminate_floor_02", [2.4, 0.08], { color: "#C9AC8C", rough: 0.65, ns: 0.5, env: 0.4 }),
     cab: grain("white_oak_veneer", [0.6, 1], { color: "#243B5E", rough: 0.55, ns: 0.35, env: 0.5 }),
     panel: grain("white_oak_veneer", [0.5, 0.8], { color: "#2B4570", rough: 0.55, ns: 0.35, env: 0.5 }),
     kick: new THREE.MeshStandardMaterial({ color: "#121C2C", roughness: 0.7 }),
@@ -150,7 +106,8 @@ const Island = () => {
   for (let i = 0; i < 4; i++) doorsZ.push(IX0 + 0.06 + i * 0.475);
   return (
     <group>
-      <Mx g={bx(IX0 - 0.03, IX1 + 0.03, TOPY - 0.035, TOPY, IZ0 - 0.03, IZ1 + 0.25, 0.006, 3)} m={M.top} />
+      <Mx g={bx(IX0 - 0.03, IX1 + 0.03, TOPY - 0.04, TOPY, IZ0 - 0.03, IZ1 + 0.25, 0.008, 3)} m={M.top} />
+      <Mx g={bx(IX0 - 0.032, IX1 + 0.032, TOPY - 0.038, TOPY - 0.004, IZ1 + 0.25 - 0.004, IZ1 + 0.252, 0.004)} m={M.edge} />
       <Mx g={bx(IX0, IX1, 0.09, TOPY - 0.035, IZ0, IZ1, 0.003)} m={M.cab} />
       <Mx g={bx(IX0 + 0.04, IX1 - 0.04, 0, 0.09, IZ0 + 0.04, IZ1 - 0.04, 0.002)} m={M.kick} />
       {/* shaker doors on the seating side (+z) and the far side */}
@@ -197,84 +154,104 @@ const Pendants = () => {
   );
 };
 
-// the statement and its figures
+// the statement (flat, evenly lit: the figure layers cast no shadow — the old "darker part of the paper" was their rectangles' shadows)
 const Statement = ({ f }) => {
-  const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(ST_W, ST_H, 24, 96); g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const v = p.getZ(i) / ST_H + 0.5, u = p.getX(i) / ST_W + 0.5; p.setY(i, crease(v) + 0.004 * Math.pow(Math.max(0, u - 0.82) / 0.18, 2) * Math.pow(Math.max(0, v - 0.86) / 0.14, 2)); }
-    g.computeVertexNormals(); return g;
-  }, []);
   const M = useMemo(() => {
-    const ink = (s, px) => new THREE.MeshStandardMaterial({ map: figTex(s, px), transparent: true, depthWrite: false, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const ink = (map) => new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     return {
-      paper: new THREE.MeshStandardMaterial({ map: statementTex(), roughness: 0.88, side: THREE.DoubleSide }),
-      f400: ink("$400,000"), r715: ink("7.15%", 176), r740: ink("7.40%", 176), p2702: ink("$2,702", 176), p2770: ink("$2,770", 176),
-      note: new THREE.MeshStandardMaterial({ map: noteTex(), roughness: 0.85, side: THREE.DoubleSide }),
+      paper: new THREE.MeshStandardMaterial({ map: statementTex(), roughness: 0.9 }),
+      back: new THREE.MeshStandardMaterial({ color: "#EFECE4", roughness: 0.9 }),
+      f400: ink(figTex("$400,000", 210)), r715: ink(figTex("7.15%", 210)), r740: ink(figTex("7.40%", 210)), p2702: ink(figTex("$2,702", 210)), p2770: ink(figTex("$2,770", 210)),
+      b0: ink(brkTex(0)), b1: ink(brkTex(1)),
+      note: new THREE.MeshStandardMaterial({ map: noteTex(), roughness: 0.85 }),
     };
   }, []);
   const f400 = wAt("$400,000", 1190), fRate = wAt("rate", 1245), fQ = wAt("quarter", 1255), f68 = wAt("$68", 1300);
-  const a400 = ease(f, f400 - 3, f400 + 2);
-  const aRate = ease(f, fRate - 3, fRate + 2);
-  const sw = ease(f, fQ + 3, fQ + 11);                         // 7.15 → 7.40, eased re-print
-  const pw = ease(f, f68 - 4, f68 + 1);                         // 2,702 → 2,770
+  const a400 = ease(f, f400 - 4, f400 + 2);
+  const aRate = ease(f, fRate - 5, fRate + 2);
+  const sw = ease(f, fQ + 2, fQ + 14);                         // 7.15 → 7.40, an eased re-print (12 f)
+  const pw = ease(f, f68 - 6, f68 + 2);                         // 2,702 → 2,770 and the breakdown
   M.f400.opacity = a400; M.r715.opacity = aRate * (1 - sw); M.r740.opacity = sw; M.p2702.opacity = aRate * (1 - pw); M.p2770.opacity = pw;
-  // a figure strip, lying on the paper: its left edge at canvas x 110, baseline row y
-  const strip = (m, y, dySlide = 0) => {
-    const ctr = stPt(110 - 20 + FW / 2, y - 236 + FH / 2 + dySlide);
-    return <mesh position={[ctr[0], ctr[1] + 0.0016, ctr[2]]} rotation={[-Math.PI / 2, 0, ST_YAW]} material={m} renderOrder={3}><planeGeometry args={[FW / SPX * ST_W, FH / SPY * ST_H]} /></mesh>;
+  M.b0.opacity = 1 - pw; M.b1.opacity = pw;
+  const layer = (m, x0, y0, w, h, dy, k) => {
+    const c = stPt(x0 + w / 2, y0 + h / 2 + dy);
+    return <mesh key={k} position={[c[0], c[1] + 0.0009, c[2]]} rotation={[-Math.PI / 2, 0, ST_YAW]} material={m} renderOrder={3} userData={{ noShadow: true }}><planeGeometry args={[w / SPX * ST_W, h / SPY * ST_H]} /></mesh>;
   };
-  // the sticky note drops from 5 cm, a quarter turn of settle, lands on "$68"
-  const land = clamp01((f - (f68 - 8)) / 8), e = land * land * (3 - 2 * land);
+  const strip = (m, y, dy, k) => layer(m, 140, y - 236, FW, FH, dy, k);
+  // the sticky note drops from 5 cm with a quarter turn of settle, landing on "$68"
+  const land = clamp01((f - (f68 - 9)) / 9), e = land * land * (3 - 2 * land);
   const nc = stPt(NOTE_PX[0], NOTE_PX[1]);
-  const ny = nc[1] + 0.0022 + 0.05 * (1 - e), nyaw = ST_YAW - 0.09 + 0.25 * (1 - e), tilt = 0.18 * (1 - e);
+  const ny = nc[1] + 0.0016 + 0.05 * (1 - e), nyaw = ST_YAW - 0.09 + 0.25 * (1 - e), tilt = 0.18 * (1 - e);
   return (
     <group>
-      <mesh geometry={geo} material={M.paper} position={ST_C} rotation={[0, ST_YAW, 0]} />
-      {a400 > 0.001 && strip(M.f400, ROW.a)}
-      {M.r715.opacity > 0.001 && strip(M.r715, ROW.b, -40 * sw)}
-      {sw > 0.001 && strip(M.r740, ROW.b, 40 * (1 - sw))}
-      {M.p2702.opacity > 0.001 && strip(M.p2702, ROW.c, -40 * pw)}
-      {pw > 0.001 && strip(M.p2770, ROW.c, 40 * (1 - pw))}
-      {f >= f68 - 8 && (
+      <mesh position={ST_C} rotation={[-Math.PI / 2, 0, ST_YAW]} material={M.paper}><planeGeometry args={[ST_W, ST_H]} /></mesh>
+      <mesh position={[ST_C[0], ST_C[1] - 0.0004, ST_C[2]]} rotation={[Math.PI / 2, 0, -ST_YAW]} material={M.back}><planeGeometry args={[ST_W, ST_H]} /></mesh>
+      {a400 > 0.001 && strip(M.f400, ROW.a, 0, "a")}
+      {M.r715.opacity > 0.001 && strip(M.r715, ROW.b, -30 * sw, "b")}
+      {sw > 0.001 && strip(M.r740, ROW.b, 30 * (1 - sw), "c")}
+      {M.p2702.opacity > 0.001 && strip(M.p2702, ROW.c, -30 * pw, "d")}
+      {pw > 0.001 && strip(M.p2770, ROW.c, 30 * (1 - pw), "e")}
+      {M.b0.opacity > 0.001 && layer(M.b0, BRK.x, BRK.y, BRK.w, BRK.h, 0, "f")}
+      {pw > 0.001 && layer(M.b1, BRK.x, BRK.y, BRK.w, BRK.h, 0, "g")}
+      {f >= f68 - 9 && (
         <mesh position={[nc[0], ny, nc[2]]} rotation={new THREE.Euler(-Math.PI / 2 + tilt, 0, nyaw, "YXZ")} material={M.note} renderOrder={4}>
-          <planeGeometry args={[0.1, 0.1]} />
+          <planeGeometry args={[0.07, 0.07]} />
         </mesh>
       )}
-      <ShadeLayer build={(s) => s.floor("rect", [ST_C[0], TOPY + 0.0002, ST_C[2]], ST_W + 0.02, ST_H + 0.02, ST_YAW, 0.35)} />
+      <ShadeLayer build={(s) => s.floor("rect", [ST_C[0], TOPY + 0.0003, ST_C[2]], ST_W + 0.016, ST_H + 0.016, ST_YAW, 0.3)} />
     </group>
   );
 };
 
+// reading glasses, folded, lying on the table: navy acetate fronts (extruded rims with real lens holes), a keyhole bridge, nose pads,
+// gold hinges and temple cores, the temples folded behind the front; glass lenses with a reflection
+const lensShape = (w, h, r) => { const s = new THREE.Shape(); const x0 = -w / 2, x1 = w / 2, y0 = -h / 2, y1 = h / 2; s.moveTo(x0 + r, y0); s.lineTo(x1 - r * 1.4, y0); s.quadraticCurveTo(x1, y0, x1, y0 + r * 1.2); s.lineTo(x1, y1 - r); s.quadraticCurveTo(x1, y1, x1 - r, y1); s.lineTo(x0 + r, y1); s.quadraticCurveTo(x0, y1, x0, y1 - r); s.lineTo(x0, y0 + r * 0.8); s.quadraticCurveTo(x0, y0, x0 + r, y0); return s; };
 const Glasses = () => {
-  const G = useMemo(() => ({
-    rim: new THREE.TorusGeometry(0.024, 0.0022, 12, 64).rotateX(Math.PI / 2 - 0.25),
-    lens: new THREE.CircleGeometry(0.023, 48).rotateX(-Math.PI / 2 + 0.25),
-    bridge: new THREE.TorusGeometry(0.009, 0.0016, 8, 24, Math.PI).rotateX(Math.PI / 2 - 0.25),
-    arm: new THREE.CylinderGeometry(0.0013, 0.0013, 0.13, 8).rotateX(Math.PI / 2),
+  const G = useMemo(() => {
+    const LW = 0.05, LH = 0.033;
+    const outer = lensShape(LW + 0.009, LH + 0.008, 0.012), hole = lensShape(LW, LH, 0.009);
+    const ring = new THREE.Shape(outer.getPoints(48)); ring.holes.push(new THREE.Path(hole.getPoints(48)));
+    const rim = new THREE.ExtrudeGeometry(ring, { depth: 0.0035, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0007, bevelSegments: 3, curveSegments: 48 });
+    rim.rotateX(-Math.PI / 2);
+    const lens = new THREE.ShapeGeometry(hole, 48).rotateX(-Math.PI / 2);
+    const bridgePts = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * i / 16; bridgePts.push(new THREE.Vector3(-0.0095 * Math.cos(a), 0.0018, -0.006 - 0.006 * Math.sin(a))); }
+    const bridge = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bridgePts), 24, 0.0019, 12, false);
+    const temple = (() => { const pts = [[0, 0, 0], [0.04, 0, 0.002], [0.09, 0, 0.003], [0.115, 0.0, 0.006], [0.128, 0.0, 0.014]].map((p) => new THREE.Vector3(...p)); return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0017, 10, false); })();
+    return { rim, lens, bridge, temple, hinge: bx(-0.003, 0.003, -0.0006, 0.004, -0.004, 0.004, 0.0008), pad: new THREE.SphereGeometry(0.0035, 16, 12).scale(1, 0.4, 1.6), LW };
+  }, []);
+  const M = useMemo(() => ({
+    acetate: new THREE.MeshPhysicalMaterial({ color: "#1C2C4C", roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06 }),
+    gold: new THREE.MeshStandardMaterial({ color: "#C9A55E", roughness: 0.25, metalness: 1 }),
+    lens: new THREE.MeshPhysicalMaterial({ color: "#E6EEF8", roughness: 0.02, metalness: 0, transparent: true, opacity: 0.22, clearcoat: 1, envMapIntensity: 2.2, depthWrite: false }),
+    pad: new THREE.MeshPhysicalMaterial({ color: "#E8EEF4", roughness: 0.2, transparent: true, opacity: 0.7 }),
   }), []);
-  const M = useMemo(() => ({ rim: new THREE.MeshPhysicalMaterial({ color: "#1E1A18", roughness: 0.3, clearcoat: 1 }), lens: new THREE.MeshPhysicalMaterial({ color: "#C8D6EA", roughness: 0.02, transparent: true, opacity: 0.18, depthWrite: false }) }), []);
+  const dx = (G.LW + 0.009) / 2 + 0.0085;
   return (
-    <group position={[-0.03, TOPY + 0.024, -0.405]} rotation={[0, 0.28, 0]}>
-      {[-0.031, 0.031].map((x, i) => <group key={i} position={[x, 0, 0]}><mesh geometry={G.rim} material={M.rim} /></group>)}
-      <mesh geometry={G.bridge} material={M.rim} position={[0, 0.004, 0]} />
-      {[-0.056, 0.056].map((x, i) => <mesh key={i} geometry={G.arm} material={M.rim} position={[x, -0.012, -0.06]} rotation={[0.2, 0, 0]} />)}
-      <ShadeLayer build={(s) => s.floor("rect", [0, -0.0235, -0.03], 0.15, 0.13, 0, 0.35)} />
+    <group position={[-0.07, TOPY + 0.0062, -0.43]} rotation={[0, 0.3, 0]}>
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * dx, 0, 0]}>
+          <mesh geometry={G.rim} material={M.acetate} />
+          <mesh geometry={G.lens} material={M.lens} position={[0, 0.0018, 0]} renderOrder={3} userData={{ noShadow: true }} />
+          <mesh geometry={G.pad} material={M.pad} position={[-s * 0.021, -0.0015, -0.006]} />
+          <group position={[s * ((G.LW + 0.009) / 2 + 0.002), 0.001, -0.004]}><Mx g={G.hinge} m={M.gold} /></group>
+        </group>
+      ))}
+      <mesh geometry={G.bridge} material={M.acetate} />
+      {/* the temples, folded in behind the front, the right over the left */}
+      <group position={[0.068, -0.0046, -0.006]} rotation={[0, Math.PI - 0.06, 0]}><mesh geometry={G.temple} material={M.acetate} /></group>
+      <group position={[-0.068, -0.0028, -0.009]} rotation={[0, 0.06, 0]}><mesh geometry={G.temple} material={M.acetate} /></group>
+      <ShadeLayer build={(s) => s.floor("rect", [0, -0.0058, -0.004], 0.15, 0.05, 0, 0.35)} />
     </group>
   );
 };
 
 const Envelope = () => {
-  const tex = useMemo(() => canvasTex("ieq_env_k", 1024, 460, (c, w, h) => {
-    c.fillStyle = "#EFEDE6"; c.fillRect(0, 0, w, h); fibre(c, w, h, 33, 2500, 0.05);
-    c.fillStyle = "rgba(255,255,255,0.55)"; rr(c, 90, 230, 430, 150, 8); c.fill(); greek(c, 110, 280, 360, 3, 30, 18, 51, "rgba(20,33,58,0.45)", 1.6);
-    greek(c, 60, 70, 260, 2, 28, 16, 52, "rgba(20,33,58,0.45)", 1.4);
-  }), []);
-  const M = useMemo(() => ({ e: new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.DoubleSide }) }), [tex]);
+  const M = useMemo(() => ({ e: new THREE.MeshStandardMaterial({ map: envTex(), roughness: 0.9 }), side: new THREE.MeshStandardMaterial({ color: "#E6E3DA", roughness: 0.9 }) }), []);
   return (
-    <group position={[-0.16, TOPY + 0.0035, 0.16]} rotation={[0, -0.32, 0]}>
-      <mesh material={M.e} rotation={[-Math.PI / 2, 0, 0]}><boxGeometry args={[0.241, 0.105, 0.004]} /></mesh>
-      <ShadeLayer build={(s) => s.floor("rect", [0, -0.0031, 0], 0.26, 0.125, 0, 0.4)} />
+    <group position={[-0.17, TOPY + 0.0018, 0.17]} rotation={[0, -0.32, 0]}>
+      <mesh material={M.side}><boxGeometry args={[0.241, 0.003, 0.105]} /></mesh>
+      <mesh material={M.e} position={[0, 0.0016, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.241, 0.105]} /></mesh>
+      <ShadeLayer build={(s) => s.floor("rect", [0, -0.0016, 0], 0.26, 0.125, 0, 0.4)} />
     </group>
   );
 };
@@ -310,6 +287,5 @@ export const KitchenSet = ({ f }) => (
     <Pen p={[0.24, TOPY, 0.02]} ry={-0.6} color="#1A2C4E" />
     <Mug p={[0.25, TOPY, -0.42]} ry={-1.0} color="#E4DED2" />
     <FruitBowl />
-    <DustMotes f={f} position={[0, 1.3, 0]} box={[1.6, 0.6, 0.6]} n={60} size={0.006} color="#FFD9A8" opacity={0.3} seed={9} />
-  </group>
+      </group>
 );

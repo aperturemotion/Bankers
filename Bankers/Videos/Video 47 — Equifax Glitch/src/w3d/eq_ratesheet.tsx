@@ -1,15 +1,16 @@
 // @ts-nocheck
-// ★ V47 builder C — RATESHEET (1120–1189): "And that number helps set your interest rate."
-//   · 1120 (cut, moving): over a loan officer's desk at evening, the printed RATE SHEET (30-YEAR FIXED) on the leather pad, an amber
-//     reading guide lying across the 7.15 % tier; the lamp's warm pool; a slow push down the sheet toward the tiers.
-//   · "helps set" (1143–1155): the guide slides UP one tier to 7.40 % (eased 12 f, a hand-free slide along the sheet).
-//   · "your interest rate." (1160–1197): the camera pushes in on the 7.40 % tier under the guide.
+// ★ V47 rev 2 I1 — RATESHEET (1120–1189): "And that number helps set your interest rate."
+//   1120 (cut, moving): over a loan officer's desk at evening, the printed RATE SHEET (30-YEAR FIXED, real table) on the leather pad, an
+//   amber line guide with ruler ticks across the 7.15 % tier; a slow eased push down the sheet toward the tiers.
+//   "helps set": the guide slides UP one tier to 7.40 % (eased over 16 f). "your interest rate.": the camera eases in on the 7.40 % tier.
+//   Camera sampled per frame with the engine drift removed (perFrame) — one continuous eased move, no stepped holds.
 import React from "react";
 import { WIN, wAt } from "./windows";
 import { ease } from "./kit";
 import { CeqPbrSync } from "./ceq_pbr";
 import { RateDesk, SHEET, rowZ } from "./ceq_rate";
-import { RS } from "./ceq_print";
+import { RS } from "./i1eq_print";
+import { perFrame } from "./eq_office";
 
 export const O_RATE = [3200, 0, 150];
 const W = (p) => [p[0] + O_RATE[0], p[1] + O_RATE[1], p[2] + O_RATE[2]];
@@ -23,7 +24,7 @@ export const TR = () => {
 const rateX = (RS.rateX - 330) / RS.w * SHEET.w - SHEET.w / 2;   // the rate figures' centre (sheet-local x)
 const Scene = ({ f }) => {
   const t = TR();
-  const z = rowZ(3) + (rowZ(2) - rowZ(3)) * ease(f, t.helps + 1, t.helps + 13);
+  const z = rowZ(3) + (rowZ(2) - rowZ(3)) * ease(f, t.helps, t.helps + 16);
   return (
     <group>
       <CeqPbrSync />
@@ -34,19 +35,18 @@ const Scene = ({ f }) => {
 const shots = () => {
   const t = TR();
   const mid = (rowZ(2) + rowZ(3)) / 2;
-  return [
-    // the whole sheet from the officer's side, its header up top, the tiers below
-    { a: t.s0, b: t.s0, cut: true, pos: W(S(0.0, 0.36, 0.56)), target: W(S(0.0, -0.02)), fov: 46 },
-    { a: t.s0 + 1, b: t.helps + 2, pos: W(S(0.005, 0.33, 0.52)), target: W(S(0.005, mid - 0.03)), fov: 46 },
-    { a: t.helps + 2, b: t.your, pos: W(S(0.015, 0.3, 0.45)), target: W(S(0.015, mid - 0.02)), fov: 46 },
-    // "your interest rate.": in on the 7.40 % tier under the guide
-    { a: t.your, b: t.rate + 6, pos: W(S(rateX * 0.85, rowZ(2) + 0.16, 0.22)), target: W(S(rateX * 0.95, rowZ(2) - 0.006)), fov: 44 },
-    { a: t.rate + 6, b: t.end + 10, pos: W(S(rateX * 0.86, rowZ(2) + 0.155, 0.212)), target: W(S(rateX * 0.95, rowZ(2) - 0.006)), fov: 44 },
+  // makeCam keys: each key EASES from the previous pose over [a, b] (overlapping keys blend into one continuous glide)
+  const keys = [
+    { a: t.s0, b: t.s0, pos: S(0.0, 0.3, 0.47), target: S(0.0, -0.03), fov: 44 },
+    { a: t.s0, b: t.your, pos: S(0.012, 0.3, 0.44), target: S(0.012, mid - 0.025), fov: 44 },
+    { a: t.helps + 12, b: t.rate + 8, pos: S(rateX * 0.85, rowZ(2) + 0.16, 0.22), target: S(rateX * 0.95, rowZ(2) - 0.006), fov: 44 },
+    { a: t.rate + 8, b: t.end + 8, pos: S(rateX * 0.86, rowZ(2) + 0.15, 0.205), target: S(rateX * 0.95, rowZ(2) - 0.006), fov: 44 },
   ];
+  return perFrame(keys, t.s0, t.end + 8, W);
 };
 const w0 = WIN().ratesheet;
 export const ST = {
   id: "ratesheet", origin: O_RATE, from: w0.start - 8, to: w0.end + 8,
-  light: { target: [0, 0.78, 0], shadowBox: 2.2, keyI: 1.0, fillI: 0.3, rimI: 0.45, key: [-2.5, 5, 1.5] },
+  light: { target: [0, 0.78, 0], shadowBox: 2.2, keyI: 1.0, fillI: 0.34, rimI: 0.45, key: [-2.5, 5, 1.5] },
   shots, Scene, sfx: () => [],
 };

@@ -10,7 +10,8 @@ import * as THREE from "three";
 import { Parts, blobTex } from "./ceq_kit";
 import { pbrMat } from "./ceq_pbr";
 import { Sky, Glow, canvasTex } from "./kit";
-import { friezeTex, flagTex, courtDocTex, settleDocTex, padTex, duskTex, officeWinTex } from "./ceq_print";
+import { friezeTex, flagTex, duskTex, officeWinTex } from "./ceq_print";
+import { filingTex, settleTex, padTex, sealTex, sealBump } from "./r1eq_print";
 
 export const CR = [60, 0, 0];
 // the two documents (courtroom coords): the filing on the bench, the settlement on the right counsel table
@@ -168,13 +169,13 @@ const useRoomMats = () => useMemo(() => ({
   walnut: pbrMat("walnut_veneer", [1 / 1.4, 1 / 1.4], { color: "#B08A6A", rough: 0.85, ns: 0.7 }),
   walnutV: pbrMat("walnut_veneer", [1 / 1.4, 1 / 1.4], { color: "#9C7656", rough: 0.85, ns: 0.7, rot: Math.PI / 2 }),
   dark: pbrMat("smoked_walnut_veneer", [1 / 1.2, 1 / 1.2], { color: "#8E705A", rough: 0.8, ns: 0.7 }),
-  plaster: pbrMat("white_plaster_02", [1 / 2.5, 1 / 2.5], { color: "#9DB2CF", rough: 1, ns: 0.6 }),
-  ceil: pbrMat("white_plaster_02", [1 / 2.5, 1 / 2.5], { color: "#C4CFDE", rough: 1, ns: 0.4 }),
+  plaster: pbrMat("rough_linen", [1 / 0.6, 1 / 0.6], { color: "#6A7D99", rough: 1, ns: 0.8 }),
+  ceil: pbrMat("white_plaster_02", [1 / 2.5, 1 / 2.5], { color: "#E2DDD2", rough: 1, ns: 0.3 }),
   carpet: pbrMat("Carpet016", [1 / 1.5, 1 / 1.5], { color: "#3E5884", rough: 1, ns: 0.8 }),
   floorWood: pbrMat("herringbone_parquet", [1 / 1.6, 1 / 1.6], { color: "#A07E60", rough: 0.7 }),
   leather: pbrMat("brown_leather", [1 / 0.8, 1 / 0.8], { color: "#3B2418", rough: 0.75, ns: 0.8 }),
   navyLeather: pbrMat("brown_leather", [1 / 0.8, 1 / 0.8], { color: "#1E2C46", rough: 0.7, ns: 0.8 }),
-  greenLeather: pbrMat("brown_leather", [1 / 0.22, 1 / 0.22], { color: "#4A8A60", rough: 0.65, ns: 0.45 }),
+  greenLeather: pbrMat("brown_leather", [1 / 0.35, 1 / 0.35], { color: "#7DBA90", rough: 0.55, ns: 0.9 }),
   brass: pbrMat("Metal009", [2, 2], { color: "#C9A25A", rough: 0.3, metal: 1, env: 1.2 }),
   chrome: pbrMat("Metal009", [2, 2], { color: "#D9DEE6", rough: 0.22, metal: 1, env: 1.2 }),
   black: pbrMat("Metal009", [2, 2], { color: "#1B1F27", rough: 0.45, metal: 0.4 }),
@@ -218,13 +219,16 @@ const buildRoom = () => {
   for (const x of [-4.9, 4.9]) { P.box("walnut", x - 0.9, x + 0.9, 0.3, 4.3, RZ0 + 0.06, RZ0 + 0.1, 0.01); P.box("walnut", x - 0.76, x + 0.76, 0.44, 4.16, RZ0 + 0.1, RZ0 + 0.125, 0.006); }
   // the cornice under the ceiling and the coffered ceiling (beams on a grid)
   P.box("ceil", -RX, RX, RH, RH + 0.2, RZ0, RZ1);
-  // windows on the left wall: deep reveals, mullions, dusk glass
-  for (const z of [-3.2, 1.2, 5.6]) {
-    P.box("glass", -RX + 0.02, -RX + 0.04, 1.6, 5.4, z - 0.9, z + 0.9);
-    P.box("dark", -RX, -RX + 0.16, 1.5, 1.6, z - 1.0, z + 1.0, 0.01); P.box("dark", -RX, -RX + 0.16, 5.4, 5.5, z - 1.0, z + 1.0, 0.01);
-    P.box("dark", -RX, -RX + 0.16, 1.5, 5.5, z - 1.0, z - 0.9, 0.01); P.box("dark", -RX, -RX + 0.16, 1.5, 5.5, z + 0.9, z + 1.0, 0.01);
-    P.box("dark", -RX, -RX + 0.12, 1.6, 5.4, z - 0.03, z + 0.03); P.box("dark", -RX, -RX + 0.12, 3.95, 4.01, z - 0.9, z + 0.9);
+  // ★ rev 2: no windows (a glowing pane read as a "blue glow"): the side walls carry tall walnut pilasters between the sconces instead
+  for (const z of [-6.6, -2.2, 2.2, 6.6]) for (const sx of [-1, 1]) {
+    const x = sx * RX, f0 = sx > 0 ? x - 0.1 : x, f1 = sx > 0 ? x : x + 0.1;
+    P.box("dark", f0, f1, 0, 5.2, z - 0.22, z + 0.22, 0.01);
+    P.box("dark", Math.min(f0, f1) - (sx > 0 ? 0.04 : 0), Math.max(f0, f1) + (sx < 0 ? 0.04 : 0), 5.1, 5.24, z - 0.28, z + 0.28, 0.01);
+    P.box("walnut", sx > 0 ? x - 0.13 : x + 0.1, sx > 0 ? x - 0.1 : x + 0.13, 1.4, 4.9, z - 0.15, z + 0.15, 0.004);
   }
+  // a crown moulding where the walls meet the ceiling
+  P.box("dark", -RX, -RX + 0.18, RH - 0.22, RH, RZ0, RZ1, 0.01); P.box("dark", RX - 0.18, RX, RH - 0.22, RH, RZ0, RZ1, 0.01);
+  P.box("dark", -RX, RX, RH - 0.22, RH, RZ1 - 0.18, RZ1, 0.01);
   // the dais (parquet top, walnut riser) and the bench
   P.box("dark", -3.4, 3.4, 0, 0.47, RZ0, -5.5, 0.01); P.box("floorWood", -3.4, 3.4, 0.47, 0.5, RZ0, -5.5);
   // bench: front panel (with raised panels), top cap, the judge's writing surface with a leather inlay, side returns
@@ -260,7 +264,13 @@ const buildRoom = () => {
     P.box("walnut", x0, x1, 0.42, 0.47, z, z + 0.46, 0.01);
     P.box("walnutV", x0, x1, 0.47, 0.95, z + 0.46, z + 0.52, 0.01);
     P.box("dark", x0, x1, 0.92, 0.97, z + 0.44, z + 0.56, 0.01);
-    for (const ex of [x0, x1]) P.box("dark", ex - 0.04, ex + 0.04, 0, 0.98, z - 0.02, z + 0.56, 0.01);
+    for (const ex of [x0, x1]) {
+      // the pew end: a thick panel with a raised field on its outer face and a rounded cap rail on top
+      P.box("dark", ex - 0.04, ex + 0.04, 0, 0.98, z - 0.02, z + 0.56, 0.01);
+      const o = ex === x0 ? -1 : 1;
+      P.box("walnut", ex + o * 0.04 - (o > 0 ? 0 : 0.012), ex + o * 0.04 + (o > 0 ? 0.012 : 0), 0.12, 0.84, z + 0.06, z + 0.48, 0.006);
+      P.rodZ("dark", z - 0.04, z + 0.58, ex, 0.99, 0.05, 32);
+    }
     P.box("walnutV", x0, x1, 0.06, 0.42, z + 0.4, z + 0.44);
   }
   // double doors in the back wall
@@ -268,15 +278,14 @@ const buildRoom = () => {
   for (const s of [-1, 1]) { P.box("walnut", s * 0.56 - 0.5, s * 0.56 + 0.5, 0.06, 2.6, RZ1 - 0.14, RZ1 - 0.1, 0.005); P.box("brass", s * 0.12 - 0.015, s * 0.12 + 0.015, 1.0, 1.3, RZ1 - 0.2, RZ1 - 0.14); }
   // sconces on the side walls (brass backplate, arm, fabric shade)
   for (const z of [-1.0, 3.4, 7.6]) for (const s of [-1, 1]) {
-    if (s < 0 && Math.abs(z - 1.2) < 1.2) continue;
     const x = s * RX;
     P.box("brass", x - s * 0.0 - 0.02 * s, x - s * 0.05, 2.15, 2.45, z - 0.06, z + 0.06, 0.005);
     P.box("brass", Math.min(x - s * 0.05, x - s * 0.22), Math.max(x - s * 0.05, x - s * 0.22), 2.3, 2.33, z - 0.015, z + 0.015);
     P.cyl("shade", x - s * 0.26, 2.42, 2.66, z, 0.13, 0.09);
   }
   // the coffers: beams under the ceiling
-  for (let x = -RX + 2.4; x < RX - 1; x += 2.4) P.box("ceil", x - 0.15, x + 0.15, RH - 0.35, RH, RZ0, RZ1);
-  for (let z = RZ0 + 2.6; z < RZ1 - 1; z += 2.6) P.box("ceil", -RX, RX, RH - 0.35, RH, z - 0.15, z + 0.15);
+  for (let x = -RX + 2.4; x < RX - 1; x += 2.4) { P.box("walnut", x - 0.15, x + 0.15, RH - 0.35, RH, RZ0, RZ1, 0.01); P.box("dark", x - 0.19, x + 0.19, RH - 0.37, RH - 0.33, RZ0, RZ1, 0.01); }
+  for (let z = RZ0 + 2.6; z < RZ1 - 1; z += 2.6) { P.box("walnut", -RX, RX, RH - 0.34, RH, z - 0.15, z + 0.15, 0.01); P.box("dark", -RX, RX, RH - 0.36, RH - 0.32, z - 0.19, z + 0.19, 0.01); }
   for (let x = -RX + 1.2; x < RX; x += 2.4) for (let z = RZ0 + 1.3; z < RZ1; z += 2.6) P.cyl("downlight", x, RH - 0.02, RH, z, 0.12, 0.12);
   return P.build();
 };
@@ -291,15 +300,40 @@ const chairGeo = () => {
   return P.build();
 };
 const Chair = ({ M, G, pos, ry }) => <group position={pos} rotation={[0, ry, 0]}>{Object.entries(G).map(([k, g]) => <mesh key={k} geometry={g} material={M[k]} />)}</group>;
-/** the gavel and its sound block; the gooseneck microphone */
-const Gavel = ({ M, pos, ry }) => (
-  <group position={pos} rotation={[0, ry, 0]}>
-    <mesh position={[0, 0.012, 0]} material={M.dark}><cylinderGeometry args={[0.07, 0.075, 0.024, 48]} /></mesh>
-    <mesh position={[0.02, 0.024 + 0.033, 0.02]} rotation={[0, 0, Math.PI / 2]} material={M.dark}><cylinderGeometry args={[0.032, 0.032, 0.115, 48]} /></mesh>
-    {[-0.045, 0.045].map((x) => <mesh key={x} position={[0.02 + x, 0.057, 0.02]} rotation={[0, 0, Math.PI / 2]} material={M.brass}><cylinderGeometry args={[0.034, 0.034, 0.008, 48]} /></mesh>)}
-    <mesh position={[0.02, 0.05, 0.16]} rotation={[Math.PI / 2 - 0.1, 0, 0]} material={M.dark}><cylinderGeometry args={[0.011, 0.014, 0.26, 32]} /></mesh>
-  </group>
-);
+/** ★ rev 2: the gavel (turned walnut head with brass bands, a tapered turned handle) and its sound block (a turned walnut disc on felt).
+ *  `lift` 0…1 raises the head about the handle's far end (the hand that holds it stays out of frame, past the handle's end). */
+export const GAVEL = { x: 0.2, z: -6.5, top: 1.266 };   // the block's centre on the judge's writing surface (courtroom coords)
+const gavelHead = () => new THREE.LatheGeometry([[0, -0.058], [0.026, -0.058], [0.029, -0.054], [0.03, -0.046], [0.027, -0.04], [0.031, -0.03], [0.033, -0.012], [0.033, 0.012], [0.031, 0.03], [0.027, 0.04], [0.03, 0.046], [0.029, 0.054], [0.026, 0.058], [0, 0.058]].map(([r, y]) => new THREE.Vector2(r, y)), 64);
+const gavelHandle = () => new THREE.LatheGeometry([[0, 0], [0.008, 0], [0.0105, 0.01], [0.009, 0.03], [0.0075, 0.12], [0.009, 0.2], [0.0115, 0.235], [0.0125, 0.25], [0.01, 0.262], [0, 0.264]].map(([r, y]) => new THREE.Vector2(r, y)), 48);
+const blockGeo = () => new THREE.LatheGeometry([[0, 0], [0.074, 0], [0.078, 0.004], [0.078, 0.016], [0.072, 0.022], [0.066, 0.026], [0, 0.026]].map(([r, y]) => new THREE.Vector2(r, y)), 64);
+const Gavel = ({ M, lift = 0, settle = 0 }) => {
+  const head = useMemo(gavelHead, []), handle = useMemo(gavelHandle, []), block = useMemo(blockGeo, []);
+  const bandG = useMemo(() => new THREE.CylinderGeometry(0.0312, 0.0312, 0.006, 64, 1, true), []);
+  const felt = useMemo(() => new THREE.MeshStandardMaterial({ color: "#1F3A28", roughness: 1 }), []);
+  // the head's centre rests on the block (block top 0.026 + head radius 0.033); the handle runs +x to its end, resting on the desk
+  const hy = 0.026 + 0.033, L = 0.264, end = [0.033 + L, 0.012];
+  const a = lift * 0.5 - settle * 0.05;   // radians: the head rises about the handle's end
+  return (
+    <group position={[GAVEL.x, GAVEL.top, GAVEL.z]}>
+      <mesh position={[0, 0.001, 0]} material={felt}><cylinderGeometry args={[0.072, 0.072, 0.002, 64]} /></mesh>
+      <mesh position={[0, 0.002, 0]} geometry={block} material={M.dark} />
+      {/* the pivot at the handle's end; the gavel hangs off it toward −x (the whole gavel turned so its head reads in three-quarter) */}
+      <group rotation={[0, -0.55, 0]}><group position={[end[0], end[1], 0]} rotation={[0, 0, -a]}>
+        <group position={[-end[0], -end[1], 0]}>
+          {/* the head lies across the block, its axis along z (toward the camera) */}
+          <group position={[0, hy, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <mesh geometry={head} material={M.dark} />
+            {[-0.036, 0.036].map((y) => <mesh key={y} position={[0, y, 0]} geometry={bandG} material={M.brass} />)}
+          </group>
+          {/* the handle from the head toward +x, sloping a little down to the desk */}
+          <group position={[0.028, hy, 0]} rotation={[0, 0, -Math.PI / 2 - Math.atan2(hy - end[1], L)]}>
+            <mesh geometry={handle} material={M.dark} />
+          </group>
+        </group>
+      </group></group>
+    </group>
+  );
+};
 const Mic = ({ M, pos }) => {
   const curve = useMemo(() => new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.03, 0), new THREE.Vector3(0, 0.2, 0.02), new THREE.Vector3(0, 0.33, 0.1), new THREE.Vector3(0, 0.36, 0.22)]), []);
   const tube = useMemo(() => new THREE.TubeGeometry(curve, 48, 0.006, 16, false), [curve]);
@@ -311,70 +345,104 @@ const Mic = ({ M, pos }) => {
     </group>
   );
 };
-/** a court document lying flat: a stack of pages (edges) with the printed top sheet; optional blue legal backer */
-export const Doc = ({ tex, pos, ry = 0, w = 0.216, h = 0.279, backer, M, pages = 0.006 }) => (
+/** a court document lying flat: a stack of pages (edges) with the printed top sheet; optional blue legal backer; a staple */
+export const Doc = ({ tex, pos, ry = 0, w = 0.216, h = 0.279, backer, M, pages = 0.004 }) => (
   <group position={pos} rotation={[0, ry, 0]}>
-    {backer && <mesh position={[0, -pages - 0.0005, -0.012]} material={M.backer}><boxGeometry args={[w + 0.012, 0.001, h + 0.03]} /></mesh>}
+    {backer && <mesh position={[0, -pages - 0.0006, -0.012]} material={M.backer}><boxGeometry args={[w + 0.012, 0.0012, h + 0.03]} /></mesh>}
     <mesh position={[0, -pages / 2, 0]} material={M.paperEdge}><boxGeometry args={[w - 0.001, pages - 0.0008, h - 0.001]} /></mesh>
-    <mesh position={[0, 0.0001, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={tex} roughness={0.92} /></mesh>
-    {/* the staple at the top left */}
-    <mesh position={[-w / 2 + 0.018, 0.0008, -h / 2 + 0.016]} rotation={[0, Math.PI / 4, 0]}><boxGeometry args={[0.012, 0.0012, 0.0015]} /><meshStandardMaterial color="#C8CCD2" metalness={1} roughness={0.3} /></mesh>
+    <mesh position={[0, 0.0002, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[w, h]} /><meshStandardMaterial map={tex} roughness={0.9} /></mesh>
+    <mesh position={[-w / 2 + 0.018, 0.0009, -h / 2 + 0.016]} rotation={[0, Math.PI / 4, 0]}><boxGeometry args={[0.012, 0.0012, 0.0015]} /><meshStandardMaterial color="#C8CCD2" metalness={1} roughness={0.3} /></mesh>
   </group>
 );
-/** a US flag on a floor stand, hanging in folds (indoor) */
-const IndoorFlag = ({ M, pos }) => {
+/** a flag on a floor stand (brass pole, eagle-less ball finial, weighted base), hanging in folds */
+const IndoorFlag = ({ M, pos, tex }) => {
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(0.95, 1.5, 48, 24); const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.05 * Math.sin((x + 0.475) * 22) * (0.4 + 0.6 * (0.75 - y) / 1.5)); }
     g.computeVertexNormals(); return g;
   }, []);
-  const mat = useMemo(() => { const t = flagTex(); return new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.8 }); }, []);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8 }), [tex]);
   return (
     <group position={pos}>
       <mesh position={[0, 1.4, 0]} material={M.brass}><cylinderGeometry args={[0.018, 0.02, 2.8, 32]} /></mesh>
       <mesh position={[0, 2.86, 0]} material={M.brass}><sphereGeometry args={[0.05, 48, 24]} /></mesh>
       <mesh position={[0, 0.04, 0]} material={M.brass}><cylinderGeometry args={[0.14, 0.18, 0.08, 48]} /></mesh>
-      <mesh geometry={geo} material={mat} position={[0.5, 1.95, 0.02]} rotation={[0, 0.15, -Math.PI / 2 * 0]} />
+      <mesh geometry={geo} material={mat} position={[0.5, 1.95, 0.02]} />
     </group>
   );
 };
-export const Courtroom = () => {
+/** the State of Georgia flag (red–white–red bars, the blue canton with the ring of 13 stars round the gold arch emblem) */
+const gaFlagTex = () => canvasTex("r1eq_gaflag", 1216, 640, (c, w, h) => {
+  c.fillStyle = "#B22234"; c.fillRect(0, 0, w, h); c.fillStyle = "#F4F4F2"; c.fillRect(0, h / 3, w, h / 3);
+  const cw = h * 2 / 3; c.fillStyle = "#1E3A78"; c.fillRect(0, 0, cw, cw);
+  const cx = cw / 2, cy = cw / 2;
+  const star = (x, y, r) => { c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.4 : r; c.lineTo(x + q * Math.cos(a), y + q * Math.sin(a)); } c.closePath(); c.fill(); };
+  c.fillStyle = "#FFFFFF"; for (let i = 0; i < 13; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / 13; star(cx + cw * 0.38 * Math.cos(a), cy + cw * 0.38 * Math.sin(a), cw * 0.04); }
+  c.fillStyle = "#E3B448"; c.beginPath(); c.arc(cx, cy, cw * 0.24, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#1E3A78"; c.fillRect(cx - cw * 0.13, cy - cw * 0.06, cw * 0.26, cw * 0.18); c.fillStyle = "#E3B448"; for (let k = 0; k < 3; k++) c.fillRect(cx - cw * 0.11 + k * cw * 0.085, cy - cw * 0.04, cw * 0.05, cw * 0.15);
+  c.fillRect(cx - cw * 0.15, cy - cw * 0.12, cw * 0.3, cw * 0.06);
+  for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(0,0,0,${0.03 * 0.03 * ((i * 7919) % 97) / 97})`; c.fillRect(((i * 7907) % 1216), 0, 2, h); }
+});
+/** the court seal on the panel behind the bench: a cast-bronze disc (printed relief + bump), a raised rim */
+const Seal = ({ M, pos, r = 0.72 }) => {
+  const face = useMemo(() => new THREE.MeshStandardMaterial({ map: sealTex(), bumpMap: sealBump(), bumpScale: 3, metalness: 0.75, roughness: 0.38, envMapIntensity: 1.2 }), []);
+  const rim = useMemo(() => new THREE.TorusGeometry(r, 0.03, 24, 128), [r]);
+  const disc = useMemo(() => { const g = new THREE.CircleGeometry(r, 128); return g; }, [r]);
+  return (
+    <group position={pos}>
+      <mesh position={[0, 0, -0.02]} rotation={[Math.PI / 2, 0, 0]} material={M.brass}><cylinderGeometry args={[r + 0.02, r + 0.02, 0.04, 128]} /></mesh>
+      <mesh position={[0, 0, 0.0015]} geometry={disc} material={face} />
+      <mesh position={[0, 0, 0.004]} geometry={rim} material={M.brass} />
+    </group>
+  );
+};
+// ★ rev 2 documents: the defence filing on the LEFT counsel table (read from the gallery side), the settlement on the bench beside the gavel
+export const FDOC = { x: -2.05, y: 0.767 + 0.0045, z: -1.22, w: 0.216, h: 0.279, ry: -0.06 };
+export const SDOC2 = { x: -0.005, y: 1.266 + 0.0045, z: -6.55, w: 0.216, h: 0.279, ry: 0.05 };
+export const Courtroom = ({ f = 0, lift = 0, settle = 0 }) => {
   const M = useRoomMats();
   const G = useMemo(buildRoom, []);
   const CG = useMemo(chairGeo, []);
   const blob = useMemo(() => new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, opacity: 0.6 }), []);
   const pad = useMemo(() => new THREE.MeshStandardMaterial({ map: padTex(), roughness: 0.95 }), []);
+  const usFlag = useMemo(flagTex, []), gaFlag = useMemo(gaFlagTex, []);
   return (
     <group position={CR}>
       {Object.entries(G).map(([k, g]) => <mesh key={k} geometry={g} material={M[k]} userData={k === "ceil" || k === "downlight" ? { noShadow: true } : undefined} />)}
+      {/* the seal on the panelled wall behind the bench, the two flags either side */}
+      <Seal M={M} pos={[0, 3.05, RZ0 + 0.17]} />
+      <IndoorFlag M={M} pos={[3.9, 0.5, -8.3]} tex={usFlag} />
+      <IndoorFlag M={M} pos={[-3.9, 0.5, -8.3]} tex={gaFlag} />
       {/* the judge's chair (pushed back), counsel chairs (facing the bench), the clerk's chair */}
-      <Chair M={M} G={CG} pos={[-1.3, 0.5, -8.1]} ry={0.5} />
-      {[-3.0, -1.8, 3.1].map((x, i) => <Chair key={x} M={M} G={CG} pos={[x, 0, -0.35]} ry={Math.PI + (i % 2 ? 0.08 : -0.1)} />)}
+      <Chair M={M} G={CG} pos={[-0.6, 0.5, -7.9]} ry={0.25} />
+      {[-3.0, -1.8, 1.8, 3.1].map((x, i) => <Chair key={x} M={M} G={CG} pos={[x, 0, -0.35]} ry={Math.PI + (i % 2 ? 0.08 : -0.1)} />)}
       <Chair M={M} G={CG} pos={[0.9, 0, -4.1]} ry={Math.PI - 0.2} />
-      {/* the bench: the filing, the gavel, the microphone, a closed binder */}
-      <Doc tex={courtDocTex()} pos={[DOC.x, DOC.y, DOC.z]} ry={Math.PI} M={M} />
-      <Gavel M={M} pos={[0.27, 1.266, -6.27]} ry={-0.5} />
-      <Mic M={M} pos={[-0.55, 1.266, -6.55]} />
-      <mesh position={[-0.95, 1.266 + 0.025, -6.4]} rotation={[0, 0.25, 0]} material={M.navyLeather}><boxGeometry args={[0.3, 0.05, 0.36]} /></mesh>
-      <mesh position={[0.05, 1.2665, -6.38]} rotation={[-Math.PI / 2, 0, 0]} material={blob}><planeGeometry args={[0.32, 0.38]} /></mesh>
-      {/* the counsel table: the settlement agreement on its blue backer, a pen, a legal pad; a closed folder on the other table */}
-      <Doc tex={settleDocTex()} pos={[SDOC.x, SDOC.y, SDOC.z]} ry={SDOC.ry} M={M} backer />
-      <group position={[SDOC.x + 0.19, 0.767 + 0.0065, SDOC.z - 0.04]} rotation={[0, -0.6, 0]}>
+      {/* the bench: the settlement agreement, the gavel on its block, the microphone, a closed binder, a water glass */}
+      <Doc tex={settleTex()} pos={[SDOC2.x, SDOC2.y, SDOC2.z]} ry={SDOC2.ry} M={M} backer />
+      <mesh position={[SDOC2.x, 1.2665, SDOC2.z]} rotation={[-Math.PI / 2, 0, 0]} material={blob}><planeGeometry args={[0.32, 0.38]} /></mesh>
+      <Gavel M={M} lift={lift} settle={settle} />
+      <Mic M={M} pos={[-0.62, 1.266, -6.55]} />
+      <mesh position={[-1.05, 1.266 + 0.025, -6.4]} rotation={[0, 0.25, 0]} material={M.navyLeather}><boxGeometry args={[0.3, 0.05, 0.36]} /></mesh>
+      {/* the defence table: the filing, a legal pad with notes, a pen, a closed folder; the plaintiffs' table: a binder and a pad */}
+      <Doc tex={filingTex()} pos={[FDOC.x, FDOC.y, FDOC.z]} ry={FDOC.ry} M={M} />
+      <mesh position={[FDOC.x, 0.7672, FDOC.z]} rotation={[-Math.PI / 2, 0, 0]} material={blob}><planeGeometry args={[0.3, 0.36]} /></mesh>
+      <group position={[FDOC.x + 0.2, 0.767 + 0.0068, FDOC.z + 0.05]} rotation={[0, 0.5, 0]}>
         <mesh rotation={[0, 0, Math.PI / 2]} material={M.black}><cylinderGeometry args={[0.0065, 0.0065, 0.14, 32]} /></mesh>
         <mesh position={[0.075, 0, 0]} rotation={[0, 0, Math.PI / 2]} material={M.brass}><cylinderGeometry args={[0.0066, 0.002, 0.012, 32]} /></mesh>
         <mesh position={[-0.03, 0.008, 0]} material={M.brass}><boxGeometry args={[0.05, 0.002, 0.003]} /></mesh>
       </group>
-      <mesh position={[SDOC.x - 0.4, 0.767 + 0.004, SDOC.z - 0.05]} rotation={[-Math.PI / 2, 0, 0.25]} material={pad}><planeGeometry args={[0.215, 0.297]} /></mesh>
-      <mesh position={[SDOC.x - 0.4, 0.767 + 0.0018, SDOC.z - 0.05]} rotation={[0, -0.25, 0]} material={M.paperEdge}><boxGeometry args={[0.214, 0.0034, 0.296]} /></mesh>
-      <mesh position={[-2.2, 0.767 + 0.012, -1.3]} rotation={[0, 0.1, 0]} material={M.navyLeather}><boxGeometry args={[0.32, 0.024, 0.25]} /></mesh>
-      {/* the flag on its stand beside the bench */}
-      <IndoorFlag M={M} pos={[3.9, 0.5, -8.3]} />
-      {/* practical light: warm sconces + downlights (no shadows), a soft cool fill from the windows */}
-      <pointLight position={[0, 5.6, -6.2]} intensity={30} distance={12} decay={2} color="#FFE1B5" />
-      <pointLight position={[1.5, 5.6, -1.0]} intensity={26} distance={12} decay={2} color="#FFE1B5" />
-      <pointLight position={[0, 5.6, 5]} intensity={20} distance={12} decay={2} color="#FFE1B5" />
-      <pointLight position={[-RX + 1.0, 3.8, 1.2]} intensity={14} distance={10} decay={2} color="#8FB4EA" />
-      {[[-RX + 0.3, 2.55, -1], [RX - 0.3, 2.55, -1], [RX - 0.3, 2.55, 3.4], [-RX + 0.3, 2.55, 7.6], [RX - 0.3, 2.55, 7.6]].map((p, i) => <Glow key={i} position={p} size={0.9} color="#FFC97A" opacity={0.4} />)}
+      <mesh position={[FDOC.x - 0.34, 0.767 + 0.0037, FDOC.z - 0.02]} rotation={[-Math.PI / 2, 0, 0.18]} material={pad}><planeGeometry args={[0.215, 0.297]} /></mesh>
+      <mesh position={[FDOC.x - 0.34, 0.767 + 0.0017, FDOC.z - 0.02]} rotation={[0, 0.18, 0]} material={M.paperEdge}><boxGeometry args={[0.214, 0.0034, 0.296]} /></mesh>
+      <mesh position={[FDOC.x - 0.72, 0.767 + 0.012, FDOC.z + 0.02]} rotation={[0, 0.1, 0]} material={M.navyLeather}><boxGeometry args={[0.32, 0.024, 0.25]} /></mesh>
+      <mesh position={[2.3, 0.767 + 0.03, -1.3]} rotation={[0, -0.12, 0]} material={M.navyLeather}><boxGeometry args={[0.3, 0.06, 0.34]} /></mesh>
+      <mesh position={[1.9, 0.767 + 0.0037, -1.25]} rotation={[-Math.PI / 2, 0, -0.1]} material={pad}><planeGeometry args={[0.215, 0.297]} /></mesh>
+      <mesh position={[1.9, 0.767 + 0.0017, -1.25]} rotation={[0, -0.1, 0]} material={M.paperEdge}><boxGeometry args={[0.214, 0.0034, 0.296]} /></mesh>
+      {/* practical light: warm downlights (no shadows), sconce glows */}
+      <pointLight position={[0, 4.4, -6.2]} intensity={22} distance={12} decay={2} color="#FFE1B5" />
+      <pointLight position={[0.1, 2.3, -5.9]} intensity={14} distance={4} decay={2} color="#FFE1B5" />
+      <pointLight position={[-1.5, 4.4, -1.0]} intensity={18} distance={12} decay={2} color="#FFE1B5" />
+      <pointLight position={[0, 4.4, 5]} intensity={14} distance={12} decay={2} color="#FFE1B5" />
+      {[[-RX + 0.3, 2.55, -1], [RX - 0.3, 2.55, -1], [RX - 0.3, 2.55, 3.4], [-RX + 0.3, 2.55, 3.4], [-RX + 0.3, 2.55, 7.6], [RX - 0.3, 2.55, 7.6]].map((p, i) => <Glow key={i} position={p} size={0.9} color="#FFC97A" opacity={0.4} />)}
     </group>
   );
 };

@@ -1,82 +1,144 @@
 // @ts-nocheck
-// ★ V47 builder D — PLACE 4 (origin [800, 0, 450]): A DEVELOPER'S DESK AT NIGHT, two monitors on a walnut desk in a dark office.
-//   Left monitor: the scoring code (JetBrains Mono, dark theme). Right monitor (angled in): a credit-monitoring card with an analogue
-//   score dial and the words CREDIT SCORE — no number anywhere. A desk lamp (warm), a keyboard, a mug, a notebook; behind, a window
-//   onto the night city (blurred lights) and the dim open office.
+// ★ V47 rev 2 builder D2 — PLACE 4 (origin [800, 0, 450]): THE SCORING TEAM'S DESK AT NIGHT (Timur, 34–38 s: "add more details … more
+//   eye-catching … I like the idea with the code … the credit score bar lowering. I love that … add some background into there without the
+//   blue and goldish glow in the window … Add more detail into computer … and to the visual itself of the credit score and the
+//   visualization of it dropping."). NO window: the desk stands against a exposed red-brick wall with a whiteboard (the release notes of the
+//   change, in marker), a pinboard (on-call rota, sticky notes), a floating shelf of books with a plant, a wall clock.
+//   On the walnut desk (steel sit-stand frame): two 27" monitors (Monitor2: bezel frame, recessed panel, rear shell, neck, foot, cable) —
+//   LEFT the shared code (drawCode, line 45 edited), RIGHT the credit-monitoring app (score gauge, 742 → 717, history chart, factors);
+//   a modelled 75 % keyboard with legends on a felt desk mat, a mouse, a mug, a notebook and pen, a desk lamp (warm).
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { std } from "./kit";
-import { pbr, grain } from "./deq_pbr";
-import { B, P, Monitor, Keyboard, Mouse, Mug, DeskLamp, OfficeChair, Plant, Spot } from "./deq_parts";
-import { codeScreen, dialScreen, cityBokeh, bgScreen, paperSheet } from "./deq_tex";
+import { pbr, grain } from "./d2eq_pbr";
+import { B, P, Tube, Monitor2, Keyboard2, Mouse2, WallClock, Books, monitorPanel, devMats } from "./d2eq_parts";
+import { Mug, DeskLamp, Spot } from "./deq_parts";
+import { codeEdit, dashboard, whiteboard, sticky, printedPage, corkTex } from "./d2eq_tex";
 
 export const DY = 0.74;
-export const MW = 0.6, MH = 0.375;
-export const LMON = { p: [-0.33, DY, -0.12], ry: 0.12 };
-export const RMON = { p: [0.36, DY, -0.08], ry: -0.32 };
-const LIFT = 0.13;
-// the world position of a point (u, v) on a monitor's screen (u, v in −0.5…0.5 of its width/height), for the camera
+export const MW = 0.597, MH = 0.336, LIFT = 0.1;
+export const LMON = { p: [-0.36, DY, -0.24], ry: 0.13 };
+export const RMON = { p: [0.37, DY, -0.22], ry: -0.26 };
+export const panelOf = (mon) => monitorPanel(mon.p, mon.ry, MW, MH, LIFT);
+// a point (u, v ∈ −0.5…0.5 of width/height) on a monitor's panel, in the desk's space
 export const screenPt = (mon, u, v, out = 0) => {
-  const cy = mon.p[1] + LIFT + MH / 2, c = Math.cos(mon.ry), s = Math.sin(mon.ry);
-  const lx = u * MW, lz = -0.03 + 0.0115 + out;
-  return [mon.p[0] + lx * c + lz * s, cy + v * MH, mon.p[2] - lx * s + lz * c];
+  const P0 = panelOf(mon);
+  return [P0.c[0] + P0.r[0] * u * MW + P0.n[0] * out, P0.c[1] + v * MH, P0.c[2] + P0.r[2] * u * MW + P0.n[2] * out];
 };
-export const screenN = (mon) => [Math.sin(mon.ry), 0, Math.cos(mon.ry)];
+export const screenN = (mon) => panelOf(mon).n;
+const WALL_Z = -0.66;
 const once = {};
 const mats = () => once.m ?? (once.m = {
-  walnut: pbr("walnut_veneer", [1.8, 0.8], { rough: 0.6 }),
-  carpet: pbr("Carpet012", [10, 10], { color: "#5E6674", rough: 1 }),
-  wall: pbr("painted_plaster_wall", [6, 1.5], { color: "#9AA6B8", rough: 1 }),
-  city: new THREE.MeshBasicMaterial({ map: cityBokeh(), toneMapped: false, color: "#9DB3D6" }),
-  frame: grain("Metal009", [1, 2], "#23282F", { rough: 0.5, metal: 0.7 }),
-  steel: grain("Metal009", [1, 1], "#2C323B", { rough: 0.45, metal: 0.8 }),
-  note: new THREE.MeshStandardMaterial({ map: paperSheet(8), roughness: 0.85 }),
-  cover: grain("brown_leather", [1, 1], "#1E2A3C", { rough: 0.8 }),
+  walnut: pbr("american_walnut_veneer", [1.6, 0.8], { rough: 0.62, env: 0.35, color: "#B98256" }),
+  edge: pbr("american_walnut_veneer", [0.2, 2], { rough: 0.55, env: 0.5, color: "#9C6A46" }),
+  carpet: pbr("Carpet016", [8, 8], { color: "#566070", rough: 1 }),
+  wall: pbr("red_brick_03", [4.6, 2.15], { color: "#EBDCD6", rough: 1, env: 0.2, ns: 1.3 }),
+  skirting: std("#E9ECEF", 0.6, 0),
+  frame: grain("Metal009", [1, 2], "#2A2F36", { rough: 0.45, metal: 0.75 }),
+  alu: grain("Metal009", [1, 1], "#B5BBC3", { rough: 0.35, metal: 0.9, env: 0.7 }),
+  mat: grain("Fabric030", [3, 1.5], "#2B3240", { rough: 1, ns: 1.2 }),
+  oak: pbr("white_oak_veneer", [1.2, 0.2], { rough: 0.6, color: "#D9A877" }),
+  cork: new THREE.MeshStandardMaterial({ map: corkTex(), roughness: 1 }),
+  cover: grain("brown_leather", [1, 1], "#1E2A3C", { rough: 0.75 }),
+  pen: std("#14161A", 0.3, 0.6), penTip: std("#C9CED6", 0.25, 1.0),
+  pin: std("#D7263D", 0.35, 0.1),
 });
-export const MacroSet = ({ step, codeBlur, dialA, dialRed, dialBlur }) => {
+const Wall = () => {
   const m = mats();
-  const code = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
-  code.map = codeScreen(step, codeBlur); code.needsUpdate = true;
-  const dial = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
-  dial.map = dialScreen(dialA, dialRed, dialBlur); dial.needsUpdate = true;
-  const bg = useMemo(() => [0, 1, 2, 3].map((v) => new THREE.MeshBasicMaterial({ map: bgScreen(v), toneMapped: false, color: "#7F90A8" })), []);
+  const wb = useMemo(() => new THREE.MeshStandardMaterial({ map: whiteboard(), roughness: 0.25, envMapIntensity: 0.3 }), []);
+  const page = useMemo(() => new THREE.MeshStandardMaterial({ map: printedPage(), roughness: 0.85 }), []);
+  const st = useMemo(() => [0, 1, 2, 3].map((i) => new THREE.MeshStandardMaterial({ map: sticky(i), roughness: 0.85 })), []);
   return (
     <group>
-      <P w={12} h={12} p={[0, 0, -2]} r={[-Math.PI / 2, 0, 0]} m={m.carpet} />
-      {/* the window wall behind the desk: mullions and the night city */}
-      <P w={8} h={2.6} p={[0, 1.55, -2.2]} m={m.city} ns />
-      {[-3, -1.5, 0, 1.5, 3].map((x) => <B key={x} s={[0.06, 2.7, 0.08]} p={[x, 1.55, -2.16]} m={m.frame} />)}
-      <B s={[8, 0.08, 0.1]} p={[0, 2.86, -2.16]} m={m.frame} /><B s={[8, 0.08, 0.1]} p={[0, 0.25, -2.16]} m={m.frame} />
-      <P w={8} h={0.25} p={[0, 0.125, -2.2]} m={m.wall} ns />
-      {/* THE DESK */}
-      <B s={[1.8, 0.035, 0.8]} p={[0, DY - 0.0175, -0.05]} m={m.walnut} bev={0.004} />
-      {[-0.86, 0.86].map((x) => <B key={x} s={[0.05, DY - 0.035, 0.7]} p={[x, (DY - 0.035) / 2, -0.05]} m={m.steel} />)}
-      <Monitor p={LMON.p} ry={LMON.ry} w={MW} h={MH} screen={code} lift={LIFT} tilt={0} />
-      <Monitor p={RMON.p} ry={RMON.ry} w={MW} h={MH} screen={dial} lift={LIFT} tilt={0} />
-      <Keyboard p={[-0.12, DY, 0.2]} ry={0.05} />
-      <Mouse p={[0.27, DY, 0.22]} />
-      <Mug p={[0.62, DY, 0.18]} color="#E9E6DF" />
-      <DeskLamp p={[-0.75, DY, -0.25]} ry={0.6} />
-      <group position={[0.55, DY, 0.24]} rotation={[0, -0.3, 0]}>
-        <B s={[0.15, 0.014, 0.21]} p={[0, 0.007, 0]} m={m.cover} bev={0.004} />
-        <P w={0.14} h={0.2} p={[0.0, 0.0145, 0]} r={[-Math.PI / 2, 0, 0]} m={m.note} />
+      <P w={6} h={2.8} p={[0, 1.4, WALL_Z]} m={m.wall} ns />
+      <B s={[6, 0.1, 0.018]} p={[0, 0.05, WALL_Z + 0.009]} m={m.skirting} bev={0.003} />
+      {/* the whiteboard: aluminium frame, the board, the marker tray with two markers */}
+      <group position={[-0.55, 1.42, WALL_Z]}>
+        <B s={[1.24, 0.8, 0.02]} p={[0, 0, 0.012]} m={m.alu} bev={0.006} />
+        <mesh position={[0, 0, 0.0231]} material={wb}><planeGeometry args={[1.2, 0.76]} /></mesh>
+        <B s={[0.6, 0.02, 0.06]} p={[0.1, -0.41, 0.04]} m={m.alu} bev={0.004} />
+        {[["#1B3F8F", 0], ["#C8102E", 0.13]].map(([col, dx], i) => <mesh key={i} position={[0.02 + dx, -0.39, 0.045]} rotation={[0, 0, Math.PI / 2]} material={std(col, 0.4, 0)}><cylinderGeometry args={[0.009, 0.009, 0.12, 24]} /></mesh>)}
       </group>
-      <OfficeChair p={[0.0, 0, 0.85]} ry={Math.PI} />
-      {/* the dim open office to the right: two more desks with screens */}
-      {[2.2, 3.8].map((x, i) => (
-        <group key={x} position={[x, 0, -0.6]}>
-          <B s={[1.4, 0.03, 0.75]} p={[0, 0.735, 0]} m={m.walnut} />
-          <Monitor p={[0, 0.75, -0.15]} w={0.56} h={0.32} screen={bg[i + 1]} />
+      {/* the pinboard to the right: cork in an oak frame, the on-call rota and four sticky notes pinned */}
+      <group position={[1.05, 1.35, WALL_Z]}>
+        <B s={[0.7, 0.55, 0.02]} p={[0, 0, 0.012]} m={m.oak} bev={0.005} />
+        <mesh position={[0, 0, 0.0225]} material={m.cork}><planeGeometry args={[0.64, 0.49]} /></mesh>
+        <mesh position={[-0.12, 0.0, 0.0255]} rotation={[0, 0, 0.03]} material={page}><planeGeometry args={[0.21, 0.27]} /></mesh>
+        {[[0.14, 0.12, 0.05], [0.2, -0.06, -0.06], [0.08, -0.17, 0.08], [0.24, 0.16, -0.04]].map(([x, y, r], i) => <mesh key={i} position={[x, y, 0.0262 + i * 0.0006]} rotation={[0, 0, r]} material={st[i]}><planeGeometry args={[0.075, 0.075]} /></mesh>)}
+        {[[-0.12, 0.125], [0.14, 0.15], [0.2, -0.03], [0.08, -0.14], [0.24, 0.19]].map(([x, y], i) => <mesh key={"p" + i} position={[x, y, 0.032]} material={m.pin}><sphereGeometry args={[0.006, 16, 12]} /></mesh>)}
+      </group>
+      {/* the floating shelf: oak board on hidden brackets, books, a small plant */}
+      <B s={[0.8, 0.028, 0.2]} p={[0.32, 1.37, WALL_Z + 0.1]} m={m.oak} bev={0.004} />
+      <Books p={[0.0, 1.384, WALL_Z + 0.185]} n={11} seed={2} />
+      {/* a stack of three books lying flat, a small framed photo of a team outing (a printed card in a black frame) */}
+      <group position={[0.57, 1.384, WALL_Z + 0.1]} rotation={[0, 0.2, 0]}>
+        {[[0.2, 0.03, "#2A3B5C"], [0.19, 0.026, "#7A2331"], [0.18, 0.024, "#D8D2C2"]].map(([w, h, col], i) => <B key={i} s={[w, h, 0.15]} p={[0, 0.015 + i * 0.028, 0]} m={std(col, 0.7, 0)} bev={0.003} />)}
+      </group>
+      <WallClock p={[0.32, 1.78, WALL_Z + 0.02]} r={0.13} />
+    </group>
+  );
+};
+const Desk = () => {
+  const m = mats();
+  return (
+    <group>
+      <B s={[1.7, 0.03, 0.78]} p={[0, DY - 0.015, -0.24]} m={m.walnut} bev={0.004} />
+      {/* the sit-stand frame: two columns on T-feet, the crossbar */}
+      {[-0.7, 0.7].map((x) => (
+        <group key={x}>
+          <B s={[0.07, DY - 0.06, 0.05]} p={[x, (DY - 0.06) / 2 + 0.03, -0.26]} m={m.frame} bev={0.006} />
+          <B s={[0.07, 0.03, 0.68]} p={[x, 0.015, -0.26]} m={m.frame} bev={0.008} />
+          <B s={[0.06, 0.03, 0.6]} p={[x, DY - 0.045, -0.26]} m={m.frame} bev={0.006} />
         </group>
       ))}
-      <Plant p={[-1.6, 0, -1.5]} s={1.3} />
+      <B s={[1.4, 0.05, 0.03]} p={[0, DY - 0.07, -0.42]} m={m.frame} bev={0.006} />
+      {/* the felt desk mat */}
+      <B s={[0.8, 0.003, 0.32]} p={[0.0, DY + 0.0015, 0.06]} m={m.mat} bev={0.001} />
+    </group>
+  );
+};
+const Notebook = ({ p, ry }) => {
+  const m = mats();
+  return (
+    <group position={p} rotation={[0, ry, 0]}>
+      <B s={[0.15, 0.014, 0.21]} p={[0, 0.007, 0]} m={m.cover} bev={0.004} />
+      <B s={[0.013, 0.015, 0.21]} p={[-0.07, 0.0075, 0]} m={std("#121820", 0.8, 0)} bev={0.003} />
+      <group position={[0.11, 0.006, 0.0]} rotation={[0, 0.4, Math.PI / 2]}>
+        <mesh material={m.pen}><cylinderGeometry args={[0.0055, 0.0055, 0.13, 32]} /></mesh>
+        <mesh position={[0, -0.072, 0]} rotation={[Math.PI, 0, 0]} material={m.penTip}><coneGeometry args={[0.0055, 0.016, 32]} /></mesh>
+        <B s={[0.002, 0.045, 0.004]} p={[0.0058, 0.035, 0]} m={m.penTip} bev={0.0008} />
+      </group>
+    </group>
+  );
+};
+export const MacroSet = ({ codeStep, caretOn, score, k, alert }) => {
+  const m = mats();
+  const code = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
+  code.map = codeEdit(codeStep, caretOn); code.needsUpdate = true;
+  const dash = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false, color: "#EEF3FA" }), []);
+  dash.map = dashboard(score, k, alert); dash.needsUpdate = true;
+  return (
+    <group>
+      <P w={8} h={8} p={[0, 0, 0.5]} r={[-Math.PI / 2, 0, 0]} m={m.carpet} />
+      <Wall />
+      <Desk />
+      <Monitor2 p={LMON.p} ry={LMON.ry} w={MW} h={MH} lift={LIFT} screen={code} />
+      <Monitor2 p={RMON.p} ry={RMON.ry} w={MW} h={MH} lift={LIFT} screen={dash} />
+      <Keyboard2 p={[-0.02, DY + 0.003, 0.06]} ry={0.02} />
+      <Mouse2 p={[0.3, DY + 0.003, 0.08]} ry={-0.12} />
+      <Mug p={[0.66, DY, 0.05]} color="#E9E6DF" />
+      <Notebook p={[0.62, DY, 0.24]} ry={-0.35} />
+      <DeskLamp p={[-0.74, DY, -0.36]} ry={0.55} />
     </group>
   );
 };
 export const MacroLights = () => (
   <group>
-    <Spot p={[-0.62, 1.32, -0.05]} t={[0.0, DY, 0.1]} color="#FFC890" intensity={5} angle={0.85} shadow />
-    <pointLight position={[0.0, 1.1, 0.5]} color="#7FA8EE" intensity={0.6} distance={2.5} decay={2} />
-    <pointLight position={[1.6, 2.6, 0.6]} color="#B9CCF0" intensity={1.6} distance={6} decay={2} />
+    <Spot p={[-0.55, 1.3, -0.12]} t={[0.25, DY, 0.05]} color="#FFC890" intensity={14} angle={1.0} shadow />
+    <pointLight position={[0.6, 1.1, 0.4]} color="#FFD2A0" intensity={1.4} distance={1.8} decay={2} />
+    <pointLight position={[0.1, 1.05, 0.55]} color="#FFE2C0" intensity={1.0} distance={1.4} decay={2} />
+    <pointLight position={[0.2, 2.2, 0.9]} color="#B9CCF0" intensity={1.8} distance={5} decay={2} />
+    <pointLight position={[0.35, 1.05, 0.35]} color="#9DB8EE" intensity={0.5} distance={1.6} decay={2} />
+    <pointLight position={[-0.4, 1.6, 0.2]} color="#E8EEF8" intensity={0.9} distance={2.4} decay={2} />
   </group>
 );

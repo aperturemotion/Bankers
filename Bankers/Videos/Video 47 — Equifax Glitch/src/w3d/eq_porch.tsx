@@ -1,22 +1,23 @@
 // @ts-nocheck
-// ★ V47 station PORCH (builder R, 652–809) — "The estimated payment is $95 to $280 per valid claim."
-//   652 cut: the snowy porch at night from the yard (snow falling, the wreath, the warm lantern, the mailbox by the door); one push
-//   in over the snow-capped railing to the mailbox. "estimated" (677): the lid lifts (677–689, 85°); "payment": the settlement notice
-//   rises out of it (689–712) and SETTLEMENT / EST. / $95–$280 clear the rim on "$95 to $280" (708). Held, a slow push. Second movement
-//   (758–792): the camera glides down and a little across to the notice's lower lines while it rises a last 3 cm (774–786) and PER VALID
-//   CLAIM clears the rim on "valid claim" (780). A gentle push to the end.
+// ★ V47 rev 2 station PORCH (builder R2, 652–809) — "The estimated payment is $95 to $280 per valid claim."
+//   652 cut: the snowy porch at night from the front walk, low over the snow-capped railing: the navy craftsman door with its wreath, the
+//   lantern, the lap siding, the black wall mailbox (U.S. MAIL, 1247) screwed to its block; snow falling. One continuous eased glide in
+//   to the mailbox. "estimated" (677): the lid lifts (677–689); "payment": the SETTLEMENT CHEQUE rises out of it and its amount box
+//   EST. $95–$280 clears the rim on "$95 to $280" (708), framed with the mailbox lettering below. Second movement (758–795): the camera
+//   drifts closer and right while the cheque rises a last 2.5 cm and PER VALID CLAIM (printed under the amount box) and the memo clear
+//   the rim on "valid claim" (780). A gentle push to the end.
 import React from "react";
 import { ReqRedraw } from "./req_kit";
 import { WIN, wAt } from "./windows";
 import { RQ } from "./eq_street";
-import { PorchSet, RISE, PF, MBOX } from "./req_porch";
+import { PorchSet, RISE, PF, MBOX, RIM, ENV_Z } from "./req_porch";
 import { ease } from "./kit";
 
 const O = RQ.porch;
 const w = (p) => [p[0] + O[0], p[1] + O[1], p[2] + O[2]];
 const T = () => {
   const est = wAt("estimated", 660), fig = wAt("$95 to $280", 700), valid = wAt("valid", 770);
-  return { lid0: est, lid1: est + 12, r0: est + 12, r1: fig + 4, s0: valid - 6, s1: valid + 6 };
+  return { lid0: est, lid1: est + 12, r0: est + 12, r1: fig, s0: valid - 10, s1: valid + 2 };
 };
 export const porchAnim = (f) => {
   const t = T();
@@ -26,13 +27,15 @@ export const porchAnim = (f) => {
 };
 
 const shots = () => {
-  const A = WIN().porch.start, E = WIN().porch.end, fig = wAt("$95 to $280", 700), valid = wAt("valid", 770);
+  const A = WIN().porch.start, E = WIN().porch.end, est = wAt("estimated", 660), fig = wAt("$95 to $280", 700), valid = wAt("valid", 770);
+  const cz = MBOX.z + ENV_Z;     // the cheque plane
   return [
-    { a: A, b: A, cut: true, pos: w([-1.0, 1.7, 4.6]), target: w([0.45, 1.75, 0.3]), fov: 34 },
-    { a: A + 1, b: fig - 6, pos: w([MBOX.x, 2.04, 1.25]), target: w([MBOX.x, 2.02, 0.07]), fov: 32 },
-    { a: fig - 8, b: valid - 20, pos: w([MBOX.x, 2.05, 1.17]), target: w([MBOX.x, 2.03, 0.07]), fov: 32 },
-    { a: valid - 22, b: valid + 12, pos: w([0.8, 2.12, 1.1]), target: w([MBOX.x - 0.02, 2.1, 0.07]), fov: 32 },
-    { a: valid + 12, b: E + 10, pos: w([0.79, 2.12, 1.05]), target: w([MBOX.x - 0.02, 2.1, 0.07]), fov: 32 },
+    { a: A, b: A, cut: true, pos: w([-0.75, 2.0, 5.3]), target: w([0.4, 1.6, 0.2]), fov: 36 },
+    { a: A + 1, b: est + 12, pos: w([0.3, 1.98, 3.0]), target: w([0.75, 1.82, 0.15]), fov: 35 },
+    { a: est - 12, b: fig - 4, pos: w([MBOX.x + 0.012, RIM - 0.02, cz + 0.62]), target: w([MBOX.x + 0.012, RIM - 0.035, cz]), fov: 32 },
+    { a: fig - 4, b: valid - 22, pos: w([MBOX.x + 0.016, RIM - 0.022, cz + 0.6]), target: w([MBOX.x + 0.016, RIM - 0.037, cz]), fov: 32 },
+    { a: valid - 24, b: valid + 10, pos: w([MBOX.x + 0.035, RIM + 0.012, cz + 0.5]), target: w([MBOX.x + 0.03, RIM - 0.002, cz]), fov: 32 },
+    { a: valid + 10, b: E + 10, pos: w([MBOX.x + 0.036, RIM + 0.011, cz + 0.47]), target: w([MBOX.x + 0.031, RIM - 0.003, cz]), fov: 32 },
   ];
 };
 
@@ -43,9 +46,10 @@ const Scene = ({ f }) => {
     <group>
       <ReqRedraw />
       <PorchSet f={f} lid={lid} rise={rise} />
-      {on && <pointLight position={[-0.78, PF + 1.87, 0.33]} intensity={1.8} distance={5} decay={2} color="#FFC987" />}
-      {on && <pointLight position={[2.2, PF + 1.5, 0.6]} intensity={0.5} distance={3} decay={2} color="#FFD7A0" />}
-      {on && <pointLight position={[0.75, 3.05, 0.75]} intensity={8} distance={5} decay={2} color="#FFD9A8" />}
+      {on && <pointLight position={[-0.82, PF + 1.76, 0.17]} intensity={1.6} distance={4} decay={2} color="#FFC987" />}
+      {on && <pointLight position={[0.75, 3.05, 0.75]} intensity={3.2} distance={5} decay={2} color="#FFD9A8" />}
+      {on && <pointLight position={[2.2, PF + 1.5, -1.0]} intensity={3.2} distance={3.5} decay={2} color="#FFD7A0" />}
+      {on && <pointLight position={[0.1, PF + 1.9, -0.5]} intensity={0.6} distance={1.5} decay={2} color="#FFDDB0" />}
     </group>
   );
 };
@@ -53,6 +57,6 @@ const Scene = ({ f }) => {
 export const ST = {
   id: "porch", origin: O,
   get from() { return WIN().porch.start - 8; }, get to() { return WIN().porch.end + 8; },
-  light: { target: [0.9, 1.8, 0.8], shadowBox: 5, keyI: 1.15, fillI: 0.42, rimI: 0.9, key: [-5, 9, 8] },
+  light: { target: [0.9, 1.8, 0.8], shadowBox: 5, keyI: 0.6, fillI: 0.28, rimI: 0.9, key: [-5, 9, 8] },
   shots, Scene, sfx: () => [],
 };
