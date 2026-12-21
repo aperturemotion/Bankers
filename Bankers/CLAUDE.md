@@ -367,6 +367,44 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★★★★★★★★★★★ 2026-12-21 (late night) — V46: THE "CLEAN 3-D STORY" REFERENCE (overrides the "flow" section below where they differ)
+
+> **Timur, 2026-12-21, with a new reference (a Bankers private-equity reel):** *"Take more inspiration from this video, specifically …
+> how clean the actual 3D is, how it tells a story, how the private equity, from 23 seconds, all of that, exactly what happens, how it's
+> showed, how everything is laid out. Ignore everything from 43 seconds onwards. Only the very beginning of the video looks good. Try to
+> copy something like that. Stacks of cash in the beginning can be similar to that crate. And for the forms, instead of just using one
+> piece of paper, like maybe it should be in a book and it should be this clean asset that is lying on a piece of white, just abyss, like
+> the void. And then the piece of paper is laid on it, and then it smoothly animates into a new scene with some sort of effect, like the
+> spider web in the old reference video."*
+
+**The reference:** `Resources/ref-clean3d/ref_clean3d.mp4` (76.3 s, 720×1280; only 0–43 s counts). Sheets: `sheet_0-43s.jpg` (2 fps),
+`seg_20-32s.jpg` (4 fps), `key_frames.jpg`. What it does:
+- **One clean monochrome 3-D look:** every object in ONE blue-grey clay/steel material (no other colours), soft top light, a soft contact
+  shadow, on the plain navy vignette (a light pool behind the top). Toy-clean shapes with just enough detail (shelf perforations, key
+  legends, awning stripes) — never cluttered, never photo-real.
+- **Story objects, one idea each:** 0–9 s a steel SHELF RACK of crates/bins (the 33,575 unsold companies) with the figure as a label on
+  the rack's top beam and a glass shelf with a light sweep; 10–12 s "MORE THAN DOUBLE" huge Anton over it; 12–17 s the brand's product box
+  on a base, the lid opening, a small Anton tag under it (SALE AGREED … OCT 19, 2026); 17–23 s a clean 3-D bar chart on a plinth rising bar
+  by bar with Anton labels; **23–31 s THE PROCESS ROW:** a long platform with labelled stations (RAISE · BUY · IMPROVE · SELL as small Anton
+  words on its front edge): the PENSION FUND safe opens, cash moves out to the shop, the shop grows a floor (improved), the cash box at SELL
+  fills; the camera slides sideways along the row as the voice names each step, the current label lit; 31–35 s the cash register prints SALE
+  and its drawer opens full of notes; 35–43 s a coin tray filling by year columns with a 15% line.
+- **Hand-overs:** blur-out of the old object + fade/rise of the next (bars → the process row), a sideways slide along one platform
+  (the row), a slide-in from the side (register), never up/down cranes.
+- **Captions** small, top (y ≈ 300), white Figtree; figures and labels in Anton on or under the object.
+
+**Rules for V46 (and any later film in this look):**
+1. **THE CLEAN 3-D STORY LOOK:** one monochrome blue-steel material for every object, plain navy vignette ground, soft contact shadows; a
+   small Anton label on/under the object for every figure; few objects, each a clear real thing.
+2. **TELL THE PROCESS ON A ROW:** an explanation with steps (V46's T-bill: you pay → three months → you get paid) is a platform with
+   labelled stations; the camera slides sideways along it as each step is said, objects acting at their station.
+3. **THE OPENING CASH IS A RACK OF CRATES:** the pile is a steel shelf rack of crates filled with $100 straps, its figure on the rack.
+4. **FORMS ARE A BOOK ON THE WHITE VOID:** a filing is a clean bound book/binder lying on a pure white void; its page is laid onto it;
+   then the scene hands over with a web-of-lines effect (thin lines spreading node to node from the page, like the old flow reference's
+   network/hexagon draw) into the next scene.
+5. Everything from the "flow" section below still holds unless this section says otherwise (one continuous flow, varied hand-overs,
+   build in place, money without platforms — a shelf rack or crate is the container, not a display base).
+
 ## ★★★★★★★★★★ 2026-12-21 (night) — V46 STUDIO NOTES: ONE FLOWING FILM, FEWER 3-D OBJECTS (the "flow" reference)
 
 > **Timur, 2026-12-21, on the V46 Style 3 Studio (https://claude.ai/artifact/QY7oP2BiXpePEMhERUiHfF), with a reference video:** *"For
