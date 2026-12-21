@@ -53,7 +53,10 @@ const BED_START = 3370;   // V47: 112.333 s, so the 711 drop (117.375 s = 3521) 
 const BED_VOL = 0.18;
 // rev 4c: every station but the hook is authored in STORY time (real − S): its shots move by +S
 const real = (s) => (sh) => (s.id === HOOK_ID ? sh : { ...sh, a: sh.a + S, b: sh.b + S });
-const shotsAll = STATIONS.flatMap((s) => s.shots().map(real(s))).sort((p, q) => p.a - q.a);
+// V47 integration: a station's shots never start at or after the NEXT station's window start (some builders emit per-frame shots
+//   through their own `to` = end + 8, which overrode the next station's first cut and flew the camera between places — f298–328, f1729–1737).
+const _lim = (i) => { const n = STATIONS[i + 1]; const w = n && WIN()[n.id]; return w ? w.start : Infinity; };
+const shotsAll = STATIONS.flatMap((s, i) => s.shots().map(real(s)).filter((sh) => sh.a < _lim(i))).sort((p, q) => p.a - q.a);
 const story = (s, f) => (s.id === HOOK_ID ? f : Math.max(0, f - S));   // the frame a station is handed
 // the camera's final move: up and away into the navy sky as the close comes in (the world falls away under BANKER$)
 const lastShot = shotsAll[shotsAll.length - 1];
@@ -91,7 +94,7 @@ const CUT_CHIPS = (() => {
   // the vault's cut on "worth" (1756) and fair → line (1876).
   // V45 STORY (2026-12-19): the hook's June → December switch on "Six" (118), the desk's man and back (871, 1004), oct → dec4 (1564),
   // the calendar → watchlist (1615), fair's HQ signs and the vault comparison (2032, 2062, 2086, 2102).
-  const SAME_ORIGIN_CUTS = [];   // V47: filled at integration
+  const SAME_ORIGIN_CUTS = [329, 374, 403, 483, 592, 626, 1074];   // V47: same-place hard cuts (D 328/373/402, R 482, C 591/625, D 1073), drawn from cut+1
   const starts = [...STATIONS.filter((s, i) => i > 0 && W[s.id] && String(s.origin) !== String(STATIONS[i - 1].origin)).map((s) => W[s.id].start + 1), ...SAME_ORIGIN_CUTS].sort((a, b) => a - b);
   const out = CHIPS.map((c) => ({ ...c }));
   out.forEach((c, i) => { const cut = starts.find((x) => x > c.at && x < c.until && c.until - x <= 8); const n = out[i + 1]; if (cut != null && n && n.at === c.until) { c.until = cut; n.at = cut; } });
@@ -109,7 +112,7 @@ const HAZE = [];   // rev 3: the 24 s flight through the haze is a cross-dissolv
 // ── Bankers style rule 18 (Timur, 2026-11-27, V38): "each sound effect should be linked to an actual visual or change … perfectly synced …
 // starts when the movement … starts and ends when the movement … finishes". Camera whooshes ONLY on fast camera moves MEASURED on the film's own
 // camera (scratchpad/fastmoves.py out/cam_s.json 40 18) — REAL frames [start, end]; re-run it after any camera change and paste its list here.
-const FAST_MOVES = [];   // V47: measured at integration (fastmoves.py)
+const FAST_MOVES = [[0, 44], [147, 180], [376, 400], [1469, 1504], [1540, 1577]];   // V47, 2026-12-21 (fastmoves.py out/cam_s.json 40 18): the big travels only — hook dive, fund pull-back, floor dive, doormat dive, honest1 glide (peaks 378 / 383 / 106 / 98 / 158 px/f)
 const CAM_WHOOSH = new Set(["whooshsoft", "whooshlong", "airwoosh"]);   // the old per-travel whooshes: replaced by the synced ones below
 const WH_VOL = { whooshlong: 0.56, airwoosh: 0.4, ee_whoosh_medium_whoosh_01: 0.29, ee_whoosh_large_whoosh_01: 0.37 };   // each ≈ −19 dB under bed + voice (V38 sfxaudit.py)
 const WH_FILES = { whooshlong: 31.5, airwoosh: 53.4, ee_whoosh_medium_whoosh_01: 62.9, ee_whoosh_large_whoosh_01: 74.4 };   // file length, frames
