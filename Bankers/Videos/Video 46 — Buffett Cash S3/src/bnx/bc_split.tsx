@@ -10,7 +10,8 @@ import { CamFn } from "./s3";
 import { travelling } from "./common";
 import { Turn } from "./kit";
 import { actionCam, actionCamWindows } from "./actioncam";
-import { FY, Fig, Ground, Lab, Straps, at3, colCorners, colStraps, rigOf, sen, stackTop, wf } from "./bc";
+import { FY, Fig, Ground, Lab, Straps, at3, colCorners, rigOf, sen, stackTop, wf } from "./bc";
+import { calmStraps as colStraps } from "./bc_money";
 
 const R = rigOf({ eye: 1250, yaw: 6, pitch: 4 });
 const COURSES = 6, SP = 168;
@@ -21,9 +22,9 @@ const T = (() => {
 const ORDER = [5, 6, 7, 8, 0, 1, 2, 3, 4, 9]; // the back row first, left to right … the tenth last
 const colOf = (k) => {
   const back = k < 5, slot = back ? k : k - 5;
-  const n = ORDER.indexOf(k), t0 = T.nine - 2 + 4.2 * n;
-  return { key: `s${k}`, x: 540 + (slot - 2) * SP, z: back ? -190 : 190, yaw: 90, base: FY, courses: COURSES, per: 1, seed: 480 + k, h: 110, fly: 9,
-    land: (i) => t0 + 1.6 * i };
+  const n = ORDER.indexOf(k), t0 = T.nine - 2 + 5.6 * n; // one strap after another: ~3 moving at any frame
+  return { key: `s${k}`, x: 540 + (slot - 2) * SP, z: back ? -190 : 190, yaw: 90, base: FY, courses: COURSES, per: 1, seed: 480 + k, h: 20, fly: 3,
+    land: (i) => t0 + 0.9 * i };
 };
 const COLS = Array.from({ length: 10 }, (_, k) => colOf(k));
 const top = stackTop(FY, COURSES);

@@ -1,61 +1,95 @@
 // @ts-nocheck
-// V46 S3 — CALENDAR (sentence 2, "Buffett died on December first."). One real object, front-on on the plain blue field: a steel
-// desk calendar stand holding a tear-off day pad, DECEMBER / 1 / 2026 printed on its page. Still and respectful: no figure
-// flies in; the camera only settles in on the date as "December" is said.
+// V46 S3 — CALENDAR (sentence 2, "Buffett died on December 1."). Timur, 2026-12-21 night: "use a different calendar … more modern
+// looking. Don't make it a 3D calendar … a little more high quality." A FLAT month page like a clean planner / app card: DECEMBER 2026,
+// the weekday row and the real December 2026 grid (Dec 1 2026 is a Tuesday), built in place — the header settles, the weekday row, the
+// cells in a quick diagonal wave; the thread's dot draws the rule under the first week and stops under the 1; on "December 1" the 1 is
+// filled in logo blue and a fine light-blue ring draws round it. No stand, no tilt; a soft shadow; the card's slow push and float come
+// from bc_flow's IDLE (shared with the thread so the rule stays on the card).
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { rOut, rInOut } from "./anim";
+import { clamp01, rInOut, rOut } from "./anim";
 import { PlaceRoot, useOwn } from "./shot";
-import { CamFn } from "./s3";
-import { travelling } from "./common";
-import { Turn } from "./kit";
-import { actionCam, actionCamWindows } from "./actioncam";
-import { FY, Ground, INK, M, Mesh, Panel, at3, boxCorners, pose, pr, rigOf, sen, slab, wf } from "./bc";
+import { sen, wf } from "./bc";
+import { FlatCard, INKB, THREAD, settle, txt } from "./bc_flow";
 
-const R = rigOf({ eye: 760, yaw: 8 });
-const W = 560, H = 660, D = 90;
-const XF = pose(540, FY - 40, 0);
-const STAND = { foot: slab(W + 80, 40, D + 120, 4, 8, 0, -20), back: slab(W + 40, H - 40, 26, 3, 6, 0, -40 - (H - 40) / 2, -D / 2 - 14), ring: slab(W - 80, 22, D + 16, 3, 10, 0, -H - 36) };
+// ── geometry (stage-local px). The thread runs under the first week at yT, the same height as the 10-Q's rule. ──
+export const CAL = (() => {
+  const w = 800, h = 800, x = 540, yT = 700;
+  const gx = 40, colW = (w - 2 * gx) / 7, gy = 196, rowH = 112;
+  const y = yT - (gy + rowH);
+  return { w, h, x, y, left: x - w / 2, gx, colW, gy, rowH, yT };
+})();
 const T = (() => {
   const s = sen("calendar", 0), dec = wf("calendar", "December", 0);
-  return { s: s.at, dec, page: { a: s.at - 6, b: s.at + 4 } };
+  return { s: s.at, dec };
 })();
-const mid = FY - 40 - H / 2;
-const shots = () => [
-  { a: -9999, z: 0.84, push: 0.05, at: () => at3(R, [540, mid - 110, 0]) },
-  // in on the date, riding the push as "December first" is said
-  { a: T.dec - 10, dur: 34, z: 0.96, push: 0.03, ride: { a: T.dec - 4, b: T.dec + 40 }, at: (g) => at3(R, [540, mid - 80 + 20 * rInOut(g, T.dec - 4, T.dec + 40), 0]) }
+export const calT = T;
+// the real December 2026: the 1st is a Tuesday (column 2), 31 days; November 29–30 and January 1–2 fill the first and last weeks
+const CELLS = Array.from({ length: 35 }, (_, i) => {
+  const day = i - 1, r = Math.floor(i / 7), c = i % 7;
+  if (day < 1) return { r, c, n: 29 + i, other: true };
+  if (day > 31) return { r, c, n: day - 31, other: true };
+  return { r, c, n: day, other: false };
+});
+export const DEC1 = { x: CAL.left + CAL.gx + 2.5 * CAL.colW, y: CAL.y + CAL.gy + CAL.rowH / 2 };
+const WEEK = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+// the build: header, weekday row and the cells' wave as the push lands; the 1 on its word
+export const CAL_BUILD = { head: T.s - 3, week: T.s + 1, wave: T.s + 3, ring: T.dec };
+export const calendarCamWindows = () => [];
+export const calendarSfx = () => [
+  { job: "label", a: T.dec - 2, b: T.dec + 8, vol: 0.35 }
 ];
-export const calendarCamWindows = () => actionCamWindows(shots());
-export const calendarSfx = () => [{ job: "label", a: T.dec - 2, b: T.dec + 8, vol: 0.35 }];
-export const BcCalendar: React.FC<any> = ({ at, end, span, stage }) => {
+export const BcCalendar: React.FC<any> = ({ at, end }) => {
   const f = useCurrentFrame();
   const own = useOwn();
   if (own.ownEnter && f < at) return null;
   if (own.ownExit && f >= end) return null;
-  const sxf = pose(540, FY, 0);
-  const lit = rOut(f, T.dec - 4, T.dec + 6);
+  const C = CAL;
+  const fill = rOut(f, T.dec - 3, T.dec + 7);
+  const ring = rInOut(f, T.dec + 1, T.dec + 17);
+  const R1 = 42, R2 = 53;
+  const cx = DEC1.x - C.left, cy = DEC1.y - C.y;
   return (
     <PlaceRoot>
-      <CamFn at={actionCam(shots())}>
-        <div data-probe-leaving={travelling(f, calendarCamWindows())} style={{ position: "absolute", inset: 0 }}>
-          <Turn at={span.at} end={span.end} from={-6} to={4.5} amp={0.9}>
-            <Ground rig={R} casters={[{ corners: boxCorners(sxf, -W / 2 - 40, W / 2 + 40, -H - 20, 0, -D / 2 - 60, D / 2 + 60) }]} pool={{ x: 540, w: 900 }} stage={stage} />
-            <Mesh rig={R} probe="the calendar stand" parts={[
-              { xf: sxf, faces: STAND.back, ramp: M.steel, spec: 0.6 },
-              { xf: sxf, faces: STAND.foot, ramp: M.plate, spec: 0.6, layer: 1 }
-            ]} />
-            <Panel rig={R} xf={XF} w={W} h={H} d={D} ramp={M.paper} r={8} probe="the tear-off day pad">
-              <div data-print style={{ position: "absolute", inset: 0, borderRadius: 8, background: "linear-gradient(180deg, #F4F7FB 0%, #E6ECF3 100%)" }} />
-              <div data-print style={{ position: "absolute", left: 0, top: 0, width: W, height: 150, borderRadius: "8px 8px 0 0", background: "linear-gradient(180deg, #0B4FA6 0%, #083E86 100%)" }} />
-              <div data-print style={{ position: "absolute", left: 0, top: 54, width: W, ...pr(70, "#F4F7FB", { track: 3 }) }}>DECEMBER</div>
-              <div data-print style={{ /* C4-object: the day numeral printed on a real tear-off calendar page IS the object */ position: "absolute", left: 0, top: 196, width: W, ...pr(330, INK.navy, { track: -2 }), opacity: 0.25 + 0.75 * lit }}>1</div>
-              <div data-print style={{ position: "absolute", left: 0, top: 560, width: W, ...pr(40, "#28497A", { track: 6 }) }}>2026</div>
-            </Panel>
-            <Mesh rig={R} parts={[{ xf: sxf, faces: STAND.ring, ramp: M.steel, spec: 0.7 }]} />
-          </Turn>
-        </div>
-      </CamFn>
+      <div data-probe-object="the December 2026 calendar card" style={{ position: "absolute", inset: 0 }}>
+        <FlatCard x={C.x} y={C.y} w={C.w} h={C.h} r={34} bg="linear-gradient(180deg, #FFFFFF 0%, #F2F6FB 100%)">
+          <div style={{ ...txt(64, "#00244D", { weight: 800, track: 1 }), left: 48, top: 58, ...settle(f, CAL_BUILD.head, 10, 12) }}>
+            DECEMBER <span style={{ fontWeight: 300, color: INKB }}>2026</span>
+          </div>
+          {WEEK.map((w, c) => (
+            <div key={w} style={{ ...txt(21, c === 0 || c === 6 ? "#9AA9BE" : "#6F819B", { weight: 700, track: 2.5, align: "center" }), left: C.gx + c * C.colW, width: C.colW, top: 156, ...settle(f, CAL_BUILD.week + c * 0.7, 9, 8) }}>{w}</div>
+          ))}
+          {CELLS.map((k, i) => {
+            const t = CAL_BUILD.wave + (k.r + k.c) * 1.1;
+            const col = k.other ? "#C3CDDA" : k.c === 0 || k.c === 6 ? "#5E7391" : "#14335C";
+            return (
+              <div key={i} style={{ position: "absolute", left: C.gx + k.c * C.colW, top: C.gy + k.r * C.rowH, width: C.colW, height: C.rowH, ...settle(f, t, 9, 9) }}>
+                {k.r > 1 && <div style={{ position: "absolute", left: 10, right: 10, top: 0, height: 1.5, background: "#E3EAF3" }} />}
+                <div style={{ ...txt(38, col, { weight: 500, align: "center" }), left: 0, width: C.colW, top: C.rowH / 2 - 19 }}>{k.n}</div>
+              </div>
+            );
+          })}
+          <svg width={C.w} height={C.h} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <defs>
+              <radialGradient id="calShine" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stopColor="#ffffff" stopOpacity={0.3} />
+                <stop offset="60%" stopColor="#ffffff" stopOpacity={0} />
+              </radialGradient>
+            </defs>
+            {fill > 1e-3 && (
+              <g opacity={clamp01(fill)} transform={`translate(${cx} ${cy}) scale(${(0.86 + 0.14 * fill).toFixed(4)})`}>
+                <circle r={R1} fill={INKB} />
+                <circle r={R1} fill="url(#calShine)" />
+              </g>
+            )}
+            {ring > 1e-3 && (
+              <circle cx={cx} cy={cy} r={R2} fill="none" stroke={THREAD} strokeWidth={3} pathLength={1} strokeDasharray="1 1"
+                strokeDashoffset={1 - ring} transform={`rotate(-90 ${cx} ${cy})`} strokeLinecap="round" />
+            )}
+          </svg>
+          {fill > 1e-3 && <div style={{ ...txt(38, "#FFFFFF", { weight: 700, align: "center" }), left: cx - 50, width: 100, top: cy - 19, opacity: clamp01(fill) }}>1</div>}
+        </FlatCard>
+      </div>
     </PlaceRoot>
   );
 };
