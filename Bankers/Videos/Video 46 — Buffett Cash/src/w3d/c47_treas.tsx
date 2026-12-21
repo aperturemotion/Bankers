@@ -5,36 +5,24 @@
 //   Local frame: the front's face at x = 0 facing −x, centred on z = ZC; it is placed at TREAS.x by the set.
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { canvasTex } from "./kit";
 import { bevelBox } from "./mx";
-import { cpbr } from "./c47_pbr";
-import { drawSeal } from "./c47_tex";
-import { FIGURE } from "./fonts3d";
+import { PAL, printTex } from "./clean46";
 
 export const ZC = 7.6;
 const BASE_H = 2.8, COL_H = 7.2, COL_R = 0.48, NCOL = 8, PITCH = 2.7;
 let M = null;
+// ★ V46 v2 (clean style): plain matte stone and steel from the clean palette; the frieze cut in Plus Jakarta Sans; no seal, no bronze
 const mats = () => {
   if (M) return M;
   M = {
-    stone: cpbr("Marble012", [0.35, 0.35], { color: "#E6E1D6", rough: 1, env: 0.5, extra: { emissive: new THREE.Color("#5A4426"), emissiveIntensity: 0.25 } }),
-    stoneDark: cpbr("Marble012", [0.35, 0.35], { color: "#BDB6A8", rough: 1, env: 0.4, extra: { emissive: new THREE.Color("#3A2C18"), emissiveIntensity: 0.18 } }),
-    bronze: cpbr("Metal009", [1, 1], { color: "#8A6A3A", metal: 0.9, rough: 0.45, env: 0.9 }),
-    black: new THREE.MeshStandardMaterial({ color: "#05080E", roughness: 1 }),
+    stone: new THREE.MeshStandardMaterial({ color: "#e4e0d8", roughness: 0.85 }),
+    stoneDark: new THREE.MeshStandardMaterial({ color: "#cfcac0", roughness: 0.9 }),
+    bronze: new THREE.MeshStandardMaterial({ color: PAL.STEEL_DK, metalness: 0.55, roughness: 0.45 }),
+    black: new THREE.MeshStandardMaterial({ color: "#1d2026", roughness: 1 }),
   };
   return M;
 };
-const sealTex = () => canvasTex("c47_tseal", 1024, 1024, (c, w, h) => {
-  const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "#B48A4E"); g.addColorStop(1, "#6E5028");
-  c.fillStyle = g; c.beginPath(); c.arc(w / 2, h / 2, w / 2 - 4, 0, Math.PI * 2); c.fill();
-  drawSeal(c, w / 2, h / 2, w * 0.47, "#3A2810");
-});
-const friezeTex = () => canvasTex("c47_tfrieze", 2048, 256, (c, w, h) => {
-  c.clearRect(0, 0, w, h); c.textAlign = "center"; c.textBaseline = "middle"; c.font = `400 170px ${FIGURE}`;
-  if ("letterSpacing" in c) c.letterSpacing = "40px";
-  c.fillStyle = "rgba(255,240,210,0.35)"; c.fillText("US TREASURY", w / 2 + 3, h / 2 + 5);
-  c.fillStyle = "#4A3A22"; c.fillText("US TREASURY", w / 2, h / 2);
-});
+const friezeTex = () => printTex("c49_tfrieze", [{ t: "U.S. TREASURY", px: 150, weight: 700, track: 36, color: PAL.INK }], { w: 2048, h: 256, bg: null, pad: 40 });
 
 const Column = ({ z }) => {
   const K = mats();
@@ -61,7 +49,7 @@ export const Treasury = ({ doors = [[5.3, 8.7], [10.3, 12.1]] }) => {
     const s = new THREE.Shape(); s.moveTo(-span / 2, 0); s.lineTo(span / 2, 0); s.lineTo(0, 3.0); s.closePath();
     const g = new THREE.ExtrudeGeometry(s, { depth: 1.4, bevelEnabled: false }); g.rotateY(Math.PI / 2); return g;
   }, [span]);
-  const seal = useMemo(sealTex, []), frieze = useMemo(friezeTex, []);
+  const frieze = useMemo(friezeTex, []);
   const tgt = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 7, ZC); return o; }, []);
   // the base: solid stone with two dark door openings (A/B at z 5.3–8.7, R at 10.3–12.1)
   const ds = [...doors].sort((a, b) => a[0] - b[0]);
@@ -88,12 +76,11 @@ export const Treasury = ({ doors = [[5.3, 8.7], [10.3, 12.1]] }) => {
       <mesh material={K.stone} position={[-0.85, topY + 0.95, ZC]} geometry={bevelBox(2.1, 0.7, span + 0.4, 0.02, 2)} />
       <mesh position={[-1.91, topY + 0.95, ZC]} rotation={[0, -Math.PI / 2, 0]} renderOrder={5}><planeGeometry args={[span * 0.6, span * 0.6 / 8]} /><meshStandardMaterial map={frieze} transparent roughness={0.9} depthWrite={false} /></mesh>
       <mesh material={K.stone} position={[-1.05, topY + 1.45, ZC]} geometry={bevelBox(2.6, 0.3, span + 0.9, 0.03, 2)} />
-      {/* the pediment and the seal in its tympanum */}
+      {/* the pediment (plain) */}
       <mesh geometry={ped} material={K.stone} position={[-1.5, topY + 1.6, ZC]} />
-      <mesh position={[-1.56, topY + 2.55, ZC]} rotation={[0, -Math.PI / 2, 0]}><circleGeometry args={[0.95, 96]} /><meshStandardMaterial map={seal} metalness={0.7} roughness={0.45} /></mesh>
       {/* the floodlights at its foot */}
       <primitive object={tgt} />
-      <spotLight position={[-7, 0.6, ZC]} target={tgt} color="#FFD9A8" intensity={160} angle={0.9} penumbra={0.8} decay={2} distance={40} />
+      <spotLight position={[-7, 0.6, ZC]} target={tgt} color="#fff2e2" intensity={70} angle={0.9} penumbra={0.8} decay={2} distance={40} />
     </group>
   );
 };

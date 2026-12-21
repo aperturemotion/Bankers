@@ -9,21 +9,22 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { rnd } from "./kit";
 import { bevelBox } from "./mx";
-import { cpbr } from "./c47_pbr";
+import { PAL } from "./clean46";
 import { BRK, brickMats } from "./c47_tex";
 
 export const CW = 0.70;            // inner width between the channels
 let M = null;
+// ★ V46 v2 (clean style): plain matte/brushed materials from the clean palette, no texture packs (Fern-like: simple forms, soft materials)
 export const convMats = () => {
   if (M) return M;
   M = {
-    roller: cpbr("Metal009", [0.6, 0.25], { color: "#C9D2DC", metal: 0.9, rough: 0.5, env: 0.9 }),
-    paint: cpbr("painted_metal_shutter", [0.5, 0.5], { color: "#2B4C7E", metal: 0.35, rough: 0.8, env: 0.6 }),
-    paintDark: cpbr("painted_metal_shutter", [0.5, 0.5], { color: "#1A2F52", metal: 0.35, rough: 0.8, env: 0.5 }),
-    galv: cpbr("Metal009", [1, 1], { color: "#9AA6B4", metal: 0.85, rough: 0.55, env: 0.7 }),
-    belt: cpbr("Fabric030", [0.5, 0.5], { color: "#2A2C30", gray: true, metal: 0, rough: 0.95, env: 0.2, ns: 1.4 }),
-    rubber: new THREE.MeshStandardMaterial({ color: "#1C1D20", roughness: 0.9 }),
-    hood: cpbr("box_profile_metal_sheet", [0.6, 0.6], { color: "#5E7594", metal: 0.6, rough: 0.6, env: 0.7 }),
+    roller: new THREE.MeshStandardMaterial({ color: "#d3d7dc", metalness: 0.75, roughness: 0.32 }),
+    paint: new THREE.MeshStandardMaterial({ color: PAL.STEEL_DK, metalness: 0.45, roughness: 0.45 }),
+    paintDark: new THREE.MeshStandardMaterial({ color: "#4a5058", metalness: 0.45, roughness: 0.5 }),
+    galv: new THREE.MeshStandardMaterial({ color: PAL.STEEL, metalness: 0.6, roughness: 0.45 }),
+    belt: new THREE.MeshStandardMaterial({ color: "#2e3135", metalness: 0, roughness: 0.9 }),
+    rubber: new THREE.MeshStandardMaterial({ color: "#232528", roughness: 0.9 }),
+    hood: new THREE.MeshStandardMaterial({ color: PAL.STEEL, metalness: 0.55, roughness: 0.45 }),
   };
   return M;
 };
@@ -159,17 +160,18 @@ let BGEO = null;
 export const brickGeo = () => (BGEO ??= new RoundedBoxGeometry(BRK.w, BRK.h, BRK.d, 1, 0.005));
 /** bricks riding path at v m/f: rows every pitch, lanes across (offsets in m); visible only for s in [sMin, sMax]; seed varies jitter.
  *  extra(s, i) → optional { dy, rx } for a drop at the end (the hopper). */
-export const Stream = ({ path, f, v = 0.06, pitch = 0.4, lanes = [-0.2, 0, 0.2], sMin = 0, sMax = path.len, seed = 1, phase = 0, drop = null }) => {
+//  loop: extra length of the stream's ring past the path end (so a bundle leaving the end can finish its drop before it wraps to the start)
+export const Stream = ({ path, f, v = 0.06, pitch = 0.4, lanes = [-0.2, 0, 0.2], sMin = 0, sMax = path.len, seed = 1, phase = 0, drop = null, loop = 0 }) => {
   const mesh = useMemo(() => {
-    const n = Math.ceil(path.len / pitch) * lanes.length;
+    const n = Math.ceil((path.len + loop) / pitch) * lanes.length;
     const m = new THREE.InstancedMesh(brickGeo(), brickMats(), n);
     m.frustumCulled = false;
     const col = new THREE.Color();
     for (let i = 0; i < n; i++) { col.setRGB(1, 1, 1).multiplyScalar(0.9 + 0.1 * rnd(seed * 100 + i)); m.setColorAt(i, col); }
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
     return m;
-  }, [path, pitch, lanes.length, seed]);
-  const rows = Math.ceil(path.len / pitch), R = new THREE.Matrix4();
+  }, [path, pitch, lanes.length, seed, loop]);
+  const rows = Math.ceil((path.len + loop) / pitch), R = new THREE.Matrix4();
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   let k = 0;
   for (let r = 0; r < rows; r++) {

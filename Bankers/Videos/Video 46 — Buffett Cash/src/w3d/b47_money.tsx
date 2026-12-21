@@ -20,6 +20,8 @@ export const GAP = 0.006;
 const STRAPS = {
   aba: { c0: "#C49A3C", c1: "#D8B256", ink: "#3A2A0C" },
   tsy: { c0: "#2C6A49", c1: "#3A7D5A", ink: "#F1EAD2" },
+  // ★ V46 v2 (b49): the clean cash strap — the same green band, no seal, no print (CLAUDE.md 2026-12-21: no seals, cash = green/white)
+  plain: { c0: "#2C6A49", c1: "#3A7D5A", ink: "#F1EAD2" },
 };
 const IMG = { img: null, ok: false };
 const canv = {};
@@ -33,12 +35,12 @@ const drawFace = (kind) => {
   const sw = w * 0.22, sx = (w - sw) / 2;
   const gr = g.createLinearGradient(sx, 0, sx + sw, 0); gr.addColorStop(0, S.c0); gr.addColorStop(0.5, S.c1); gr.addColorStop(1, S.c0);
   g.fillStyle = gr; g.fillRect(sx, 0, sw, h);
-  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${kind === "tsy" ? "120,110,80" : "255,255,255"},${rnd(i) * 0.07})`; g.fillRect(sx + rnd(i + 3) * sw, rnd(i + 9) * h, 1, 2 + rnd(i + 4) * 5); }
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${kind !== "aba" ? "120,110,80" : "255,255,255"},${rnd(i) * 0.07})`; g.fillRect(sx + rnd(i + 3) * sw, rnd(i + 9) * h, 1, 2 + rnd(i + 4) * 5); }
   g.fillStyle = "rgba(255,255,240,0.75)"; g.fillRect(sx + 7, 0, 3, h); g.fillRect(sx + sw - 10, 0, 3, h);
   if (kind === "tsy") {
     // the Treasury seal, centred on the band
     drawSeal(g, w / 2, h / 2, sw * 0.42, S.ink, S.c1, true);
-  } else {
+  } else if (kind === "aba") {
     g.save(); g.translate(w / 2, h / 2); g.rotate(-Math.PI / 2);
     g.fillStyle = S.ink; g.textAlign = "center"; g.textBaseline = "middle";
     g.font = `400 112px ${FIGURE}`; g.fillText("$10,000", 0, -18);

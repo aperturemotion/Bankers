@@ -1,66 +1,51 @@
 // @ts-nocheck
-// ★ V46 builder T — LOAN (649–810): "Here's what almost nobody understands. A Treasury bill is a short loan to the US government."
-//   One place with STEPS (t47_set.tsx, origin [1600, 0, 0]): the vault's loading door (open) at one end of a polished-marble gallery, the
-//   US TREASURY front at the other.
-//   · 649 (cut, already moving): the open round vault door seen from the gallery, the warm vault inside; "Here's what almost nobody
-//     understands." the camera eases back away from the door (the slow push out of the vault door);
-//   · "Treasury bill" (723–733): ONE banded brick with the Treasury-seal strap rides OUT of the vault on a brass-and-walnut rail cart, toward
-//     the camera, which swings to its side as it passes;
-//   · "loan" (762): the manila tag on the brick turns to the camera: LOAN;
-//   · "US government." (781–804): the camera rises behind the cart as it reaches the Treasury's steps — the money has gone out to the
-//     Treasury. The steps station continues in one glide.
+// ★ V46 v2 (2026-12-21) builder T — LOAN (649–810): "Here's what almost nobody understands. A Treasury bill is a short loan to the US
+//   government."  The clean loan desk (t49_set.tsx): plain oak desk, brushed-steel wall, Jakarta print, one Plate style, no gold.
+//   · cut in, then ONE straight push in on the cash bundle (left zone) through "Here's what almost nobody understands.";
+//   · "Treasury bill" — the T-bill (PAL.TBILL, printed TREASURY BILL) tumbles down into the front lane and settles on "bill";
+//   · "short loan" — the cash slides right along the back lane to the Treasury side; the camera slides straight across with it (x only);
+//   · "US government." — the U.S. TREASURY plate on the wall over the cash.
 import React from "react";
-import { WIN, wAt } from "./windows";
-import { ease, clamp01 } from "./kit";
-import { PbrSync } from "./v46_pbr";
-import { useT47Invalidate } from "./t47_pbr";
-import { LoanSet, LoanLights, cartZ } from "./t47_set";
-import { tagTex } from "./t47_tex";
+import { WIN } from "./windows";
+import { Set49, Lights49, K, O_T, T, XL, XR } from "./t49_set";
 
-export const O_T = [1600, 0, 0];
+export { O_T };
 const W = (p) => [p[0] + O_T[0], p[1] + O_T[1], p[2] + O_T[2]];
-export const TL = () => {
-  const w = WIN().loan, s0 = w.start;
-  const here = wAt("here's", s0 - 8), treasury = wAt("treasury", here), bill = wAt("bill", treasury), loan = wAt("loan", bill), gov = wAt("government", loan);
-  return { s0, end: w.end, here, treasury, bill, loan, gov, go: treasury - 47, stop: gov + 6 };
-};
-// the tag's turn and faces over BOTH stations (the steps station hands in its own word frames through the same function)
-//   side A (+z at theta 0, hidden from the camera behind the cart) reads LOAN, then $10,000; side B (−z, toward the camera) is blank, then
-//   $9,894 (+ the 3-MONTH BILL stamp). Each face changes only while it faces away. Three half-turns of 12 f (peak 28°/f) land on the words.
-export const tagTheta = (f, k) => Math.PI * (ease(f, k.loan - 12, k.loan) + ease(f, k.buy - 12, k.buy) + ease(f, k.par - 12, k.par));
-export const tagFaces = (f, k) => ({
-  a: f < (k.buy + k.par) / 2 ? tagTex("loan") : tagTex("par", 1),
-  b: f < k.loan + 28 ? tagTex("blank") : tagTex("buy", Math.round(6 * clamp01((f - k.month) / 6)) / 6),
-});
-export const SetGate = () => { useT47Invalidate(); return null; };
+// the framing: the left zone seen from the front, 28° down. The push only changes the distance along the view line (single axis);
+// the slide only changes x (single axis). The STEPS station uses the same framings.
+export const AIM_L = [XL, T + 0.03, 0.12];
+const DIR = (() => { const v = [0, 0.47, 0.88], n = Math.hypot(...v); return v.map((c) => c / n); })();
+export const camAt = (aim, d) => aim.map((c, i) => c + DIR[i] * d);
+export const D_NEAR = 1.6, D_FAR = 2.15, SLIDE = XR - XL;   // the right framing centres on the Treasury column
+export const shiftX = (p, dx) => [p[0] + dx, p[1], p[2]];
+
 const Scene = ({ f }) => {
-  const t = TL();
-  const k = { loan: t.loan, buy: 99999, par: 99999, month: 99999 };
-  const tf = tagFaces(f, k);
+  const k = K();
+  if (f > WIN().loan.end + 8) return null;
   return (
     <group>
-      <PbrSync />
-      <SetGate />
-      <LoanLights />
-      <LoanSet cart={cartZ(f, t.go, t.stop)} brick={null} theta={tagTheta(f, k)} tagA={tf.a} tagB={tf.b} />
+      {f >= k.L0 && f < k.L1 && <Lights49 />}
+      <Set49 f={f} />
     </group>
   );
 };
+export const LOAN_CUT = 778;   // integrator: hard cut to the Treasury side (word 'to' 770, 'US' 781)
 const shots = () => {
-  const t = TL();
+  const k = K();
   return [
-    // in the vault's round doorway, looking out down the gallery to the Treasury: the open door's bolted edge on the left
-    { a: t.s0, b: t.s0, cut: true, pos: W([-1.15, 1.45, -1.5]), target: W([-0.7, 1.65, 10]), fov: 48 },
-    // "Here's what almost nobody understands.": the slow push out of the door
-    { a: t.s0 + 1, b: t.treasury - 6, pos: W([-0.75, 1.5, 0.15]), target: W([0.1, 1.35, 10]), fov: 48 },   // V46 integrator: nearer the rail so the cart enters frame by "bill"
-    // "A Treasury bill": the cart comes out from behind us on the rails, the brick on it; we follow, slower
-    { a: t.bill + 2, b: t.bill + 16, pos: W([-0.6, 1.45, 1.4]), target: W([0.15, 0.8, 6.0]), fov: 46 },
-    // "loan": the tag turns to us
-    { a: t.loan - 2, b: t.loan + 10, pos: W([-0.8, 1.25, 2.3]), target: W([0, 0.75, 6.2]), fov: 46 },
-    // "US government.": the cart reaches the Treasury's steps — wide enough for the brick and the front above it
-    { a: t.gov - 4, b: t.end + 8, pos: W([-0.7, 1.55, 3.1]), target: W([0, 1.29, 10.5]), fov: 56 },
+    { a: k.L0, b: k.L0, cut: true, pos: W(camAt(AIM_L, D_FAR)), target: W(AIM_L), fov: 36 },
+    // "Here's what almost nobody understands.": the straight push in
+    { a: k.L0 + 1, b: k.cashA - 22, pos: W(camAt(AIM_L, D_NEAR)), target: W(AIM_L), fov: 36 },
+    // "short loan to the US government": straight across with the cash to the Treasury side
+    // (integrator 2026-12-21) a 1.35 m slide in ~36 f measured 112 px/f — a whip. Instead: the cash slides out of the left framing and a
+    //   HARD CUT at LOAN_CUT (between "to the" and "US", the cash between the two framings) lands on the Treasury side as it slides in;
+    //   then one slow straight push in along the view axis. LOAN_CUT is listed in Main's SAME_ORIGIN_CUTS.
+    { a: LOAN_CUT, b: LOAN_CUT, cut: true, pos: W(shiftX(camAt(AIM_L, D_NEAR + 0.12), SLIDE)), target: W(shiftX(AIM_L, SLIDE)), fov: 36 },
+    { a: LOAN_CUT + 1, b: k.L1 + 8, pos: W(shiftX(camAt(AIM_L, D_NEAR), SLIDE)), target: W(shiftX(AIM_L, SLIDE)), fov: 36 },
   ];
 };
 const w0 = WIN().loan;
-export const LIGHT_T = { target: [0, 1.2, 6.0], shadowBox: 9, keyI: 1.15, fillI: 0.22, rimI: 0.55, key: [-6, 11, -4] };
+// Main's house light is kept near zero here: the scene's own soft neutral light (Lights49) is mounted by exactly one station at a time,
+// so nothing doubles or changes at the loan/steps cut (two HouseLights split the gain and only one casts, which halved the shadows).
+export const LIGHT_T = { target: [0, T, 0], shadowBox: 2, keyI: 0.0001, fillI: 0, rimI: 0, key: [-2, 4, 3] };
 export const ST = { id: "loan", origin: O_T, from: w0.start - 8, to: w0.end + 8, light: LIGHT_T, shots, Scene, sfx: () => [] };
