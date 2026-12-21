@@ -164,3 +164,8 @@ construction instead, and never open two consecutive videos with the same one.
 - Fixed in the final: one-frame drop of the man at 869 (first mount on GPU): code now pre-mounts him hidden; frame 869 re-rendered locally at full res and spliced in (crf 12).
 - Sweep: 2466 f, 82.2 s, -19.7 LUFS, -3.5 dBFS; brightness jumps only on cuts (+1976 fair lamp); flicker flags same as v6 plus the designed count-up (726, 730).
 - Handed in as FINAL on Video 12 of 15 with the .srt and CAPTION.txt: Bankers_FirstTrillionaire_2026-12-20_v7.mp4. Waiting for review.
+
+## V47 Equifax Glitch — preview v1 (2026-12-21)
+- GPU preview on Higgsfield (Timur's yes, cap 15 credits): 2078 f at 540×960 on one L40S, 6 ranges in 3 Chromes, 4.63 credits; the sweep found the datacenter dive sweeping the aisle door header across the lens (958–983) → the camera now cuts in inside the aisle; 940–1060 re-rendered on the GPU (2.89 credits; 7.52 total) and spliced (crf 18).
+- Sweep: flash = 12 designed hard cuts only; tabflicker/popscan flags looked at frame by frame (calendar flips, counters, code scroll, envelope/letterbox, captions); seams clean; −19.7 LUFS, −3.3 dBFS peak.
+- delivered/Bankers_EquifaxGlitch_2026-12-21_v1_preview.mp4 + .srt + CAPTION.txt. NOT handed in.

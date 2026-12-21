@@ -297,6 +297,25 @@ the other accounts (100bps, offcamcelebs and more).
   idea (PLAN.md / VO_SCRIPT.txt) with the piece's script in the app. If they match, the video is in the changes phase: the routine builds
   nothing new, regenerates no voiceover, and only reports where it stands and acts on his notes. If a match is unclear, it asks him.
 
+## ★★★★★★★★★ 2026-12-21 — V46 BUFFETT CASH IS REBUILT IN THE VIDEO 30–34 STYLE (that film only)
+
+> **Timur, 2026-12-21:** *"scrap the video about Warren Buffett … Instead of that, what we're going to do for that video specifically is
+> we're going to go back to the style that we had that was similar to 100 basis points. The style that videos, for example, 30 to 34 were.
+> We're going to go back to that style for this video specifically. In parallel … continue working on the other video [V47] … Use agents to
+> run it in parallel."* Same message: *"I approve the render of this video. The one that needs the GPU"* (V47's GPU preview, ≤ 15 credits).
+
+- The 3-D World V46 (preview v3) is SCRAPPED: never handed in, kept in its folder as history.
+- V46 is rebuilt on the **100bps Style 3 kit with the Bankers pass** (Videos 27–35: metallic blue-steel objects on navy, places with action
+  cameras, own/crane/pushLight hand-overs, flares, LightBreaks, hero cards, the question as tracking text, the BANKER$ close). **Clone
+  Video 35's project** (the recovered engine, `src/bnx/`); `STYLE.md` is the measured spec of that look. The approved V46 script, take and
+  FACTCHECK stay. This is for V46 only: other films keep the current 3-D World rules unless Timur says otherwise.
+- Built by parallel agents while V47 carries on in the main session.
+- **V47 lesson (2026-12-21): a camera never dives down past a doorway header, rack end or tray into an aisle** — the header sweeps
+  across the lens as a bright bar and long lines swing round (V47 datacenter 958–983). Cut in INSIDE the space, past the header.
+- **★ THE LOOK IS ALMOST 2-D ON A PLAIN BLUE BACKGROUND (Timur, same day: "the almost 2D style with the plain background, with the plain
+  blue background, not 3D, not fully 3D at least").** Objects, figures and cards sit front-on on a plain (flat or soft-gradient) blue ground
+  with shallow depth and simple pushes/pans: no rooms, floors, skylines or camera flights through 3-D places.
+
 ## ★★★★★★★★ 2026-12-19 — HARD RULE: NO MADE-UP OBJECTS (overrides everything below where it conflicts)
 
 > **Timur, 2026-12-19, on V45 (Video 12 of 15) after its hand-in:** *"those reference videos … they're low quality. We're looking for
