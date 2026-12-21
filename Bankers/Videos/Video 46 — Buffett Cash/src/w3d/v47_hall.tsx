@@ -16,7 +16,8 @@ import { canvasTex, rnd, Glow, ease } from "./kit";
 import { pbr, pbrNR, preload } from "./v47_pbr";
 import { TIER, stackTopTex, stackSideTex, TB, tbTopTex, tbSideTex, tbStrapTex, BAND, bandPaperTex, bandInkTex, COUNTER, counterTex } from "./v47_tex";
 import { D47 } from "./v47_door";
-import { SplitFlap47, COUNTER_MATS } from "./v47_counter";
+import { COUNTER_MATS } from "./v47_counter";
+import { Figure42 } from "./clean46";
 
 preload(["marble016", "fabric_pattern_07", "walnut_veneer", "concrete_floor_worn_001", "MetalPlates003", "concrete_slab_wall", "Metal009"]);
 export const HALL = { x: 8.5, z: 50, h: 13 };
@@ -167,11 +168,10 @@ const Conveyor = () => {
 export const Counter = ({ v }) => {
   const M = hallMats();
   const px = [CONV.x - 1.25, CONV.x + 1.25];
+  // ★ v3: the split-flap board and its gantry are gone; the clean floating $42M / PER DAY figure counts up in their place
   return (
     <group position={[0, 0, GANTRY.z]}>
-      {px.map((x) => <mesh key={x} geometry={bevelBox(0.14, GANTRY.y + 0.75, 0.14, 0.015)} material={M.housing} position={[x, (GANTRY.y + 0.75) / 2, 0]} />)}
-      <mesh geometry={bevelBox(2.64, 0.14, 0.16, 0.015)} material={M.housing} position={[CONV.x, GANTRY.y + 0.68, 0]} />
-      <group position={[CONV.x, GANTRY.y, 0]}><SplitFlap47 v={v} /></group>
+      <group position={[CONV.x, GANTRY.y, 0]}><Figure42 v={v} /></group>
     </group>
   );
 };

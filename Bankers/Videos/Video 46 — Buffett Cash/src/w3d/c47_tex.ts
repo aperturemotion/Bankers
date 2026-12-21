@@ -115,7 +115,7 @@ export const imgCanvasTex = (key, w, h, imgName, draw) => {
 
 // paper-edge stripes for the brick sides: 10 straps of 100 sheets, a dark hairline between straps
 const edges = (c, x0, w, h, seed) => {
-  c.fillStyle = "#D2DEC6"; c.fillRect(x0, 0, w, h);   // V46 v2: a touch greener (cash = green/white)
+  c.fillStyle = "#DCE1D2"; c.fillRect(x0, 0, w, h);
   const n = 10, bh = h / n;
   for (let b = 0; b < n; b++) {
     const y0 = b * bh;
@@ -129,7 +129,7 @@ const edges = (c, x0, w, h, seed) => {
 const strapPaper = (c, x0, w, h, seed = 3) => {
   c.fillStyle = STRAP_PAPER; c.fillRect(x0, 0, w, h);
   for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${rnd(seed + i) < 0.5 ? "140,120,90" : "255,255,255"},${rnd(seed + i + 1) * 0.08})`; c.fillRect(x0 + rnd(seed + i + 2) * w, rnd(seed + i + 3) * h, 2, 3); }
-  
+  c.fillStyle = SEAL_INK; c.fillRect(x0 + w * 0.06, 0, Math.max(3, w * 0.025), h); c.fillRect(x0 + w * 0.94 - Math.max(3, w * 0.025), 0, Math.max(3, w * 0.025), h);
 };
 
 // top/bottom: 2 × 2 notes (the $100 scan), the strap across the middle (x = along the brick's 0.312, y = across its 0.132)
@@ -142,7 +142,7 @@ export const brickTop = () => imgCanvasTex("c47_brick_top", 2048, 868, "bill100.
   }
   const sw = (BRK.strap / BRK.w) * w, sx = (w - sw) / 2;
   strapPaper(c, sx, sw, h);
-  // ★ V46 v2: plain strap, no seal (clean style: no stamps or seals)
+  drawSeal(c, w / 2, h / 2, sw * 0.42);
   // the paper sheen falls off at the edges
   const v = c.createLinearGradient(0, 0, 0, h); v.addColorStop(0, "rgba(0,0,0,0.12)"); v.addColorStop(0.05, "rgba(0,0,0,0)"); v.addColorStop(0.95, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.12)");
   c.fillStyle = v; c.fillRect(0, 0, w, h);
@@ -153,6 +153,7 @@ export const brickLong = () => canvasTex("c47_brick_long", 1024, 358, (c, w, h) 
   c.fillStyle = "rgba(30,40,35,0.35)"; c.fillRect(w / 2 - 2, 0, 4, h);   // the two strap columns meet
   const sw = (BRK.strap / BRK.w) * w, sx = (w - sw) / 2;
   strapPaper(c, sx, sw, h, 21);
+  drawSeal(c, w / 2, h / 2, Math.min(sw, h) * 0.42);
 });
 // short side (faces ±x): 0.132 × 0.109 — edges only (the strap runs round the middle, not the ends)
 export const brickShort = () => canvasTex("c47_brick_short", 512, 422, (c, w, h) => {

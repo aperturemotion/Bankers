@@ -175,6 +175,16 @@ export const countUp = (f, f0, f1, a, b, fmt = (v) => Math.round(v).toLocaleStri
 /** ★ THE FLOATING FIGURE (used by BOTH $42M PER DAY moments — inflow and perday — so they are identical).
  *  A big extruded value with a small unit line under it, centred on `position`, facing +z. The value counts up from `from` to `to`
  *  over [f0, f1] (expoOut) then holds; the unit line fades in over the first 8 f. fmt turns the number into the printed string. */
+/** ★ V46 v3 (Timur 2026-12-21: back to the v1 3-D film; only "$42 million per day" changes — no split-flap cards, the clean
+ *  floating figure instead). v = the integer millions shown; light type with a soft glow so it reads in the navy fog. */
+export const Figure42 = ({ v = 42, size = 0.8, a = 1, color = "#f4f7fb", unitColor = "#a9cbf3" }) => (
+  <group>
+    <Text3D text={"$" + v + "M"} size={size} depth={size * 0.22} bevel={size * 0.012} weight={800} color={color} position={[0, size * 0.32, 0]}
+      family="jakarta" emissive="#ffffff" emissiveIntensity={0.28} metalness={0.05} roughness={0.5} />
+    <Text3D text="PER DAY" size={size * 0.3} depth={size * 0.06} bevel={0} weight={600} color={unitColor} opacity={a} position={[0, -size * 0.55, 0]}
+      family="jakarta" emissive={unitColor} emissiveIntensity={0.3} />
+  </group>
+);
 export const FigureFloat = ({ f, f0, f1, from = 0, to, fmt = (v) => "$" + Math.round(v) + "M", unit = "PER DAY", size = 0.42,
   position = [0, 1.6, 0], rotation = [0, 0, 0], color = PAL.INK, unitColor = PAL.STEEL_DK }) => {
   const val = fmt(from + (to - from) * expoOut((f - f0) / Math.max(1, f1 - f0)));

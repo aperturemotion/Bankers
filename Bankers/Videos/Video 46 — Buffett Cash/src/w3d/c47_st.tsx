@@ -6,7 +6,6 @@ import React from "react";
 import { LoadingBay, O_C } from "./c47_set";
 
 export const W = (p) => [p[0] + O_C[0], p[1] + O_C[1], p[2] + O_C[2]];
-// ★ v2: a neutral warm-white key, the house's blue fill and rim turned right down (NeutralLook49 adds the neutral fill)
-export const LIGHT = { target: [2, 2, 6], shadowBox: 18, keyI: 1.55, keyColor: "#fff4e8", fillI: 0.12, rimI: 0.2, key: [-10, 16, 13] };
+export const LIGHT = { target: [2, 2, 6], shadowBox: 18, keyI: 1.55, fillI: 0.4, rimI: 0.9, key: [-10, 16, 13] };
 /** the Scene for one station: draws the bay only on frames where no earlier station of ours (mounted) is drawing it */
 export const gatedScene = (fromF, toF, prevTo) => ({ f }) => (f > prevTo && f >= fromF && f <= toF ? <LoadingBay f={f} /> : null);

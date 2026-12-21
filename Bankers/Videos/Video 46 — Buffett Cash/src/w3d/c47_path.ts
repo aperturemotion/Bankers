@@ -12,7 +12,7 @@ export const ARC = { cx: -6, cz: 1 };                     // the outbound curves
 export const TREAS = { x: -38 };
 export const R_Z = 11.2;
 export const SILO = { x: 5.2, z: 11.2, r: 1.5, h: 9.0 };    // the silo's base centre, radius, top of its wall
-export const INC = { x0: -9.5, x1: 3.95, y1: SILO.h + 1.8 };   // v2: the head drum 1.8 m over the roof so the drop into the hopper is a visible arc   // the return incline: from (x0, TOP) up to its head pulley over the hopper
+export const INC = { x0: -9.5, x1: 3.95, y1: SILO.h + 1.0 };   // the return incline: from (x0, TOP) up to its head pulley over the hopper
 
 export const mkPath = (pts) => {
   const L = [0];

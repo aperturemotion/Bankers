@@ -1920,6 +1920,13 @@ induction loop. All 720×1280 at 30 fps, 63–98 s, −14.1 LUFS.
   leader lines to nothing, for ~10 f). Key a tag's `out` to the next station's flight start, not to the word's end.
 
 ## ★★★★★★ 2026-12-21 — CLEAN MINIMAL STYLE (Timur, V46 v1 preview notes; overrides any older "maximum detail / texture everything" rule that conflicts)
+> **★ WITHDRAWN FOR V46 (Timur, 2026-12-21, after the v2 stills): "Stop … We're going back to the original video that we were editing before I told
+> you to change the minimalistic style … keep the 3D style, keep the whole style just for the 42 million per day … don't make that a 3D thing with
+> like swiping cards to change the numbers … Do not change the 3D-ness or the flow of the video."** V46 is the v1 film (commit 7e456de) again,
+> unchanged, except that both $42M PER DAY moments (inflow ~6 s, perday ~43 s) use the clean floating count-up figure (Plus Jakarta Sans, clean46
+> `Figure42`) instead of the split-flap board. The rules below are NOT applied to the film; do not restyle a film he has approved the look of
+> when he only asked for one element.
+
 Timur, 2026-12-21: "I don't want you to randomize all the assets, specifically signs, so much. Keep a consistent, clean, a little bit more
 minimalist style. Not everything has to be so perfectly detailed. If it's in the background … Look at Fern professional style videos that we
 could replicate." He set these rules for every video from now on:

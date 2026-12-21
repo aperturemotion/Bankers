@@ -10,7 +10,8 @@ const scale = Number(sc);
 const chromiumOptions = { gl };
 const inputProps = { solo: "picture" };
 fs.mkdirSync("prev", { recursive: true });
-const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
+// SERVE=<dir>: use a bundle made once by gpubundle.mjs (three workers bundling at once crashed one: "unsettled top-level await")
+const serveUrl = process.env.SERVE ? path.resolve(process.env.SERVE) : await bundle({ entryPoint: path.resolve("src/index.ts") });
 const comp = await selectComposition({ serveUrl, id: "BuffettCash", chromiumOptions, inputProps });
 for (const r of ranges) {
   const [a, b] = r.split("-").map(Number);

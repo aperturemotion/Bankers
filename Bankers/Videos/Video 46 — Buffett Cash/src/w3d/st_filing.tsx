@@ -1,27 +1,34 @@
 // @ts-nocheck
-// ★ V46 v2 (2026-12-21) builder G — FILING (307–435): "Berkshire Hathaway's filing for September 30 shows where the pile sits."
-//   Timur: "smoothly … exponential … a singular axis animation of moving up, but no dips, no curvatures, just on Berkshire, and then it
-//   moves up, showing the September 30th filing … I would just use a metal wall … Just make it a normal table … notes lying down near
-//   the table". The clean room (g49_set.tsx): the FORM 10-Q cover lying square on a plain light-oak desk, cash bundles lying flat either
-//   side, a brushed-steel wall. Shot 1 (cut, 307): close on BERKSHIRE HATHAWAY INC.; from just after "Berkshire" ONE straight move up the
-//   page (the camera slides parallel to the sheet, so the page simply travels down the frame — no zoom, no tilt), a gentle start then a long exponential-like settle (g49_set.glide),
-//   landing SEPTEMBER 30, 2026 in the centre by "September 30" (347); holds. Shot 2, "shows where the pile sits.": ONE straight pull-back (smootherstep in log distance)
-//   along the view axis (aim and angle fixed) revealing the whole cover and the cash beside it; settled by 428, before grid's cut.
+// ★ V46 builder G — FILING (307–435): "Berkshire Hathaway's filing for September 30 shows where the pile sits."
+//   The vault's inner counting room (g47_room.tsx). Cut in (a settled close) on the filing lying on the green-leather counting table:
+//   BERKSHIRE HATHAWAY INC., SEPTEMBER 30, 2026, Q3 2026, SEP 30 FILING, the summary box CASH | TREASURY BILLS over $352,000,000,000.
+//   A slow push; "filing" (331) → the camera rises and tilts up to the brass plate on the steel wall above the table end: SEP 30 FILING,
+//   its engraved letters lighting on "September 30" (347). "shows where the pile sits." (373–430): the camera PULLS BACK along the table —
+//   rows of sorted bricks (Treasury-strap bricks on one lane, cash on the other), the three steel cash carts arriving on the floor rail
+//   out of the grille gate one after another (336–440) — and glides right toward the cash dock (grid's opening, no cut).
 import React from "react";
 import { WIN } from "./windows";
-import { Room49, GT49, LIGHT49, PAGE, V_NAME, V_DATE, pageZ, perFrameShots, dirAt, glide, O_G, Wg } from "./g49_set";
-import { ease } from "./kit";
+import { CountingRoom } from "./g47_room";
+import { GT, cartsAt, wipeAt, glows, LIGHT } from "./g47_time";
 
-export { O_G, Wg };
+export const O_G = [800, 0, 0];
+export const Wg = (p) => [p[0] + O_G[0], p[1] + O_G[1], p[2] + O_G[2]];
 const w0 = WIN().filing, wG = WIN().grid;
 export const FILING_TO = w0.end + 8;
-const Scene = ({ f }) => (f <= FILING_TO ? <Room49 f={f} /> : null);
-export const FILING_CAM = { elev: 58, fov: 36, d0: 0.42, d1: 1.6, slide: [314, 360], pull: [374, 428] };
-export const filingPose = (f) => {
-  const C = FILING_CAM;
-  const v = V_NAME + (V_DATE - V_NAME) * glide((f - C.slide[0]) / (C.slide[1] - C.slide[0]));
-  const u = ease(f, C.pull[0], C.pull[1]);
-  return { target: [PAGE.x, PAGE.y, pageZ(v)], dir: dirAt(C.elev), dist: C.d0 * Math.pow(C.d1 / C.d0, u), fov: C.fov };
+// the shared room: drawn by FILING up to its `to`, by GRID after it (never twice)
+export const RoomAt = ({ f }) => { const g = glows(f); return <CountingRoom carts={cartsAt(f)} wipeY={wipeAt(f)} glowSep={g.sep} glowBig={g.big} glowLab={g.lab} />; };
+const Scene = ({ f }) => (f <= FILING_TO ? <RoomAt f={f} /> : null);
+const shots = () => {
+  const t = GT();
+  return [
+    // the close on the filing (the cut lands on a settled framing; already drifting)
+    { a: t.fs, b: t.fs, cut: true, pos: Wg([-2.2, 1.33, -0.8]), target: Wg([-2.2, 0.8, -1.3]), fov: 40 },
+    { a: t.fs + 1, b: t.fs + 12, pos: Wg([-2.195, 1.31, -0.82]), target: Wg([-2.2, 0.8, -1.31]), fov: 40 },
+    // a long eased rise and tilt up to the plate SEP 30 FILING (52 f: ≤ 6 px/f² of image acceleration), settling by "September 30"
+    { a: t.fs + 5, b: t.sept + 17, pos: Wg([-2.2, 1.45, 0.1]), target: Wg([-2.2, 1.66, -2.4]), fov: 40 },
+    { a: t.sept + 13, b: t.shows + 6, pos: Wg([-2.18, 1.47, -0.04]), target: Wg([-2.2, 1.67, -2.4]), fov: 40 },
+    // "shows where the pile sits.": the pull-back along the table, the carts arriving beside it
+    { a: t.shows, b: t.sits + 10, pos: Wg([-1.5, 2.25, 5.4]), target: Wg([-1.7, 0.95, -1.0]), fov: 46 },
+  ];
 };
-const shots = () => perFrameShots(filingPose, w0.start, w0.end - 1);
-export const ST = { id: "filing", origin: O_G, from: w0.start - 8, to: w0.end + 8, light: LIGHT49, lightGain: (f) => (f >= wG.start - 8 ? 2 : 1), shots, Scene, sfx: () => [] };
+export const ST = { id: "filing", origin: O_G, from: w0.start - 8, to: w0.end + 8, light: LIGHT, lightGain: (f) => (f >= wG.start - 8 ? 2 : 1), shots, Scene, sfx: () => [] };

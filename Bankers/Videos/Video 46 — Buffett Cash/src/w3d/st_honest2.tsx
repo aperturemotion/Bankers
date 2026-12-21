@@ -1,19 +1,26 @@
 // @ts-nocheck
-// ★ V46 v2 builder B (2026-12-21) — HONEST2 (1633–1754): "Critics say it's too much money earning bill rates instead of owning businesses."
-//   The same place and framing as honest1's settled frame (the cut lands on the identical pose, so the argument turns in one picture):
-//   · "Critics" (1637): the DRY POWDER label leaves; "earning" (1675): EARNING BILL RATES lands in the same place, the same plate;
-//   · "instead of owning businesses." (1702–1732): ONE straight slide right (x only) to the three business models on their base;
-//     OWNING BUSINESSES lands over them on "owning" and the store, the factory and the tower rise one after another (7 f apart).
+// ★ V46 builder B — HONEST2 (1633–1754): "Critics say it's too much money earning bill rates instead of owning businesses."
+//   Same place, same light, equal weight to side 1:
+//   · cut to the open vault's left half from the plaza (the loads inside, the door's collar and the wall), a slow truck left;
+//   · "earning bill rates" (1675–1704): the truck brings the cast-bronze plaque beside the vault to the centre: EARNING / BILL RATES
+//     (landing on "bill" 1684);
+//   · "instead of owning businesses." (1704–1754): the camera dollies straight back to the row of four business models under the plaque — a store,
+//     a factory, an office tower, a rail depot — and one after another their buildings grow taller (new storeys rising out of the
+//     board, 9 f apart). The vault beside them does not change.
 import { WIN } from "./windows";
-import { HonestPlace, O_H, Wh, T2, LIGHT, WALL_Z, BIZ } from "./b49_honest";
-import { CAM_Z, FOV, Y_CASH, AIM } from "./st_honest1";
+import { HonestScene, O_H, Wh, T2, LIGHT } from "./b47_honest";
 
-const Scene = ({ f }) => <HonestPlace f={f} who={2} />;
+const Scene = ({ f }) => <HonestScene f={f} who={2} />;
 const shots = () => {
   const t = T2();
   return [
-    { a: t.s0, b: t.s0, cut: true, pos: Wh([0, Y_CASH, CAM_Z]), target: Wh([0, Y_CASH + AIM, WALL_Z]), fov: FOV },
-    { a: t.instead - 2, b: t.owning + 12, pos: Wh([BIZ.x, Y_CASH, CAM_Z]), target: Wh([BIZ.x, Y_CASH + AIM, WALL_Z]), fov: FOV },
+    { a: t.s0, b: t.s0, cut: true, pos: Wh([-4.4, 3.4, 9.8]), target: Wh([-2.4, 3.4, -0.4]), fov: 44 },
+    // one slow truck left along the wall: the plaque arrives at the centre on "bill"
+    { a: t.s0 + 1, b: t.bill + 2, pos: Wh([-7.8, 3.5, 9.2]), target: Wh([-8.0, 3.65, 0]), fov: 44 },
+    { a: t.bill + 2, b: t.instead, pos: Wh([-7.9, 3.45, 9.6]), target: Wh([-8.0, 3.55, 0]), fov: 44 },
+    // the pull-back onto the row, held while the four grow; the plaque above them
+    { a: t.instead - 6, b: t.biz + 10, pos: Wh([-7.8, 2.8, 12.9]), target: Wh([-7.9, 2.7, 1.5]), fov: 56 },
+    { a: t.biz + 8, b: t.end + 8, pos: Wh([-7.85, 2.8, 13.25]), target: Wh([-7.9, 2.7, 1.5]), fov: 56 },
   ];
 };
 const w0 = WIN().honest2;
