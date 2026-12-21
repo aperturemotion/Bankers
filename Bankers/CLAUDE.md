@@ -1919,6 +1919,32 @@ induction loop. All 720×1280 at 30 fps, 63–98 s, −14.1 LUFS.
 - **Tags pinned to a station must leave BEFORE the camera flies off it** (V38: the balance's tags and RIGGED? hung over an empty floor,
   leader lines to nothing, for ~10 f). Key a tag's `out` to the next station's flight start, not to the word's end.
 
+## ★★★★★★ 2026-12-21 — CLEAN MINIMAL STYLE (Timur, V46 v1 preview notes; overrides any older "maximum detail / texture everything" rule that conflicts)
+Timur, 2026-12-21: "I don't want you to randomize all the assets, specifically signs, so much. Keep a consistent, clean, a little bit more
+minimalist style. Not everything has to be so perfectly detailed. If it's in the background … Look at Fern professional style videos that we
+could replicate." He set these rules for every video from now on:
+1. **Consistent and clean, not random.** Every sign, plate and label in a film is the SAME design system: one font, one plate shape, one
+   colour scheme. No mixing of wooden boards, gold plates, black flip boards and stamps. Backgrounds are simple and quiet and need not be
+   detailed. The hero object is clean and readable. The look is Fern-like: simplified clean 3-D forms, soft matte or brushed materials,
+   soft even light with gentle shadows, a small palette, nothing in the frame without a reason.
+2. **One font: Plus Jakarta Sans** (`@remotion/google-fonts/PlusJakartaSans`) for every printed figure, label, plate and engraving, in
+   every video. Weights 500–800 only. Everything aligned: centred or on one left edge, equal margins, no crooked or offset text.
+3. **Never the flip-board / split-flap "3-D television" counter again.** For a figure use clean floating 3-D text, text on a whiteboard,
+   or text engraved or printed on a real surface that belongs to the scene. Animate it by a count-up or by the number simply appearing,
+   not by flipping cards.
+4. **Camera: single-axis, eased moves.** One smooth eased push or rise per shot (e.g. start on a name, then rise straight up to the next
+   thing). No dips, no curves, no combined forward-and-up "dog-paddle" moves.
+5. **The picture must show what the line says.** A filing looks like a filing on a desk, not paper on a random wooden board. Every prop
+   must make sense where it stands: no stray cylinders, no entry rails or turnstiles where nobody walks in, no little dots or patterns on walls.
+6. **Backgrounds:** clean, e.g. a plain brushed-metal or plain painted wall. No low-quality or busy tiled textures, no saturated blue
+   backdrops behind a vault. A vault looks like a steel vault (grey steel, not blue). Lights stay out of the way of the subject.
+7. **Colour coding stays consistent:** cash = green/white bills, Treasury bills = one colour, labels = one plate style. No gold-and-black
+   mixes, no stamps or seals for figures.
+8. **Model scene:** the conveyor scene in V46 v1 (~34 s: blocks on a conveyor, small text in the background) is the reference for "easy to
+   see, understand and visualize, clean and minimal" (minus the background dots and the odd vault).
+9. **Falling objects tumble physically** (ragdoll-like: spin, bounce and settle), not slide in a straight line.
+10. A real person may be shown only as a licensed photo when Timur asks for it; otherwise show the role by an object (e.g. a key or a door).
+
 ## ★★★★★ 2026-11-27 — CINEMATIC 3-D WORLD: TIMUR'S STYLE PREFERENCES (they override anything above that conflicts)
 
 > **Timur, 2026-11-27, reviewing Video 38 (Selbees):** "the main change … I need it to be a little slower in terms of the camera movement in
