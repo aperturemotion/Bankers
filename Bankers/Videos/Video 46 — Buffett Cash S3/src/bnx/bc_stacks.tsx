@@ -1,63 +1,65 @@
 // @ts-nocheck
-// V46 S3 — STACKS (sentence 10, "Berkshire does that with hundreds of billions."). Front-on on the plain blue field: five columns of
-// $100 straps, three in front and two behind, already knee-high; on "hundreds" they climb course by course, one after another, and
-// the camera rides up with their tops to HUNDREDS OF / BILLIONS.
+// V46 CLEAN 3-D STORY — STACKS ("Berkshire does that with hundreds of billions.") (builder CRATE, 2026-12-21 late night).
+// The rack of crates again, now one of a ROW of racks standing side by side and running back into the navy fog. Settled on the near
+// rack at the scene's start (BOOK's blur-out/fade-in from ROW's row); on "with" the camera pulls back and travels sideways along the
+// row, the further racks emerging from the fog; HUNDREDS OF lights on the near rack's top beam on "hundreds", BILLIONS on "billions".
+// Settled again from ~1092 for BOOK's slide-out to the right.
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { rOut, rInOut } from "./anim";
 import { PlaceRoot, useOwn } from "./shot";
 import { CamFn } from "./s3";
 import { travelling } from "./common";
-import { Turn } from "./kit";
 import { actionCam, actionCamWindows } from "./actioncam";
-import { FY, Fig, Ground, Straps, at3, colCorners, rigOf, sen, stackTop, wf } from "./bc";
-import { calmStraps as colStraps } from "./bc_money";
+import { FY, Ground, at3, rigOf, sen, wf } from "./bc";
+import { SoftContact } from "./bc_money";
+import { Lit, RK, Rack, anton, rackCorners } from "./bc_crate";
+import { worldView } from "./tk_rig";
 
-const R = rigOf({ eye: 1000, yaw: 8 });
-const ADD = 5; // courses each column adds; the columns top up one after another (2–4 straps moving at any frame)
+const R = rigOf({ eye: 760, yaw: 10, pitch: 2 });
+const GAP = 760, ZG = -900, X0 = 420, Z0 = 0, NR = 7;
 const T = (() => {
-  const s = sen("stacks", 0), h = wf("stacks", "hundreds", 0), b = wf("stacks", "billions", 0);
-  return { s: s.at, h, b, rise: { a: h - 4, b: b + 6 } };
+  const s = sen("stacks", 0), withW = wf("stacks", "with", 0), h = wf("stacks", "hundreds", 0), b = wf("stacks", "billions", 0);
+  return { s: s.at, withW, h, b, travel: { a: withW - 10, b: b + 12 } };
 })();
-const DEF = [
-  { key: "k1", x: 380, z: -150, courses: 30, seed: 501, d: 2 },
-  { key: "k2", x: 680, z: -150, courses: 34, seed: 502, d: 4 },
-  { key: "k3", x: 230, z: 150, courses: 22, seed: 503, d: 0 },
-  { key: "k4", x: 530, z: 150, courses: 26, seed: 504, d: 1 },
-  { key: "k5", x: 830, z: 150, courses: 24, seed: 505, d: 3 }
-];
-const COLS = DEF.map((c) => {
-  const pre = c.courses - ADD, a = T.rise.a + 6 * c.d, b = a + 8;
-  return { ...c, base: FY, h: 18, fly: 3, land: (i) => { const k = Math.floor(i / 2) - pre; return k < 0 ? -1e4 : a + ((b - a) * (k + (i % 2) * 0.5)) / ADD; } };
-});
-const TOP = stackTop(FY, 34);
-const topNow = (g) => FY - Math.max(...COLS.map((c) => Math.ceil(colStraps(c, g).filter((s) => s.landed).length / 2) * 21.6));
+const RACKS = Array.from({ length: NR }, (_, i) => ({ i, x: X0 + i * GAP, z: Z0 + i * ZG }));
+const depth = (r) => worldView(R, [r.x, FY - 600, r.z])[2];
+const fogOf = (r) => Math.max(0, Math.min(0.9, (-depth(r) - 200) / 4200));
+const full = Array.from({ length: 10 }, () => ({ n: RK.NMAX, tag: "$100 STRAPS" }));
 const shots = () => [
-  { a: -9999, z: 0.72, push: 0.05, at: () => at3(R, [570, FY - 320, 0]) },
-  // up with the climbing tops
-  { a: T.rise.a, dur: 40, z: 0.78, push: 0.02, ride: { a: T.rise.a, b: T.rise.b + 16 }, at: (g) => at3(R, [520, Math.min(FY - 300, topNow(g) + 60), 0]) }
+  { a: -9999, z: 0.86, push: 0, at: () => at3(R, [X0 + 60, FY - 650, Z0]) },
+  { a: T.travel.a, dur: T.travel.b - T.travel.a, z: 0.63, push: 0, at: () => at3(R, [X0 + 470, FY - 570, Z0 - 600]) }
 ];
 export const stacksCamWindows = () => actionCamWindows(shots());
 export const stacksSfx = () => [
-  { job: "process", a: T.rise.a - 4, b: T.rise.b + 6, k: "io", vol: 0.55 },
-  { job: "land", a: T.rise.b + 2, b: T.rise.b + 10, vol: 0.4 },
-  { job: "label", a: T.b - 8, b: T.b + 6, vol: 0.4 }
+  { job: "move", a: T.travel.a, b: T.travel.b },
+  { job: "label", a: T.h - 6, b: T.h + 4, vol: 0.4 },
+  { job: "label", a: T.b - 6, b: T.b + 4, vol: 0.45 }
 ];
+const Sign: React.FC<any> = ({ f }) => (
+  <div style={{ position: "absolute", inset: 0 }}>
+    <Lit on={rOut(f, T.h - 6, T.h + 4)} style={{ position: "absolute", left: 0, top: 14, width: RK.W + 16, textAlign: "center", ...anton(44, "#BFD8F5", 4) }}>HUNDREDS OF</Lit>
+    <Lit on={rOut(f, T.b - 6, T.b + 4)} style={{ position: "absolute", left: 0, top: 62, width: RK.W + 16, textAlign: "center", ...anton(96, "#F4F8FD", 2) }}>BILLIONS</Lit>
+  </div>
+);
 export const BcStacks: React.FC<any> = ({ at, end, span, stage }) => {
   const f = useCurrentFrame();
   const own = useOwn();
   if (own.ownEnter && f < at) return null;
   if (own.ownExit && f >= end) return null;
-  const cols = COLS.map((c) => ({ ...c, list: colStraps(c, f) }));
+  const order = [...RACKS].sort((a, b) => depth(a) - depth(b));
   return (
     <PlaceRoot>
       <CamFn at={actionCam(shots())}>
         <div data-probe-leaving={travelling(f, stacksCamWindows())} style={{ position: "absolute", inset: 0 }}>
-          <Turn at={span.at} end={span.end} from={-6} to={4.5} amp={0.9}>
-            <Ground rig={R} casters={cols.map((c) => ({ corners: colCorners(c.list), k: 0.8 }))} pool={{ x: 540, w: 1100 }} stage={stage} />
-            <Straps id="sk" rig={R} cols={cols} probe="five climbing columns of $100 straps" />
-            <Fig rig={R} p={[530, TOP - 50, -150]} on={rOut(f, T.b - 8, T.b + 2) * (1 - rInOut(f, span.end - 20, span.end - 10))} fig="BILLIONS" size={96} sub="HUNDREDS OF" subOn={rOut(f, T.h - 4, T.h + 6) * (1 - rInOut(f, span.end - 20, span.end - 10))} probe="hundreds of billions" />
-          </Turn>
+          <Ground rig={R} casters={RACKS.map((r) => ({ corners: rackCorners(r.x, r.z), k: 0.7 * (1 - fogOf(r)) }))} pool={{ x: X0 + 1200, w: 2600 }} stage={stage} />
+          {order.map((r) => (
+            <React.Fragment key={r.i}>
+              <SoftContact id={`skr${r.i}`} rig={R} x0={r.x - RK.W / 2} x1={r.x + RK.W / 2} z0={r.z - RK.D / 2} z1={r.z + RK.D / 2} k={0.9 * (1 - fogOf(r))} />
+              <Rack rig={R} x={r.x} z={r.z} crates={full} fog={fogOf(r)} glass={r.i === 0 ? 2 : -1} sweep={rInOut(f, T.h - 4, T.b + 10)}
+                sign={r.i === 0 ? <Sign f={f} /> : null} probe={r.i === 0 ? "the near rack: hundreds of billions" : "a rack further along the row"} />
+            </React.Fragment>
+          ))}
         </div>
       </CamFn>
     </PlaceRoot>

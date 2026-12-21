@@ -6,6 +6,8 @@
 // Rev 2026-12-21 night ("fewer 3-D"): the balance is drawn in thin lines like the reference's diagrams — a slim foot, a post, a
 // light-blue beam on a pivot ring, hangers and two shallow pans — no stepped 3-D base. The beam tips and levels with a calm ease
 // (no overshoot); the cash glides into the left pan, the certificates settle into the right one.
+// Rev 2026-12-21 late night (the clean 3-D story reference): the balance is ONE clay object again (bc_rowkit: foot, post, hub, beam,
+// two shallow disc pans on thin rods), the camera a little above (pitch -12), the straps toned into the same blue-steel family.
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { rOut, rInOut } from "./anim";
@@ -17,8 +19,10 @@ import { actionCam, actionCamWindows } from "./actioncam";
 import { worldScr, xfApply } from "./tk_rig";
 import { FY, Fig, Ground, Lab, M, Mesh, Panel, Straps, Svg, at3, pose, pr, rigOf, sen, slab, wf } from "./bc";
 import { BLUE, calmStraps as colStraps } from "./bc_money";
+import { Clay, Mono, cp } from "./bc_rowkit";
+import { cylV, cylZ } from "./bc";
 
-const R = rigOf({ eye: 900, yaw: 6 });
+const R = rigOf({ eye: 900, yaw: 6, pitch: -12 });
 const PX = 540, PY = FY - 760, ARM = 330, DROP = 300, PAN_R = 165;
 const PARTS = {
   certs: slab(250, 54, 190, 2, 3, 0, -27)
@@ -54,39 +58,25 @@ export const balanceSfx = () => [
   { job: "land", a: T.certIn.b - 5, b: T.certIn.b + 1, vol: 0.4 },
   { job: "label", a: T.bus - 4, b: T.bus + 8, vol: 0.4 }
 ];
-/** the balance in thin lines: foot, post, pivot, beam, hangers, the back rims of both pans (drawn under their loads) */
+/** the balance as ONE clay object (the clean 3-D story look): a foot, a round post, the pivot hub, the beam; thin hanger rods */
+const BAL = { foot: slab(380, 28, 220, 4, 10, 0, -14), post: cylV(0, 0, -(FY - PY) + 10, -28, 15, 24), hub: cylZ(0, PY - FY, 26, -26, 26, 32),
+  beam: slab(2 * ARM + 36, 20, 34, 4, 8, 0, 0), ends: [-1, 1].map((k) => cylZ(k * ARM, 0, 11, -22, 22, 20)) };
+const panFaces = cylV(0, 0, -12, 0, PAN_R, 48);
 const Frame: React.FC<any> = ({ q }) => {
   const P = (x, y) => worldScr(R, [x, y, 0]);
-  const ln = (a, b, k, c, w) => <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={c} strokeWidth={w} strokeLinecap="round" />;
-  const apex = P(PX, FY - 70), fl = P(PX - 120, FY), fr = P(PX + 120, FY), base0 = P(PX - 190, FY), base1 = P(PX + 190, FY), piv = P(PX, PY);
-  const L = P(q.L[0], q.L[1]), Rr = P(q.Rr[0], q.Rr[1]);
-  const hang = (c, s) => [-1, 1].map((k) => ln(P(c[0], c[1] + 4), P(c[0] + k * (PAN_R - 10), c[1] + DROP), `${s}${k}`, BLUE.steel, 2));
-  const rim = (pc, s) => ln(P(pc[0] - PAN_R, pc[1]), P(pc[0] + PAN_R, pc[1]), `rim${s}`, "rgba(143,169,200,0.55)", 2);
+  const fx = pose(PX, FY, 0);
+  const ln = (a, b, k) => <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#8FB2E0" strokeWidth={2.5} strokeLinecap="round" />;
+  const hang = (c, s) => [-1, 1].map((k) => ln(P(c[0], c[1] + 4), P(c[0] + k * (PAN_R - 12), c[1] + DROP + SEAT - 12), `${s}${k}`));
   return (
-    <Svg>
-      {ln(base0, base1, "b", BLUE.steel, 3)}
-      <path d={`M ${fl[0]} ${fl[1]} L ${apex[0]} ${apex[1]} L ${fr[0]} ${fr[1]}`} fill="rgba(127,180,242,0.06)" stroke={BLUE.steel} strokeWidth={3} strokeLinejoin="round" />
-      {ln(apex, piv, "post", BLUE.steel, 4)}
-      {hang(q.L, "l")}{hang(q.Rr, "r")}
-      {rim(q.panL, "l")}{rim(q.panR, "r")}
-      {ln(L, Rr, "beam", BLUE.light, 5)}
-      <circle cx={L[0]} cy={L[1]} r={7} fill="#0A2142" stroke={BLUE.light} strokeWidth={2.5} />
-      <circle cx={Rr[0]} cy={Rr[1]} r={7} fill="#0A2142" stroke={BLUE.light} strokeWidth={2.5} />
-      <circle cx={piv[0]} cy={piv[1]} r={15} fill="#0A2142" stroke={BLUE.light} strokeWidth={3} />
-      <circle cx={piv[0]} cy={piv[1]} r={4} fill={BLUE.light} />
-      <path d={`M ${piv[0] - 9} ${piv[1] - 22} L ${piv[0]} ${piv[1] - 38} L ${piv[0] + 9} ${piv[1] - 22} Z`} fill={BLUE.steel} />
-    </Svg>
+    <>
+      <Clay rig={R} parts={[cp(fx, BAL.foot, { k: -0.1 }), cp(fx, BAL.post, { k: 0.1, layer: 1 })]} />
+      <Clay rig={R} parts={[cp(q.bx, BAL.beam, { k: 0.1 }), ...BAL.ends.map((e) => cp(q.bx, e, { k: 0.2, layer: 1 })), cp(fx, BAL.hub, { k: 0.25, layer: 2 })]} />
+      <Svg>{hang(q.L, "l")}{hang(q.Rr, "r")}</Svg>
+    </>
   );
 };
-/** the front of a pan: a shallow bowl line drawn over its load's foot */
-const Bowl: React.FC<any> = ({ pc }) => {
-  const a = worldScr(R, [pc[0] - PAN_R, pc[1], 0]), b = worldScr(R, [pc[0] + PAN_R, pc[1], 0]), m = worldScr(R, [pc[0], pc[1] + 2 * BOWL, 0]);
-  return (
-    <Svg>
-      <path d={`M ${a[0]} ${a[1]} Q ${m[0]} ${m[1]} ${b[0]} ${b[1]}`} fill="rgba(127,180,242,0.10)" stroke={BLUE.light} strokeWidth={3.5} strokeLinecap="round" />
-    </Svg>
-  );
-};
+/** a pan: a shallow clay disc the load sits on */
+const Pan: React.FC<any> = ({ pc }) => <Clay rig={R} parts={[cp(pose(pc[0], pc[1] + SEAT, 0), panFaces, { k: -0.05 })]} />;
 export const BcBalance: React.FC<any> = ({ at, end, span, stage }) => {
   const f = useCurrentFrame();
   const own = useOwn();
@@ -106,11 +96,12 @@ export const BcBalance: React.FC<any> = ({ at, end, span, stage }) => {
         <div data-probe-leaving={travelling(f, balanceCamWindows())} style={{ position: "absolute", inset: 0 }}>
           <Turn at={span.at} end={span.end} from={-4} to={3} amp={0.6}>
             <Ground rig={R} casters={[]} pool={{ x: 540, w: 1000 }} stage={stage} />
-            <div data-probe-object="the beam balance, drawn in thin lines" style={{ position: "absolute", inset: 0 }}><Frame q={q} /></div>
-            <Straps id="bl" rig={R} cols={[{ ...cash, list }]} probe="the cash in the left pan" />
-            <Bowl pc={q.panL} />
+            <div data-probe-object="the beam balance" style={{ position: "absolute", inset: 0 }}><Frame q={q} /></div>
+            <Pan pc={q.panL} />
+            <Pan pc={q.panR} />
+            <Mono><Straps id="bl" rig={R} cols={[{ ...cash, list }]} probe="the cash in the left pan" /></Mono>
             <div style={{ position: "absolute", inset: 0, opacity: certOn }}>
-              <Mesh rig={R} probe="the stack of stock certificates" parts={[{ xf: cxf, faces: PARTS.certs, ramp: M.paper, spec: 0.3 }]} />
+              <Mesh rig={R} probe="the stack of stock certificates" parts={[cp(cxf, PARTS.certs, { k: 0.45 })]} />
               <Panel rig={R} xf={pose(q.panR[0], q.panR[1] + SEAT - 54 - lift, -40)} w={250} h={170} d={6} ramp={M.paper} r={3} bev={1} probe="the top stock certificate">
                 <div data-print style={{ position: "absolute", inset: 0, borderRadius: 3, background: "radial-gradient(ellipse at 50% 40%, #FBFCFE 0%, #E9EFF6 100%)" }} />
                 <div data-print style={{ position: "absolute", inset: 8, borderRadius: 3, border: "4px double #2B5A93" }} />
@@ -119,7 +110,6 @@ export const BcBalance: React.FC<any> = ({ at, end, span, stage }) => {
                 <div data-print style={{ position: "absolute", left: 0, top: 118, width: 250, ...pr(16, "#2B5A93", { track: 3 }) }}>SHARES</div>
               </Panel>
             </div>
-            <Bowl pc={q.panR} />
             <Fig rig={R} p={[q.panL[0], q.panL[1] + SEAT - 3 * 21.6 - 40, 0]} on={rOut(f, T.dry - 6, T.dry + 4) * (1 - rInOut(f, T.c - 8, T.c + 2))} fig="DRY POWDER" size={72} sub="CASH" subOn={rOut(f, T.cash - 2, T.cash + 8) * (1 - rInOut(f, T.c - 8, T.c + 2))} probe="dry powder" />
             <Lab rig={R} p={[q.panL[0], q.panL[1] + 2 * BOWL + 24, 0]} on={rOut(f, T.giant - 4, T.giant + 6) * (1 - rInOut(f, T.c - 8, T.c + 2))} text="READY FOR A GIANT DEAL" probe="ready for a deal" />
             <Lab rig={R} p={[q.panL[0], q.panL[1] + 2 * BOWL + 24, 0]} on={rOut(f, T.bill - 4, T.bill + 6)} text="EARNING BILL RATES" probe="bill rates" />

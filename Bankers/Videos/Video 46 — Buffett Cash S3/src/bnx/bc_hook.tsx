@@ -1,8 +1,11 @@
 // @ts-nocheck
-// V46 S3 — HOOK (frames 0 → the calendar cut). "Warren Buffett built a $352 billion pile of cash. The US government pays it about
-// $42 million a day." Frame 0 is already the hero: a stepped pile of real $100 straps standing on the plain ground (rev 2026-12-21
-// night: no display base — "it can just be a stack of money"; a soft contact shadow holds it down). $352B lands ON
-// "$352 billion"; on "$42 million" fresh straps drop onto the front column, one course at a time, through "a day".
+// V46 CLEAN 3-D STORY — HOOK (frames 0 → the calendar). "Warren Buffett built a $352 billion pile of cash. The US government pays it
+// about $42 million a day." (builder CRATE, 2026-12-21 late night; the reference's 0–9 s rack, Resources/ref-clean3d/f_3.jpg)
+//  · frame 0: the steel shelf rack of ten crates, every crate already holding banded $100 straps; on "built" the straps keep landing
+//    in the crates, bay by bay, until every crate is full on "cash"; a glint runs along the glass shelf's light line;
+//  · "$352 billion": $352B lights on the rack's top beam; CASH on "pile", SEP 30, 2026 on "cash";
+//  · "pays": a closed crate glides up the floor rails toward the rack's bottom bay; $42M lights on its front on "$42 million",
+//    A DAY on "day". The camera eases back a little to take in the rails, settled by ~f205 (BOOK's blur-out from ~f241).
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { rOut, rInOut } from "./anim";
@@ -11,85 +14,79 @@ import { CamFn } from "./s3";
 import { travelling } from "./common";
 import { Turn } from "./kit";
 import { actionCam, actionCamWindows } from "./actioncam";
-import { FY, Ground, CB, Fig, at3, colCorners, rigOf, sen, wf, Straps } from "./bc";
-import { SoftContact, calmStraps as colStraps } from "./bc_money";
+import { FY, Ground, Mesh, OnFace, at3, pose, rigOf, sen, wf } from "./bc";
+import { SoftContact } from "./bc_money";
+import { Lit, NC, PaintParts, RK, Rack, anton, crateParts, rackCorners, railParts } from "./bc_crate";
 
-const R = rigOf({ eye: 1100, yaw: 10 });
-const BW = 940, BD = 600;
-const TOP = FY; // the pile stands on the ground itself (no base)
-const COLS = [
-  { key: "bl", x: 250, z: -132, courses: 13, seed: 461 },
-  { key: "bm", x: 540, z: -132, courses: 19, seed: 462 },
-  { key: "br", x: 830, z: -132, courses: 13, seed: 463 },
-  { key: "fl", x: 250, z: 132, courses: 6, seed: 464 },
-  { key: "fm", x: 540, z: 132, courses: 9, seed: 465 },
-  { key: "fr", x: 830, z: 132, courses: 6, seed: 466 }
-].map((c) => ({ ...c, base: TOP }));
-const ADD = 4; // courses that drop onto the front column on "$42 million … a day"
+const R = rigOf({ eye: 720, yaw: 12, pitch: 2 });
+const RX = 560, RZ = -60; // the rack's floor centre
+const RAILX = RX + RK.BX[0]; // the rails run out of the bottom-left bay toward the camera
 export const hookTimes = () => {
   const s0 = sen("hook", 0), s1 = sen("hook", 1);
-  const k352 = wf("hook", "$352", 0), k42 = wf("hook", "$42", 1), day = wf("hook", "day", 1);
-  const t = {
-    s0: s0.at, s1: s1.at, k352, k42, day,
-    fig: { a: k352 - 8, b: k352 + 2 },
-    sub: { a: wf("hook", "pile", 0) - 6, b: wf("hook", "pile", 0) + 4 },
-    figOut: { a: s1.at + 8, b: s1.at + 20 },
-    drop: { a: k42 - 2, b: day + 4 },
-    k42f: { a: k42 - 6, b: k42 + 4 },
-    dayf: { a: day - 8, b: day + 2 }
-  };
-  return t;
+  const built = wf("hook", "built", 0), k352 = wf("hook", "$352", 0), pile = wf("hook", "pile", 0), cash = wf("hook", "cash", 0);
+  const pays = wf("hook", "pays", 1), k42 = wf("hook", "$42", 1), day = wf("hook", "day", 1);
+  return { s0: s0.at, s1: s1.at, built, k352, pile, cash, pays, k42, day, ride: { a: pays - 6, b: k42 + 12 } };
 };
 const T = hookTimes();
-const landOf = (i) => {
-  const c = Math.floor(i / 2) - 19;
-  if (c < 0) return -1e4;
-  return T.drop.a + ((T.drop.b - T.drop.a) * (c + (i % 2) * 0.35)) / ADD;
+// each crate's straps: frame 0 already 3–4 courses high, the rest landing one strap after another from "built" to "cash"
+const START = [5, 4, 5, 4, 4, 5, 4, 5, 5, 4];
+const landFn = (i) => {
+  const a = T.built - 4 + ((i * 7) % 10) * 5, b = T.cash - 6 - ((i * 3) % 4) * 4, st = START[i], n = NC - st;
+  return (k) => { const c = Math.floor(k / 2); return c < st ? -1e4 : a + ((b - a) * (c - st + (k % 2) * 0.45)) / n; };
 };
-const colsAt = (g) =>
-  COLS.map((c) => {
-    const cc = c.key === "bm" ? { ...c, courses: c.courses + ADD, land: landOf, h: 150, fly: 12 } : c;
-    return { ...cc, list: colStraps(cc, g) };
-  });
-const topOf = (key, g) => {
-  const c = colsAt(g).find((q) => q.key === key);
-  const landed = c.list.filter((s) => s.landed).length;
-  return TOP - Math.ceil(landed / 2) * CB.H;
-};
+const LANDS = Array.from({ length: 10 }, (_, i) => landFn(i));
+const crates = (g) => Array.from({ length: 10 }, (_, i) => ({ n: RK.NMAX, land: LANDS[i], tag: "$100 STRAPS" }));
+// the incoming crate on the rails: from the front of the frame to just before the rack's bottom bay
+const CZ0 = 470, CZ1 = RZ + RK.D / 2 + 170;
+const inZ = (g) => CZ0 + (CZ1 - CZ0) * rInOut(g, T.ride.a, T.ride.b);
 const shots = () => [
-  // frame 0: in close on the pile's flank, the bands and the note faces
-  { a: -9999, z: 0.84, push: 0.07, at: () => at3(R, [540, TOP - 190, 0]) },
-  // up the pile as $352B lands over it (the whole pile and the figure)
-  { a: T.k352 - 16, dur: 40, z: 0.9, push: 0.02, ride: { a: T.k352 - 10, b: T.k352 + 40 }, at: (g) => at3(R, [540, TOP - 250 - 40 * rInOut(g, T.k352 - 10, T.k352 + 40), 0]) },
-  // down onto the front column, RIDING its top up as the new straps land
-  { a: T.s1 + 4, dur: 34, z: 0.9, push: 0, ride: { a: T.drop.a, b: T.drop.b + 6 }, at: (g) => at3(R, [540, topOf("bm", g) - 110, -132]) }
+  // frame 0: the rack a little close, the sign in the top of the frame
+  { a: -9999, z: 0.86, push: 0.03, at: () => at3(R, [RX, FY - 700, RZ]) },
+  // on "pays": ease back and down a little, the rails and the arriving crate join the frame (settled well before the blur-out)
+  { a: T.s1, dur: 56, z: 0.82, push: 0, at: () => at3(R, [RX - 10, FY - 560, RZ + 120]) }
 ];
 export const hookCamWindows = () => actionCamWindows(shots());
 export const hookSfx = () => [
-  { job: "label", a: T.fig.a, b: T.fig.b + 6, vol: 0.5 },
-  { job: "process", a: T.drop.a - 10, b: T.drop.b, k: "io", vol: 0.55 },
-  { job: "land", a: T.drop.b - 6, b: T.drop.b + 1, vol: 0.4 },
-  { job: "label", a: T.k42f.a, b: T.dayf.b + 6, vol: 0.4 }
+  { job: "process", a: T.built - 4, b: T.cash - 6, k: "io", vol: 0.45 },
+  { job: "label", a: T.k352 - 8, b: T.k352 + 4, vol: 0.5 },
+  { job: "obj", a: T.ride.a, b: T.ride.b, k: "io", vol: 0.55 },
+  { job: "land", a: T.ride.b - 6, b: T.ride.b + 1, vol: 0.35 },
+  { job: "label", a: T.k42 - 6, b: T.k42 + 4, vol: 0.4 }
 ];
+const Sign: React.FC<any> = ({ f }) => (
+  <div style={{ position: "absolute", inset: 0 }}>
+    <Lit on={rOut(f, T.k352 - 6, T.k352 + 4)} style={{ position: "absolute", left: 120, top: 28, ...anton(118, "#F4F8FD", 0) }}>$352B</Lit>
+    <Lit on={rOut(f, T.pile - 6, T.pile + 4)} style={{ position: "absolute", left: 470, top: 40, ...anton(46, "#BFD8F5", 2) }}>CASH</Lit>
+    <Lit on={rOut(f, T.cash - 6, T.cash + 4)} style={{ position: "absolute", left: 470, top: 98, ...anton(40, "#BFD8F5", 2) }}>SEP 30, 2026</Lit>
+  </div>
+);
 export const BcHook: React.FC<any> = ({ at, end, span, stage }) => {
   const f = useCurrentFrame();
   const own = useOwn();
   if (own.ownEnter && f < at) return null;
   if (own.ownExit && f >= end) return null;
-  const cols = colsAt(f);
-  const casters = [...cols.map((c) => ({ corners: colCorners(c.list), k: 0.8 }))];
-  const bmTop = topOf("bm", f);
+  const rxf = pose(RAILX, FY, RZ + RK.D / 2 - 10);
+  const cz = inZ(f), cxf = pose(RAILX, FY - 16, cz);
+  const inOn = rOut(f, T.ride.a - 2, T.ride.a + 12);
   return (
     <PlaceRoot>
       <CamFn at={actionCam(shots())}>
         <div data-probe-leaving={travelling(f, hookCamWindows())} style={{ position: "absolute", inset: 0 }}>
-          <Turn at={span.at} end={span.end} from={-6} to={4.5} amp={0.9}>
-            <Ground rig={R} casters={casters} pool={{ x: 540, w: 1000 }} stage={stage} />
-            <SoftContact id="hk" rig={R} x0={250 - 140} x1={830 + 140} z0={-230} z1={230} k={0.9} />
-            <Straps id="hk" rig={R} cols={cols} probe="the pile of $100 straps" />
-            <Fig rig={R} p={[540, TOP - 19 * CB.H - 30, -132]} on={rOut(f, T.fig.a, T.fig.b) * (1 - rInOut(f, T.figOut.a, T.figOut.b))} fig="$352B" size={96}
-              sub="PILE OF CASH" subOn={rOut(f, T.sub.a, T.sub.b) * (1 - rInOut(f, T.figOut.a, T.figOut.b))} probe="the pile's figure" />
-            <Fig rig={R} p={[540, TOP - (19 + ADD) * CB.H - 190, -132]} on={rOut(f, T.k42f.a, T.k42f.b)} fig="$42M" size={88} sub="A DAY" subOn={rOut(f, T.dayf.a, T.dayf.b)} probe="a day's interest" />
+          <Turn at={span.at} end={span.end} from={-2} to={2} amp={0.5}>
+            <Ground rig={R} casters={[{ corners: rackCorners(RX, RZ), k: 0.7 }]} pool={{ x: RX, w: 1300 }} stage={stage} />
+            <SoftContact id="hkr" rig={R} x0={RX - RK.W / 2} x1={RX + RK.W / 2} z0={RZ - RK.D / 2} z1={RZ + RK.D / 2} k={0.9} />
+            <Mesh rig={R} probe="the floor rails" parts={railParts({ xf: rxf, len: 1400, gauge: 300 })} />
+            <Rack rig={R} x={RX} z={RZ} crates={crates(f)} glass={2} sweep={rInOut(f, 4, 90)} sign={<Sign f={f} />} />
+            {inOn > 1e-3 && (
+              <div style={{ position: "absolute", inset: 0, opacity: inOn }}>
+                <SoftContact id="hkc" rig={R} x0={RAILX - 190} x1={RAILX + 190} z0={cz - 130} z1={cz + 130} y={FY - 2} k={0.8} />
+                <PaintParts rig={R} probe="the $42M crate on the rails" parts={crateParts({ xf: cxf, n: RK.NMAX, base: 0, fh: RK.CH, near: 1, tab: false, skey: "rail" })} />
+                <OnFace rig={R} xf={cxf} u={-RK.CW / 2} v={-RK.CH} w={RK.CD / 2 + 2.6} width={RK.CW} height={RK.CH} probe="$42M A DAY on the crate">
+                  <Lit on={rOut(f, T.k42 - 6, T.k42 + 4)} style={{ position: "absolute", left: 0, top: 18, width: RK.CW, textAlign: "center", ...anton(84, "#F4F8FD", 0) }}>$42M</Lit>
+                  <Lit on={rOut(f, T.day - 6, T.day + 4)} style={{ position: "absolute", left: 0, top: 104, width: RK.CW, textAlign: "center", ...anton(38, "#BFD8F5", 3) }}>A DAY</Lit>
+                </OnFace>
+              </div>
+            )}
           </Turn>
         </div>
       </CamFn>

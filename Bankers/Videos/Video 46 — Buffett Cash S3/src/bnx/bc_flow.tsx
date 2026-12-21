@@ -31,6 +31,13 @@ export const flowPose = (f, exit, enter) => {
       case "pullpan": { const z = 1 - 0.34 * bump(q); tx += (E.dir * PANW - E.dir * PANW * q) * z; ty += (E.dy ?? 0) * (1 - q) * z; s *= z; break; }
       case "tilt": ty += TILT * (1 - q); break;
       case "push": { s *= 0.7 + 0.3 * rOut(f, E.at + E.dur * 0.25, E.at + E.dur); op *= rInOut(f, E.at + E.dur * 0.4, E.at + E.dur * 0.82); break; }
+      // ★ V46 clean-3-D reference hand-overs (BOOK, 2026-12-21 late night):
+      // blur: the incoming place sharpens and fades up where it stands (the reference's bars → process row)
+      case "blur": { const u = rOut(f, E.at + E.dur * 0.25, E.at + E.dur); op *= u; blur += 14 * (1 - u); s *= 1.04 - 0.04 * u; break; }
+      // whiteout: the next place appears on the white void the old one dissolved into (no motion, a soft rise)
+      case "whiteout": { const u = rInOut(f, E.at + E.dur * 0.55, E.at + E.dur); op *= u; s *= 0.97 + 0.03 * u; break; }
+      // web: the web's nodes become the incoming place; it builds in under them at the end of the move
+      case "web": { op *= rInOut(f, E.at + E.dur * 0.72, E.at + E.dur); break; }
       default: break;
     }
   }
@@ -49,6 +56,14 @@ export const flowPose = (f, exit, enter) => {
       case "pullBlur": { s *= 1 - 0.16 * rInOut(f, X.at, X.at + X.dur); op *= 1 - rInOut(f, X.at + X.dur * 0.45, X.at + X.dur); break; }
       case "pushBlur": { s *= 1 + 0.2 * rInOut(f, X.at, X.at + X.dur); op *= 1 - rInOut(f, X.at + X.dur * 0.45, X.at + X.dur); break; }
       case "pull": { s *= 1 - 0.3 * rInOut(f, X.at, X.at + X.dur); op *= 1 - rInOut(f, X.at + X.dur * 0.3, X.at + X.dur); break; }
+      case "blur": { const u = rInOut(f, X.at, X.at + X.dur * 0.75); blur += 16 * u; s *= 1 - 0.04 * u; op *= 1 - rInOut(f, X.at + X.dur * 0.2, X.at + X.dur * 0.8); break; }
+      case "whiteout": {
+        // a push into the card's white paper: scaling about (fx, fy) until the paper is the whole frame, while the field turns white
+        const k = 5 * rInOut(f, X.at, X.at + X.dur * 0.8);
+        s *= 1 + k; tx -= k * ((X.fx ?? PIV.x) - PIV.x); ty -= k * ((X.fy ?? PIV.y) - PIV.y);
+        op *= 1 - rInOut(f, X.at + X.dur * 0.72, X.at + X.dur); break;
+      }
+      case "web": { const u = rInOut(f, X.at + X.dur * 0.1, X.at + X.dur * 0.6); blur += 18 * u; s *= 1 - 0.06 * u; op *= 1 - u; break; }
       default: break;
     }
   }
@@ -57,7 +72,7 @@ export const flowPose = (f, exit, enter) => {
 // the flat cards' own slow life: a gentle push across the scene and a few px of float (applied to the card AND to its thread)
 export const IDLE = {
   calendar: { a: 250, b: 335, s: 0.03, fl: 3 },
-  filing: { a: 305, b: 460, s: 0.035, fl: 3 }
+  // (filing: the book scene runs its own camera — no idle push)
 };
 export const idleOf = (id, f) => {
   const k = IDLE[id];
@@ -81,7 +96,7 @@ export const FlowShot = ({ id, exit, enter, children }) => {
   const p = placePose(f, id, exit, enter);
   if (p.op <= 1e-3) return null;
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: clamp01(p.op), transformOrigin: `${PIV.x}px ${PIV.y}px`,
+    <div style={{ position: "absolute", inset: 0, opacity: clamp01(p.op), transformOrigin: `${PIV.x}px ${PIV.y}px`, filter: p.blur > 0.05 ? `blur(${p.blur.toFixed(2)}px)` : undefined,
       transform: `translate3d(${p.tx.toFixed(2)}px, ${p.ty.toFixed(2)}px, 0px) scale(${p.s.toFixed(5)})` }}>
       <Shot exit={ctxOf(exit)} enter={ctxOf(enter)}>{children}</Shot>
     </div>

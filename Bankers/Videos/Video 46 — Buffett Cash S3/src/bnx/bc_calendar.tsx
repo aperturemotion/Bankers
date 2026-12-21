@@ -2,7 +2,7 @@
 // V46 S3 — CALENDAR (sentence 2, "Buffett died on December 1."). Timur, 2026-12-21 night: "use a different calendar … more modern
 // looking. Don't make it a 3D calendar … a little more high quality." A FLAT month page like a clean planner / app card: DECEMBER 2026,
 // the weekday row and the real December 2026 grid (Dec 1 2026 is a Tuesday), built in place — the header settles, the weekday row, the
-// cells in a quick diagonal wave; the thread's dot draws the rule under the first week and stops under the 1; on "December 1" the 1 is
+// cells in a quick diagonal wave; a dot draws the rule under the first week and stops under the 1; on "December 1" the 1 is
 // filled in logo blue and a fine light-blue ring draws round it. No stand, no tilt; a soft shadow; the card's slow push and float come
 // from bc_flow's IDLE (shared with the thread so the rule stays on the card).
 import React from "react";
@@ -34,7 +34,9 @@ const CELLS = Array.from({ length: 35 }, (_, i) => {
 export const DEC1 = { x: CAL.left + CAL.gx + 2.5 * CAL.colW, y: CAL.y + CAL.gy + CAL.rowH / 2 };
 const WEEK = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 // the build: header, weekday row and the cells' wave as the push lands; the 1 on its word
-export const CAL_BUILD = { head: T.s - 3, week: T.s + 1, wave: T.s + 3, ring: T.dec };
+export const CAL_BUILD = { head: T.s - 14, week: T.s - 11, wave: T.s - 9, ring: T.dec };
+/** the dive into the card's white paper (Composition's MV.calFil): the print fades first, so only the paper grows into the white void */
+export const CAL_DIVE = T.dec + 17;
 export const calendarCamWindows = () => [];
 export const calendarSfx = () => [
   { job: "label", a: T.dec - 2, b: T.dec + 8, vol: 0.35 }
@@ -49,10 +51,12 @@ export const BcCalendar: React.FC<any> = ({ at, end }) => {
   const ring = rInOut(f, T.dec + 1, T.dec + 17);
   const R1 = 42, R2 = 53;
   const cx = DEC1.x - C.left, cy = DEC1.y - C.y;
+  const rule = rInOut(f, CAL_BUILD.wave + 2, T.dec - 2), ry = C.gy + C.rowH, rx = cx * rule;
   return (
     <PlaceRoot>
       <div data-probe-object="the December 2026 calendar card" style={{ position: "absolute", inset: 0 }}>
         <FlatCard x={C.x} y={C.y} w={C.w} h={C.h} r={34} bg="linear-gradient(180deg, #FFFFFF 0%, #F2F6FB 100%)">
+          <div style={{ position: "absolute", inset: 0, opacity: 1 - rInOut(f, CAL_DIVE - 1, CAL_DIVE + 5) }}>
           <div style={{ ...txt(64, "#00244D", { weight: 800, track: 1 }), left: 48, top: 58, ...settle(f, CAL_BUILD.head, 10, 12) }}>
             DECEMBER <span style={{ fontWeight: 300, color: INKB }}>2026</span>
           </div>
@@ -82,12 +86,16 @@ export const BcCalendar: React.FC<any> = ({ at, end }) => {
                 <circle r={R1} fill="url(#calShine)" />
               </g>
             )}
+            {/* the rule under the first week, drawn by a travelling dot that stops under the 1 (was the stage thread) */}
+            {rule > 1e-3 && <line x1={0} y1={ry} x2={rx} y2={ry} stroke={INKB} strokeWidth={2.6} strokeLinecap="round" opacity={0.85} />}
+            {rule > 1e-3 && rule < 1 - 1e-3 && <circle cx={rx} cy={ry} r={6} fill={INKB} />}
             {ring > 1e-3 && (
               <circle cx={cx} cy={cy} r={R2} fill="none" stroke={THREAD} strokeWidth={3} pathLength={1} strokeDasharray="1 1"
                 strokeDashoffset={1 - ring} transform={`rotate(-90 ${cx} ${cy})`} strokeLinecap="round" />
             )}
           </svg>
           {fill > 1e-3 && <div style={{ ...txt(38, "#FFFFFF", { weight: 700, align: "center" }), left: cx - 50, width: 100, top: cy - 19, opacity: clamp01(fill) }}>1</div>}
+          </div>
         </FlatCard>
       </div>
     </PlaceRoot>

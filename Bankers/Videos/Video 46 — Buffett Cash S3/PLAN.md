@@ -57,3 +57,24 @@ balance. No place returns, so nothing is used more than twice.
 - V35's evCues with no click/tick/ping kind;
 - each place's jobs are label / process / land, tied to its own animation frames;
 - voice at 1.0; bed 711.mp3 from 3382 at 0.18.
+
+## ★ 2026-12-21 late night — THE CLEAN 3-D STORY hand-overs (BOOK, integrator)
+
+| # | Boundary (frames) | Move (bc_flow kind) | What the eye sees |
+|---|---|---|---|
+| 1 | hook2 → calendar (241–267) | `blur` | the rack blurs out and fades in place, the month card sharpens in where it stands, then builds (header, weekdays, cells wave) |
+| 2 | calendar → filing (293–315) | `whiteout` (fx 540, fy 800) | after the ring closes round the 1, the card's print fades and the camera dives into its white paper; the paper IS the white void; the book rises on it |
+| 3 | filing → split (392–444) | `web` (bc_filing WebHandover) | from the lit SEPTEMBER 30, 2026 line thin navy lines spread node to node (honeycomb, beads, ringed nodes) across the white, the book blurs out under them, the white fades to navy and the lines to light blue, ten nodes glide onto the rack's ten crate fronts (bc_split SPLIT_NODES), the rack builds in under them |
+| 4 | split → abel (524–560) | `pullpan` dir +1 | pull back and pan right: the name card beside the rack |
+| 5 | abel → hero "nobody" (641–691) | `pullBlur` | a slow pull-back blur under the hero line |
+| 6 | hero → tbill row (700–730) | `slide` dir +1 | the hero line slides out left, the process row slides in from the right |
+| — | tbill → counter → counter2 | own (ROW) | the camera's sideways travel along the row |
+| 7 | counter2 → stacks (1010–1038) | `blur` | the row blurs out, the racks fade in sharp |
+| 8 | stacks → rate (1100–1130) | `slide` dir −1 | the racks slide out right, the register slides in from the left |
+| 9 | day → bnsf (1322–1358) | `pullpan` dir +1 | pull back and pan right to BNSF |
+| 10 | bnsf → hero "honest" (1467–1511) | `pushBlur` | a slow push-blur under the hero line |
+| 11 | hero → powder (balance) | `slide` dir −1 | the line slides out right, the balance in from the left |
+| 12 | critics → close | `pull` | the balance pulls away as the white close stage rises |
+
+No two identical moves in a row; no vertical move. The light-blue FlowThread is retired (the web replaces it); the white is the filing's
+void only (the split is on navy now).

@@ -1,59 +1,62 @@
 // @ts-nocheck
-// V46 S3 — ABEL (sentence 5, "Greg Abel, chief executive since January, decides what happens to it."). No likeness. Timur's night note
-// ("stop using so many 3D assets"): the desk plate on its stand → a FLAT name card, GREG ABEL / CHIEF EXECUTIVE, logo blue, no stand.
-// Built in place: the card settles as the push lands, the thread's dot draws the rule under it, and SINCE JANUARY 2026 settles on the
-// rule on "January". On "decides" the pile's $100 straps land behind the card, course by course — a stack on its own, no base.
+// V46 S3 — ABEL (sentence 5, "Greg Abel, chief executive since January, decides what happens to it."). No likeness. Rebuilt 2026-12-21
+// late night in the CLEAN 3-D STORY look (the private-equity reference's "product on show, a tag under it", 12–17 s): ONE crate of the
+// pile — the same blue-steel crate of $100 straps as the hook's rack (CRATE's bc_crate) — stands on the navy, and the flat GREG ABEL /
+// CHIEF EXECUTIVE card hangs under it as its tag. The card and the crate arrive together with the pull-pan from the split's rack;
+// a dot draws the rule under the card and SINCE JANUARY 2026 settles on it on "January". On "decides" the crate lights (the lit steel,
+// its white tab) and its straps fill to the brim, one strap at a time — "what happens to it". A slow push the whole scene.
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { clamp01, rInOut, rOut } from "./anim";
+import { rInOut, rOut } from "./anim";
 import { PlaceRoot, useOwn } from "./shot";
 import { CamFn } from "./s3";
 import { travelling } from "./common";
-import { Turn } from "./kit";
 import { actionCam, actionCamWindows } from "./actioncam";
-import { FY, Ground, Straps, colCorners, rigOf, sen, wf } from "./bc";
-import { calmStraps as colStraps } from "./bc_money";
+import { Mesh, OnFace, pose, rigOf, sen, wf } from "./bc";
+import { SoftContact } from "./bc_money";
+import { RK, crateParts, PaintParts } from "./bc_crate";
 import { FlatCard, StageSvg, THREAD, ThreadDot, ThreadPath, cut, settle, txt } from "./bc_flow";
 import { SHOUT } from "./fonts";
 
-const R = rigOf({ eye: 820, yaw: 8 });
-const CARD = { x: 540, y: 1000, w: 760, h: 236 };
-const RULE = { y: 1306, x0: 120, x1: 960 };
-const COURSES = 26;
+const CY = 850;                                    // the crate's floor (its bottom) in world/stage y
+const R = rigOf({ eye: 760, yaw: 6, pitch: 2 });
+const R2 = { ...R, cy: CY - 520 };                 // the rig seen from above the crate (its open top shows its straps)
+const K = 1.55;                                    // the crate drawn at 1.55× (a hero object, one idea)
+const CARD = { x: 540, y: 950, w: 760, h: 236 };
+const RULE = { y: 1240, x0: 120, x1: 960 };
 const T = (() => {
-  const s = sen("abel", 0), greg = wf("abel", "Greg", 0), jan = wf("abel", "January", 0), dec = wf("abel", "decides", 0), chief = wf("abel", "chief", 0);
-  return { s: s.at, greg, jan, chief, dec, land: { a: dec - 4, b: dec + 28 }, draw: { a: s.at + 8, b: s.at + 30 } };
+  const s = sen("abel", 0), jan = wf("abel", "January", 0), dec = wf("abel", "decides", 0);
+  return { s: s.at, jan, dec, fill: { a: dec - 2, b: dec + 30 }, draw: { a: s.at + 8, b: s.at + 30 } };
 })();
-const COL = { key: "ab", x: 540, z: -240, base: FY, courses: COURSES, seed: 491, h: 140, fly: 4,
-  land: (i) => T.land.a + ((T.land.b - T.land.a) * (Math.floor(i / 2) + (i % 2) * 0.4)) / COURSES };
 const shots = () => [
-  { a: -9999, z: 0.98, push: 0.05, at: () => ({ x: 540, y: CARD.y + 60 }) },
-  // back and up as the straps land behind the card on "decides"
-  { a: T.dec - 10, dur: 36, z: 0.84, push: 0.02, ride: { a: T.land.a, b: T.land.b + 6 }, at: (g) => ({ x: 540, y: FY - 300 - 150 * rInOut(g, T.land.a, T.land.b + 6) }) }
+  { a: -9999, z: 0.97, push: 0.06, at: () => ({ x: 540, y: 960 }) }
 ];
 export const abelCamWindows = () => actionCamWindows(shots());
 export const abelSfx = () => [
   { job: "label", a: T.jan - 2, b: T.jan + 8, vol: 0.35 },
-  { job: "process", a: T.land.a - 6, b: T.land.b, k: "io", vol: 0.5 },
-  { job: "land", a: T.land.b - 6, b: T.land.b + 1, vol: 0.4 }
+  { job: "process", a: T.fill.a - 4, b: T.fill.b, k: "io", vol: 0.45 },
+  { job: "land", a: T.fill.b - 6, b: T.fill.b + 1, vol: 0.35 }
 ];
-export const BcAbel: React.FC<any> = ({ at, end, span, stage }) => {
+export const BcAbel: React.FC<any> = ({ at, end }) => {
   const f = useCurrentFrame();
   const own = useOwn();
   if (own.ownEnter && f < at) return null;
   if (own.ownExit && f >= end) return null;
-  const list = colStraps(COL, f);
   const u = rInOut(f, T.draw.a, T.draw.b);
   const line = cut([{ x: RULE.x0, y: RULE.y }, { x: RULE.x1, y: RULE.y }], u);
   const dotOn = rOut(f, T.draw.a - 4, T.draw.a + 2) * (1 - rInOut(f, T.jan + 6, T.jan + 24));
+  const lit = rOut(f, T.dec - 3, T.dec + 3);
+  const n = 6 + (RK.NMAX - 6) * rInOut(f, T.fill.a, T.fill.b);
+  const xf = pose(540, CY, 0, -14, 0, 0, K);
   return (
     <PlaceRoot>
       <CamFn at={actionCam(shots())}>
         <div data-probe-leaving={travelling(f, abelCamWindows())} style={{ position: "absolute", inset: 0 }}>
-          <Turn at={span.at} end={span.end} from={-4} to={3} amp={0.6}>
-            <Ground rig={R} casters={[{ corners: colCorners(list), k: 0.8 }]} pool={{ x: 540, w: 1000 }} stage={stage} />
-            <Straps id="ab" rig={R} cols={[{ ...COL, list }]} probe="the pile's straps" />
-          </Turn>
+          <SoftContact id="abc" rig={R2} x0={540 - 300} x1={540 + 300} z0={-190} z1={190} y={CY - 2} k={0.85} />
+          <PaintParts rig={R2} probe="the crate of $100 straps (the pile)" parts={crateParts({ xf, n, base: 0, lit: lit > 0.5 ? 1 : 0, dim: 0.25 * (1 - lit), near: 1, skey: "abel" })} />
+          <OnFace rig={R2} xf={xf} u={-60} v={-RK.FH + 10} w={RK.CD / 2 + 1.2} width={120} height={34} probe="the crate's tab">
+            <div style={{ position: "absolute", left: 0, top: 7, width: 120, textAlign: "center", fontFamily: SHOUT, fontSize: 19, letterSpacing: 1, color: "#123866", lineHeight: 1 }}>$100 STRAPS</div>
+          </OnFace>
           <div data-probe-object="the name card" style={{ position: "absolute", inset: 0, ...settle(f, T.s - 4, 12, 14) }}>
             <FlatCard x={CARD.x} y={CARD.y} w={CARD.w} h={CARD.h} r={22} bg="linear-gradient(160deg, #1467D0 0%, #0A4FAA 48%, #073D86 100%)">
               <div style={{ position: "absolute", inset: 0, background: "radial-gradient(520px 200px at 30% 0%, rgba(255,255,255,0.16), rgba(255,255,255,0) 70%)" }} />

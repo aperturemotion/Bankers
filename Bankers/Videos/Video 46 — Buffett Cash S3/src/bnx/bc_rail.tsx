@@ -17,8 +17,9 @@ import { FY, Fig, Ground, Lab, M, Mesh, OnFace, Straps, at3, boxCorners, colCorn
 import { worldScr, xfApply } from "./tk_rig";
 import { SHOUT, VOICE } from "./fonts";
 import { BLUE, calmStraps as colStraps } from "./bc_money";
+import { Mono, cp } from "./bc_rowkit";
 
-const R = rigOf({ eye: 900, yaw: 8 });
+const R = rigOf({ eye: 900, yaw: 8, pitch: -12 });
 const AX = 220, BX = 860, LX = 540, LZ = -420, NA = 28, NB = 16;
 const T = (() => {
   const s = sen("bnsf", 0), after = wf("bnsf", "After", 0), more = wf("bnsf", "more", 0), earns = wf("bnsf", "earns", 0), rail = wf("bnsf", "railroad", 0), bnsf = wf("bnsf", "BNSF", 0);
@@ -65,9 +66,9 @@ const RailWord: React.FC<any> = ({ rig, p }) => {
   const W = 1500;
   const stroke = { color: "transparent", WebkitTextStroke: `2.5px rgba(127,180,242,0.42)`, fontFamily: SHOUT, lineHeight: 0.9, whiteSpace: "nowrap", textAlign: "center", width: W };
   return (
-    <div data-probe-label="the railroad's name behind the locomotive" style={{ position: "absolute", left: c[0] - W / 2, top: c[1] - 760, width: W, clipPath: `inset(-20px ${(100 * (1 - p)).toFixed(2)}% -20px 0)` }}>
-      <div style={{ ...stroke, fontSize: 400, letterSpacing: 30, background: "linear-gradient(180deg, rgba(127,180,242,0.10), rgba(127,180,242,0.02))", WebkitBackgroundClip: "text" }}>BNSF</div>
-      <div style={{ ...stroke, fontSize: 150, letterSpacing: 52, marginTop: 10 }}>RAILWAY</div>
+    <div data-probe-label="the railroad's name behind the locomotive" style={{ position: "absolute", left: c[0] - W / 2, top: c[1] - 650, width: W, clipPath: `inset(-20px ${(100 * (1 - p)).toFixed(2)}% -20px 0)` }}>
+      <div style={{ ...stroke, fontSize: 340, letterSpacing: 26, background: "linear-gradient(180deg, rgba(127,180,242,0.10), rgba(127,180,242,0.02))", WebkitBackgroundClip: "text" }}>BNSF</div>
+      <div style={{ ...stroke, fontSize: 130, letterSpacing: 46, marginTop: 10 }}>RAILWAY</div>
     </div>
   );
 };
@@ -108,18 +109,18 @@ export const BcRail: React.FC<any> = ({ at, end, span, stage }) => {
             <Ground rig={R} casters={[{ corners: colCorners(la), k: 0.8 }, { corners: colCorners(lb), k: 0.8 }, { corners: boxCorners(lxf, -L.W / 2, L.W / 2, -470, 0, -560, 120), k: 0.7 * on }]} pool={{ x: 540, w: 1100 }} stage={stage} />
             <RailWord rig={R} p={rInOut(f, T.roll.a + 4, T.bnsf + 6)} />
             <div style={{ position: "absolute", inset: 0, opacity: on }}>
-              <Mesh rig={R} probe="the rails" parts={[...L.ties.map((faces) => ({ xf: rxf, faces, ramp: M.wood, spec: 0.2 })), ...L.rails.map((faces) => ({ xf: rxf, faces, ramp: M.steel, spec: 0.8, layer: 1 }))]} />
+              <Mesh rig={R} probe="the rails" parts={[...L.ties.map((faces) => cp(rxf, faces, { k: -0.4 })), ...L.rails.map((faces) => cp(rxf, faces, { k: 0.2, layer: 1 }))]} />
               <Mesh rig={R} probe="the BNSF locomotive" parts={[
-                { xf: lxf, faces: L.body, ramp: M.blue, spec: 0.6 },
-                { xf: lxf, faces: L.roof, ramp: M.steel, spec: 0.6 },
-                { xf: lxf, faces: L.cab, ramp: M.blue, spec: 0.6, layer: 1 },
-                { xf: lxf, faces: L.nose, ramp: M.blue, spec: 0.6, layer: 2 },
-                { xf: lxf, faces: L.pilot, ramp: M.steel, spec: 0.7, layer: 3 },
-                { xf: lxf, faces: L.coupler, ramp: M.body, spec: 0.5, layer: 4 }
+                cp(lxf, L.body, { k: 0 }),
+                cp(lxf, L.roof, { k: 0.15 }),
+                cp(lxf, L.cab, { k: 0.05, layer: 1 }),
+                cp(lxf, L.nose, { k: 0.05, layer: 2 }),
+                cp(lxf, L.pilot, { k: -0.2, layer: 3 }),
+                cp(lxf, L.coupler, { k: -0.3, layer: 4 })
               ]} />
               <OnFace rig={R} xf={lxf} u={-L.W / 2 + 5} v={-460} w={35.4} width={L.W - 10} height={200} probe="the cab's windshields and number lights">
-                <div data-print style={{ position: "absolute", left: 40, top: 28, width: 150, height: 92, borderRadius: 8, background: "linear-gradient(160deg, #3D5C82 0%, #0C1A2C 60%)" }} />
-                <div data-print style={{ position: "absolute", right: 40, top: 28, width: 150, height: 92, borderRadius: 8, background: "linear-gradient(160deg, #3D5C82 0%, #0C1A2C 60%)" }} />
+                <div data-print style={{ position: "absolute", left: 40, top: 28, width: 150, height: 92, borderRadius: 8, background: "linear-gradient(160deg, #6F9AD6 0%, #1A3866 60%)" }} />
+                <div data-print style={{ position: "absolute", right: 40, top: 28, width: 150, height: 92, borderRadius: 8, background: "linear-gradient(160deg, #6F9AD6 0%, #1A3866 60%)" }} />
                 <div data-print style={{ position: "absolute", left: 0, top: 140, width: L.W - 10, ...pr(30, "#E6EEF8", { track: 4 }) }}>BNSF</div>
               </OnFace>
               <OnFace rig={R} xf={lxf} u={-L.W / 2 + 20} v={-260} w={60.4} width={L.W - 40} height={150} probe="the nose's BNSF lettering and headlights">
@@ -127,7 +128,7 @@ export const BcRail: React.FC<any> = ({ at, end, span, stage }) => {
                 {[60, L.W - 100].map((x) => <div key={x} data-print style={{ position: "absolute", left: x - 16, top: 118, width: 32, height: 22, borderRadius: 11, background: "radial-gradient(circle, #FFFFFF 0%, #DDEBFA 45%, #7FA6D6 100%)" }} />)}
               </OnFace>
             </div>
-            <Straps id="rl" rig={R} cols={[{ ...COLA, list: la }, { ...COLB, list: lb }]} probe="two quarters of earnings in $100 straps" />
+            <Mono><Straps id="rl" rig={R} cols={[{ ...COLA, list: la }, { ...COLB, list: lb }]} probe="two quarters of earnings in $100 straps" /></Mono>
             <Fig rig={R} p={[AX, stackTop(FY, NA) - 40, 40]} on={rOut(f, T.a.b - 2, T.a.b + 8)} fig="$3.0B" size={88} sub="CASH AFTER TAX" subOn={rOut(f, T.a.b + 2, T.a.b + 12)} probe="the pile after tax" />
             <RailTag rig={R} xf={lxf} on={rOut(f, T.bnsf - 4, T.bnsf + 10) * on} />
             <Lab rig={R} p={[540, FY + 40, 260]} on={rOut(f, T.earns - 4, T.earns + 6)} text="EACH QUARTER" probe="per quarter" />
