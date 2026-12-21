@@ -29,7 +29,7 @@ export const codeRed = (f) => (f >= 34 && f <= 36) || (f >= 39 && f <= 41) || f 
 
 // ── the screens' content ───────────────────────────────────────────────────────────────────────────────────────────────
 // a score tile (drawn in greys; the material colour tints it blue, or red when the score has flipped): header bar with small label bars,
-// a gauge arc, the score as a BLURRED digit block (never a readable number), rows of history bars
+// a bar meter, the score as a BLURRED digit block (never a readable number), rows of history bars
 const tileTex = (v) => canvasTex("heq_tile" + v, 1024, 576, (c, w, h) => {
   c.fillStyle = "#0B0D11"; c.fillRect(0, 0, w, h);
   c.fillStyle = "#2A2E36"; c.fillRect(0, 0, w, 56);
@@ -37,8 +37,9 @@ const tileTex = (v) => canvasTex("heq_tile" + v, 1024, 576, (c, w, h) => {
   c.fillStyle = "rgba(220,226,235,0.85)"; c.fillRect(w - 90, 18, 66, 20);
   // the gauge
   const cx = 250, cy = 330, R = 170;
-  c.lineWidth = 30; c.lineCap = "round"; c.strokeStyle = "#30343C"; c.beginPath(); c.arc(cx, cy, R, Math.PI * 0.8, Math.PI * 2.2); c.stroke();
-  const fr = 0.35 + rnd(v * 3 + 1) * 0.55; c.strokeStyle = "#F2F4F8"; c.beginPath(); c.arc(cx, cy, R, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * fr)); c.stroke();
+  // a flat bar meter under the value (no dial: the film's one dial is the macro scene's)
+  c.fillStyle = "#30343C"; c.fillRect(cx - R, cy + 120, 2 * R, 26);
+  const fr = 0.35 + rnd(v * 3 + 1) * 0.55; c.fillStyle = "#F2F4F8"; c.fillRect(cx - R, cy + 120, 2 * R * fr, 26);
   // the score: a bright value block (no digits: nothing printed outside the allowlist)
   c.fillStyle = "#F4F6FA"; const bw = 120 + Math.floor(rnd(v + 5) * 50);
   c.beginPath(); c.roundRect ? c.roundRect(cx - bw / 2, cy - 34, bw, 72, 14) : c.rect(cx - bw / 2, cy - 34, bw, 72); c.fill();
@@ -96,7 +97,7 @@ const drawCount = (c, w, h, v) => {
   c.fillStyle = "#FFFFFF"; c.textAlign = "center"; c.textBaseline = "alphabetic";
   if ("letterSpacing" in c) c.letterSpacing = "-6px";
   c.font = `800 400px ${BODY}`;
-  c.fillText(v.toLocaleString("en-US"), w / 2, h * 0.56);
+  if (v > 0) c.fillText(v.toLocaleString("en-US"), w / 2, h * 0.56);  // before the count starts the number field is dark (no "0 SCORES")
   if ("letterSpacing" in c) c.letterSpacing = "40px";
   c.font = `800 170px ${BODY}`; c.fillStyle = "#DCE8FA";
   c.fillText("SCORES", w / 2 + 20, h * 0.84);

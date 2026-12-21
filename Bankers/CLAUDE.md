@@ -1926,6 +1926,18 @@ induction loop. All 720×1280 at 30 fps, 63–98 s, −14.1 LUFS.
   Without it the preview renders on the CPU here.
 - Style for V47: the brief asks for the realistic, heavily textured Buffett-reel (V41) look; the brief wins over the 2026-12-21 clean-minimal
   rules for this film, but the sign system stays consistent (one plate style, Figtree) per minimal rule 1/11.
+- **Lessons from the V47 integration (2026-12-21), standing rules:**
+  - **A station's shots are clipped at the next station's window start** (Main.tsx `_lim`). H's per-frame keyPath shots ran past their window
+    and overrode the next station's first cut: the camera flew between places (fastmoves 8,327 / 17,439 px/f at 298–328 and 1729–1737).
+    After integrating builders, always run fastmoves on the dumped camera; a peak in the thousands is a shot leaking across a boundary.
+  - **A texture loader redraws ONCE per batch, never once per map.** R's loader redrew the whole canvas on every arriving map; on SwiftShader a
+    cold still with ~40 maps then waited past its 120-s delayRender and died ("req pbr white_planks_clean/nor_gl"), killing whole still queues.
+    req_kit now counts pending loads and releases every handle after one redraw (timeout 230 s).
+  - **The webpack cache lives in /dev/shm** (`node_modules/.cache` → /dev/shm/webpackcache): the root disk hit 0 bytes during the build.
+  - **Only one dial per film**: the hook's monitor-wall tiles drew gauge arcs that competed with the macro scene's credit-score dial → flat bars.
+  - **A counter that has not started shows no number** (the hook's display read "0 SCORES" for 14 frames before the count).
+  - **A badge that lands over printed text arrives in ≤ 3 f** (the cutoff's APPROVED faded over 8 f and the header read through it, "CREDIT
+    SCOREVED").
 
 ## ★★★★★★ 2026-12-21 — CLEAN MINIMAL STYLE (Timur, V46 v1 preview notes; overrides any older "maximum detail / texture everything" rule that conflicts)
 > **★ WITHDRAWN FOR V46 (Timur, 2026-12-21, after the v2 stills): "Stop … We're going back to the original video that we were editing before I told

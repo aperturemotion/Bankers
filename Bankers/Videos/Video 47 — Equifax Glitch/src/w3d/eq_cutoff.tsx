@@ -32,7 +32,7 @@ const Scene = ({ f }) => {
   return (
     <group>
       <CeqPbrSync />
-      <CutoffOffice markerX={markerAt(f, t)} badge={ease(f, t.decide, t.decide + 8)} />
+      <CutoffOffice markerX={markerAt(f, t)} badge={ease(f, t.decide, t.decide + 3)} />
     </group>
   );
 };

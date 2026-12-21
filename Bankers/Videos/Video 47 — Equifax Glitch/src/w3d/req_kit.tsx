@@ -23,15 +23,18 @@ export const ReqRedraw = () => {
   return null;
 };
 const base = {};
+// one redraw for a whole batch of arriving maps (a redraw per map on SwiftShader made a cold still wait > 120 s and time out)
+let pending = 0; const held = [];
+const settle = () => { if (--pending > 0) return; requestAnimationFrame(() => { try { redraw && redraw(); } catch (e) {} held.splice(0).forEach((h) => continueRender(h)); }); };
 const load = (name, kind) => {
   const k = name + "/" + kind;
   if (base[k]) return base[k];
-  const h = delayRender("req pbr " + k, { timeoutInMilliseconds: 120000 });
-  // after a map arrives the canvas is drawn once more BEFORE the frame is released (Remotion's canvas does not redraw on its own, so a
+  const h = delayRender("req pbr " + k, { timeoutInMilliseconds: 230000 });
+  held.push(h); pending++;
+  // after the maps arrive the canvas is drawn once more BEFORE the frame is released (Remotion's canvas does not redraw on its own, so a
   // still showed the pre-load draw: every PBR surface black and mirror-smooth)
-  const done = () => { try { redraw && redraw(); } catch (e) {} continueRender(h); };
-  const t = loader.load(staticFile(`tex/${name}/${name}_${kind}_1k.jpg`), () => { t.needsUpdate = true; requestAnimationFrame(done); },
-    undefined, () => { console.error("req pbr FAIL " + k); continueRender(h); });
+  const t = loader.load(staticFile(`tex/${name}/${name}_${kind}_1k.jpg`), () => { t.needsUpdate = true; settle(); },
+    undefined, () => { console.error("req pbr FAIL " + k); settle(); });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   if (kind === "diff") t.colorSpace = THREE.SRGBColorSpace;
   return (base[k] = t);
