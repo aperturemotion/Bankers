@@ -367,6 +367,50 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★★★★★★★★★★ 2026-12-21 (night) — V46 STUDIO NOTES: ONE FLOWING FILM, FEWER 3-D OBJECTS (the "flow" reference)
+
+> **Timur, 2026-12-21, on the V46 Style 3 Studio (https://claude.ai/artifact/QY7oP2BiXpePEMhERUiHfF), with a reference video:** *"For
+> December 1st, use a different calendar … more modern looking. Don't make it a 3D calendar … a little more high quality. For form 10Q, it
+> doesn't have to be on a 3D stand. And the transitions … are very similar … from one asset to another asset, it moves from the top down …
+> up and down, up and down. It needs to really look more like one whole video is smoothly flowing instead of just the same animation
+> happening again and again. Use this video as a reference for the style of type of smoothness of animations and simplicity in some
+> scenes. Specifically the scene [at] 23 seconds … 41 seconds up until 47 … 1 minute 20 seconds … especially the 3D scene until 1 minute
+> 40 seconds of the wire … Watch the whole video, understand it, but apply the banker's style … The hook is fine. The money … You don't need
+> it to be on a platform. It can just be a stack of money … Stop using so many 3D assets if not needed. Just like the reference video. And
+> if a big 3D asset is used … just like from 15 seconds up until 18, make it … have some meaning, like the text West Virginia in the
+> background … some pulling point to actually have some incentive for that 3D model instead of just a random 3D model in the middle."*
+
+**The reference:** `Resources/ref-flow-100bps/ref_flow.mp4` (116.9 s, 576×1024; sheets at 1 fps and 4-fps strips of 20–27 s, 43–49 s,
+84–93 s beside it). What it does, measured on the strips:
+- **Built in place, not swapped:** a dot travels and DRAWS a thin rule (20.0–20.5 s); a small caps label settles on the rule; a logo
+  letter fades up, then its name; the figure counts up $0B → $45B (22.5–23.3 s); a progress bar fills and ticks; a second empty row
+  appears for what is still missing. One card, assembled element by element on the words, on a plain soft-grey vignette.
+- **Hand-overs by continuity, never the same move twice:** the document title slides out to the LEFT while the network line draws in from
+  the right as ONE sideways travel (44.0–44.75 s); hexagon cells draw node by node, "×2" fades up inside, the camera drifts sideways along
+  the chain; the bar chart's baseline becomes the timeline; the timeline's line becomes the glowing gold FIBRE, which runs on through the
+  next scenes and plugs into the network switch (86–93 s) — one element carried through several sentences. Pull-backs, sideways pans,
+  push-ins, a line leading the eye: each hand-over chosen for the two scenes it joins.
+- **Few objects, flat-clean:** thin black lines, small uppercase labels, big light figures, simple charts; 3-D objects are rare and
+  MEANINGFUL: the data-centre model has WEST VIRGINIA lettered huge behind it and a DEC 9 tag pinned on it (12–19 s); the switch with
+  the fibre; a fibre cross-section. The calendar is a clean modern planner page, flat, sharp, light (102–105 s).
+- **Calm motion:** eased drifts, nothing bounces, the frame always moving a little, the background a soft vignette that shifts light↔dark
+  between sections with a smooth fade.
+
+**Rules from now on (V46 first; for any Style 3 / near-2-D film):**
+1. **ONE CONTINUOUS FLOW.** The film reads as one take: each scene is handed to the next by something the two share (a line that
+   continues, a figure that moves and becomes the next scene's figure, a card that slides off sideways while the next draws in, a
+   pull-back that reveals the next thing beside it). The hand-over moves VARY — never the same direction or the same move twice in a row,
+   never a run of vertical crane up/down hand-overs. List the hand-overs in PLAN.md with their directions before building.
+2. **BUILD IN PLACE.** A scene's elements arrive one by one on their words and assemble a card/diagram where they stand (dot draws the
+   rule, label, figure counts, bar fills, tick) rather than whole objects dropping in from above.
+3. **2-D UNLESS 3-D EARNS IT.** Calendars, documents, filings, rate boards, labels and figures are flat, sharp, modern graphic cards (no
+   stands, easels, plinths, display bases, 3-D desk calendars). A 3-D object is used only where the thing itself is the point, and then
+   it carries meaning in its scene: a big word/place name behind it, a date tag on it, the figure on it (e.g. BNSF's locomotive with the
+   railroad's name and route behind it).
+4. **MONEY IS JUST MONEY.** Stacks of $100 straps stand on their own (no platform, base, plinth or tray under them).
+5. **SIMPLICITY, BANKERS LOOK.** The reference's restraint in the Bankers palette: navy/blue ground (white stage where used), white and
+   light-blue lines and type, Figtree/Anton/Instrument Serif, the watermark and the BANKER$ close.
+
 ## ★★★★★★★★★ 2026-12-21 — V46 BUFFETT CASH IS REBUILT IN THE VIDEO 30–34 STYLE (that film only)
 
 > **Timur, 2026-12-21:** *"scrap the video about Warren Buffett … Instead of that, what we're going to do for that video specifically is
