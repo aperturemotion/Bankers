@@ -21,15 +21,15 @@ const A10 = (f) => { const e = ease(f, -9, 12); return { pos: lerp3(S0.pos, S1.p
 const A10v = (() => { const a = A10(9.5), b = A10(10.5); return [...b.pos.map((v, j) => v - a.pos[j]), 0, 0, 0, 0]; })();
 export const shotsHook = () => [
   { a: -10, b: -10, cut: true, pos: [16, 84, 200], target: [0, 63.5, 15], fov: 38 },
-  { a: -9, b: 12, pos: [3, 67, 84], target: [0, 63.5, 15], fov: 38 },
-  // the drop to the lit floor: a crane straight down in front of the facade (seen level, the room lit behind its glass), then the push
+  { a: -9, b: 13, pos: [3, 67, 84], target: [0, 63.5, 15], fov: 38 },
+  // ★ (integration, preview sweep) the crane down the facade ran at up to 378 px/f and strobed the window grid (frames 12–21). Now the
+  //   crown push holds to 13 and a hard cut at 14 lands level with the lit ops floor outside the glass; one push carries on into the room.
   ...keyPath([
-    { f: 10, ...A10(10), v: A10v },
-    { f: 20, pos: [-0.3, 24, 47], target: [-0.8, 17, 15], fov: 41, v: [-0.08, -1.4, -2.6, -0.03, -1.3, 0, 0.2] },
-    { f: 28, pos: [-0.7, 14.6, 28], target: [-0.95, 13.5, 12], fov: 43, v: [-0.03, -0.35, -1.6, -0.01, -0.15, -0.3, 0.2] },
-    { f: 36, pos: [-0.85, 13.85, 18.4], target: [-1.1, 13.3, 8], fov: 45, v: [-0.01, -0.02, -0.85, -0.02, 0, -0.35, 0.1] },
+    { f: 14, pos: [-0.55, 14.5, 33], target: [-0.9, 13.6, 12], fov: 42, v: [-0.01, -0.02, -0.75, -0.005, -0.004, -0.1, 0.06] },
+    { f: 28, pos: [-0.7, 14.05, 24.2], target: [-0.98, 13.45, 10.5], fov: 43.5, v: [-0.01, -0.02, -0.62, -0.01, -0.01, -0.22, 0.1] },
+    { f: 36, pos: [-0.85, 13.85, 18.4], target: [-1.1, 13.3, 8], fov: 45, v: [-0.01, -0.02, -0.6, -0.02, 0, -0.3, 0.1] },
     { f: 47, pos: [-0.95, 13.78, 13.65], target: [-1.25, 13.25, 6], fov: 46, v: [0.01, 0.005, -0.12, 0.02, 0.01, -0.2, 0] },
-  ], { raw: true, from: 11, to: 46 }),
+  ], { raw: true, from: 14, to: 46 }).map((sh, i) => (i === 0 ? { ...sh, cut: true } : sh)),
   { a: 46, b: 68, pos: [-0.5, 13.9, 12.4], target: [-0.2, 13.7, 3.2], fov: 44 },
   { a: 62, b: 96, pos: [0, 13.86, 10.7], target: [0, 13.86, 3.2], fov: 40 },
   { a: 94, b: 150, pos: [0, 13.86, 10.1], target: [0, 13.87, 3.2], fov: 38 },

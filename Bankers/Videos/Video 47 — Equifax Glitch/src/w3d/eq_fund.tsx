@@ -19,15 +19,21 @@ const lerpK = (A, B, t) => A.map((v, j) => v + (B[j] - v) * t);
 const CA = [-0.75, 13.55, 15.6], CB = P_LAND.pos, TA = [-0.4, 13.25, 3.2], TB = P_LAND.target;
 const along = (t) => ({ pos: lerpK(CA, CB, t), target: lerpK(TA, TB, t) });
 const vAlong = (r) => [...CB.map((v, j) => (v - CA[j]) * r), ...TB.map((v, j) => (v - TA[j]) * r), -0.25];
-const shots = () => keyPath([
+// ★ (integration, sweep of the preview) the glide used to cross the curtain wall point-blank (≈ 160–165: the spandrel, then one lit pane
+//   filling the frame — a +43-level flash). Now the room part ends inside at 158 and a hard cut at 159 lands on the plaza (the tower behind), and a
+//   slow glide settles on the pallet by 180 (the old arc down the facade peaked at 264 px/f).
+const PA = keyPath([
   { f: 146, pos: [0, 13.86, 10.1], target: [0, 13.87, 3.2], fov: 38 },
   { f: 152, pos: [-0.3, 13.82, 11.6], target: [-0.15, 13.7, 3.2], fov: 40.5 },
-  { f: 157, pos: [-0.75, 13.62, 15.0], target: [-0.4, 13.35, 3.2], fov: 44 },
-  { f: 163, ...along(0.25), fov: 42 },
-  { f: 170, ...along(0.66), fov: 38.6, v: vAlong(0.06) },
+  { f: 158, pos: [-0.6, 13.7, 13.6], target: [-0.35, 13.5, 3.2], fov: 43, v: [-0.04, -0.02, 0.3, -0.03, -0.03, 0, 0.3] },
+], { raw: true, from: 147 });
+const PB = keyPath([
+  { f: 158, ...along(0.87), fov: 37.6, v: vAlong(0.008) },
+  { f: 170, ...along(0.96), fov: 36.4, v: vAlong(0.004) },
   { f: 180, ...P_LAND, v: vEnd },
   { f: w0.end + 8, ...P_END, v: vEnd },
-], { raw: true, from: 147 });
+], { raw: true, from: 159 });
+const shots = () => [...PA, ...PB.map((s, i) => (i === 0 ? { ...s, cut: true } : s))];
 const Scene = ({ f }) => (f > HOOK_TO ? <HeqScene f={f} mode="night" cash dark /> : null);
 const lightGain = (f) => (f <= HOOK_TO ? 0 : 1);
 export const ST = { id: "fund", origin: O_H, from: w0.start - 8, to: w0.end + 8, light: LIGHT_H, lightGain, shots, Scene, sfx: () => [] };
