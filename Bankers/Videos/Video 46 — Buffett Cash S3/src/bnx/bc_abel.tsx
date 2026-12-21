@@ -1,76 +1,65 @@
 // @ts-nocheck
-// V46 S3 — ABEL (sentence 5, "Greg Abel, chief executive since January, decides what happens to it."). No likeness. Rebuilt 2026-12-21
-// late night in the CLEAN 3-D STORY look (the private-equity reference's "product on show, a tag under it", 12–17 s): ONE crate of the
-// pile — the same blue-steel crate of $100 straps as the hook's rack (CRATE's bc_crate) — stands on the navy, and the flat GREG ABEL /
-// CHIEF EXECUTIVE card hangs under it as its tag. The card and the crate arrive together with the pull-pan from the split's rack;
-// a dot draws the rule under the card and SINCE JANUARY 2026 settles on it on "January". On "decides" the crate lights (the lit steel,
-// its white tab) and its straps fill to the brim, one strap at a time — "what happens to it". A slow push the whole scene.
+// V46 S3 — ABEL (sentence 5, "Greg Abel, chief executive since January, decides what happens to it."). No likeness: the real
+// thing that names him, a brushed blue-steel desk name plate, GREG ABEL / CHIEF EXECUTIVE, front-on on the plain blue field;
+// SINCE JANUARY 2026 under it on "January"; on "decides" the pile's straps land behind the plate, course by course.
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { rInOut, rOut } from "./anim";
+import { rOut, rInOut } from "./anim";
 import { PlaceRoot, useOwn } from "./shot";
 import { CamFn } from "./s3";
 import { travelling } from "./common";
+import { Turn } from "./kit";
 import { actionCam, actionCamWindows } from "./actioncam";
-import { Mesh, OnFace, pose, rigOf, sen, wf } from "./bc";
-import { SoftContact } from "./bc_money";
-import { RK, crateParts, PaintParts } from "./bc_crate";
-import { FlatCard, StageSvg, THREAD, ThreadDot, ThreadPath, cut, settle, txt } from "./bc_flow";
-import { SHOUT } from "./fonts";
+import { FY, Ground, Lab, M, Mesh, Panel, Straps, at3, boxCorners, colCorners, colStraps, pose, pr, rigOf, sen, slab, stackTop, wf } from "./bc";
 
-const CY = 850;                                    // the crate's floor (its bottom) in world/stage y
-const R = rigOf({ eye: 760, yaw: 6, pitch: 2 });
-const R2 = { ...R, cy: CY - 520 };                 // the rig seen from above the crate (its open top shows its straps)
-const K = 1.55;                                    // the crate drawn at 1.55× (a hero object, one idea)
-const CARD = { x: 540, y: 950, w: 760, h: 236 };
-const RULE = { y: 1240, x0: 120, x1: 960 };
+const R = rigOf({ eye: 820, yaw: 8 });
+const W = 720, H = 200, D = 34, LIFT = 40;
+const XF = pose(540, FY - LIFT, 60, 0, -10);
+const FOOT = slab(W + 40, LIFT, 150, 4, 8, 0, -LIFT / 2, 40);
+const COURSES = 26;
 const T = (() => {
-  const s = sen("abel", 0), jan = wf("abel", "January", 0), dec = wf("abel", "decides", 0);
-  return { s: s.at, jan, dec, fill: { a: dec - 2, b: dec + 30 }, draw: { a: s.at + 8, b: s.at + 30 } };
+  const s = sen("abel", 0), greg = wf("abel", "Greg", 0), jan = wf("abel", "January", 0), dec = wf("abel", "decides", 0);
+  return { s: s.at, greg, jan, dec, land: { a: dec - 4, b: dec + 28 } };
 })();
+const COL = { key: "ab", x: 540, z: -240, base: FY, courses: COURSES, seed: 491, h: 140,
+  land: (i) => T.land.a + ((T.land.b - T.land.a) * (Math.floor(i / 2) + (i % 2) * 0.4)) / COURSES };
+const top = stackTop(FY, COURSES);
 const shots = () => [
-  { a: -9999, z: 0.97, push: 0.06, at: () => ({ x: 540, y: 960 }) }
+  { a: -9999, z: 1.0, push: 0.05, at: () => at3(R, [540, FY - LIFT - H / 2 - 150, 60]) },
+  // across the plate to the title as "chief executive since January" is said
+  { a: wf("abel", "chief", 0) - 6, dur: 30, z: 0.94, push: 0.02, ride: { a: wf("abel", "chief", 0), b: T.jan + 16 }, at: (g) => at3(R, [520 + 40 * rInOut(g, wf("abel", "chief", 0), T.jan + 16), FY - LIFT - H / 2 - 130, 60]) },
+  // back and up as the straps land behind it on "decides"
+  { a: T.dec - 10, dur: 36, z: 0.82, push: 0.02, ride: { a: T.land.a, b: T.land.b + 6 }, at: (g) => at3(R, [540, FY - 330 - 170 * rInOut(g, T.land.a, T.land.b + 6), 0]) }
 ];
 export const abelCamWindows = () => actionCamWindows(shots());
 export const abelSfx = () => [
   { job: "label", a: T.jan - 2, b: T.jan + 8, vol: 0.35 },
-  { job: "process", a: T.fill.a - 4, b: T.fill.b, k: "io", vol: 0.45 },
-  { job: "land", a: T.fill.b - 6, b: T.fill.b + 1, vol: 0.35 }
+  { job: "process", a: T.land.a - 6, b: T.land.b, k: "io", vol: 0.5 },
+  { job: "land", a: T.land.b - 6, b: T.land.b + 1, vol: 0.4 }
 ];
-export const BcAbel: React.FC<any> = ({ at, end }) => {
+export const BcAbel: React.FC<any> = ({ at, end, span, stage }) => {
   const f = useCurrentFrame();
   const own = useOwn();
   if (own.ownEnter && f < at) return null;
   if (own.ownExit && f >= end) return null;
-  const u = rInOut(f, T.draw.a, T.draw.b);
-  const line = cut([{ x: RULE.x0, y: RULE.y }, { x: RULE.x1, y: RULE.y }], u);
-  const dotOn = rOut(f, T.draw.a - 4, T.draw.a + 2) * (1 - rInOut(f, T.jan + 6, T.jan + 24));
-  const lit = rOut(f, T.dec - 3, T.dec + 3);
-  const n = 6 + (RK.NMAX - 6) * rInOut(f, T.fill.a, T.fill.b);
-  const xf = pose(540, CY, 0, -14, 0, 0, K);
+  const fxf = pose(540, FY, 0);
+  const list = colStraps(COL, f);
   return (
     <PlaceRoot>
       <CamFn at={actionCam(shots())}>
         <div data-probe-leaving={travelling(f, abelCamWindows())} style={{ position: "absolute", inset: 0 }}>
-          <SoftContact id="abc" rig={R2} x0={540 - 300} x1={540 + 300} z0={-190} z1={190} y={CY - 2} k={0.85} />
-          <PaintParts rig={R2} probe="the crate of $100 straps (the pile)" parts={crateParts({ xf, n, base: 0, lit: lit > 0.5 ? 1 : 0, dim: 0.25 * (1 - lit), near: 1, skey: "abel" })} />
-          <OnFace rig={R2} xf={xf} u={-60} v={-RK.FH + 10} w={RK.CD / 2 + 1.2} width={120} height={34} probe="the crate's tab">
-            <div style={{ position: "absolute", left: 0, top: 7, width: 120, textAlign: "center", fontFamily: SHOUT, fontSize: 19, letterSpacing: 1, color: "#123866", lineHeight: 1 }}>$100 STRAPS</div>
-          </OnFace>
-          <div data-probe-object="the name card" style={{ position: "absolute", inset: 0, ...settle(f, T.s - 4, 12, 14) }}>
-            <FlatCard x={CARD.x} y={CARD.y} w={CARD.w} h={CARD.h} r={22} bg="linear-gradient(160deg, #1467D0 0%, #0A4FAA 48%, #073D86 100%)">
-              <div style={{ position: "absolute", inset: 0, background: "radial-gradient(520px 200px at 30% 0%, rgba(255,255,255,0.16), rgba(255,255,255,0) 70%)" }} />
-              <div style={{ position: "absolute", left: 0, width: CARD.w, top: 34, textAlign: "center", fontFamily: SHOUT, fontSize: 112, lineHeight: 1, letterSpacing: 4, color: "#F4F8FD" }}>GREG ABEL</div>
-              <div style={{ ...txt(30, "#BCD6F5", { weight: 700, track: 7, align: "center" }), left: 0, width: CARD.w, top: 168 }}>CHIEF EXECUTIVE</div>
-            </FlatCard>
-          </div>
-          <StageSvg>
-            <ThreadPath pts={line} op={1} />
-            <ThreadDot p={line[line.length - 1]} op={dotOn} />
-          </StageSvg>
-          <div style={{ ...txt(28, "#D9E8FA", { weight: 700, track: 6, align: "center" }), left: 0, width: 1080, top: RULE.y + 26, ...settle(f, T.jan - 4, 12, 10) }}>
-            SINCE <span style={{ color: THREAD }}>JANUARY 2026</span>
-          </div>
+          <Turn at={span.at} end={span.end} from={-6} to={4.5} amp={0.9}>
+            <Ground rig={R} casters={[{ corners: colCorners(list), k: 0.8 }, { corners: boxCorners(fxf, -W / 2 - 20, W / 2 + 20, -LIFT - H, 0, -35, 115) }]} pool={{ x: 540, w: 1000 }} stage={stage} />
+            <Straps id="ab" rig={R} cols={[{ ...COL, list }]} probe="the pile's straps" />
+            <Mesh rig={R} probe="the name plate's foot" parts={[{ xf: fxf, faces: FOOT, ramp: M.plate, spec: 0.6 }]} />
+            <Panel rig={R} xf={XF} w={W} h={H} d={D} ramp={M.blue} r={6} bev={4} spec={0.6} probe="the desk name plate">
+              <div data-print style={{ position: "absolute", inset: 0, borderRadius: 6, background: "linear-gradient(180deg, #2A5F9E 0%, #163D6E 46%, #0F2C52 100%)" }} />
+              <div data-print style={{ position: "absolute", left: 14, right: 14, top: 12, bottom: 12, borderRadius: 4, border: "2px solid rgba(220,232,246,0.35)" }} />
+              <div data-print style={{ position: "absolute", left: 0, top: 32, width: W, ...pr(96, "#EEF4FB", { track: 4 }) }}>GREG ABEL</div>
+              <div data-print style={{ position: "absolute", left: 0, top: 142, width: W, ...pr(30, "#A9C6E8", { track: 6 }) }}>CHIEF EXECUTIVE</div>
+            </Panel>
+            <Lab rig={R} p={[540, FY + 34, 120]} on={rOut(f, T.jan - 4, T.jan + 6)} text="SINCE JANUARY 2026" probe="since January" />
+          </Turn>
         </div>
       </CamFn>
     </PlaceRoot>

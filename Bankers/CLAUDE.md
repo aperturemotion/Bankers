@@ -367,6 +367,11 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★★★★★★★★★★★★ 2026-12-21 (midnight) — V46 ROLLED BACK; THE TWO V46 REFERENCE SECTIONS BELOW ARE ON HOLD
+Timur: "go back to the version … when I said open studio for video 46 … Don't use any reference videos, just go back to that version."
+- V46 is back to commit 96e5218 (the version that was in the Studio when he said "Open the studio for video 46"); Studio QY7oP2BiXpePEMhERUiHfF shows it again.
+- Do NOT apply the "clean 3-D story" or "flow" reference sections below to V46 (nor the reels ref-clean3d / ref_for_bankers) unless Timur asks again. Wait for his next notes.
+
 ## ★★★★★★★★★★★ 2026-12-21 (late night) — V46: THE "CLEAN 3-D STORY" REFERENCE (overrides the "flow" section below where they differ)
 
 > **Timur, 2026-12-21, with a new reference (a Bankers private-equity reel):** *"Take more inspiration from this video, specifically …

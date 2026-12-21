@@ -1,123 +1,102 @@
 // @ts-nocheck
-// V46 S3 — THE BILL as THE PROCESS ROW (sentences 7–9, frames 721–1024: "A Treasury bill is a short loan to the US government." /
-// "You pay about $9,894 for a three-month bill." / "Three months later, the government pays you $10,000."). Rev 2026-12-21 late night,
-// the clean 3-D story reference (Resources/ref-clean3d 23–31 s, RAISE · BUY · IMPROVE · SELL): ONE long thin clay platform with its
-// stations, labelled on its front edge YOU PAY / 3 MONTHS / YOU GET (the current one lit white, the others dim); the camera slides
-// sideways along it with the voice.
-//   721 open      the row settled: a stack of $100 straps (station 1) beside the columned U.S. TREASURY
-//   "Treasury"    U.S. TREASURY lights on its frieze;  "loan" an arrow draws on the deck from the cash to the Treasury's steps
-//   "You pay"     YOU PAY lights; "$9,894" lands over the stack; the stack glides along the deck into the Treasury (its door lights)
-//   "three-month" the camera slides right along the row; 3 MONTHS lights; three month pads 1, 2, 3 light one by one through
-//                 "Three months later"
-//   "pays you"    YOU GET lights; the straps come back out of the Treasury and glide on into the open cash box; "$10,000." lands
-//   ≥ 1005        settled (BOOK blurs the row out into the stacks)
+// V46 S3 — THE BILL (sentences 7–9: "A Treasury bill is a short loan to the US government." / "You pay about $9,894 for a three-month
+// bill." / "Three months later, the government pays you $10,000."). ONE object across the three windows (one Turn span): a $10,000
+// Treasury bill held in the clamp of the house price plinth (V35's drum counter, its window sized for five figures). The drums
+// set on $9,894 (YOU PAY) as it is said; on "$10,000." they carry to $10,000 (YOU GET) and the 1 lights.
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { clamp01, mixHex, rOut, rInOut } from "./anim";
+import { rOut, rInOut } from "./anim";
 import { PlaceRoot, useOwn } from "./shot";
 import { CamFn } from "./s3";
 import { travelling } from "./common";
+import { Turn } from "./kit";
 import { actionCam, actionCamWindows } from "./actioncam";
-import { FY, Fig, Ground, Straps, at3, rigOf, sen, stackTop, wf } from "./bc";
-import { calmStraps as colStraps } from "./bc_money";
-import { BOX, CashBoxBack, CashBoxFront, DIM, DeckPrint, LIT, Mono, Platform, Treasury, anton, ws } from "./bc_rowkit";
+import { xfApply } from "./tk_rig";
+import { BcPlinth, ClampBack, ClampFront, PL_TOP, PL_WIN_C, W_GLYPH, plinthCorners, plinthTicketY } from "./bc_plinth";
+import { FY, Ground, Lab, M, Panel, at3, atXf, boxCorners, pose, pr, rigOf, sen, wf } from "./bc";
 
-export const ROW_RIG = rigOf({ eye: 760, yaw: -8, pitch: -20, lens: 3600 });
-const R = ROW_RIG;
-const SX = 290, TX = 820, BX = 1600, PADS = [1110, 1240, 1370], X0 = -300, X1 = 1880;
+const R = rigOf({ eye: 820, yaw: 8 });
+const PP = pose(540, FY, 0);
+const CW = 600, CH = 400, CD = 6;
+const CP = pose(540, FY + plinthTicketY, 0);
+const TK = { w: CW, d: CD };
 const T = (() => {
   const a = sen("tbill", 0), c = sen("counter", 0), c2 = sen("counter2", 0);
-  const tre = wf("tbill", "Treasury", 0), loan = wf("tbill", "loan", 0), gov = wf("tbill", "government", 0);
-  const you = wf("counter", "You", 0), pay = wf("counter", "$9,894", 0), three = wf("counter", "three-month", 0);
-  const later = wf("counter2", "later,", 0), pays = wf("counter2", "pays", 0), ten = wf("counter2", "$10,000", 0);
-  return { a: a.at, c: c.at, c2: c2.at, tre, loan, gov, you, pay, three, later, pays, ten,
-    goIn: { a: pay + 14, b: pay + 62 }, slide: { a: three - 10, b: three + 32 }, pads: [three + 4, c2.at + 2, later + 6],
-    out: { a: pays - 16, b: ten - 2 }, drop: { a: ten - 4, b: ten + 10 } };
+  const loan = wf("tbill", "loan", 0), pay = wf("counter", "$9,894", 0), three = wf("counter", "three-month", 0);
+  const pays = wf("counter2", "pays", 0), ten = wf("counter2", "$10,000", 0);
+  return { a: a.at, c: c.at, c2: c2.at, loan, pay, three, pays, ten,
+    set: { a: pay - 10, b: pay + 14 }, carry: { a: ten - 12, b: ten + 6 } };
 })();
-const FLOOR = FY - 330;
+const CENTER = FY + plinthTicketY - CH / 2;
+const WIN = () => atXf(R, PP, PL_WIN_C);
 const shots = () => [
-  // the first two stations, settled from 721 (the row has slid in from the right under the hero line)
-  { a: -9999, z: 0.97, push: 0.015, at: () => at3(R, [(SX + TX) / 2 + 105, FLOOR, 0]) },
-  // along the row on "three-month": the Treasury, the month pads, the cash box
-  { a: T.slide.a, dur: T.slide.b - T.slide.a, z: 1.0, push: 0.01, at: () => at3(R, [1290, FLOOR, 0]) },
-  // a last short glide onto the month pads and the box as the government pays (settled by 1005)
-  { a: T.pays - 14, dur: 30, z: 1.06, push: 0, at: () => at3(R, [1440, FLOOR, 0]) }
+  { a: -9999, z: 0.9, push: 0.05, at: () => at3(R, [540, (CENTER + FY) / 2 - 60, 0]) },
+  // up to the bill's face on "loan"
+  { a: T.loan - 12, dur: 32, z: 0.98, push: 0.02, ride: { a: T.loan - 6, b: T.loan + 40 }, at: (g) => at3(R, [540, CENTER + 60 + 40 * rInOut(g, T.loan - 6, T.loan + 40), 0]) },
+  // down onto the drums as they set on $9,894, riding across them
+  { a: T.pay - 16, dur: 34, z: 1.04, push: 0.02, ride: { a: T.set.a, b: T.set.b + 10 }, at: (g) => { const w = WIN(); return { x: w.x - 40 + 80 * rInOut(g, T.set.a, T.set.b + 10), y: w.y - 230 }; } },
+  // back to the whole bill and plinth on "three-month"
+  { a: T.three - 14, dur: 32, z: 0.9, push: 0.02, at: () => at3(R, [540, (CENTER + FY) / 2 - 70, 0]) },
+  // in again for the carry to $10,000
+  { a: T.pays - 18, dur: 32, z: 1.0, push: 0.02, ride: { a: T.carry.a, b: T.carry.b + 10 }, at: (g) => { const w = WIN(); return { x: w.x + 30 - 60 * rInOut(g, T.carry.a, T.carry.b + 10), y: w.y - 260 }; } }
 ];
 export const billCamWindows = () => actionCamWindows(shots());
 export const billSfx = () => [
-  { job: "label", a: T.tre - 2, b: T.tre + 8, vol: 0.3 },
   { job: "label", a: T.loan - 2, b: T.loan + 8, vol: 0.35 },
-  { job: "label", a: T.pay - 6, b: T.pay + 4, vol: 0.4 },
-  { job: "obj", a: T.goIn.a, b: T.goIn.b, vol: 0.45 },
+  { job: "process", a: T.set.a, b: T.set.b, k: "io", vol: 0.5 },
   { job: "label", a: T.three - 2, b: T.three + 8, vol: 0.35 },
-  { job: "obj", a: T.out.a, b: T.out.b, vol: 0.45 },
-  { job: "land", a: T.drop.a, b: T.drop.b, vol: 0.4 }
+  { job: "process", a: T.carry.a, b: T.carry.b, k: "io", vol: 0.5 },
+  { job: "land", a: T.carry.b - 5, b: T.carry.b + 1, vol: 0.4 }
 ];
-const lit = (f, a, b) => rOut(f, a - 4, a + 6) * (1 - rInOut(f, b - 4, b + 6));
-
-/** the deck arrow on "loan": from the cash to the Treasury's steps */
-const LoanArrow: React.FC<any> = ({ p, op }) => {
-  if (p <= 1e-3 || op <= 1e-3) return null;
-  const z = 196, xa = SX - 40, xb = TX - 250, xe = xa + (xb - xa) * p;
-  const A = ws(R, [xa, FY - 1, z]), B = ws(R, [xe, FY - 1, z]);
-  const h1 = ws(R, [xe - 26, FY - 1, z - 18]), h2 = ws(R, [xe - 26, FY - 1, z + 18]);
-  return (
-    <svg data-probe-object="the loan arrow on the deck" width={1} height={1} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", opacity: op }}>
-      <path d={`M${A[0]},${A[1]} L${B[0]},${B[1]}`} stroke="#CFE2FA" strokeWidth={5} strokeLinecap="round" fill="none" />
-      {p > 0.6 && <path d={`M${h1[0]},${h1[1]} L${B[0]},${B[1]} L${h2[0]},${h2[1]}`} stroke="#CFE2FA" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" opacity={clamp01((p - 0.6) / 0.3)} />}
-    </svg>
-  );
+/** each drum rolls on its own (a slot-reel set, staggered), then the four carry to 10 together with the 1 lighting */
+const roll = (g, from, to, a, b) => from + (to - from) * rInOut(g, a, b);
+const slotsAt = (g) => {
+  const S = T.set, C = T.carry, n = (k) => [S.a + 4 * k, S.a + 4 * k + (S.b - S.a - 12)];
+  const d = [9, 8, 9, 4].map((v, k) => roll(g, 0, v, ...n(k)));
+  const c = d.map((v, k) => v + roll(g, 0, 10 - [9, 8, 9, 4][k], C.a + 2 * (3 - k), C.b - 2 * k));
+  const one = rOut(g, C.b - 6, C.b + 2);
+  return [
+    { k: "glyph", ch: "$", w: W_GLYPH.dollar, on: 1 },
+    { k: "glyph", ch: "1", w: W_GLYPH.digit, on: one, ghost: 0 },
+    { k: "drum", pos: c[0] },
+    { k: "glyph", ch: ",", w: W_GLYPH.dot, on: 1 },
+    { k: "drum", pos: c[1] },
+    { k: "drum", pos: c[2] },
+    { k: "drum", pos: c[3] }
+  ];
 };
-
 export const BcBill: React.FC<any> = ({ at, end, span, stage }) => {
   const f = useCurrentFrame();
   const own = useOwn();
   if (own.ownEnter && f < at) return null;
   if (own.ownExit && f >= end) return null;
-  // the cash: station 1 → into the Treasury; later out of it → into the box
-  const gin = rInOut(f, T.goIn.a, T.goIn.b);
-  const inX = SX + (TX - 290 - SX) * gin, inOp = 1 - rInOut(f, T.goIn.a + 10, T.goIn.b - 4);
-  const go = rInOut(f, T.out.a, T.out.b), drop = rInOut(f, T.drop.a, T.drop.b);
-  const outX = TX + 330 + (BX - TX - 330) * go, outOp = rOut(f, T.out.a, T.out.a + 10);
-  const lift = 96 * (1 - drop);
-  const stackIn = gin < 1 ? colStraps({ key: "pi", x: inX, z: -8, base: FY, courses: 3, seed: 611 }, f) : [];
-  const stackOut = f >= T.out.a ? colStraps({ key: "po", x: outX, z: -8, base: FY - BOX.t - lift, courses: 3, seed: 612 }, f) : [];
-  const door = Math.max(rOut(f, T.goIn.a + 10, T.goIn.b) * (1 - rInOut(f, T.goIn.b + 4, T.goIn.b + 24)), rOut(f, T.out.a - 12, T.out.a) * (1 - rInOut(f, T.out.a + 8, T.out.a + 26)));
-  const labels = [
-    { x: SX, text: "YOU PAY", lit: lit(f, T.you, T.three) },
-    { x: (PADS[0] + PADS[2]) / 2, text: "3 MONTHS", lit: lit(f, T.three, T.pays) },
-    { x: BX, text: "YOU GET", lit: rOut(f, T.pays - 4, T.pays + 6) }
-  ];
-  const padOn = PADS.map((_, i) => rOut(f, T.pads[i] - 3, T.pads[i] + 8));
+  const pmap = (q) => xfApply(PP, q);
+  const get = rOut(f, T.c2 - 2, T.c2 + 8);
+  const word = f < T.c2 ? "YOU PAY" : "YOU GET";
+  const wordOn = f < T.c2 ? rOut(f, T.pay - 4, T.pay + 6) : rOut(f, T.ten - 4, T.ten + 6);
   return (
     <PlaceRoot>
       <CamFn at={actionCam(shots())}>
         <div data-probe-leaving={travelling(f, billCamWindows())} style={{ position: "absolute", inset: 0 }}>
-          <Ground rig={R} casters={[]} pool={{ x: 900, w: 1500 }} stage={stage} />
-          <Platform rig={R} x0={X0} x1={X1} labels={labels} probe="the Treasury bill's process row" />
-          {PADS.map((x, i) => (
-            <DeckPrint key={i} rig={R} x={x} z={-20} width={108} height={108}>
-              <div data-print style={{ position: "absolute", inset: 0, borderRadius: 10, border: `3px solid ${mixHex(DIM, LIT, padOn[i])}`,
-                background: `rgba(200,225,255,${(0.08 + 0.32 * padOn[i]).toFixed(3)})`, boxShadow: padOn[i] > 0.05 ? `0 0 ${(26 * padOn[i]).toFixed(1)}px rgba(170,210,255,${(0.5 * padOn[i]).toFixed(2)})` : undefined,
-                display: "flex", alignItems: "center", justifyContent: "center", ...anton(70, mixHex(DIM, LIT, padOn[i]), 0) }}>{i + 1}</div>
-            </DeckPrint>
-          ))}
-          <LoanArrow p={rInOut(f, T.loan - 2, T.loan + 20)} op={1 - rInOut(f, T.goIn.a, T.goIn.a + 14)} />
-          <CashBoxBack rig={R} x={BX} />
-          <Treasury rig={R} x={TX} lit={rOut(f, T.tre - 2, T.tre + 10)} door={door} />
-          {stackIn.length > 0 && (
-            <Mono op={inOp}>
-              <Straps id="pi" rig={R} cols={[{ key: "pi", x: inX, z: -8, list: stackIn }]} probe="$9,894 in $100 straps" />
-            </Mono>
-          )}
-          {stackOut.length > 0 && (
-            <Mono op={outOp}>
-              <Straps id="po" rig={R} cols={[{ key: "po", x: outX, z: -8, list: stackOut }]} probe="$10,000 in $100 straps" />
-            </Mono>
-          )}
-          <CashBoxFront rig={R} x={BX} />
-          <Fig rig={R} p={[inX, stackTop(FY, 3) - 70, -8]} on={rOut(f, T.pay - 6, T.pay + 4) * inOp} fig="$9,894" size={86} probe="you pay $9,894" />
-          <Fig rig={R} p={[BX, FY - 230, -8]} on={rOut(f, T.ten - 4, T.ten + 6)} fig="$10,000" size={86} probe="you get $10,000" />
+          <Turn at={span.at} end={span.end} from={-6} to={4.5} amp={0.9}>
+            <Ground rig={R} casters={[{ corners: plinthCorners(PP) }, { corners: boxCorners(CP, -CW / 2, CW / 2, -CH, 0, -3, 3), k: 0.7 }]} pool={{ x: 540, w: 1000 }} stage={stage} />
+            <BcPlinth id="bp" rig={R} pose={PP} slots={slotsAt(f)} lit={0.12 + 0.88 * rInOut(f, T.set.a - 6, T.set.a + 8)} word={word} wordOn={wordOn} tk={TK} sheen={60 * rInOut(f, at - 30, at + 40)} />
+            <svg width={1} height={1} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><ClampBack rig={R} map={pmap} top={PL_TOP} tk={TK} /></svg>
+            <Panel rig={R} xf={CP} w={CW} h={CH} d={CD} ramp={M.paper} r={3} bev={1} probe="the $10,000 Treasury bill">
+              <div data-print style={{ position: "absolute", inset: 0, borderRadius: 3, background: "radial-gradient(ellipse at 50% 40%, #FBFCFE 0%, #EDF2F8 60%, #DCE5EF 100%)" }} />
+              <div data-print style={{ position: "absolute", inset: 16, borderRadius: 4, border: "6px double #2B5A93" }} />
+              <div data-print style={{ position: "absolute", inset: 34, borderRadius: 2, border: "1.5px solid rgba(43,90,147,0.55)" }} />
+              <div data-print style={{ position: "absolute", left: 0, top: 58, width: CW, ...pr(24, "#2B5A93", { track: 4 }) }}>THE UNITED STATES OF AMERICA</div>
+              <div data-print style={{ position: "absolute", left: 0, top: 100, width: CW, ...pr(64, "#0B2E5C", { track: 2 }) }}>TREASURY BILL</div>
+              <div data-print style={{ position: "absolute", left: 0, top: 182, width: CW, ...pr(104, "#0B4FA6", { track: 0 }) }}>$10,000</div>
+              <div data-print style={{ position: "absolute", left: 0, top: 302, width: CW, ...pr(22, "#2B5A93", { track: 4 }) }}>13-WEEK BILL</div>
+              <div data-print style={{ position: "absolute", left: 0, top: 332, width: CW, ...pr(18, "#2B5A93", { track: 4 }) }}>PAYABLE AT MATURITY</div>
+            </Panel>
+            <svg width={1} height={1} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><ClampFront id="bc" rig={R} map={pmap} top={PL_TOP} tk={TK} /></svg>
+            <Lab rig={R} p={[540, FY + 34, 170]} on={rOut(f, T.loan - 4, T.loan + 6) * (1 - rInOut(f, T.c - 6, T.c + 4))} text="A SHORT LOAN TO THE GOVERNMENT" probe="a loan" />
+            <Lab rig={R} p={[540, FY + 34, 170]} on={rOut(f, T.three - 4, T.three + 6) * (1 - get)} text="3 MONTHS" probe="three months" />
+            <Lab rig={R} p={[540, FY + 34, 170]} on={rOut(f, T.c2 + 2, T.c2 + 12)} text="3 MONTHS LATER" probe="three months later" />
+          </Turn>
         </div>
       </CamFn>
     </PlaceRoot>
