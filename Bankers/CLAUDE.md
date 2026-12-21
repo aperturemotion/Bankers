@@ -297,6 +297,76 @@ the other accounts (100bps, offcamcelebs and more).
   idea (PLAN.md / VO_SCRIPT.txt) with the piece's script in the app. If they match, the video is in the changes phase: the routine builds
   nothing new, regenerates no voiceover, and only reports where it stands and acts on his notes. If a match is unclear, it asks him.
 
+## ★★★★★★★★★★ 2026-12-21 (evening) — THE DETAIL AND TEXTURE LAW FOR EVERY 3-D WORLD FILM (Timur's V47 notes; read before EVERY build)
+
+> **Timur, 2026-12-21, on V47 preview v1:** *"I don't know why you're going back to like different styling … go back to the Warren Buffett
+> video we made previously with the domino hook … That video was awesome … viral … The transitions was awesome. The visuals were really
+> detailed and eye-catching. We have to really copy of that and repeat that again in our all of the next videos … Please input all of the
+> rules into Claude MD, so next videos will have a lot more detail and texture in all of those spots … it is really tiring … each time you do
+> this exactly same mistake."* **THE REFERENCE FOR EVERY 3-D WORLD FILM IS V41 BUFFETT FORTUNE (the domino hook, ≈ 200k views):**
+> `Videos/Video 41 — Buffett Fortune/delivered/Bankers_BuffettFortune_2026-12-03_v3.mp4`. Grab 10+ frames and look at them before building.
+
+**A. HIS CORE RULES (verbatim headings):**
+1. **High realism & heavy texturing.** Every asset — walls, floors (grass, asphalt, bricks, carpet, wood), furniture, hair, devices — has
+   a rich, grounded, realistic texture (PBR colour + normal + roughness, CC0 Poly Haven / ambientCG). No flat, untextured surface, no
+   "AI-looking" smoothness. A plain grey wall, a flat-colour floor, a bare plate or a featureless box is a defect.
+2. **Detailed environments.** No empty or placeholder background (no floating spheres, no blobs, no "some kind of house" when it should be
+   a datacenter). Every scene has a complete, realistic background for its setting, readable as THAT place.
+3. **Zero scene repetition.** Every scene unique; a key place at most 1–2 times.
+4. **Strict voiceover alignment.** Every visual illustrates what is said at that moment. A scene the voice does not name is cut (V47:
+   the house for sale under "It hit people applying for loans" — the line is about the application, so the scene opens on it).
+5. **Seamless transitions.** Motivated camera moves (push into an object → come out of the matching thing in the next scene; follow a
+   cable/wire/object from one place into the next). Abrupt or jarring cuts are the exception.
+6. **Glitch-free continuity.** Consistent through each shot (continuous snow, solid geometry, no light-bleeding slices, no gaps, no part of
+   a paper darker than the rest, no light flickering under a window).
+
+**B. THE DETAIL CHECKLIST — every object class he has had to correct; check EACH on a scale-1 still before handback:**
+- **TEXT, NEVER LINES.** NEVER grey (or orange, or any colour) bars/lines standing in for words — on paper, screens, signs, notices,
+  apps, statements, letters, code. Every printed or on-screen surface carries REAL words, numbers, buttons, labels and logos laid out as
+  the real document/app/sign is (headings, fields, values, fine print, page numbers). Small print may be small, but it is real text.
+  (The old "generic unreadable dressing / blurred lines" allowance is WITHDRAWN.)
+- **NO BLUR AS A COVER.** Never blur a document, a number or a screen to hide that it has no content. Where a value must not be a real
+  person's data, print a plausible SAMPLE value (a sample claim ID, a sample score marked as an example) — sharp.
+- **SCREENS AND CODE ARE SHARP AND HIGH-RES.** Screen canvases ≥ 2048 px on the long side where the camera nears; code shows real code
+  (real syntax: a function, a variable, a comparison, line numbers) or real 0/1 data, never a blurry smear.
+- **COMPUTERS ARE THE REAL PRODUCT, IN PROPORTION.** A laptop: the screen lid exactly as wide as the base, the keyboard deck with
+  individually modelled keys with legends, a trackpad centred INSIDE the palm rest, hinge, bezel, camera dot, ports; nothing overlapping or
+  sticking out. A desktop: monitor on its stand, real keyboard with legends, mouse. Nothing glowing that the real product has not (no
+  three white lights on a monitor). The UI on screen is a real-looking app/website: logo, nav bar, buttons with words, cards, a real
+  chart (bar or line) for a score, a real mouse cursor (the arrow pointer shape, never a triangle + circle).
+- **A COMPUTER STANDS ON FURNITURE.** A monitor/laptop in a datacenter sits on a real crash-cart / workbench / desk with legs — never on a
+  plate stuck to a rack. Every object rests on, hangs from or is fixed to something real.
+- **HANGING THINGS HANG.** A TV/monitor wall in a datacenter or office hangs from ceiling drop rods / a truss or stands on a mount;
+  lamps have housings and cables; a mailbox is screwed to the wall or on its post (no stray rings under it).
+- **WINDOWS.** No blue/yellow/gold glow panes. A window has a textured frame, sill, glass with a real view (detailed trees, houses,
+  street) and real light. No flickering light under/around a window.
+- **ROOMS.** Walls textured (plaster, paint with roughness, panelling, brick); floors textured to the material (wood planks with grain,
+  carpet with pile, tile, concrete); ceilings with fixtures; furniture with real materials (wood grain, fabric weave, leather) and detail.
+- **DATACENTERS.** Racks with real server faces (bezels, drive bays, status LEDs, labels, cable management), perforated raised-floor tiles,
+  overhead cable trays/ladder racks with real cable bundles, ceiling grid/lights, containment doors, signage — it must read at a glance
+  as a datacenter, never as a house or a hall.
+- **HOUSES AND STREETS.** Siding/brick with texture, a real panelled door with hardware, a detailed wreath, railings that connect to posts
+  and steps, a mailbox with lettering on it; detailed trees (branches, leaves), detailed neighbour houses.
+- **PAPER.** Letters, cheques, notices, statements look like the real thing: letterhead, address block, dates, reference numbers, tables,
+  signatures, perforations, security patterns on a cheque, the amount in words and figures. Evenly lit (no half-dark sheet), no z-fight.
+- **CARDS.** A credit/debit card has rounded corners (ISO radius), chip, embossed number, name, expiry, network mark — not a square.
+- **PHONES.** The phone is a realistic modern phone model: the screen is INSIDE the phone body (one whole), rounded corners, bezel, camera
+  island, buttons. A home screen looks like a real home screen (status bar, app icons with names, dock); a notification is a real banner
+  that slides down with an app icon, title and text.
+- **PROPS.** Cups, pens, books, lamps, glasses, remotes, fruit, plates, paintings (real-looking paintings in real frames, not blur
+  circles), pillows, couches — each modelled with its real shape and material at close-up quality.
+- **OUTDOOR SIGNS AND BUILDINGS.** A company sign is the real kind of sign (channel letters / monument sign with its materials), a
+  building exterior has textured walls, real windows with interiors behind them, an intact roof, textured ground (paving, kerbs, grass).
+- **STYLE BALANCE.** Realistic and detailed but still the Bankers look (blue world, warm practicals): not so photographic it leaves the
+  style (V47's over-real mortgage table), not toy-like either. Glasses, lamps, etc. detailed AND in palette.
+
+**C. THE PROCESS THAT ENFORCES IT:**
+- Builders are briefed with this section verbatim; each returns a scale-1 still of every hero object and a close-up of every screen/paper.
+- The integrator's still pass asks of EVERY object on screen: textured? real text (not lines)? proportional? resting on something real?
+  any glow/blur/flat surface? Any "no" is fixed before a render.
+- **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
+  happen, released on the key line).
+
 ## ★★★★★★★★★ 2026-12-21 — V46 BUFFETT CASH IS REBUILT IN THE VIDEO 30–34 STYLE (that film only)
 
 > **Timur, 2026-12-21:** *"scrap the video about Warren Buffett … Instead of that, what we're going to do for that video specifically is
