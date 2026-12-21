@@ -91,7 +91,7 @@ const CUT_CHIPS = (() => {
   // the vault's cut on "worth" (1756) and fair → line (1876).
   // V45 STORY (2026-12-19): the hook's June → December switch on "Six" (118), the desk's man and back (871, 1004), oct → dec4 (1564),
   // the calendar → watchlist (1615), fair's HQ signs and the vault comparison (2032, 2062, 2086, 2102).
-  const SAME_ORIGIN_CUTS = [254, 436, 778, 811, 1050, 1111, 1634];   // V46 v2 (2026-12-21): inflow → dec1, filing → grid (G), loan shot 3 + loan → steps (T), conveyor shot 2, conveyor → fill (C), honest1 → honest2 (B)
+  const SAME_ORIGIN_CUTS = [254, 436, 784, 811, 1050, 1111, 1634];   // V46 v2 (2026-12-21): inflow → dec1, filing → grid (G), loan shot 3 + loan → steps (T), conveyor shot 2, conveyor → fill (C), honest1 → honest2 (B)
   const starts = [...STATIONS.filter((s, i) => i > 0 && W[s.id] && String(s.origin) !== String(STATIONS[i - 1].origin)).map((s) => W[s.id].start + 1), ...SAME_ORIGIN_CUTS].sort((a, b) => a - b);
   const out = CHIPS.map((c) => ({ ...c }));
   out.forEach((c, i) => { const cut = starts.find((x) => x > c.at && x < c.until && c.until - x <= 8); const n = out[i + 1]; if (cut != null && n && n.at === c.until) { c.until = cut; n.at = cut; } });

@@ -29,7 +29,7 @@ const Scene = ({ f }) => {
     </group>
   );
 };
-export const LOAN_CUT = 778;   // integrator: hard cut to the Treasury side (word 'to' 770, 'US' 781)
+export const LOAN_CUT = 784;   // integrator: hard cut to the Treasury side (word 'to' 770, 'US' 781)
 const shots = () => {
   const k = K();
   return [
