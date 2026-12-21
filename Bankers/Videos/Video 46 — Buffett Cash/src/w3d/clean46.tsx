@@ -28,6 +28,12 @@ export const PAL = {
   OAK: "#b48a5f",        // the one table wood (light oak, plain)
   CASH: "#7fa06a",       // banknote green
   TBILL: "#2f5d8a",      // Treasury bills: ONE colour, everywhere
+  // ★ Timur 2026-12-21 evening: light Bankers blue (#005DC8 family, "pretty light, nothing too crazy") behind the filing, the desk scenes,
+  //   the conveyor/fill bay and the opening vault; the end stays grey.
+  BLUE_WALL: "#b3cdf0",  // a light-blue brushed wall (reads a little deeper under metalness)
+  BLUE_FOG: "#c3d8f2",   // the bay haze / background
+  BLUE_DESK: "#4a86d4",  // the desk top that was oak
+  BILL_INK: "#0d2f5c",   // navy print on the white Treasury bill
   ACCENT: "#e0a83a",     // the one accent (a figure that matters), sparingly
   WHITE: "#ffffff",
 };
@@ -35,24 +41,28 @@ export const PAL = {
 // ---------- the font (three Font from the TTF; one per weight; loaded once per tab) ----------
 const FONT = {};
 const WEIGHT_FILE = { 600: "SemiBold", 700: "Bold", 800: "ExtraBold" };
-export const jakartaFont = (weight = 700) => {
+// family: "figtree" (default — Timur 2026-12-21 evening: back to the Bankers font) | "jakarta" (only the $352 billion and $42M PER DAY figures)
+const FAMILY_FILE = { figtree: "Figtree", jakarta: "PlusJakartaSans" };
+export const jakartaFont = (weight = 700, family = "figtree") => {
   const w = WEIGHT_FILE[weight] ? weight : 700;
-  if (FONT[w]) return FONT[w];
+  const fam = FAMILY_FILE[family] ? family : "figtree";
+  const key = fam + w;
+  if (FONT[key]) return FONT[key];
   const rec = { font: null };
-  FONT[w] = rec;
-  const h = delayRender("jakarta ttf " + w);
-  new TTFLoader().load(staticFile(`fonts/PlusJakartaSans-${WEIGHT_FILE[w]}.ttf`), (json) => { rec.font = new Font(json); continueRender(h); },
+  FONT[key] = rec;
+  const h = delayRender("ttf " + key);
+  new TTFLoader().load(staticFile(`fonts/${FAMILY_FILE[fam]}-${WEIGHT_FILE[w]}.ttf`), (json) => { rec.font = new Font(json); continueRender(h); },
     undefined, (e) => { console.error("jakarta ttf", e); continueRender(h); });
   return rec;
 };
 // preload all three at import, so no station mounts a font mid-render (a font arriving one frame late = a one-frame pop)
-[600, 700, 800].forEach((w) => { try { jakartaFont(w); } catch (e) {} });
+[600, 700, 800].forEach((w) => { try { jakartaFont(w, "figtree"); jakartaFont(w, "jakarta"); } catch (e) {} });
 
 const GEO = new Map();
-const textGeo = (str, weight, size, depth, bevel) => {
-  const key = [str, weight, size, depth, bevel].join("|");
+const textGeo = (str, weight, size, depth, bevel, family = "figtree") => {
+  const key = [str, weight, size, depth, bevel, family].join("|");
   if (GEO.has(key)) return GEO.get(key);
-  const rec = jakartaFont(weight);
+  const rec = jakartaFont(weight, family);
   if (!rec.font) return null;
   const g = new TextGeometry(str, { font: rec.font, size, depth, curveSegments: 6, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel * 0.6, bevelSegments: 2 });
   g.computeBoundingBox();
@@ -66,8 +76,8 @@ const textGeo = (str, weight, size, depth, bevel) => {
 /** Extruded type. align: "center" (default) | "left" | "right" — the anchor is the centre / left edge / right edge of the line's box.
  *  size is the cap-ish height in metres (font units: size = em). color/metal/rough: matte by default (Fern-like). */
 export const Text3D = ({ text, size = 0.2, depth = 0.04, bevel = 0.004, weight = 700, color = PAL.INK, metalness = 0.1, roughness = 0.55,
-  align = "center", position = [0, 0, 0], rotation = [0, 0, 0], opacity = 1, castShadow = true, emissive = "#000000", emissiveIntensity = 0 }) => {
-  const g = textGeo(String(text), weight, size, depth, bevel);
+  align = "center", position = [0, 0, 0], rotation = [0, 0, 0], opacity = 1, castShadow = true, emissive = "#000000", emissiveIntensity = 0, family = "figtree" }) => {
+  const g = textGeo(String(text), weight, size, depth, bevel, family);
   if (!g) return null;
   const bb = g.boundingBox, wdt = bb.max.x - bb.min.x;
   const dx = align === "left" ? wdt / 2 : align === "right" ? -wdt / 2 : 0;
@@ -81,8 +91,8 @@ export const Text3D = ({ text, size = 0.2, depth = 0.04, bevel = 0.004, weight =
   );
 };
 /** the width of a Text3D string in metres (for aligning several lines on one edge) */
-export const text3DWidth = (text, size = 0.2, weight = 700, depth = 0.04, bevel = 0.004) => {
-  const g = textGeo(String(text), weight, size, depth, bevel); if (!g) return 0;
+export const text3DWidth = (text, size = 0.2, weight = 700, depth = 0.04, bevel = 0.004, family = "figtree") => {
+  const g = textGeo(String(text), weight, size, depth, bevel, family); if (!g) return 0;
   return g.boundingBox.max.x - g.boundingBox.min.x;
 };
 
@@ -172,8 +182,8 @@ export const FigureFloat = ({ f, f0, f1, from = 0, to, fmt = (v) => "$" + Math.r
   if (f < f0) return null;
   return (
     <group position={position} rotation={rotation}>
-      <Text3D text={val} size={size} depth={size * 0.22} bevel={size * 0.012} weight={800} color={color} position={[0, size * 0.32, 0]} />
-      {unit ? <Text3D text={unit} size={size * 0.3} depth={size * 0.06} bevel={0} weight={600} color={unitColor} opacity={a} position={[0, -size * 0.55, 0]} /> : null}
+      <Text3D text={val} size={size} depth={size * 0.22} bevel={size * 0.012} weight={800} color={color} position={[0, size * 0.32, 0]} family="jakarta" />
+      {unit ? <Text3D text={unit} size={size * 0.3} depth={size * 0.06} bevel={0} weight={600} color={unitColor} opacity={a} position={[0, -size * 0.55, 0]} family="jakarta" /> : null}
     </group>
   );
 };

@@ -144,7 +144,7 @@ const Filing = () => {
   const m = M();
   return (
     <group>
-      <Desk w={DESK.w} d={DESK.d} h={DESK.h} position={[DESK.x, 0, DESK.z]} />
+      <Desk w={DESK.w} d={DESK.d} h={DESK.h} position={[DESK.x, 0, DESK.z]} top={PAL.BLUE_DESK} />
       {/* the 10-Q: a thin sheet stack (2 mm), square to the desk edge */}
       <mesh position={[PAGE.x, PAGE.y - 0.001, PAGE.z]} material={[m.pageEdge, m.pageEdge, m.page, m.pageEdge, m.pageEdge, m.pageEdge]}>
         <boxGeometry args={[PAGE.w, 0.002, PAGE.h]} />
@@ -216,7 +216,7 @@ export const Room49 = ({ f }) => {
     <group>
       <Fill />
       <CleanFloor w={30} d={30} color="#7A7E84" />
-      <MetalWall w={18} h={7} position={[0, 3.5, WALL_Z]} color="#D3D6DA" />
+      <MetalWall w={18} h={7} position={[0, 3.5, WALL_Z]} color={PAL.BLUE_WALL} />
       <Filing />
       {Array.from({ length: 10 }, (_, i) => <Stack key={i} i={i} f={f} />)}
       <WallLine f={f} at={t.nine} text="9 OF 10 DOLLARS" y={LETTER.y1} color={PAL.INK} />

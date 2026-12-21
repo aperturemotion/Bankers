@@ -19,5 +19,8 @@ export const DISPLAY_TEXT = _F[3].fontFamily;
 const DATA = _F[4].fontFamily;
 export const ACCENT = _F[5].fontFamily;
 // ★ 2026-12-21 (Timur): THE one print font for every plate, figure and engraving, every video — Plus Jakarta Sans 500–800.
-export const JAKARTA = _F[6].fontFamily;
+// ★ 2026-12-21 evening (Timur): "Go back to that font" — every print is Figtree again (the Bankers font); Plus Jakarta Sans stays ONLY on
+//   the opening $352 billion figure and the $42M PER DAY figure. JAKARTA (the name every V46 v2 file prints with) now resolves to Figtree.
+export const JAKARTA_REAL = _F[6].fontFamily;
+export const JAKARTA = _F[0].fontFamily;
 const SHOUT_SQUEEZE = 0.78;

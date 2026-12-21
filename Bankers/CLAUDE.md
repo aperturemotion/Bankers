@@ -1944,6 +1944,17 @@ could replicate." He set these rules for every video from now on:
    see, understand and visualize, clean and minimal" (minus the background dots and the odd vault).
 9. **Falling objects tumble physically** (ragdoll-like: spin, bounce and settle), not slide in a straight line.
 10. A real person may be shown only as a licensed photo when Timur asks for it; otherwise show the role by an object (e.g. a key or a door).
+11. **★ (Timur, 2026-12-21 evening, V46 v2 stills) — FONT BACK TO THE BANKERS FONT; LIGHT BANKERS BLUE BACKGROUNDS.** Rule 2 is replaced:
+   "Use whatever font the onboarding form asks for … the font that we were using before … Go back to that font." Every print, plate and 3-D
+   letter is **Figtree** again (the Bankers font; `public/fonts/Figtree-{SemiBold,Bold,ExtraBold}.ttf` for 3-D text, `VOICE` for canvas).
+   Plus Jakarta Sans stays ONLY on the two hero figures he named: the opening "$352 billion" ("Keep the 352 billion font at the very
+   beginning") and the "$42 million per day" figure ("you can use that font"). Colours: "use a little bit more blue … Bankers blue, and pretty
+   light, like nothing too crazy" behind the filing, the Treasury-bill desk ("make the yellow thing blue" — the oak desk is blue; "the
+   treasury bill could just be white" — a white certificate with navy print), the BERKSHIRE HATHAWAY conveyor and fill bay ($15B A YEAR), and
+   the opening vault ("the background of F2 … a light bankers blue"). "Keep it gray at the very end." Rule 6's "no saturated blue backdrops"
+   still holds: light blue only (V46: wall #b3cdf0, haze #c3d8f2, desk #4a86d4), and the vault door itself stays grey steel.
+12. **★ GPU PREVIEWS FAST (Timur, 2026-12-21: "Use GPU previews as fast as possible. Make this as fast as possible. Do whatever you need.")**
+   — his go-ahead for the low-res Higgsfield GPU preview of this round, inside the standing 15-credit cap.
 
 ## ★★★★★ 2026-11-27 — CINEMATIC 3-D WORLD: TIMUR'S STYLE PREFERENCES (they override anything above that conflicts)
 

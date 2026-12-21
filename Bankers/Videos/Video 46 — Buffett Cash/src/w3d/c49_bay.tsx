@@ -18,7 +18,7 @@ import { WALL } from "./c47_path";
 import { BRK, brickMats } from "./c47_tex";
 import { brickGeo } from "./c47_conv";
 
-export const NeutralLook49 = ({ on, fog = "#a4a8ad", density = 0.009, hemi = 0.6, fill = 0.55, fillPos = [4, 6, 12], target = [0, 1.5, 4] }) => {
+export const NeutralLook49 = ({ on, fog = PAL.BLUE_FOG, density = 0.009, hemi = 0.6, fill = 0.55, fillPos = [4, 6, 12], target = [0, 1.5, 4] }) => {
   const { scene } = useThree();
   useFrame(() => { if (on && scene.fog) { scene.fog.density = density; scene.fog.color.set(fog); } if (on && scene.background?.isColor) scene.background.set(fog); }, -2);
   const tgt = useMemo(() => new THREE.Object3D(), []);
@@ -74,9 +74,9 @@ export const PortalWall = ({ plate = true }) => {
   return (
     <group>
       {/* three plain brushed-steel panels round the opening (one material, one grain direction: reads as one wall) */}
-      <MetalWall w={leftW} h={H} position={[X0 + leftW / 2, H / 2, z]} />
-      <MetalWall w={rightW} h={H} position={[w / 2 + rightW / 2, H / 2, z]} />
-      <MetalWall w={w + 0.02} h={H - h} position={[0, h + (H - h) / 2, z]} />
+      <MetalWall w={leftW} h={H} position={[X0 + leftW / 2, H / 2, z]} color={PAL.BLUE_WALL} />
+      <MetalWall w={rightW} h={H} position={[w / 2 + rightW / 2, H / 2, z]} color={PAL.BLUE_WALL} />
+      <MetalWall w={w + 0.02} h={H - h} position={[0, h + (H - h) / 2, z]} color={PAL.BLUE_WALL} />
       {/* the plain steel frame round the opening, proud of the wall by 6 cm */}
       {[-1, 1].map((k) => <mesh key={k} material={K.frame} position={[k * (w / 2 + fr / 2), h / 2 + fr / 4, z + 0.03]}><boxGeometry args={[fr, h + fr / 2, 0.06]} /></mesh>)}
       <mesh material={K.frame} position={[0, h + fr / 2, z + 0.03]}><boxGeometry args={[w + 2 * fr, fr, 0.06]} /></mesh>

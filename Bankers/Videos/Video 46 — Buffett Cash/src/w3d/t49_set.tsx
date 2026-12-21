@@ -124,14 +124,14 @@ const edgeTex = (band, key) => canvasTex("t49_edge_" + key, 512, 96, (c, w, h) =
   if (band) { const sw = w * 0.2, sx = (w - sw) / 2; c.fillStyle = "#f7f5ef"; c.fillRect(sx, 0, sw, h); }
 });
 const billFace = () => canvasTex("t49_tbill", 1536, 870, (c, w, h) => {
-  c.fillStyle = PAL.TBILL; c.fillRect(0, 0, w, h);
-  c.strokeStyle = "rgba(244,241,234,0.85)"; c.lineWidth = 6; c.strokeRect(46, 46, w - 92, h - 92);
+  c.fillStyle = "#fbfcfe"; c.fillRect(0, 0, w, h);   // ★ 2026-12-21: the bill is white, navy print
+  c.strokeStyle = PAL.BILL_INK; c.lineWidth = 6; c.strokeRect(46, 46, w - 92, h - 92);
   c.lineWidth = 2; c.strokeRect(66, 66, w - 132, h - 132);
-  c.fillStyle = PAL.PAPER; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillStyle = PAL.BILL_INK; c.textAlign = "center"; c.textBaseline = "middle";
   c.font = `600 64px ${JAKARTA}`; if ("letterSpacing" in c) c.letterSpacing = "14px"; c.fillText("UNITED STATES", w / 2, h * 0.3);
   if ("letterSpacing" in c) c.letterSpacing = "4px";
   c.font = `800 168px ${JAKARTA}`; c.fillText("TREASURY BILL", w / 2, h * 0.56);
-  c.fillStyle = "rgba(244,241,234,0.55)"; c.fillRect(w / 2 - 260, h * 0.76, 520, 4);
+  c.fillStyle = "rgba(13,47,92,0.55)"; c.fillRect(w / 2 - 260, h * 0.76, 520, 4);
 });
 
 let MATS = null;
@@ -140,7 +140,7 @@ const mats = () => {
   const m = (map, r = 0.8) => new THREE.MeshStandardMaterial({ map, roughness: r, metalness: 0 });
   const longB = m(edgeTex(true, "lb")), shortE = m(edgeTex(false, "s")), faceB = m(noteFace(true), 0.7);
   const faceN = m(noteFace(false), 0.7), longN = new THREE.MeshStandardMaterial({ color: "#eeede6", roughness: 0.8 });
-  const bill = m(billFace(), 0.55), billEdge = new THREE.MeshStandardMaterial({ color: PAL.TBILL, roughness: 0.6 });
+  const bill = m(billFace(), 0.55), billEdge = new THREE.MeshStandardMaterial({ color: "#eef1f5", roughness: 0.6 });
   MATS = {
     bundle: [shortE, shortE, faceB, faceB, longB, longB],
     note: [longN, longN, faceN, faceN, longN, longN],
@@ -245,7 +245,7 @@ export const Set49 = ({ f }) => {
     <group>
       <MetalWall w={12} h={5} position={[0, 2.5, WALL_Z]} />
       <CleanFloor w={14} d={10} />
-      <Desk w={DESK.w} d={DESK.d} h={T} />
+      <Desk w={DESK.w} d={DESK.d} h={T} top={PAL.BLUE_DESK} />
       <MonthRuler lit={s.months} />
 
       {/* the U.S. Treasury: one plate on the wall over the right zone, on "US government" */}

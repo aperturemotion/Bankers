@@ -50,6 +50,7 @@ export const mats = () => {
   const std = (o) => new THREE.MeshStandardMaterial({ fog: false, ...o });
   MM = {
     wall: std({ color: "#bfc3c8", metalness: 0.5, roughness: 0.46, roughnessMap: b }),
+    wallBlue: std({ color: PAL.BLUE_WALL, metalness: 0.5, roughness: 0.46, roughnessMap: b }),   // ★ 2026-12-21: light Bankers blue (not the end)
     bore: std({ color: "#8f969d", metalness: 0.6, roughness: 0.45, side: THREE.BackSide }),
     frame: std({ color: "#7d848b", metalness: 0.75, roughness: 0.38 }),
     door: std({ color: "#c3c9cf", metalness: 0.78, roughness: 0.26, roughnessMap: cb }),
@@ -131,8 +132,9 @@ const place = (mesh, list) => {
 };
 
 // ── the rooms ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-const Rooms = () => {
+const Rooms = ({ blue = false }) => {
   const M = mats();
+  const WM = blue ? M.wallBlue : M.wall;
   const H = V.HALL, VR = V.VAULT;
   const wallGeo = useMemo(() => {
     const sh = new THREE.Shape(); sh.moveTo(-H.x, 0); sh.lineTo(H.x, 0); sh.lineTo(H.x, H.h); sh.lineTo(-H.x, H.h); sh.lineTo(-H.x, 0);
@@ -151,10 +153,10 @@ const Rooms = () => {
       {/* the floor (hall and vault, one polished concrete plane) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, (H.z + VR.z - V.WT - 1) / 2]} material={M.floor}><planeGeometry args={[2 * H.x, H.z - VR.z + V.WT + 1]} /></mesh>
       {/* the hall: two plain brushed walls and a plain ceiling */}
-      {[-1, 1].map((s) => <mesh key={s} position={[s * H.x, H.h / 2, H.z / 2]} rotation={[0, -s * Math.PI / 2, 0]} material={M.wall}><planeGeometry args={[H.z, H.h]} /></mesh>)}
+      {[-1, 1].map((s) => <mesh key={s} position={[s * H.x, H.h / 2, H.z / 2]} rotation={[0, -s * Math.PI / 2, 0]} material={WM}><planeGeometry args={[H.z, H.h]} /></mesh>)}
       <mesh position={[0, H.h, H.z / 2]} rotation={[Math.PI / 2, 0, 0]} material={M.ceil}><planeGeometry args={[2 * H.x, H.z]} /></mesh>
       {/* the vault wall with its round bore, the frame ring on its face */}
-      <mesh geometry={wallGeo} material={M.wall} />
+      <mesh geometry={wallGeo} material={WM} />
       <mesh position={[0, V.CY, -V.WT / 2]} rotation={[Math.PI / 2, 0, 0]} material={M.bore}><cylinderGeometry args={[V.BORE, V.BORE, V.WT + 0.01, 160, 1, true]} /></mesh>
       <mesh geometry={ringGeo} material={M.frame} position={[0, V.CY, 0.004]} />
       {/* the vault room: steel walls, a plain ceiling, an end wall */}
@@ -355,7 +357,7 @@ export const VScene = ({ f, mode }) => {
   return (
     <group>
       <hemisphereLight args={["#ffffff", "#9a9da2", 0.75]} />
-      <Rooms />
+      <Rooms blue={mode !== "question"} />
       <Door deg={deg} turn={turn} date={mode === "dec1" ? ease(f, t.dec - 4, t.dec + 6) : 0} dateText={mode === "dec1" ? "DEC 1, 2026" : null}
         keyNode={k ? <KeyOnly k={k} /> : null} />
       {k && <group position={[0, V.CY, 0]}><Tag f={f} k={k} /></group>}
@@ -382,8 +384,8 @@ const Fig352 = ({ f, t, o }) => {
   const a = clamp01((f - f0) / 8) * o;
   return (
     <group position={FIG352.pos}>
-      <Text3D text={v} size={s} depth={s * 0.22} bevel={s * 0.012} weight={800} color={PAL.INK} position={[0, s * 0.32, 0]} opacity={o} />
-      <Text3D text="BILLION" size={s * 0.3} depth={s * 0.06} bevel={0} weight={600} color={PAL.STEEL_DK} opacity={a} position={[0, -s * 0.55, 0]} />
+      <Text3D text={v} size={s} depth={s * 0.22} bevel={s * 0.012} weight={800} color={PAL.INK} position={[0, s * 0.32, 0]} opacity={o} family="jakarta" />
+      <Text3D text="BILLION" size={s * 0.3} depth={s * 0.06} bevel={0} weight={600} color={PAL.STEEL_DK} opacity={a} position={[0, -s * 0.55, 0]} family="jakarta" />
     </group>
   );
 };
