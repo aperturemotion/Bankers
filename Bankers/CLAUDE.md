@@ -1919,6 +1919,14 @@ induction loop. All 720×1280 at 30 fps, 63–98 s, −14.1 LUFS.
 - **Tags pinned to a station must leave BEFORE the camera flies off it** (V38: the balance's tags and RIGGED? hung over an empty floor,
   leader lines to nothing, for ~10 f). Key a tag's `out` to the next station's flight start, not to the word's end.
 
+## ★★★★★★★ 2026-12-21 — V47 EQUIFAX GLITCH: "MAKE EVERYTHING WITHOUT ASKING ME" (Timur, 2026-12-21, on the V47 brief)
+- For V47 (Video 15 of 15 brief, composition EquifaxGlitch, must post by Dec 23) Timur said: "make everything without asking me". Decide every
+  open point yourself (script fixes from the fact-check, style conflicts, staging) and list the decisions in the report; do not stop to ask.
+- This does NOT lift the Higgsfield rule (item 10 of the 2026-12-19 section): GPU time still needs his yes on the exact action and price.
+  Without it the preview renders on the CPU here.
+- Style for V47: the brief asks for the realistic, heavily textured Buffett-reel (V41) look; the brief wins over the 2026-12-21 clean-minimal
+  rules for this film, but the sign system stays consistent (one plate style, Figtree) per minimal rule 1/11.
+
 ## ★★★★★★ 2026-12-21 — CLEAN MINIMAL STYLE (Timur, V46 v1 preview notes; overrides any older "maximum detail / texture everything" rule that conflicts)
 > **★ WITHDRAWN FOR V46 (Timur, 2026-12-21, after the v2 stills): "Stop … We're going back to the original video that we were editing before I told
 > you to change the minimalistic style … keep the 3D style, keep the whole style just for the 42 million per day … don't make that a 3D thing with
