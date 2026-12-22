@@ -367,6 +367,15 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★ 2026-12-22 — A PROP THAT FOLLOWS THE CAMERA GETS A FRESH COPY EVERY FRAME (V47 final)
+- `quaternion={camera.quaternion}` (or any vector/matrix that is mutated in place) is applied only once: R3F compares props by
+  reference, sees the same object and never re-applies it. In a continuous render the thing keeps its mount-time rotation while the camera
+  turns; a cold still is right, so the Studio and stills hide it. V47's hook figure "4,000,000" was tilted up to frame 119 and
+  snapped straight at the 119/120 chunk seam (in the v3 preview too). Pass `camera.quaternion.toArray()`. Same family as V41's Matrix4.
+- **What catches it:** `scratchpad/freshcmp47.py` (cold stills vs decoded MP4 frames, 48-px tiles, limit 10: the tilt read 84–115) and
+  `seamstep.py`. flash and tabflicker do not. Take the stills LATE in each scene, not at its first frames. A match with an
+  earlier preview proves nothing: the preview carried the same fault.
+
 ## ★★★★★★★★★★★★★★★★ 2026-12-22 (fourth note) — V46 S3: BUBBLES ONLY WHERE THEY MEAN SOMETHING, ONE FIGURE STYLE, LABELS LEAVE ALONE, A CLEAN WHITE END
 
 > **Timur, 2026-12-22 (fourth V46 S3 note):** *"scratch that circle animation … forget about that circle changing colors. Although keep that

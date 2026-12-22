@@ -21,6 +21,8 @@ const glowTex = () => canvasTex("meq_count_glow", 512, 256, (c, w, h) => {
 const qv = new THREE.Vector3(), qx = new THREE.Vector3(), qy = new THREE.Vector3(), qz = new THREE.Vector3();
 export const Counter = ({ f, yNum = 330, ySub = 470 }) => {
   const { camera } = useThree();
+  // ★ a FRESH array every frame: the camera mutates its own quaternion in place, so passing that object made R3F see the same prop and
+  //   never re-apply it in a sequential render (the figure kept its mount-time rotation while the camera turned; MP4 frames 94–119 tilted).
   const tex = useMemo(glowTex, []);
   if (f < C0) return null;
   const D = 10, fov = camera.fov * Math.PI / 180, u = (2 * D * Math.tan(fov / 2)) / 1920;   // world units per px at the counter's depth
@@ -35,17 +37,17 @@ export const Counter = ({ f, yNum = 330, ySub = 470 }) => {
   const size = 122 * u;                                       // "4,000,000" ≈ 890 px wide (7.3 em), cap ≈ 115 px at 1920
   return (
     <group>
-      <mesh position={pos(yNum + 40)} quaternion={camera.quaternion} renderOrder={20} userData={{ noShadow: true }}>
+      <mesh position={pos(yNum + 40)} quaternion={camera.quaternion.toArray()} renderOrder={20} userData={{ noShadow: true }}>
         <planeGeometry args={[1150 * u, 620 * u]} />
         <meshBasicMaterial map={tex} color="#7FA8FF" transparent opacity={0.16 * aa} depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} fog={false} toneMapped={false} />
       </mesh>
-      <group position={pos(yNum)} quaternion={camera.quaternion}>
+      <group position={pos(yNum)} quaternion={camera.quaternion.toArray()}>
         <group rotation={[-0.08, 0, 0]} renderOrder={21}>
           <Text3D text={val} size={size} depth={size * 0.16} bevel={size * 0.012} weight={800} color="#FFFFFF" emissive="#E8F0FF" emissiveIntensity={0.78}
             metalness={0.05} roughness={0.42} castShadow={false} />
         </group>
       </group>
-      <group position={pos(ySub)} quaternion={camera.quaternion}>
+      <group position={pos(ySub)} quaternion={camera.quaternion.toArray()}>
         <group rotation={[-0.08, 0, 0]} renderOrder={21}>
           <Text3D text="SCORES" size={size * 0.36} depth={size * 0.06} bevel={0} weight={700} color="#DCE8FA" emissive="#C9DCF8" emissiveIntensity={0.7}
             metalness={0.05} roughness={0.5} castShadow={false} />
