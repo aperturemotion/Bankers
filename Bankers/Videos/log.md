@@ -169,3 +169,9 @@ construction instead, and never open two consecutive videos with the same one.
 - GPU preview on Higgsfield (Timur's yes, cap 15 credits): 2078 f at 540×960 on one L40S, 6 ranges in 3 Chromes, 4.63 credits; the sweep found the datacenter dive sweeping the aisle door header across the lens (958–983) → the camera now cuts in inside the aisle; 940–1060 re-rendered on the GPU (2.89 credits; 7.52 total) and spliced (crf 18).
 - Sweep: flash = 12 designed hard cuts only; tabflicker/popscan flags looked at frame by frame (calendar flips, counters, code scroll, envelope/letterbox, captions); seams clean; −19.7 LUFS, −3.3 dBFS peak.
 - delivered/Bankers_EquifaxGlitch_2026-12-21_v1_preview.mp4 + .srt + CAPTION.txt. NOT handed in.
+
+## V47 Equifax Glitch — preview v2 (2026-12-22): the night-map hook
+- New hook 0–147 (Timur picked idea 3, "the night map from Atlanta"): built by one builder in three passes (detail law review twice), integrated as eq_hook.tsx + meq_* + public/tex/map (38 MB, real data); meq_surge (14) and meq_rise (25) wired; the old hook-dive whoosh (14–44) removed. tsc clean; camera flow max 5.9 px/f².
+- GPU preview on Higgsfield (Timur's yes, cap 15 credits): 2078 f at 540×960 on one L40S, 6 ranges in 3 Chromes, box 06:51:37–06:55:26, **4.52 credits**.
+- Sweep: flash = the designed hard cuts (new: 147→148 into the lobby); tabflicker flags looked at frame by frame (the glitch flicker 14–18, the cities flashing red and the counter ticking 66–80, calendar flips, the fast moves, the notice slide); −19.7 LUFS, −3.3 dBFS peak. popscan's own canary refused to run (no result).
+- delivered/Bankers_EquifaxGlitch_2026-12-22_v2_preview.mp4 + .srt + CAPTION.txt. NOT handed in.

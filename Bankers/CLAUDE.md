@@ -2115,6 +2115,19 @@ induction loop. All 720×1280 at 30 fps, 63–98 s, −14.1 LUFS.
   - **A counter that has not started shows no number** (the hook's display read "0 SCORES" for 14 frames before the count).
   - **A badge that lands over printed text arrives in ≤ 3 f** (the cutoff's APPROVED faded over 8 f and the header read through it, "CREDIT
     SCOREVED").
+- **V47 hook = "the night map from Atlanta" (Timur, 2026-12-22, compared ideas 1–3: "go with the night map from Atlanta … The map must look
+  realistic and detailed (my detail rule), not like a flat graphic … really cool, interacting and entertaining animations … input as much work as
+  possible into the hook scene"; then "finish everything till the end without asking me").** Built from real data only (Census TIGER streets and
+  roads, NASA Black Marble night lights, AWS terrain, Natural Earth; licences in SOURCES.md): the Equifax tower's crown flickers on "glitch", a red
+  surge runs out through the real street network on "sent", one continuous rise over metro Atlanta to the curved US at night, red city by city
+  (masked to the US: Canada and Mexico keep their own lights), data arcs, a 4,000,000 SCORES 3-D count landing on "4 million". Lessons:
+  - **Red stays on the thing that carries it.** A surge's red belongs to the lamps, their tight pools and the carriageway; plazas, lots and
+    sidewalks keep their own night colour (the first pass washed the whole ground pink).
+  - **No black primitives.** Trees, planters and fountains read as black balls and discs from above until they get irregular canopies, a lit
+    underside, a lighter rim and real water. Never leave a dark untextured shape in a hero frame.
+  - **A scale change fades the finer layer out as the coarser fades in** (city street fibre vs metro roads at the handover), or the two double
+    into a dense mesh.
+  - **No 2-D place label with a leader line, even in a map hook** (CINEMATIC 3-D rules 6/10): the tower's own sign names the place.
 
 ## ★★★★★★ 2026-12-21 — CLEAN MINIMAL STYLE (Timur, V46 v1 preview notes; overrides any older "maximum detail / texture everything" rule that conflicts)
 > **★ WITHDRAWN FOR V46 (Timur, 2026-12-21, after the v2 stills): "Stop … We're going back to the original video that we were editing before I told
