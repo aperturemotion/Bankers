@@ -51,7 +51,7 @@ const wav = `${D}/audio.wav`;
 await renderMedia({ serveUrl, composition: { ...comp, props: { ...comp.props, solo: "audio" } }, codec: "wav", outputLocation: wav, port: PORT, inputProps: { solo: "audio" }, concurrency: 1 });
 const segs = fs.readdirSync(D).filter((f) => /^seg_\d+\.mp4$/.test(f)).sort();
 fs.writeFileSync(`${D}/list.txt`, segs.map((f) => `file '${f}'`).join("\n") + "\n");
-const master = "out/first_trillionaire.mp4";
+const master = process.env.MASTER ?? "out/first_trillionaire.mp4";
 execFileSync(FFMPEG, ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", `${D}/list.txt`, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", "-shortest", master]);
 const nf = frames(master);
 const dur = Number(execFileSync(FFPROBE, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", master]).toString());

@@ -48,7 +48,9 @@ export const CLOSE_AT = VO_END + 12;          // the close begins after the last
 //   its bed public/bed_radiohead.mp3 (Radiohead, a 72.8 s edit levelled to −28.7 LUFS, played there at 1.0 from its top). Copied here as
 //   bed_radiohead847.mp3 with +3.6 dB baked in so it sits AS HEARD where the 711 bed sat (−25.1 LUFS over the film; peak −8.2 dBFS), from
 //   frame 0 (it covers the film's 69.3 s). (The 711 settings were: "711.mp3", BED_START 3370, BED_VOL 0.18.)
-const BED_FILE = "bed_radiohead847.mp3";
+// ★ FINAL (Timur, 2026-12-22: "i think the music is too quiet make it louder, right now you can barely hear it"): the same bed +4.5 dB
+//   (bed_radiohead847_loud.mp3, −20.9 LUFS over the film vs the voice's −20.4; peak −4.0 dBFS). Was "bed_radiohead847.mp3" (−25.4 LUFS).
+const BED_FILE = "bed_radiohead847_loud.mp3";
 // rev 3b (Timur, 2026-12-01: "the song starts on the second … make it start right away from the very start"): the file opens with ~5.5 s of a
 // sparse riff broken by near-silent gaps (55 % of its 0.1 s windows under −40 dB); the full arrangement starts at 5.55 s. Start there (frame
 // 166 = 5.533 s) so the song is fully in from frame 0. Loudness over the film is the same from either point (−10.6 LUFS), so BED_VOL stays.
