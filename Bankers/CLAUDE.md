@@ -369,7 +369,9 @@ the other accounts (100bps, offcamcelebs and more).
 
 ## ★ 2026-12-22 — V47 EQUIFAX GLITCH FINAL, HANDED IN (Timur: "the music is too quiet make it louder … final high qualified render, and submit it with captions")
 - Bed +4.5 dB (−18.0 LUFS film, −2.8 dBFS peak); full-size CPU render, crf 16, 2,078 frames, 69.27 s; the tilted hook figure fixed (below);
-  swept clean. delivered/Bankers_EquifaxGlitch_2026-12-22_v4.mp4 + .srt + CAPTION.txt on the Worker app ("Video 15 of 15"), waiting for review.
+  swept clean. delivered/Bankers_EquifaxGlitch_2026-12-22_v4.mp4 + .srt + CAPTION.txt on the Worker app as "Video 14 of 15" (Nikita Boyko's, due
+  2026-12-22), waiting for review. It first went to "Video 15 of 15" (Tim's) by mistake; Timur: "it should be only on vid 14 of 15". The app has no tool
+  to withdraw a hand-in: **before handing in, check in my_work whose piece it is and its due date.**
 
 ## ★ 2026-12-22 — A PROP THAT FOLLOWS THE CAMERA GETS A FRESH COPY EVERY FRAME (V47 final)
 - `quaternion={camera.quaternion}` (or any vector/matrix that is mutated in place) is applied only once: R3F compares props by
