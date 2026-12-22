@@ -6,6 +6,8 @@ import { aud } from "./aud";
 
 const EVEN = {
   d46_buzz: 0.046,
+  meq_surge: 0.16,
+  meq_rise: 0.12,
   ov_stamp: 0.2061,
   ov_money_drop: 0.1062,
   ov_coins: 0.3308,
@@ -152,6 +154,8 @@ const GAIN = Object.fromEntries(
 const AUDIO_LEAD = 1;
 const LEN = {
   d46_buzz: 20,
+  meq_surge: 22,
+  meq_rise: 72,
   ov_stamp: 24,
   ov_money_drop: 16,
   ov_coins: 54,
@@ -236,6 +240,8 @@ const LEN = {
 };
 const ONSET = {
   d46_buzz: 0,
+  meq_surge: 0,
+  meq_rise: 0,
   ov_stamp: 2,
   ov_money_drop: 1,
   ov_coins: 1,
