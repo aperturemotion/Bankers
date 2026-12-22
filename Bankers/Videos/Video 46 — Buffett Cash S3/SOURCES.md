@@ -45,5 +45,12 @@
   recording by Joseph SARDIN, BigSoundBank.com #1634 "Wheelbarrow of limestone, reversed", the 5.60–7.45 s span (a fine gravel pour),
   high-passed at 200 Hz, faded; 1.85 s. (Was our mix of #580, #1634 and #1837 with a thump.)
 - RIP headstone: drawn after Timur's reference photo (ref/timur_rip_ref.png). T-bill flow: after his wallet-flow reference
-  (ref/timur_flow_ref_wallet.png); the T-bill icon is our own drawing with its real wording; the BNSF locomotive is our own drawing.
+  (ref/timur_flow_ref_wallet.png); the T-bill icon is our own drawing with its real wording.
+- **Third note (2026-12-22), real photos in place of drawings:**
+  - US Treasury Building, Washington, D.C.: photo by Carol M. Highsmith, Library of Congress, LCCN 2011631001 (public domain);
+    sky removed and cropped below the flag (scratchpad tools/sky.py).
+  - Stock certificate: Chicago, Burlington & Quincy Railroad Co., 100 shares, 1885, engraved by American Bank Note Co. (public
+    domain), Wikimedia Commons "File:Aktie_Chicago_Burlington.jpg" (3840-px rendition); scan edge cropped. CB&Q is a BNSF predecessor.
+  - Locomotive: BNSF #5984, GE ES44AC, Rozet, Wyoming, 2018 — photo by **James St. John, CC BY 2.0** (Flickr 29059077408 via
+    Wikimedia Commons); cut out of its background, trailing unit removed. Credit required: in CAPTION.txt.
 - Animation smoothness: measured from ref/ref_for_animations.mp4 (Timur's reference; only its easing is used).

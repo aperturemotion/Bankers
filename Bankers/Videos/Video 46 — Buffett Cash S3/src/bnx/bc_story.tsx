@@ -347,7 +347,7 @@ const Board = ({ f }) => {
     const e = rGlide(f, at, at + 26), n = (val * e).toFixed(1);
     return (
       <>
-        <div style={{ position: "absolute", left: X0, top: y, fontFamily: VOICE, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: NAVY, lineHeight: 1, ...settle(f, at - 4, 12) }}>{name}</div>
+        <div style={{ position: "absolute", left: X0, top: y, fontFamily: VOICE, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: NAVY, lineHeight: 1, whiteSpace: "nowrap", ...settle(f, at - 4, 12) }}>{name}</div>
         <div style={{ position: "absolute", left: X0, width: W0, top: y + 44, textAlign: "right", fontFamily: VOICE, fontWeight: 300, fontSize: 150, letterSpacing: -3, color: NAVY,
           lineHeight: 1, ...settle(f, at - 2, 14) }}>${n}B</div>
         <div style={{ position: "absolute", left: X0, top: y + 212, width: W0, height: 3, background: "rgba(10,30,60,0.08)", opacity: clamp01(e * 3) }} />
@@ -357,7 +357,7 @@ const Board = ({ f }) => {
   };
   return (
     <div data-probe-object="after tax, a quarter: the pile vs BNSF">
-      <div style={{ position: "absolute", left: X0, top: Y0, fontFamily: VOICE, fontWeight: 700, fontSize: 22, letterSpacing: 5, color: GREY, lineHeight: 1, ...settle(f, M.info.a - 6, 12) }}>AFTER TAX, EACH QUARTER</div>
+      <div style={{ position: "absolute", left: X0, top: Y0, fontFamily: VOICE, fontWeight: 700, fontSize: 22, letterSpacing: 5, color: GREY, lineHeight: 1, whiteSpace: "nowrap", ...settle(f, M.info.a - 6, 12) }}>AFTER TAX, EACH QUARTER</div>
       <div style={{ position: "absolute", left: X0, top: Y0 + 40, width: (W0 * r0).toFixed(1) + "px", height: 2, background: "rgba(10,30,60,0.28)" }} />
       {r0 > 0 && r0 < 1 && <div style={{ position: "absolute", left: X0 + W0 * r0 - 6, top: Y0 + 35, width: 12, height: 12, borderRadius: 6, background: BLUE }} />}
       {row(Y0 + 84, "BERKSHIRE'S CASH PILE", T.more - 4, 3.0, 1, BLUE)}
