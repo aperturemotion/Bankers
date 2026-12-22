@@ -43,7 +43,10 @@ const HAS_SFX = true;
 const BED_FILE = "711.mp3";
 const BED_START = 3382;
 const MUSIC_VOL = 0.18;
+// ★ Timur, 2026-12-22 (sixth note): every scene that is only on-screen text has at least one word in the serif italic
 const HERO_ACCENT = [
+  { scene: "nobody", word: "nobody", tone: "white" },
+  { scene: "tbill", word: "loan", tone: "white" },
   { scene: "honest", word: "honest", tone: "white" },
   { scene: "close", word: "honest.", tone: "white" }
 ];
@@ -64,6 +67,7 @@ const HEROES = [
   ...HEROES0.map((h) => (h.scene === "nobody" ? { ...h, end: TB.at + 17 } : h)),
   { scene: "tbill", start: TB.at, paint: TB.at - 3, end: TB.end + 8, words: WORDS.filter((w) => w.at >= TB.at && w.at <= TB.end) }
 ].sort((a, b) => a.paint - b.paint);
+for (const h of HEROES) if (!accentOf(h)) throw new Error(`HERO_ACCENT: the text-only line of "${h.scene}" has no serif italic word`);
 const heroAt = (f) => HEROES.find((h) => f >= h.paint && f < h.end);
 const HZ = {
   nobody: { back: { a: TB.at - 9, b: TB.at + 15 } },

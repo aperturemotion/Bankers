@@ -380,6 +380,17 @@ the other accounts (100bps, offcamcelebs and more).
   `seamstep.py`. flash and tabflicker do not. Take the stills LATE in each scene, not at its first frames. A match with an
   earlier preview proves nothing: the preview carried the same fault.
 
+## ★★★★★★★★★★★★★★★★★★ 2026-12-22 (sixth note) — EVERY TEXT-ONLY SCENE HAS AT LEAST ONE WORD IN THE FANCY FONT
+
+> **Timur, 2026-12-22:** *"for the [scene] around, for example, 23 seconds, and then the scene after that at around 26 seconds, I need you to
+> make sure that always in these scenes where there's only on-screen text, there's at least one word that has that fancy font."*
+
+- The fancy font is **Instrument Serif italic** (ACCENT). ALWAYS, in every film: a scene that is only on-screen text (hero line, definition
+  line, question) sets at least one word in it: the word that carries the meaning, in the line's own colour, never the whole line.
+- V46: *nobody* (23 s), *loan* (26 s), *honest*, *honest.*, *cash,*. Composition.tsx throws if a hero line has no accent word.
+- This replaces the older "no italic accent word in a hero line" and "Here's what almost nobody understands … one colour, plain" (the one
+  colour, the blue ground and no push-in stay).
+
 ## ★★★★★★★★★★★★★★★★★ 2026-12-22 (fifth note) — V46 S3: LET IT STAND, THINGS FALL WITH REAL PHYSICS, EVERY LANDING IS HEARD
 
 > **Timur, 2026-12-22 (fifth V46 S3 note, three messages):** *"the death of um Warren Buffett [December] was way too fast. Um, the rip should
@@ -492,7 +503,7 @@ the other accounts (100bps, offcamcelebs and more).
    always draws over the far one.
 6. **A RATE OR FIGURE CARD IS A DESIGNED OBJECT,** not a white rectangle: a deep glass navy slab with a soft highlight, small caps title,
    the figure on odometer drums that roll to the value, the date under a rule.
-7. **NO BLACK HERO GROUND, NO ITALIC ACCENT WORD IN A HERO LINE, NO HERO PUSH-IN.** "Here's what almost nobody understands" is plain
+7. **NO BLACK HERO GROUND, NO HERO PUSH-IN** (the "no italic accent word" part is SUPERSEDED 2026-12-22, sixth note: at least one, always). "Here's what almost nobody understands" is plain
    Figtree white on the blue ground, held still; the hand-over into the next scene is a soft fade on the same blue (no black → blue cut).
    No per-scene zoom in/out pulses; the whole film may drift only ~1.5 % over its length.
 8. **A CALENDAR STAYS STILL** at one size and place (no zoom out then back in). A date that "dies" gets a real-looking headstone after his
