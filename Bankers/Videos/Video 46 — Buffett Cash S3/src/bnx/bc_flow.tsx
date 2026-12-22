@@ -183,7 +183,7 @@ export const txt = (size, color, o = {}) => ({
 /** an element that settles where it stands: fades up and rises a few px, eased, no bounce */
 // ★ Timur, 2026-12-22: the assets stay where they stand — a settle is a fade (fast start, feather tail) with at most 2 px of rise
 export const settle = (f, a, dur = 10, rise = 10) => {
-  const p = rFeather(f, a, a + dur * 1.4);
+  const p = rFeather(f, a, a + dur * 1.1);
   return { opacity: clamp01(p * 1.15), transform: `translate3d(0px, ${((1 - p) * Math.min(2, rise)).toFixed(2)}px, 0px)` };
 };
 export { alpha };

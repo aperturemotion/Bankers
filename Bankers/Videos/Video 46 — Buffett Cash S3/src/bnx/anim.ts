@@ -13,7 +13,12 @@ const rRise = (f, a, b) => interpolate(f, [a, b], [0, 1], { ...clampOpts, easing
 export const rIn = (f, a, b) => (0,esm.interpolate)(f, [a, b], [0, 1], { ...clampOpts, easing: IN });
 // ★ Timur, 2026-12-22: "a speed up in the beginning, and then very slow, subtle falling down like feathers" — a quartic ease-out:
 // full speed at once, most of the move spent landing. Every camera move and settle uses it from now on.
-export const feather = (t) => 1 - Math.pow(1 - clamp01(t), 4);
+// ★ Timur, 2026-12-22 (second note, with ref/ref_for_animations.mp4): the quartic ease jumped to full speed on its first frame ("choppy,
+// dragging something too heavy"). The reference's moves, measured frame by frame (an expanding circle: 0 7 16 22 18 18 18 9 8 7 … px/f),
+// ramp up over 2–3 frames, cruise, then glide to rest over ~10 frames: fitted as cubic-bezier(0.15, 0, 0.3, 1) — the film's ONE ease.
+const GLIDE = esm.Easing.bezier(0.15, 0, 0.3, 1);
+export const feather = (t) => GLIDE(clamp01(t));
+export const rGlide = (f, a, b) => (b <= a ? (f >= b ? 1 : 0) : feather((f - a) / (b - a)));
 export const rFeather = (f, a, b) => (b <= a ? (f >= b ? 1 : 0) : feather((f - a) / (b - a)));
 export const rLin = (f, a, b) => (0,esm.interpolate)(f, [a, b], [0, 1], clampOpts);
 export const clamp01 = (x) => Math.max(0, Math.min(1, x));

@@ -367,6 +367,46 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★★★★★★★★★★★★★★ 2026-12-22 (second note) — V46 S3: SMOOTH GLIDES, TRACKING CAMERA, FLOW-DIAGRAM EXPLANATIONS (every film in this look)
+
+> **Timur, 2026-12-22, with a RIP headstone photo, two flow-diagram images (the "IN THE WALLET / 1,818 BTC" wallet flow is the primary one)
+> and `ref_for_animations.mp4` ("copy only the actual animation smoothness"):** the animations were "very speedy, choppy … like it's
+> dragging something behind it that's too heavy for it to carry. It should just be a very smooth fly through"; "when something is following
+> something, like if the money is moving down, I want you to zoom into that money … and move the camera and track the actual thing that's
+> moving"; "not just slapping a Treasury bill onto the screen … explain like … the Bitcoin wallet"; "this understand shouldn't be in this
+> cursive text"; "don't make it black in the first place". References in `Videos/Video 46 — Buffett Cash S3/ref/` (timur_rip_ref.png,
+> timur_flow_ref_wallet.png, timur_flow_ref_secure.png, ref_for_animations.mp4).
+
+1. **THE GLIDE EASE, MEASURED FROM HIS REFERENCE:** a 2–3-frame ramp-up, a short cruise, a long soft landing =
+   `cubic-bezier(0.15, 0, 0.3, 1)` (anim.ts `GLIDE`; `feather`/`rGlide` ARE this curve). Moves of 16–34 frames; never a hard snap,
+   never a long trailing creep (the old 1.6× actioncam blend and 1.4× settle read as "dragging something heavy": now 1.15× and 1.1×).
+   Check a move as a consecutive-frame strip: even, smooth spacing.
+2. **THE CAMERA TRACKS WHAT MOVES.** When money (or any asset) travels, the camera zooms in on it (z ≈ 1.3–1.4) and rides with it along
+   its path, then glides back out to the overview when it lands. A train on a rail, a packet down a line, a dot drawing a rule: the
+   camera follows it. A soft motion trail (2–3 faint ghosts) on the moving thing, never a blur card.
+3. **EXPLAIN A MECHANISM AS A FLOW DIAGRAM (the wallet reference).** Small caps title at the top ("A TREASURY BILL"), a placeholder
+   icon of the thing with its real wording (a T-bill certificate: THE UNITED STATES OF AMERICA / TREASURY BILL / $10,000 / 13-WEEK),
+   the key word big in Anton (SHORT LOAN), then thin light lines with coin nodes joining labelled nodes (YOU → US GOVERNMENT → 3 MONTHS
+   → YOU), the figures at the side of the line (YOU PAY $9,894 / YOU GET $10,000). Lines draw out on the words and draw back in when
+   the scene turns; the next scene grows out of the same place (the big stack rising where the loop was, the rate card where the stack
+   was, the railway running out of the card's foot, round a bend, onto the next board) — one world, one camera, no new scene cuts.
+4. **"HUNDREDS OF BILLIONS" and every "N of 10" type figure use the hook's $352B treatment:** huge pale type BEHIND the stack, in
+   parallax, letters rolling in, a small Anton line above it.
+5. **SYMMETRIC, EQUAL STACKS:** a row of stacks is even (same heights per row), centred on x 540, rows layered by hand so the near row
+   always draws over the far one.
+6. **A RATE OR FIGURE CARD IS A DESIGNED OBJECT,** not a white rectangle: a deep glass navy slab with a soft highlight, small caps title,
+   the figure on odometer drums that roll to the value, the date under a rule.
+7. **NO BLACK HERO GROUND, NO ITALIC ACCENT WORD IN A HERO LINE, NO HERO PUSH-IN.** "Here's what almost nobody understands" is plain
+   Figtree white on the blue ground, held still; the hand-over into the next scene is a soft fade on the same blue (no black → blue cut).
+   No per-scene zoom in/out pulses; the whole film may drift only ~1.5 % over its length.
+8. **A CALENDAR STAYS STILL** at one size and place (no zoom out then back in). A date that "dies" gets a real-looking headstone after his
+   photo: dark grey granite, a slightly uneven arched top with chips, engraved serif "R.I.P.", daisies, a dirt mound; it RISES out of the
+   ground — the page shakes, cracks, dirt bursts out, then the stone pushes up and settles — with a crumble sound (CC0) and the bell.
+9. **REAL DOCUMENTS AND REAL LOGOS.** A filing is the real filing's cover page (V46: Berkshire's Q3 2026 10-Q cover, from
+   berkshirehathaway.com), never a generated page; a company name is its real text-only wordmark, with no "COMPANY" label above it.
+10. **A FLOATING CAPTION BAND STAYS CLEAR:** the world fades out under the top caption band (mask transparent to 235 px, opaque from
+   340 px in stage pixels), so lines and labels never run through the caption.
+
 ## ★★★★★★★★★★★★★ 2026-12-22 — V46 STYLE 3 NOTES: THE CAMERA MOVES, NOT THE ASSETS (from now on, every film in this look)
 
 > **Timur, 2026-12-22, on the V46 S3 Studio:** *"what I want you to do for the animations of the actual video from now on is instead of
@@ -379,7 +419,7 @@ the other accounts (100bps, offcamcelebs and more).
 
 1. **CAMERA-LED MOTION.** Assets sit still in their places; the CAMERA travels between them (down/up, sideways, push/pull). Things are
    built in place (a dot draws a line, a label settles) but never fly or slide across the frame to make a scene move.
-2. **THE EASE IS "FAST START, FEATHER LANDING".** Every camera move and settle accelerates quickly at the start and spends most of its
+2. **THE EASE IS "FAST START, FEATHER LANDING"** (★ refined in the second note above: the measured glide cubic-bezier(0.15, 0, 0.3, 1)). Every camera move and settle accelerates quickly at the start and spends most of its
    length decelerating very slowly to rest (an ease-out with a long tail, like a feather falling: e.g. 1−(1−t)^4 or an exponential-out);
    no ease-in-out with a slow start, no linear.
 3. **LEAVING A SCENE:** the camera drifts down slowly through the scene's end, then the change to the next scene is ABRUPT (a hard cut or

@@ -152,7 +152,7 @@ export const HeroSentence = ({ words, y = LAYOUT.heroY, size = TYPE.heroSize, en
   const lineW = (ln) => ln.idx.reduce((a, j, k) => a + (k ? ln.size * 0.3 : 0) + textW(words[j].word, ln.size * mul(j)), 0);
   const maxW = Math.max(1, ...lines.map(lineW));
   const maxScale = Math.min(1.42, (LAYOUT.W - 90) / maxW);
-  const push = rOut(f, last + 12, last + 44);
+  const push = 0;   // ★ Timur, 2nd Dec 22 note: the hero line must not push/zoom in after it is said (700–716)
   const scale = 1 + (maxScale - 1) * push;
   return /* @__PURE__ */ (0,jsx_runtime.jsx)(
     "div",

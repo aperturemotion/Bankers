@@ -20,6 +20,7 @@ import { BcFiling, PAGE, filingCamWindows, filingSfx } from "./bc_filing";
 import { BcSplit, splitCamWindows, splitSfx } from "./bc_split";
 import { BcAbel, abelCamWindows, abelSfx } from "./bc_abel";
 import { BcBill, billCamWindows, billSfx } from "./bc_bill";
+import { BcStory, storyCamWindows, storySfx } from "./bc_story";
 import { BcStacks, stacksCamWindows, stacksSfx } from "./bc_stacks";
 import { BcRate, RATE_LINE, rateCam, rateCamWindows, rateDot, rateSfx } from "./bc_rate";
 import { BcRail, railCamWindows, railSfx } from "./bc_rail";
@@ -42,11 +43,11 @@ const BED_FILE = "711.mp3";
 const BED_START = 3382;
 const MUSIC_VOL = 0.18;
 const HERO_ACCENT = [
-  { scene: "nobody", word: "understands.", tone: "accent" },   // blue on the film's one black ground
   { scene: "honest", word: "honest", tone: "white" },
   { scene: "close", word: "honest.", tone: "white" }
 ];
-const isPunch = (h) => h.scene === "nobody";
+// ★ Timur, 2nd Dec 22 note: "Here's what almost nobody understands" back to the plain look: blue ground, the caption font, one colour
+const isPunch = (h) => false;
 const accentOf = (h) => {
   const a = HERO_ACCENT.find((x) => x.scene === h.scene && h.words.some((w2) => w2.word === x.word));
   return a ? { i: h.words.findIndex((w2) => w2.word === a.word), tone: a.tone } : undefined;
@@ -80,7 +81,8 @@ const SPAN = {
   hook: { at: P.hook.at, end: P.hook2.end },
   bill: { at: P.tbill.at, end: P.counter2.end },
   rate: { at: P.rate.at, end: P.day.end },
-  balance: { at: P.powder.at, end: P.critics.end }
+  balance: { at: P.powder.at, end: P.critics.end },
+  story: { at: P.tbill.at, end: P.bnsf.end }   // ★ 2nd Dec 22 note: the T-bill flow → the stack → the rate card → the railway, ONE place, ONE camera
 };
 const CAPTION_WORDS = TICKER.filter((t) => t.at >= BANNER_END - 2).filter((t) => t.at < Q.at - 3);
 const CAPTION_ACCENT = [
@@ -112,12 +114,12 @@ const CAPTION_ACCENT_AT = new Set(CAPTION_ACCENT.flatMap(({ scene, word, occ = 1
 // (dyIn), in onto it (zoomIn), or both. (balClose keeps the house close.)
 const fall = (cut, o = {}) => ({ k: "fall", cut, drift: 70, land: 46, dyIn: 240, zoomIn: 0, ...o, at: cut - (o.dur0 ?? 34), dur: (o.dur0 ?? 34) + (o.land ?? 46) });
 const MV = {
-  hookCal: fall(P.calendar.at, { dyIn: 60, zoomIn: 0.16, land: 40 }),     // 1 the pile drifts up, cut: in onto the calendar
+  hookCal: fall(P.calendar.at, { dyIn: 0, zoomIn: 0, land: 0 }),       // ★ the calendar is simply THERE, still (Timur, 2nd Dec 22 note)     // 1 the pile drifts up, cut: in onto the calendar
   calFil: fall(P.filing.at, { dyIn: 300, dur0: 12, drift: 30, land: 44 }),           // 2 down onto BERKSHIRE HATHAWAY at the top of the flow
   filSplit: fall(P.split.at, { dyIn: 220, zoomIn: 0.06, dur0: 20, drift: 50 }),                // 3 down onto the nine-in-ten
   splitAbel: fall(P.abel.at, { dyIn: 90, zoomIn: 0.12 }),                 // 4 in onto Greg Abel's portrait
   abelHero: fall(P.abel.end, { land: 0 }),                                // 5 the drift, then the black hero line
-  heroBill: fall(P.tbill.at, { dyIn: 260 }),                              // 6 the hero line drifts up, cut: down onto the bill
+  heroBill: fall(P.tbill.at, { dyIn: 160 }),                              // 6 the hero line drifts up, cut: down onto the bill
   billStacks: fall(P.stacks.at, { dyIn: 120, zoomIn: 0.12 }),             // 7 in onto the climbing stacks
   stacksRate: fall(P.rate.at, { dyIn: 260 }),                             // 8 down onto the rate card
   rateRail: fall(P.bnsf.at, { dyIn: 200, zoomIn: 0.05 }),                 // 9 down onto BNSF
@@ -136,11 +138,11 @@ const HO = (() => {
     abel: { enter: MV.splitAbel, exit: MV.abelHero },
     tbill: { enter: MV.heroBill, exit: own },
     counter: { enter: own, exit: own },
-    counter2: { enter: own, exit: MV.billStacks },
-    stacks: { enter: MV.billStacks, exit: MV.stacksRate },
-    rate: { enter: MV.stacksRate, exit: own },
-    day: { enter: own, exit: MV.rateRail },
-    bnsf: { enter: MV.rateRail, exit: MV.railHero },
+    counter2: { enter: own, exit: own },
+    stacks: { enter: own, exit: own },
+    rate: { enter: own, exit: own },
+    day: { enter: own, exit: own },
+    bnsf: { enter: own, exit: MV.railHero },
     powder: { enter: MV.heroBal, exit: own },
     critics: { enter: own, exit: MV.balClose },
     close: { enter: { k: "approach", at: P.close.at + 2, dur: 36 }, exit: own }
@@ -163,10 +165,7 @@ const SCN = [
   { id: "filing", span: P.filing, exit: "filing", cams: filingCamWindows(), ev: filingSfx() },
   { id: "split", span: P.split, exit: "split", cams: splitCamWindows(), ev: splitSfx() },
   { id: "abel", span: P.abel, exit: "abel", cams: abelCamWindows(), ev: abelSfx() },
-  { id: "tbill", span: SPAN.bill, exit: "counter2", cams: billCamWindows(), ev: billSfx() },
-  { id: "stacks", span: P.stacks, exit: "stacks", cams: stacksCamWindows(), ev: stacksSfx() },
-  { id: "rate", span: SPAN.rate, exit: "day", cams: rateCamWindows(), ev: rateSfx() },
-  { id: "bnsf", span: P.bnsf, exit: "bnsf", cams: railCamWindows(), ev: railSfx() },
+  { id: "story", span: SPAN.story, exit: "bnsf", cams: storyCamWindows(), ev: storySfx() },
   { id: "powder", span: SPAN.balance, exit: "critics", cams: balanceCamWindows(), ev: balanceSfx() }
 ];
 const span = (s, visFrom, visTo, vol = 1) => within({ at: visFrom - 30, end: visTo + 12 })(s, visFrom, visTo, vol);
@@ -240,6 +239,8 @@ const evCues = (beat, evs) => evs.flatMap((e) => {
       return [within(beat)("coin", e.a, undefined, 0.62 * v)];
     case "flick":
       return [within(beat)(EE.tear, e.a, undefined, 0.45 * v)];
+    case "crumble":
+      return [within({ at: e.a - 10, end: e.a + 60 })("crumble", e.a, undefined, v)];
     case "bell":
       return [within({ at: e.a - 10, end: e.a + 150 })("belltoll", e.a, undefined, v)];
     case "thud":
@@ -396,11 +397,11 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
   const lights = flowLights(f, PLACES);
   // ★ the film's ONE black ground (Timur, 2026-12-22: "very rarely … some black, with blue text or white text, proving a big point"):
   // "Here's what almost nobody understands." — switched on the cuts, like the white section
-  const darkK = f >= P.abel.end && f < P.tbill.at ? 1 : 0;
+  const darkK = 0;   // no black ground (Timur, 2nd Dec 22 note: the 719→722 black-to-blue cut was harsh)
   const capLight = fieldLight >= 0.5 ? 1 : 0;
   const p = rInOut(f, sc.startFrame, sc.endFrame);
-  const zig = sc.index % 2 === 0 ? 1 + 0.035 * p : 1.035 - 0.035 * p;
-  const z = zig + 0.015 * rLin(f, 0, TOTAL_FRAMES);
+  // ★ no per-scene zoom in/out any more (Timur: the calendar "starts big … gets smaller … zooms back in"): one imperceptible push
+  const z = 1 + 0.015 * rLin(f, 0, TOTAL_FRAMES);
   const dx = drift2(f, 231, 97, 6);
   const dy = drift2(f, 173, 79, 4);
   const hero = heroAt(f);
@@ -447,13 +448,13 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
                 {shot("filing", <BcFiling {...pl("filing")} span={P.filing} />)}
                 {shot("split", <BcSplit {...pl("split")} span={P.split} />)}
                 {shot("abel", <BcAbel {...pl("abel")} span={P.abel} />)}
-                {shot("tbill", <BcBill {...pl("tbill")} span={SPAN.bill} />)}
-                {shot("counter", <BcBill {...pl("counter")} span={SPAN.bill} />)}
-                {shot("counter2", <BcBill {...pl("counter2")} span={SPAN.bill} />)}
-                {shot("stacks", <BcStacks {...pl("stacks")} span={P.stacks} />)}
-                {shot("rate", <BcRate {...pl("rate")} span={SPAN.rate} exitAt={MV.rateRail.at} />)}
-                {shot("day", <BcRate {...pl("day")} span={SPAN.rate} exitAt={MV.rateRail.at} />)}
-                {shot("bnsf", <BcRail {...pl("bnsf")} span={P.bnsf} />)}
+                {shot("tbill", <BcStory {...pl("tbill")} span={SPAN.story} />)}
+                {shot("counter", <BcStory {...pl("counter")} span={SPAN.story} />)}
+                {shot("counter2", <BcStory {...pl("counter2")} span={SPAN.story} />)}
+                {shot("stacks", <BcStory {...pl("stacks")} span={SPAN.story} />)}
+                {shot("rate", <BcStory {...pl("rate")} span={SPAN.story} />)}
+                {shot("day", <BcStory {...pl("day")} span={SPAN.story} />)}
+                {shot("bnsf", <BcStory {...pl("bnsf")} span={SPAN.story} />)}
                 {shot("powder", <BcBalance {...pl("powder")} span={SPAN.balance} />)}
                 {shot("critics", <BcBalance {...pl("critics")} span={SPAN.balance} />)}
                 {/* the carried thread (borrowed from a reference reel) is off: Timur, Dec 22 — notes without references */}

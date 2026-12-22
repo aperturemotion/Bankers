@@ -11,7 +11,7 @@ export const actionCam = (shots) => {
   const raw = (g) => {
     let x = shots[0].at(g).x, y = shots[0].at(g).y, z = zAt(shots[0], g);
     for (let i = 1; i < shots.length; i++) {
-      const s = shots[i], e = rFeather(g, s.a, s.a + (s.dur ?? 40) * 1.6); // fast start, feather landing (the tail is longer than the old ease)
+      const s = shots[i], e = rFeather(g, s.a, s.a + (s.dur ?? 40) * 1.15); // the glide (anim.ts GLIDE: 2–3-frame ramp, long soft landing, measured on the reference reel)
       if (e <= 0) break;
       const p = s.at(g), zz = zAt(s, g);
       x += (p.x - x) * e;

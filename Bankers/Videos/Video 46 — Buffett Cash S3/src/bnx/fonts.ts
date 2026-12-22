@@ -12,5 +12,6 @@ export const SHOUT = Anton_loadFont().fontFamily;
 const DISPLAY = ArchivoBlack_loadFont().fontFamily;
 export const DISPLAY_TEXT = Archivo_loadFont("normal", { weights: ["600", "700"] }).fontFamily;
 const DATA = JetBrainsMono_loadFont().fontFamily;
+export const SERIF = InstrumentSerif_loadFont("normal", { weights: ["400"] }).fontFamily;
 export const ACCENT = InstrumentSerif_loadFont("italic", { weights: ["400"] }).fontFamily;
 const SHOUT_SQUEEZE = 0.78;

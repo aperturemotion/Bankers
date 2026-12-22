@@ -22,7 +22,7 @@ const FLOOR = 2330;
 const COURSES = 20;
 const T = (() => {
   const s = sen("abel", 0), jan = wf("abel", "January", 0), chief = wf("abel", "chief", 0), dec = wf("abel", "decides", 0), hap = wf("abel", "happens", 0);
-  return { s: s.at, jan, chief, dec, hap, cam: { a: dec - 3, b: dec + 40 }, land: { a: dec + 4, b: hap + 14 }, draw: { a: chief - 2, b: chief + 16 } };
+  return { s: s.at, jan, chief, dec, hap, cam: { a: dec - 3, b: dec + 28 }, land: { a: dec + 4, b: hap + 14 }, draw: { a: chief - 2, b: chief + 16 } };
 })();
 const R = rigOf({ eye: 760, yaw: 0.01, pitch: 4 });
 const COLS = [400, 540, 680].map((x, k) => ({ key: `ab${k}`, x, z: -10, base: FY, courses: COURSES - (k === 1 ? 0 : 6), seed: 491 + k, h: 110, fly: 3,
@@ -45,8 +45,8 @@ export const BcAbel: React.FC<any> = ({ at, end, stage }) => {
   const dotOp = rOut(f, T.draw.a - 4, T.draw.a + 2) * (1 - rInOut(f, T.draw.b, T.draw.b + 10));
   return (
     <PlaceRoot>
-      <div style={{ position: "absolute", inset: 0, WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 110px, #000 240px, #000 100%)",
-        maskImage: "linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 110px, #000 240px, #000 100%)" }}>
+      <div style={{ position: "absolute", inset: 0, WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 235px, #000 340px, #000 100%)",
+        maskImage: "linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 235px, #000 340px, #000 100%)" }}>
       <div style={{ position: "absolute", inset: 0, transform: `translate3d(0px, ${camY(f).toFixed(2)}px, 0px)` }}>
         {/* the portrait */}
         <div data-probe-object="Greg Abel's photo" style={{ position: "absolute", left: PH.x - PH.w / 2, top: PH.y, width: PH.w, height: PH.h, ...settle(f, T.s - 4, 12, 0) }}>

@@ -35,3 +35,14 @@
   (rate limit) every time; swap it in when it downloads.
 - Calendar: drawn after Timur's reference photo (ref/timur_calendar_ref.png); December 2026 grid (Dec 1 = Tuesday).
 - Filing node: the real cover wording of Berkshire's Form 10-Q for the period ended September 30, 2026 (SEC filing above), set in our own design.
+
+## Revision 2026-12-22 (Timur's second S3 note)
+- 10-Q cover (public/photo/brk_10q_q3_2026_cover.jpg, in src/bnx/filing_assets.gen.ts): the cover page of Berkshire Hathaway Inc.'s
+  Form 10-Q for the quarter ended September 30, 2026, berkshirehathaway.com/qtrly/3rdqtr26.pdf (a public SEC filing), resized to 900 px.
+- Berkshire Hathaway wordmark (public/photo/berkshire_wordmark_ink.svg): Wikimedia Commons File:Berkshire_Hathaway.svg, a text-only logo
+  (public domain as text below the threshold of originality; a trademark of Berkshire Hathaway Inc.), recoloured to navy #0A1E3C.
+- Crumble under the RIP stone (public/sfx/crumble.wav): our mix of three CC0 recordings by Joseph SARDIN, BigSoundBank.com (#580, #1634,
+  #1837): a thump, a dirt crumble, a rock crumble; 2.2 s, normalised.
+- RIP headstone: drawn after Timur's reference photo (ref/timur_rip_ref.png). T-bill flow: after his wallet-flow reference
+  (ref/timur_flow_ref_wallet.png); the T-bill icon is our own drawing with its real wording; the BNSF locomotive is our own drawing.
+- Animation smoothness: measured from ref/ref_for_animations.mp4 (Timur's reference; only its easing is used).

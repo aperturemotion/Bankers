@@ -10,7 +10,8 @@
 //   → a line drawn down on "where" → THE PILE: $352B over a stack of $100 straps landing course by course on "pile".
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { clamp01, rFeather, rInOut, rOut } from "./anim";
+import { clamp01, rGlide, rInOut, rOut } from "./anim";
+import { BRK_WORDMARK, Q10_COVER } from "./filing_assets.gen";
 import { PlaceRoot, useOwn } from "./shot";
 import { FY, Ground, Straps, colCorners, rigOf, sen, wf } from "./bc";
 import { calmStraps as colStraps } from "./bc_money";
@@ -23,20 +24,22 @@ export const PAGE = { w: 560, h: 770, x: 352, y: 576, left: 72, ruleY: 124, yT: 
 const T = (() => {
   const s = sen("filing", 0), filing = wf("filing", "filing", 0), sep = wf("filing", "September", 0), where = wf("filing", "where", 0), pile = wf("filing", "pile", 0);
   return { s: s.at, filing, sep, where, pile,
-    rule1: { a: s.at - 2, b: s.at + 12 }, down1: { a: filing - 4, b: filing + 14 }, cam1: { a: filing - 2, b: filing + 40 },
-    rule2: { a: filing + 12, b: filing + 24 }, down2: { a: where - 6, b: where + 10 }, cam2: { a: where - 4, b: where + 36 },
+    // ★ second note: "a very smooth fly through … the little dot moving down should also be smoother, going down into the form": the dot and
+    // the camera share ONE glide, so the camera tracks the dot down the line instead of jumping after it
+    rule1: { a: s.at - 2, b: s.at + 16 }, down1: { a: filing - 4, b: filing + 30 }, cam1: { a: filing - 4, b: filing + 30 },
+    rule2: { a: filing + 14, b: filing + 30 }, down2: { a: where - 8, b: where + 24 }, cam2: { a: where - 8, b: where + 24 },
     land: { a: pile - 6, b: pile + 10 } };
 })();
 export const filT = T;
 const INK = "#0A1E3C", GREY = "#7A8696", RULE = "#B7C0CC", BLUE = "#005DC8";
 const CX = 540;
 // the column (stage-local y; the frame's centre is at y ≈ 850)
-const Y = { lab1: 590, rule1: 632, name: 664, sub: 760, l1a: 830, l1b: 1560, lab2: 1600, rule2: 1640, doc: 1680, date: 2140, l2a: 2260, l2b: 2900, fig: 2940, floor: 3440 };
-const FOCUS = [720, 1910, 3200];   // a screen apart: the node before has left the frame when the camera lands
+const Y = { lab1: 590, rule1: 640, name: 672, sub: 760, l1a: 830, l1b: 1560, lab2: 1600, rule2: 1640, doc: 1680, date: 2280, l2a: 2380, l2b: 2900, fig: 2940, floor: 3440 };
+const FOCUS = [720, 1960, 3200];   // a screen apart: the node before has left the frame when the camera lands
 const camY = (f) => {
   let y = FOCUS[0];
-  y += (FOCUS[1] - FOCUS[0]) * rFeather(f, T.cam1.a, T.cam1.b);
-  y += (FOCUS[2] - FOCUS[1]) * rFeather(f, T.cam2.a, T.cam2.b);
+  y += (FOCUS[1] - FOCUS[0]) * rGlide(f, T.cam1.a, T.cam1.b);
+  y += (FOCUS[2] - FOCUS[1]) * rGlide(f, T.cam2.a, T.cam2.b);
   return 850 - y;
 };
 export const filingCamWindows = () => [{ a: T.cam1.a, b: T.cam1.a + 18 }, { a: T.cam2.a, b: T.cam2.a + 18 }];
@@ -63,37 +66,19 @@ const Label = ({ y, text, at, f }) => (
   <div style={{ position: "absolute", left: 0, width: 1080, top: y, textAlign: "center", fontFamily: VOICE, fontWeight: 700, fontSize: 22, letterSpacing: 4,
     color: GREY, lineHeight: 1, ...settle(f, at, 10, 0) }}>{text}</div>
 );
-// the quarterly report as a small stack of pages, its cover set as the real cover (real words, small but sharp)
+// ★ the REAL Form 10-Q cover (Timur: "try to get a real image of a form like that instead of generating one"): page 1 of Berkshire's Q3 2026
+// report, two plain sheets under it for the report's thickness
 const ReportStack = ({ x, y, f, at }) => {
-  const W = 250, H = 316, K = 1.32;
+  const W = 470, H = Math.round(W * 1855 / 1581);
   const pg = (dx, dy, k) => (
-    <div key={k} style={{ position: "absolute", left: x - W / 2 + dx, top: y + dy, width: W, height: H, background: k ? "#F3F5F8" : "#FFFFFF", borderRadius: 4,
-      border: "1.5px solid #D5DBE3", boxShadow: "0 10px 24px rgba(10,30,60,0.12)" }} />
-  );
-  const line = (top, size, text, o = {}) => (
-    <div style={{ position: "absolute", left: 14, right: 14, top, textAlign: "center", fontFamily: o.font ?? VOICE, fontWeight: o.w ?? 600, fontSize: size, lineHeight: 1.25,
-      color: o.c ?? INK, letterSpacing: o.t ?? 0.2 }}>{text}</div>
+    <div key={k} style={{ position: "absolute", left: x - W / 2 + dx, top: y + dy, width: W, height: H, background: "#F3F5F8", borderRadius: 3,
+      border: "1.5px solid #D5DBE3", boxShadow: "0 10px 24px rgba(10,30,60,0.10)" }} />
   );
   return (
     <div style={{ position: "absolute", inset: 0, ...settle(f, at, 12, 0) }}>
-    <div style={{ position: "absolute", inset: 0, transformOrigin: `${x}px ${y}px`, transform: `scale(${K})` }}>
-      {pg(16, 14, 2)}{pg(8, 7, 1)}
-      <div style={{ position: "absolute", left: x - W / 2, top: y, width: W, height: H, background: "#FFFFFF", borderRadius: 4, border: "1.5px solid #CBD3DD",
-        boxShadow: "0 14px 30px rgba(10,30,60,0.16)", overflow: "hidden" }}>
-        {line(16, 9.5, "UNITED STATES", { w: 700, t: 1.6, c: "#3B4E6B" })}
-        {line(29, 9.5, "SECURITIES AND EXCHANGE COMMISSION", { w: 700, t: 0.6, c: "#3B4E6B" })}
-        <div style={{ position: "absolute", left: 22, right: 22, top: 48, height: 1.2, background: "#9AA8BA" }} />
-        {line(60, 46, "FORM 10-Q", { font: SHOUT, w: 400, t: 0.5 })}
-        {line(116, 9, "QUARTERLY REPORT FOR THE PERIOD ENDED", { w: 700, t: 0.8, c: "#3B4E6B" })}
-        {line(132, 17, "SEPTEMBER 30, 2026", { font: SHOUT, w: 400, t: 0.6, c: BLUE })}
-        <div style={{ position: "absolute", left: 22, right: 22, top: 162, height: 1.2, background: "#9AA8BA" }} />
-        {line(174, 17, "BERKSHIRE HATHAWAY INC.", { font: SHOUT, w: 400, t: 0.6 })}
-        {line(198, 8.5, "(Exact name of registrant as specified in its charter)", { w: 500, c: "#5A6B82" })}
-        {line(214, 10, "Omaha, Nebraska", { w: 600, c: "#3B4E6B" })}
-        {line(236, 7.6, "Indicate by check mark whether the registrant (1) has filed all reports required to be filed by Section 13 or 15(d) of the Securities Exchange Act of 1934 during the preceding 12 months.  Yes ☒  No ☐", { w: 500, c: "#5A6B82", t: 0 })}
-        {line(296, 8, "1", { w: 500, c: "#5A6B82" })}
-      </div>
-    </div>
+      {pg(14, 12, 2)}{pg(7, 6, 1)}
+      <img src={Q10_COVER} style={{ position: "absolute", left: x - W / 2, top: y, width: W, height: H, borderRadius: 3, border: "1.5px solid #CBD3DD",
+        boxShadow: "0 16px 34px rgba(10,30,60,0.18)", background: "#FFFFFF" }} />
     </div>
   );
 };
@@ -104,7 +89,7 @@ export const BcFiling: React.FC<any> = ({ at, end, stage }) => {
   if (own.ownEnter && f < at) return null;
   if (own.ownExit && f >= end) return null;
   const cy = camY(f);
-  const r1 = rInOut(f, T.rule1.a, T.rule1.b), d1 = rInOut(f, T.down1.a, T.down1.b), r2 = rInOut(f, T.rule2.a, T.rule2.b), d2 = rInOut(f, T.down2.a, T.down2.b);
+  const r1 = rGlide(f, T.rule1.a, T.rule1.b), d1 = rGlide(f, T.down1.a, T.down1.b), r2 = rGlide(f, T.rule2.a, T.rule2.b), d2 = rGlide(f, T.down2.a, T.down2.b);
   const cols = COLS.map((c) => ({ ...c, list: colStraps(c, f) }));
   // which dot is travelling
   let dot = null;
@@ -116,15 +101,14 @@ export const BcFiling: React.FC<any> = ({ at, end, stage }) => {
   return (
     <PlaceRoot>
       {/* the column fades out under the caption band (frame y < ~330), so a line never runs through the caption */}
-      <div style={{ position: "absolute", inset: 0, WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 110px, #000 240px, #000 100%)",
-        maskImage: "linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 110px, #000 240px, #000 100%)" }}>
+      <div style={{ position: "absolute", inset: 0, WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 235px, #000 340px, #000 100%)",
+        maskImage: "linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 235px, #000 340px, #000 100%)" }}>
       <div data-probe-object="Berkshire Hathaway → the filing → the pile" style={{ position: "absolute", inset: 0, transform: `translate3d(0px, ${cy.toFixed(2)}px, 0px)` }}>
         {/* ── the company ── */}
-        <Label y={Y.lab1} text="COMPANY" at={T.rule1.a} f={f} />
-        <div style={{ position: "absolute", left: 0, width: 1080, top: Y.name, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 76, lineHeight: 1,
-          letterSpacing: 3, color: INK, ...settle(f, T.s + 2, 12, 0) }}>BERKSHIRE HATHAWAY</div>
-        <div style={{ position: "absolute", left: 0, width: 1080, top: Y.sub, textAlign: "center", fontFamily: VOICE, fontWeight: 600, fontSize: 26, lineHeight: 1,
-          letterSpacing: 5, color: GREY, ...settle(f, T.s + 8, 12, 0) }}>INC.  OMAHA, NEBRASKA</div>
+        {/* ★ no "COMPANY" label; the real wordmark, text only (Timur: "a high quality real logo of Berkshire Hathaway. Just the text") */}
+        <img src={BRK_WORDMARK} style={{ position: "absolute", left: 540 - 440, top: Y.name, width: 880, height: Math.round(880 * 17.079 / 223.938), ...settle(f, T.s + 2, 12, 0) }} />
+        <div style={{ position: "absolute", left: 0, width: 1080, top: Y.sub, textAlign: "center", fontFamily: VOICE, fontWeight: 600, fontSize: 24, lineHeight: 1,
+          letterSpacing: 6, color: GREY, ...settle(f, T.s + 8, 12, 0) }}>OMAHA, NEBRASKA</div>
         {/* ── the filing ── */}
         <Label y={Y.lab2} text="QUARTERLY FILING" at={T.rule2.a - 2} f={f} />
         <ReportStack x={CX} y={Y.doc} f={f} at={T.filing + 8} />

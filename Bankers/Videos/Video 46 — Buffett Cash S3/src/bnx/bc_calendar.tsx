@@ -8,10 +8,10 @@
 // "December 1" is said, and a small RIP headstone rises out of the 1's cell like out of the ground; the bell tolls as it lands.
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { clamp01, rFeather, rInOut } from "./anim";
+import { clamp01, rGlide, rInOut } from "./anim";
 import { PlaceRoot, useOwn } from "./shot";
 import { sen, wf } from "./bc";
-import { VOICE } from "./fonts";
+import { SERIF, VOICE } from "./fonts";
 
 // ── geometry (stage-local px; the stage sits 110 px lower than the frame) ──
 export const CAL = (() => {
@@ -21,7 +21,9 @@ export const CAL = (() => {
 })();
 const T = (() => {
   const s = sen("calendar", 0), dec = wf("calendar", "December", 0);
-  return { s: s.at, dec, rise: { a: dec + 8, b: dec + 22 } };
+  // the ground shakes and cracks under the 1, dirt bursts, the stone pushes up out of the mound and settles; the bell on its landing
+  return { s: s.at, dec, shake: { a: dec - 8, b: dec + 24 }, crack: { a: dec - 8, b: dec - 2 }, burst: { a: dec - 5, b: dec + 14 },
+    mound: { a: dec - 5, b: dec + 6 }, rise: { a: dec - 1, b: dec + 19 }, bloom: { a: dec + 17, b: dec + 27 } };
 })();
 export const calT = T;
 // the real December 2026: the 1st is a Tuesday (column 2), 31 days → 5 weeks
@@ -35,9 +37,10 @@ const C1 = { r: 0, c: 2 };
 export const DEC1 = { x: CAL.left + CAL.gx + (C1.c + 0.5) * CAL.colW, y: CAL.y + CAL.gy + (C1.r + 0.5) * CAL.rowH };
 const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const CAL_BUILD = { head: T.s - 14, week: T.s - 11, wave: T.s - 9, ring: T.dec };
-export const calendarCamWindows = () => [{ a: T.dec - 4, b: T.dec + 30 }];
+export const calendarCamWindows = () => [];   // the page is static (Timur, 2nd Dec 22 note): no camera move, no whoosh
 export const calendarSfx = () => [
-  { job: "bell", a: T.rise.b - 1, vol: 1 }   // the toll lands with the stone
+  { job: "crumble", a: T.shake.a, vol: 1 },   // the earth cracking and the stone grinding up through it
+  { job: "bell", a: T.rise.b - 1, vol: 1 }    // the toll lands with the stone
 ];
 const RED = "#D9343B", INK = "#161616", GRID = "#D6D6D6";
 const RINGS = 24;
@@ -63,20 +66,97 @@ const Binding = ({ w }) => {
   );
 };
 
-// the headstone: rounded top, a darker engraved RIP and a thin ground line of grass at its foot
-const Stone = ({ w, h }) => (
-  <svg width={w} height={h + 14} viewBox={`0 0 ${w} ${h + 14}`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+// ★ Timur, 2026-12-22 (second note, with ref/timur_rip_ref.png): "a darker color of gray for that rip … It should look like this … more of
+// uneven circular edge at the top … more of a design … bigger … come out of the calendar … just come out of the ground … some crumbling
+// sound effect. It should shake a little bit. The ground should shake, and then dirt should come out, and then it should come out."
+// A granite headstone: dark speckled grey, an uneven rounded top, a carved bevel, R.I.P. cut in a serif; a dirt mound at its foot with
+// a few white daisies, as in his picture.
+const STONE = { w: 168, h: 186 };   // twice the old stone, and its top stays under the "December" header
+const Stone = ({ w, h }) => {
+  const r = w * 0.5;
+  // the top: a slightly lopsided arch with two small chips
+  const top = `M 0 ${h} L 0 ${r * 0.98} C 0 ${r * 0.32} ${w * 0.2} ${2} ${w * 0.47} 0 C ${w * 0.53} 0 ${w * 0.56} ${3} ${w * 0.6} 2.5 C ${w * 0.84} ${6} ${w} ${r * 0.36} ${w} ${r * 1.02} L ${w - 1} ${h} Z`;
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+      <defs>
+        <linearGradient id="gsBody" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#6E7378" />
+          <stop offset="45%" stopColor="#555A5F" />
+          <stop offset="100%" stopColor="#3A3E42" />
+        </linearGradient>
+        <filter id="gsGrain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.13  0 0 0 0 0.14  0 0 0 -1.6 1.05" result="dark" />
+          <feComposite in="dark" in2="SourceGraphic" operator="in" />
+        </filter>
+        <filter id="gsFleck" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="3" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.88  0 0 0 0 0.9  0 0 0 -9 5.2" result="light" />
+          <feComposite in="light" in2="SourceGraphic" operator="in" />
+        </filter>
+        <filter id="gsCut"><feOffset dx="-1.4" dy="-1.6" in="SourceAlpha" result="o" /><feFlood floodColor="#1E2124" /><feComposite in2="o" operator="in" result="s" /><feMerge><feMergeNode in="s" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+      </defs>
+      <path d={top} fill="url(#gsBody)" />
+      <path d={top} fill="#000" filter="url(#gsGrain)" opacity={0.55} />
+      <path d={top} fill="#fff" filter="url(#gsFleck)" opacity={0.35} />
+      {/* the carved bevel: a lit upper-left edge, a shaded right side */}
+      <path d={top} fill="none" stroke="#B8BDC2" strokeWidth={3} opacity={0.5} transform={`translate(2 2) scale(${(w - 4) / w} ${(h - 2) / h})`} />
+      <rect x={w - 14} y={r} width={14} height={h - r} fill="#2F3337" opacity={0.35} />
+      <text x={w / 2} y={h * 0.43} textAnchor="middle" fontFamily={SERIF} fontSize={w * 0.25} letterSpacing={w * 0.012} fill="#2C3034" filter="url(#gsCut)">R.I.P.</text>
+    </svg>
+  );
+};
+// a deterministic dirt clump cloud: thrown up out of the crack, falling back under gravity
+const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const CLUMPS = Array.from({ length: 40 }, (_, i) => ({ t0: rnd(i, 1) * 0.7, x0: (rnd(i, 2) - 0.5) * 110, vx: (rnd(i, 3) - 0.5) * 9, vy: -(6 + rnd(i, 4) * 11), s: 4 + rnd(i, 5) * 9,
+  c: ["#3A2716", "#4E3520", "#5E432A", "#2C1E12"][i % 4] }));
+const Dirt = ({ f, cx, gy }) => {
+  const d = T.burst.b - T.burst.a;
+  return (
+    <svg width={880} height={900} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
+      {CLUMPS.map((c, i) => {
+        const t = f - (T.burst.a + c.t0 * d);
+        if (t < 0) return null;
+        const x = cx + c.x0 + c.vx * t, y = gy + c.vy * t + 0.55 * t * t;
+        if (y > gy + 6) return null;
+        return <ellipse key={i} cx={x} cy={y} rx={c.s * 0.6} ry={c.s * 0.48} transform={`rotate(${(i * 37) % 180} ${x} ${y})`} fill={c.c} />;
+      })}
+    </svg>
+  );
+};
+const Mound = ({ w, p }) => (
+  <svg width={w} height={90} viewBox={`0 0 ${w} 90`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
     <defs>
-      <linearGradient id="calStone" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#B9BEC4" />
-        <stop offset="55%" stopColor="#8E949B" />
-        <stop offset="100%" stopColor="#6B7178" />
-      </linearGradient>
+      <radialGradient id="mdG" cx="50%" cy="20%" r="80%"><stop offset="0%" stopColor="#5C4029" /><stop offset="60%" stopColor="#3B2818" /><stop offset="100%" stopColor="#24180E" /></radialGradient>
+      <filter id="mdN" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="11" /><feColorMatrix type="matrix" values="0 0 0 0 0.1  0 0 0 0 0.06  0 0 0 0 0.03  0 0 0 -2 1.2" /><feComposite in2="SourceGraphic" operator="in" /></filter>
     </defs>
-    <path d={`M 0 ${h} L 0 ${w * 0.48} A ${w / 2} ${w * 0.48} 0 0 1 ${w} ${w * 0.48} L ${w} ${h} Z`} fill="url(#calStone)" stroke="#5B6066" strokeWidth={2} />
-    <path d={`M 6 ${h - 2} L 6 ${w * 0.5} A ${w / 2 - 6} ${w * 0.44} 0 0 1 ${w - 6} ${w * 0.5}`} fill="none" stroke="#D4D8DC" strokeWidth={1.4} opacity={0.6} />
-    <text x={w / 2} y={h * 0.6} textAnchor="middle" fontFamily={VOICE} fontWeight={800} fontSize={w * 0.34} fill="#4A4F55" letterSpacing={1}>RIP</text>
-    <text x={w / 2} y={h * 0.6 + 1.5} textAnchor="middle" fontFamily={VOICE} fontWeight={800} fontSize={w * 0.34} fill="#D7DBDF" opacity={0.35} letterSpacing={1}>RIP</text>
+    <g transform={`translate(${w / 2} 90) scale(${(0.35 + 0.65 * p).toFixed(3)} ${p.toFixed(3)}) translate(${-w / 2} -90)`}>
+      <path d={`M 0 90 C ${w * 0.08} 52 ${w * 0.22} 30 ${w * 0.36} 26 C ${w * 0.46} 18 ${w * 0.58} 22 ${w * 0.66} 28 C ${w * 0.8} 34 ${w * 0.92} 56 ${w} 90 Z`} fill="url(#mdG)" />
+      <path d={`M 0 90 C ${w * 0.08} 52 ${w * 0.22} 30 ${w * 0.36} 26 C ${w * 0.46} 18 ${w * 0.58} 22 ${w * 0.66} 28 C ${w * 0.8} 34 ${w * 0.92} 56 ${w} 90 Z`} fill="#000" filter="url(#mdN)" opacity={0.6} />
+    </g>
+  </svg>
+);
+const Daisy = ({ x, y, s, rot }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
+    {Array.from({ length: 10 }, (_, k) => <ellipse key={k} cx={0} cy={-9} rx={3.2} ry={8} fill="#FBFBF8" stroke="#D8D8D0" strokeWidth={0.6} transform={`rotate(${k * 36})`} />)}
+    <circle r={4.6} fill="#E8B923" />
+  </g>
+);
+const Flowers = ({ w, p }) => p <= 1e-3 ? null : (
+  <svg width={w} height={90} viewBox={`0 0 ${w} 90`} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+    <g transform={`translate(${w / 2} 60) scale(${p.toFixed(3)}) translate(${-w / 2} -60)`}>
+      {[[-46, 40, -30], [-28, 30, -12], [-6, 36, 8], [16, 28, 20], [34, 38, 34], [-16, 50, -4], [8, 52, 14]].map(([dx, dy, a], k) => (
+        <path key={k} d={`M ${w / 2 + dx * 0.3} 70 Q ${w / 2 + dx * 0.6} ${dy + 14} ${w / 2 + dx} ${dy}`} stroke="#3E7A2C" strokeWidth={3} fill="none" />
+      ))}
+      {[[-30, 58, -40], [30, 60, 40], [-8, 62, -10], [12, 54, 25]].map(([dx, dy, a], k) => (
+        <ellipse key={k} cx={w / 2 + dx} cy={dy} rx={12} ry={5} fill="#4C8C34" transform={`rotate(${a} ${w / 2 + dx} ${dy})`} />
+      ))}
+      <Daisy x={w / 2 - 46} y={40} s={1.15} rot={10} />
+      <Daisy x={w / 2 - 6} y={34} s={1.3} rot={-8} />
+      <Daisy x={w / 2 + 34} y={38} s={1.1} rot={22} />
+      <Daisy x={w / 2 + 14} y={52} s={0.95} rot={4} />
+      <circle cx={w / 2 - 24} cy={50} r={4} fill="#F2C430" /><circle cx={w / 2 + 48} cy={50} r={3.6} fill="#F2C430" />
+    </g>
   </svg>
 );
 
@@ -86,21 +166,25 @@ export const BcCalendar: React.FC<any> = ({ at, end }) => {
   if (own.ownEnter && f < at) return null;
   if (own.ownExit && f >= end) return null;
   const C = CAL;
-  // the camera's push-in on the 1 (the page itself never moves): fast start, feather landing
-  const push = rFeather(f, T.dec - 4, T.dec + 34);
-  const Z = 1 + 0.21 * push;  // "zoom in a little bit on the first of December" (the page stays whole across the frame)
-  const fx = 540, fy = DEC1.y;   // about the centre line, at the first week
-  const rise = rFeather(f, T.rise.a, T.rise.b);
+  // ★ the page holds ONE place the whole scene (Timur: "it shouldn't be like that. It should just be at a certain location")
+  const K = 0.86, PT = 470;
+  // the ground shake: a quick tremor that dies away, then a small bump as the stone lands
+  const amp = 5 * (1 - rGlide(f, T.shake.a, T.shake.b)) * (f >= T.shake.a ? 1 : 0) + 3 * (1 - rGlide(f, T.rise.b, T.rise.b + 8)) * (f >= T.rise.b ? 1 : 0);
+  const sx = amp * Math.sin(f * 2.1), sy = amp * 0.6 * Math.cos(f * 2.9);
   const tint = rInOut(f, T.dec - 2, T.dec + 8);
   const cellX = C.gx + C1.c * C.colW, cellY = C.gy + C1.r * C.rowH;
-  const SW = 74, SH = 88;
+  const cx = cellX + C.colW / 2, gy = cellY + C.rowH - 8;     // the "ground" under the 1
+  const rise = rGlide(f, T.rise.a, T.rise.b);
+  const wob = (1 - rise) * (f >= T.rise.a ? 1 : 0) * 2.2 * Math.sin(f * 3.3);
+  const mound = rGlide(f, T.mound.a, T.mound.b);
+  const crack = rGlide(f, T.crack.a, T.crack.b);
+  const MW = 240;
   return (
     <PlaceRoot>
-      <div data-probe-object="the December 2026 wall calendar" style={{ position: "absolute", inset: 0, transformOrigin: `${fx}px ${fy}px`,
-        transform: `translate3d(0px, ${((860 - fy) * 0.3 * push).toFixed(2)}px, 0px) scale(${Z.toFixed(5)})` }}>
-        <div style={{ position: "absolute", left: C.left, top: C.y, width: C.w, height: C.h, borderRadius: 6, background: "#FFFFFF",
+      <div data-probe-object="the December 2026 wall calendar" style={{ position: "absolute", left: 540 - C.w / 2, top: PT, width: C.w, height: C.h, transformOrigin: "50% 0%",
+        transform: `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0px) scale(${K})` }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: C.w, height: C.h, borderRadius: 6, background: "#FFFFFF",
           boxShadow: "0 30px 70px rgba(0,8,24,0.45), 0 6px 16px rgba(0,8,24,0.3)" }}>
-          {/* the page */}
           <div style={{ position: "absolute", left: 46, top: 108, fontFamily: VOICE, fontWeight: 800, fontSize: 112, lineHeight: 1, letterSpacing: -2, color: INK }}>December</div>
           <div style={{ position: "absolute", right: 50, top: 126, fontFamily: VOICE, fontWeight: 400, fontSize: 88, lineHeight: 1, letterSpacing: -1, color: "#5A5A5A" }}>2026</div>
           <div style={{ position: "absolute", left: C.gx, top: C.gy - 66, width: C.w - 2 * C.gx, height: 62, background: "#2A2A2A", borderRadius: 3 }} />
@@ -112,26 +196,32 @@ export const BcCalendar: React.FC<any> = ({ at, end }) => {
             {Array.from({ length: 6 }, (_, r) => <line key={`h${r}`} x1={C.gx} x2={C.w - C.gx} y1={C.gy + r * C.rowH} y2={C.gy + r * C.rowH} stroke={GRID} strokeWidth={2} />)}
             {Array.from({ length: 8 }, (_, c) => <line key={`v${c}`} y1={C.gy} y2={C.gy + 5 * C.rowH} x1={C.gx + c * C.colW} x2={C.gx + c * C.colW} stroke={GRID} strokeWidth={2} />)}
             <rect x={cellX + 1} y={cellY + 1} width={C.colW - 2} height={C.rowH - 2} fill="#E9EEF5" opacity={tint} />
+            {/* the paper cracks under the 1 before the ground breaks */}
+            {crack > 0 && [[-48, -30], [-20, -52], [14, -46], [44, -26], [60, -6], [-62, -8]].map(([dx, dy], k) => (
+              <path key={k} d={`M ${cx} ${gy} l ${(dx * 0.45 * crack).toFixed(1)} ${(dy * 0.4 * crack).toFixed(1)} l ${(dx * 0.55 * crack).toFixed(1)} ${(dy * 0.6 * crack).toFixed(1)}`}
+                stroke="#3A2A1C" strokeWidth={2.4} fill="none" strokeLinecap="round" opacity={0.8} />
+            ))}
           </svg>
           {CELLS.map((k, i) => (
             <div key={i} style={{ position: "absolute", left: C.gx + k.c * C.colW + 14, top: C.gy + k.r * C.rowH + 12, fontFamily: VOICE, fontWeight: 700,
               fontSize: 44, lineHeight: 1, letterSpacing: -1, color: k.other ? "#C4C4C4" : k.c === 0 ? RED : INK }}>{k.n}</div>
           ))}
-          {/* the headstone rising out of the 1's cell, clipped at the cell's floor (a thin strip of grass) */}
-          <div style={{ position: "absolute", left: cellX + 1, top: cellY + 1, width: C.colW - 2, height: C.rowH - 4, overflow: "hidden" }}>
-            {rise > 1e-3 && (
-              <div style={{ position: "absolute", left: C.colW - SW - 6, top: C.rowH - 8 - SH + (SH + 6) * (1 - rise), width: SW, height: SH }}>
-                <Stone w={SW} h={SH} />
-              </div>
-            )}
-            <div style={{ position: "absolute", left: C.colW - SW - 16, width: SW + 22, bottom: 0, height: 9, borderRadius: "10px 10px 0 0", opacity: clamp01(rise * 3),
-              background: "linear-gradient(180deg, #5E8B47 0%, #3E6A2E 100%)" }} />
-          </div>
-          {/* a soft window shadow across the page (no motion) */}
           <div style={{ position: "absolute", inset: 0, borderRadius: 6, pointerEvents: "none",
             background: "linear-gradient(118deg, rgba(0,20,50,0) 52%, rgba(0,20,50,0.07) 62%, rgba(0,20,50,0) 70%, rgba(0,20,50,0.05) 82%, rgba(0,20,50,0) 90%)" }} />
           <Binding w={C.w} />
         </div>
+        {/* the grave, out of the page: the stone pushes up from behind the mound (clipped at the ground line), the mound and flowers in front */}
+        <div style={{ position: "absolute", left: cx - STONE.w / 2 - 20, top: gy - STONE.h - 40, width: STONE.w + 40, height: STONE.h + 40 + 14, overflow: "hidden" }}>
+          {rise > 1e-3 && (
+            <div style={{ position: "absolute", left: 20 + wob, top: 40 + 20 + (STONE.h + 10) * (1 - rise), width: STONE.w, height: STONE.h,
+              filter: "drop-shadow(0 10px 14px rgba(0,8,24,0.35))" }}>
+              <Stone w={STONE.w} h={STONE.h} />
+            </div>
+          )}
+        </div>
+        {mound > 1e-3 && <div style={{ position: "absolute", left: cx - MW / 2, top: gy - 90 + 30, width: MW, height: 90 }}><Mound w={MW} p={mound} /></div>}
+        <div style={{ position: "absolute", left: cx - MW / 2, top: gy - 90 + 22, width: MW, height: 90 }}><Flowers w={MW} p={rGlide(f, T.bloom.a, T.bloom.b)} /></div>
+        <Dirt f={f} cx={cx} gy={gy + 8} />
       </div>
     </PlaceRoot>
   );
