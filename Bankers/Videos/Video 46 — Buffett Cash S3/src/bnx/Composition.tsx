@@ -8,19 +8,20 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, useCurrentFrame } from "remotion";
 import { aud } from "./aud";
-import { clamp01, drift2, rIn, rInOut, rLin, rOut } from "./anim";
+import { clamp01, drift2, rGlide, rIn, rInOut, rLin, rOut } from "./anim";
 import { theme } from "./theme";
 import { PlaceLight } from "./world";
 import { FlowShot, INKB, PIV, StageSvg, THREAD, ThreadDot, ThreadPath, camApply, cut as cutPts, flowWindow, flowLights, mapPt, placePose, poseXf, sCurve, SLIDE } from "./bc_flow";
 import { Plx } from "./backdrops";
-import { BANNER_END, HEROES, LAST_WORD_END, SCENES, SENTENCES, TICKER, TOTAL_FRAMES, VO_LEAD, heroAt } from "./captions";
+import { BANNER_END, HEROES as HEROES0, LAST_WORD_END, SCENES, SENTENCES, TICKER, TOTAL_FRAMES, VO_LEAD, WORDS } from "./captions";
+import { FilmGround, coverAt, groundAt } from "./bc_ground";
 import { BcHook, hookCamWindows, hookSfx } from "./bc_hook";
 import { BcCalendar, CAL, DEC1, calendarCamWindows, calendarSfx } from "./bc_calendar";
 import { BcFiling, PAGE, filingCamWindows, filingSfx } from "./bc_filing";
 import { BcSplit, splitCamWindows, splitSfx } from "./bc_split";
 import { BcAbel, abelCamWindows, abelSfx } from "./bc_abel";
 import { BcBill, billCamWindows, billSfx } from "./bc_bill";
-import { BcStory, storyCamWindows, storySfx } from "./bc_story";
+import { BcStory, storyCamWindows, storySfx, storyM, storyT, STORY_ORIGIN } from "./bc_story";
 import { BcStacks, stacksCamWindows, stacksSfx } from "./bc_stacks";
 import { BcRate, RATE_LINE, rateCam, rateCamWindows, rateDot, rateSfx } from "./bc_rate";
 import { BcRail, railCamWindows, railSfx } from "./bc_rail";
@@ -53,6 +54,40 @@ const accentOf = (h) => {
   return a ? { i: h.words.findIndex((w2) => w2.word === a.word), tone: a.tone } : undefined;
 };
 const sen = (scene, n) => SENTENCES.filter((s) => s.scene === scene)[n];
+// ★ third note: "for the scene … talking about it's a short loan for the US government, instead of using a scene, just copy the same style of
+// animation for here's what almost nobody understands … zoom out from that … the text … in the same exact style … in the centre": the
+// definition is a HERO LINE now. "Here's what almost nobody understands" recedes (the camera pulls back: it shrinks and blurs away), the
+// T-bill line arrives in its place like words floating in depth, holds, then recedes the same way over the blurred ground, and the film
+// goes straight to the loop.
+const TB = SENTENCES.filter((x) => x.scene === "tbill")[0];
+const HEROES = [
+  ...HEROES0.map((h) => (h.scene === "nobody" ? { ...h, end: TB.at + 17 } : h)),
+  { scene: "tbill", start: TB.at, paint: TB.at - 3, end: TB.end + 8, words: WORDS.filter((w) => w.at >= TB.at && w.at <= TB.end) }
+].sort((a, b) => a.paint - b.paint);
+const heroAt = (f) => HEROES.find((h) => f >= h.paint && f < h.end);
+const HZ = {
+  nobody: { back: { a: TB.at - 9, b: TB.at + 15 } },
+  tbill: { come: { a: TB.at - 4, b: TB.at + 46 }, back: { a: TB.end - 12, b: TB.end + 8 } }
+};
+// a hero line in depth: it arrives a little close and tilted (settling back as the camera pulls away), and leaves by receding — shrinking
+// toward the centre, blurring, fading — never sliding
+const HeroDepth = ({ scene, children }) => {
+  const f = useCurrentFrame();
+  const z = HZ[scene];
+  if (!z) return children;
+  const come = z.come ? rGlide(f, z.come.a, z.come.b) : 1;
+  const back = rGlide(f, z.back.a, z.back.b);
+  if (back >= 0.999) return null;
+  const sc = (1 + 0.16 * (1 - come)) * (1 - 0.44 * back);
+  const tilt = 9 * (1 - come);
+  const blur = 18 * back;
+  return (
+    <div style={{ position: "absolute", inset: 0, perspective: "1400px", perspectiveOrigin: "50% 46%" }}>
+      <div style={{ position: "absolute", inset: 0, transformOrigin: "540px 880px", transform: `rotateX(${tilt.toFixed(3)}deg) scale(${sc.toFixed(5)})`,
+        filter: blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : undefined, opacity: 1 - rInOut(f, z.back.a + 4, z.back.b) }}>{children}</div>
+    </div>
+  );
+};
 const LEAD = 0;
 const cut = (scene, n) => sen(scene, n).at - LEAD;
 const heroPaint = (scene, n = 0) => HEROES.filter((h) => h.scene === scene)[n].paint;
@@ -114,12 +149,12 @@ const CAPTION_ACCENT_AT = new Set(CAPTION_ACCENT.flatMap(({ scene, word, occ = 1
 // (dyIn), in onto it (zoomIn), or both. (balClose keeps the house close.)
 const fall = (cut, o = {}) => ({ k: "fall", cut, drift: 70, land: 46, dyIn: 240, zoomIn: 0, ...o, at: cut - (o.dur0 ?? 34), dur: (o.dur0 ?? 34) + (o.land ?? 46) });
 const MV = {
-  hookCal: fall(P.calendar.at, { dyIn: 0, zoomIn: 0, land: 0 }),       // ★ the calendar is simply THERE, still (Timur, 2nd Dec 22 note)     // 1 the pile drifts up, cut: in onto the calendar
-  calFil: fall(P.filing.at, { dyIn: 300, dur0: 12, drift: 30, land: 44 }),           // 2 down onto BERKSHIRE HATHAWAY at the top of the flow
+  hookCal: { k: "glide", at: P.calendar.at - 16, dur: 32, dy: 1500 },   // ★ 3rd note: ONE smooth camera glide down from the pile onto the calendar       // ★ the calendar is simply THERE, still (Timur, 2nd Dec 22 note)     // 1 the pile drifts up, cut: in onto the calendar
+  calFil: fall(P.filing.at, { dyIn: 0, dur0: 10, drift: 0, land: 0, fadeOut: 8 }),   // under the white bubble out of the stone; the filing opens at its top           // 2 down onto BERKSHIRE HATHAWAY at the top of the flow
   filSplit: fall(P.split.at, { dyIn: 220, zoomIn: 0.06, dur0: 20, drift: 50 }),                // 3 down onto the nine-in-ten
-  splitAbel: fall(P.abel.at, { dyIn: 90, zoomIn: 0.12 }),                 // 4 in onto Greg Abel's portrait
+  splitAbel: fall(P.abel.at, { dyIn: 90, zoomIn: 0.12, fadeOut: 10 }),                 // 4 in onto Greg Abel's portrait
   abelHero: fall(P.abel.end, { land: 0 }),                                // 5 the drift, then the black hero line
-  heroBill: fall(P.tbill.at, { dyIn: 160 }),                              // 6 the hero line drifts up, cut: down onto the bill
+  heroBill: fall(P.tbill.at, { dyIn: 0, land: 0 }),                              // 6 the hero line drifts up, cut: down onto the bill
   billStacks: fall(P.stacks.at, { dyIn: 120, zoomIn: 0.12 }),             // 7 in onto the climbing stacks
   stacksRate: fall(P.rate.at, { dyIn: 260 }),                             // 8 down onto the rate card
   rateRail: fall(P.bnsf.at, { dyIn: 200, zoomIn: 0.05 }),                 // 9 down onto BNSF
@@ -154,10 +189,18 @@ const PLACES = [
   { id: "brand", ...P.brand, enter: { k: "own" }, exit: { k: "own" } }
 ];
 const DROP = 110;
-const LIGHT_WINDOWS = [
-  // the ONE light frame: the nine-in-ten split on the white stage — plus the house close
-  { a: P.filing.at, b: P.split.end + 1, inF: 1, outF: 1 },
-  { a: P.close.at - 40, b: P.brand.at + 10, inF: 20, outF: 26 }
+// ★ the grounds (bc_ground): one steady ground per section, every change a bubble out of a point of the picture (screen px)
+const BUB = 24;
+const GROUND_LIST = [
+  { at: -9999, g: "blue" },
+  { at: P.filing.at - 16, dur: BUB, g: "white", x: 540, y: 900 },                     // out of the RIP stone into the filing
+  { at: P.abel.at - 14, dur: BUB, g: "blue", x: 540, y: 740 },                        // out of Greg Abel's portrait
+  { at: storyT.you - 12, dur: BUB, g: "white", ...STORY_ORIGIN.loop },                 // the loop on white
+  { at: storyM.out.a + 2, dur: BUB, g: "royal", ...STORY_ORIGIN.stack },               // hundreds of billions, the rate: royal blue
+  { at: storyM.info.a - 20, dur: BUB, g: "white", ...STORY_ORIGIN.train },              // out of the train's nose: the after-tax board on white
+  { at: heroPaint("honest") - 6, dur: BUB, g: "blue", x: 540, y: 880 },               // the honest line, the balance: the house blue
+  { at: P.close.at - 40, dur: BUB, g: "white", x: 540, y: 960 },                      // the close
+  { at: P.brand.at - 16, dur: BUB, g: "blue", x: 540, y: 960 }
 ];
 const SCN = [
   { id: "hook", span: SPAN.hook, exit: "hook2", cams: hookCamWindows(), ev: hookSfx() },
@@ -277,7 +320,7 @@ const CUES = CUES_RAW.filter((c, i) => c.s !== "airwoosh"
 // the hero lines leave as half of ONE sideways travel: the line slides out one way while the next place slides in from the other
 const HeroSlide = ({ scene, children }) => {
   const f = useCurrentFrame();
-  const m = scene === "nobody" ? MV.heroBill : scene === "honest" ? MV.heroBal : null;
+  const m = scene === "honest" ? MV.heroBal : null;
   if (!m) return children;
   if (f >= m.cut) return null;
   const q = clamp01((f - m.at) / Math.max(1, m.cut - m.at));
@@ -389,16 +432,13 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
   const play = (k) => solo !== "picture" && (!solo || solo === "audio" || solo === k);
   const drawPicture = solo !== "audio";
   const sc = SCENES.find((s) => f >= s.startFrame && f < s.endFrame) ?? SCENES[SCENES.length - 1];
-  const fieldLight = LIGHT_WINDOWS.reduce((acc, lw) => {
-    const up = lw.inF ? rInOut(f, lw.a, lw.a + lw.inF) : f >= lw.a ? 1 : 0;
-    const down = lw.outF ? rInOut(f, lw.b - lw.outF, lw.b) : f >= lw.b ? 1 : 0;
-    return Math.max(acc, clamp01(up - down));
-  }, 0);
-  const lights = flowLights(f, PLACES);
+  const gs = groundAt(GROUND_LIST, f);
+  const fieldLight = gs.light;
   // ★ the film's ONE black ground (Timur, 2026-12-22: "very rarely … some black, with blue text or white text, proving a big point"):
   // "Here's what almost nobody understands." — switched on the cuts, like the white section
   const darkK = 0;   // no black ground (Timur, 2nd Dec 22 note: the 719→722 black-to-blue cut was harsh)
-  const capLight = fieldLight >= 0.5 ? 1 : 0;
+  const capLight = coverAt(gs, 540, 292) >= 0.5 ? 1 : 0;
+  const heroLight = coverAt(gs, 540, 880) >= 0.5 ? 1 : 0;
   const p = rInOut(f, sc.startFrame, sc.endFrame);
   // ★ no per-scene zoom in/out any more (Timur: the calendar "starts big … gets smaller … zooms back in"): one imperceptible push
   const z = 1 + 0.015 * rLin(f, 0, TOTAL_FRAMES);
@@ -407,7 +447,7 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
   const hero = heroAt(f);
   const F_IN = 20, F_OUT = 18;
   // the stage clears as the next place slides in under the leaving hero line (not after it)
-  const HERO_OUT = { nobody: MV.heroBill.at + 2, honest: MV.heroBal.at + 2 };
+  const HERO_OUT = { honest: MV.heroBal.at + 2 };
   const raw = HEROES.map((h) => ({ a: h.paint, b: HERO_OUT[h.scene] ?? h.end })).sort((x, y) => x.a - y.a);
   const FOCUS_WINDOWS = [];
   for (const fw of raw) {
@@ -432,13 +472,7 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
       {HAS_MUSIC && play("music") && <Audio src={aud(BED_FILE)} startFrom={BED_START} volume={MUSIC_VOL} />}
       {drawPicture && (
         <>
-          <div data-probe="bg" style={{ position: "absolute", inset: 0 }}>
-            <div style={{ position: "absolute", inset: 0, background: theme.bg }} />
-            {lights.map((l) => <PlaceLight key={`d${l.i}`} layer="dark" {...l} white={fieldLight} />)}
-            {fieldLight > 1e-3 && <div style={{ position: "absolute", inset: 0, background: theme.bgLight, opacity: fieldLight }} />}
-            {lights.map((l) => <PlaceLight key={`w${l.i}`} layer="white" {...l} white={fieldLight} />)}
-            {darkK > 0 && <div style={{ position: "absolute", inset: 0, background: "radial-gradient(900px 1100px at 50% 44%, #0B1220 0%, #04070D 55%, #000000 100%)" }} />}
-          </div>
+          <FilmGround list={GROUND_LIST} />
           <Plx z={z} dx={dx} dy={dy} depth={1}>
             <div style={{ position: "absolute", inset: 0, filter: stageFilter }}>
               <div style={{ position: "absolute", inset: 0, transform: `translateY(${DROP}px)` }}>
@@ -464,8 +498,8 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
           </Plx>
           {!hero && <WordCaption words={CAPTION_WORDS} onLight={capLight} accentAt={CAPTION_ACCENT_AT} />}
           {HEROES.map((h, i) => (
-            <HeroSlide key={i} scene={h.scene}><HeroSentence key={i} words={h.words} end={h.scene === "close" ? Math.min(h.end, Q.at - 2) : h.end} paint={h.paint} y={880}
-              size={isPunch(h) ? 74 : h.words.length > 7 ? 54 : 64} onLight={capLight} display={isPunch(h)} emph={[]} accent={accentOf(h)} /></HeroSlide>
+            <HeroSlide key={i} scene={h.scene}><HeroDepth scene={h.scene}><HeroSentence key={i} words={h.words} end={h.scene === "close" ? Math.min(h.end, Q.at - 2) : h.end} paint={h.paint} y={880}
+              size={isPunch(h) ? 74 : h.words.length > 7 ? 54 : 64} onLight={heroLight} display={isPunch(h)} emph={[]} accent={accentOf(h)} /></HeroDepth></HeroSlide>
           ))}
           {f >= Q.at - 6 && f < P.brand.at + 40 && (
             <div data-probe-group="hero" style={{ position: "absolute", inset: 0 }}>
@@ -475,7 +509,7 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
                 lift={1800 * rInOut(f, P.brand.at - 6, P.brand.at + 40)} ink={fieldLight} />
             </div>
           )}
-          <Watermark lit={fieldLight} outAt={P.brand.at} />
+          <Watermark lit={coverAt(gs, 540, 1745)} outAt={P.brand.at} />
           {probe === true && <Probe />}
         </>
       )}

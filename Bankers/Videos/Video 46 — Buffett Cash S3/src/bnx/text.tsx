@@ -199,6 +199,8 @@ export const HeroSentence = ({ words, y = LAYOUT.heroY, size = TYPE.heroSize, en
               // nothing to 18% in a single frame on arrival
               opacity: (0.18 + 0.82 * p) * clamp01((f - w.at + 3) / 3),
               transform: `scale(${s.toFixed(3)})`,
+              // ★ 3rd Dec 22 note: a word grows from its LEFT edge into the empty slot after it, so it never lands over the word before it ("ATreasury")
+              transformOrigin: "0% 60%",
               // a gradient word carries its blur on its SOLID copy only (see below): no filter may sit above gradient text
               filter: !grad && blur > 0.15 && f >= w.at - 3 ? `blur(${blur.toFixed(2)}px)` : void 0,
               position: grad ? "relative" : void 0,

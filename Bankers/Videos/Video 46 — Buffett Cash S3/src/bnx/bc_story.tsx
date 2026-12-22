@@ -13,11 +13,19 @@
 // remove the BNSF railway … big text … make a railway track go from the bottom of … November 30th … moving the camera, tracking the
 // railway, going down, turning right … track the train moving from that bill rate right onto the next screen, and then showing all the
 // information about how much it earns after tax."
+// ★ third note (Timur, 2026-12-22): no definition scene (it is a hero line in Composition now); the loop on the WHITE ground with REAL
+// things — real $100 notes travelling, the real US Treasury building in Washington, mirrored coin nodes, the clock's dot running one
+// full circle, YOU PAY / YOU GET in the $352B figure's light Figtree; a smoother rise for hundreds of billions; the rate digits without
+// the glow boxes; a real locomotive on a side-on railway that eases (same time, a calmer, shorter run); the after-tax board in the
+// minimal "Anthropic card" style on white.
 // The world is a tall diagram on the blue ground (thin light lines, small caps labels, Anton figures); the CAMERA glides between its
 // nodes (anim.ts GLIDE) and, while something travels, rides with it, zoomed in.
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { clamp01, rGlide, rInOut } from "./anim";
+import { clamp01, mixHex, rGlide, rInOut } from "./anim";
+import { Img } from "remotion";
+import { aud } from "./aud";
+import { LOCO, LOCO_AR, LOCO_WHEEL, TREASURY, TREASURY_AR } from "./story_assets.gen";
 import { PlaceRoot, useOwn } from "./shot";
 import { FY, Straps, rigOf, sen, wf } from "./bc";
 import { calmStraps } from "./bc_money";
@@ -41,67 +49,87 @@ const T = (() => {
 })();
 // the moves (frames)
 const M = {
-  pay: { a: T.pay + 14, b: T.pay + 64 },          // the $9,894 travels down the left line into the government
-  ring: { a: T.three - 6, b: T.later - 2 },        // three months pass on the centre node
+  pay: { a: T.pay + 14, b: T.pay + 64 },          // the $9,894 travels down the left line into the Treasury
+  ring: { a: T.three - 6, b: T.later - 2 },        // three months pass: the clock's dot runs one full circle
   back: { a: T.later + 2, b: T.later + 50 },       // the $10,000 travels back up the right line to you
   out: { a: T.brk + 4, b: T.brk + 24 },            // the lines draw back in
-  rise: { a: T.hundreds - 8, b: T.hundreds + 22 }, // the big stack comes up onto the screen
-  swap: { a: T.rate0 - 8, b: T.rate0 + 10 },       // the stack sinks away, the rate card takes its place
+  rise: { a: T.hundreds - 14, b: T.hundreds + 30 }, // the big stack comes up onto the screen
+  swap: { a: T.rate0 - 12, b: T.rate0 + 16 },      // the stack sinks away, the rate card takes its place
   roll: { a: T.late + 2, b: T.late + 34 },
   side: { a: T.earns - 8, b: T.b15 + 4 },          // money rises at the side
-  track: { a: T.day - 2, b: T.day + 16 },          // the rail draws down out of the card
-  train: { a: T.day + 2, b: T.more + 6 },          // the train runs the rail, down, round the bend, right (a train: pulls away, runs, brakes)
+  track: { a: T.day - 2, b: T.day + 22 },          // the rail draws out of the card's foot
+  train: { a: T.day + 2, b: T.more + 6 },          // the locomotive runs down the grade and on to the board
   info: { a: T.more + 6, b: T.more + 30 }
 };
+export const storyM = M;
 
 // ── the world (px; the camera's centre lands at screen (540, CY)) ────────────────────────────────────────────────────────
-const CY = 860;   // the frame centre in the stage (the stage sits DROP 110 lower on screen)
-const INK = "#FFFFFF", SOFT = "#9DBBE3", LINE = "rgba(196,220,250,0.75)", ACC = "#7FB4F2", NODE = "#0B2E5C";
-const YOU = { x: 540, y: 1180 }, GOV = { x: 540, y: 1880, w: 470, h: 160 }, CLOCK = { x: 540, y: 1545, r: 88 };
+const CY = 860, DROP = 110;   // the frame centre in the stage (the stage sits DROP 110 lower on screen)
+// the loop is on the white ground: navy ink
+const NAVY = "#0A1E3C", GREY = "#66768C", LINEW = "rgba(10,30,60,0.30)", BLUE = "#005DC8";
+// the royal-blue section (the stack, the rate card)
+const INK = "#FFFFFF", SOFT = "#C3D7F2", ACC = "#BFE0FF";
+const YOU = { x: 540, y: 1130 }, CLOCK = { x: 540, y: 1590, r: 92 };
+const TW = 840, TH = Math.round(TW * TREASURY_AR), TREAS = { x: 540, y: 2050 };   // ★ 3rd note: "a little bit bigger, space it out a bit"
 const bez = (p0, p1, p2, p3) => (t) => {
   const u = 1 - t;
   return { x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x, y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y };
 };
 const dOf = (a, b, c, d) => `M ${a.x} ${a.y} C ${b.x} ${b.y} ${c.x} ${c.y} ${d.x} ${d.y}`;
-const LP = [{ x: 470, y: 1215 }, { x: 140, y: 1330 }, { x: 140, y: 1760 }, { x: 330, y: 1860 }];
-const RP = [{ x: 750, y: 1860 }, { x: 940, y: 1760 }, { x: 940, y: 1330 }, { x: 610, y: 1215 }];
+const mir = (p) => ({ x: 1080 - p.x, y: p.y });
+// the left line leaves YOU and lands on the Treasury's left side; the right line is its exact mirror, run the other way
+const LP = [{ x: 420, y: 1150 }, { x: 96, y: 1250 }, { x: 96, y: 1990 }, { x: TREAS.x - TW / 2 + 10, y: TREAS.y + 10 }];
+const RP = [mir(LP[3]), mir(LP[2]), mir(LP[1]), mir(LP[0])];
 const PL = bez(...LP), PR = bez(...RP);
-// the stack / rate card / rail
-const STACK = { x: 540, y: 1960 };                                // the stack's floor in the world
+// the stack / rate card
+const STACK = { x: 540, y: 1960 };
 const CARD = { x: 540, y: 1560, w: 760, h: 470 };
-const SIDE = { x: 1215, y: 1860 };                                // the $15B money at the side
-const R0 = { x: 540, y: CARD.y + CARD.h / 2 + 30 }, RAD = 340;    // the rail leaves the card's foot
-const RAILY = 2900, RAIL_X1 = 3500;
+const SIDE = { x: 1215, y: 1860 };
+// ── the railway, side-on: out of the card's foot, down a smooth grade, levelling out to the right (arc-length table) ──────────
+const R0 = { x: 330, y: CARD.y + CARD.h / 2 + 70 };
+const RB = bez(R0, { x: 650, y: R0.y + 190 }, { x: 900, y: 2450 }, { x: 1280, y: 2450 });
+const RAILY = 2450, RAIL_X1 = 2700;
+const RT = (() => {
+  const pts = [];
+  let L = 0, prev = RB(0);
+  for (let i = 0; i <= 400; i++) { const p = RB(i / 400); L += Math.hypot(p.x - prev.x, p.y - prev.y); pts.push({ ...p, s: L }); prev = p; }
+  return pts;
+})();
+const BEZ_LEN = RT[RT.length - 1].s;
 const railPt = (s) => {
-  // arc length along: down, a quarter turn to the right, then right
-  const L1 = RAILY - RAD - R0.y, L2 = (Math.PI / 2) * RAD;
-  if (s <= L1) return { x: R0.x, y: R0.y + s, a: 90 };
-  if (s <= L1 + L2) { const th = (s - L1) / RAD; return { x: R0.x + RAD - RAD * Math.cos(th), y: RAILY - RAD + RAD * Math.sin(th), a: 90 - (th * 180) / Math.PI }; }
-  return { x: R0.x + RAD + (s - L1 - L2), y: RAILY, a: 0 };
+  if (s <= 0) { const a = RT[0], b = RT[1], ang = Math.atan2(b.y - a.y, b.x - a.x); return { x: a.x + Math.cos(ang) * s, y: a.y + Math.sin(ang) * s, a: (ang * 180) / Math.PI }; }
+  if (s >= BEZ_LEN) return { x: 1280 + (s - BEZ_LEN), y: RAILY, a: 0 };
+  let lo = 0, hi = RT.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (RT[m].s < s) lo = m; else hi = m; }
+  const a = RT[lo], b = RT[hi], t = (s - a.s) / Math.max(1e-6, b.s - a.s);
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, a: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI };
 };
-const RAIL_LEN = RAILY - RAD - R0.y + (Math.PI / 2) * RAD + (RAIL_X1 - R0.x - RAD);
-const STOP_S = 3010;                                               // where the train stops: under the middle of the after-tax board
-const INFO = { x: 2450, y: 2420 };
+const RAIL_LEN = BEZ_LEN + (RAIL_X1 - 1280);
+const LOCO_W = 560, LOCO_H = Math.round(LOCO_W * LOCO_AR);
+const S0 = LOCO_W + 40, STOP_S = BEZ_LEN + 760;    // the nose's arc position: at the start, and where it stops (under the board)
+const BOARD = { x: 1690, y: 1880 };
 
 // the travelling things
 const payAt = (f) => PL(0.07 + 0.93 * rGlide(f, M.pay.a, M.pay.b));
 const backAt = (f) => PR(0.93 * rGlide(f, M.back.a, M.back.b));
-const trainS = (f) => STOP_S * rInOut(f, M.train.a, M.train.b);
+// ★ "the animation is a little bit too fast for the actual train … make it look like it's sped down a bit, but … the same amount of time":
+// a shorter run on a sine ease (no hard pull-away, no hard braking), the camera riding it a little further out
+const trainS = (f) => { const q = clamp01((f - M.train.a) / (M.train.b - M.train.a)); return S0 + (STOP_S - S0) * (0.5 - 0.5 * Math.cos(Math.PI * q)); };
+const locoMid = (f) => { const s = trainS(f) - LOCO_W / 2, p = railPt(s); return { x: p.x, y: p.y - LOCO_H * 0.5 }; };
 
 // ── THE CAMERA: glides between framings; while money or the train moves it rides with it, zoomed in ───────────────────────
 const SHOTS = [
-  { a: -9999, to: () => ({ x: 540, y: 640, z: 1 }) },                                                    // the definition
-  { a: T.you - 12, dur: 34, to: () => ({ x: 540, y: 1520, z: 0.8 }) },                                    // the whole loop
-  { a: M.pay.a - 2, dur: 22, to: (f) => { const p = payAt(f); return { x: p.x + 90, y: p.y, z: 1.38 }; } }, // ride the $9,894
-  { a: M.pay.b - 6, dur: 30, to: () => ({ x: 540, y: 1700, z: 1.0 }) },                                   // the government and the clock
-  { a: M.back.a - 2, dur: 22, to: (f) => { const p = backAt(f); return { x: p.x - 90, y: p.y, z: 1.38 }; } }, // ride the $10,000 back
-  { a: M.back.b - 4, dur: 30, to: () => ({ x: 540, y: 1520, z: 0.8 }) },                                  // the loop again
-  { a: M.rise.a, dur: 34, to: () => ({ x: 540, y: 1500, z: 0.92 }) },                                     // the big stack
-  { a: M.swap.a, dur: 30, to: () => ({ x: 540, y: CARD.y + 40, z: 1.0 }) },                               // the rate card
+  { a: -9999, to: () => ({ x: 540, y: 1745, z: 0.88 }) },                                                // the whole loop
+  { a: M.pay.a - 2, dur: 22, to: (f) => { const p = payAt(f); return { x: p.x + 90, y: p.y, z: 1.3 }; } },  // ride the $9,894
+  { a: M.pay.b - 6, dur: 30, to: () => ({ x: 540, y: 1870, z: 1.0 }) },                                   // the Treasury and the clock
+  { a: M.back.a - 2, dur: 22, to: (f) => { const p = backAt(f); return { x: p.x - 90, y: p.y, z: 1.3 }; } }, // ride the $10,000 back
+  { a: M.back.b - 4, dur: 30, to: () => ({ x: 540, y: 1745, z: 0.88 }) },                                // the loop again
+  { a: M.rise.a, dur: 44, to: () => ({ x: 540, y: 1500, z: 0.92 }) },                                     // the big stack
+  { a: M.swap.a, dur: 34, to: () => ({ x: 540, y: CARD.y + 40, z: 1.0 }) },                               // the rate card
   { a: M.side.a, dur: 34, to: () => ({ x: 875, y: 1600, z: 0.74 }) },                                     // the card and the money beside it
-  { a: M.track.a, dur: 26, to: () => ({ x: 540, y: R0.y + 120, z: 1.0 }) },                               // down to the rail's start
-  { a: M.train.a, dur: 20, to: (f) => { const p = railPt(trainS(f)); return { x: p.x, y: p.y - 60, z: 1.15 }; } }, // ride the train
-  { a: M.info.a, dur: 34, to: () => ({ x: INFO.x, y: INFO.y + 170, z: 0.98 }) }                           // the after-tax board
+  { a: M.track.a, dur: 30, to: () => ({ x: 640, y: 1980, z: 0.9 }) },                                     // down to the rail's start
+  { a: M.train.a + 4, dur: 30, to: (f) => { const p = locoMid(f); return { x: p.x + 60, y: p.y - 40, z: 0.92 }; } }, // ride the train
+  { a: M.info.a - 6, dur: 40, to: () => ({ x: BOARD.x - 40, y: 2120, z: 0.86 }) }                         // the after-tax board over the train
 ];
 const camAt = (f) => {
   let c = SHOTS[0].to(f);
@@ -113,10 +141,16 @@ const camAt = (f) => {
   }
   return c;
 };
-// one air whoosh per BIG glide only (the overview, the stack, the pan to the side money, the train ride); the short rides are covered by the money's own sound
-export const storyCamWindows = () => [1, 6, 8, 10].map((i) => ({ a: SHOTS[i].a, b: SHOTS[i].a + SHOTS[i].dur }));
+const toScreen = (p, f) => { const c = camAt(f); return { x: Math.round(540 + (p.x - c.x) * c.z), y: Math.round(CY + DROP + (p.y - c.y) * c.z) }; };
+/** the points the ground's bubbles grow out of (screen px): the clock, the stack's foot, the locomotive */
+export const STORY_ORIGIN = {
+  loop: toScreen(CLOCK, T.you - 12),
+  stack: { x: 540, y: 1500 },
+  train: toScreen(locoMid(M.info.a - 20), M.info.a - 20)
+};
+// one air whoosh per BIG glide only; the short rides are covered by the money's own sound
+export const storyCamWindows = () => [5, 7, 9].map((i) => ({ a: SHOTS[i].a, b: SHOTS[i].a + SHOTS[i].dur }));
 export const storySfx = () => [
-  { job: "label", a: T.loan - 4, b: T.loan + 8, vol: 0.4 },
   { job: "obj", a: M.pay.a, b: M.pay.b, k: "io", vol: 0.5 },
   { job: "coin", a: M.pay.b - 2, vol: 0.7 },
   { job: "process", a: M.ring.a, b: M.ring.b, k: "io", vol: 0.3 },
@@ -126,7 +160,7 @@ export const storySfx = () => [
   { job: "land", a: M.rise.b - 6, b: M.rise.b + 1, vol: 0.4 },
   { job: "data", a: M.roll.a, b: M.roll.b, k: "io", vol: 0.45 },
   { job: "process", a: M.side.a + 8, b: M.side.b, k: "io", vol: 0.4 },
-  { job: "mech", a: M.train.a, b: M.train.b, vol: 0.45 },
+  { job: "mech", a: M.train.a, b: M.train.b, vol: 0.4 },
   { job: "label", a: T.more - 2, b: T.more + 10, vol: 0.35 },
   { job: "label", a: T.rail - 2, b: T.rail + 10, vol: 0.35 }
 ];
@@ -134,105 +168,87 @@ export const storyT = T;
 
 // ── pieces ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const settle = (f, a, d = 14) => { const p = rGlide(f, a, a + d); return { opacity: clamp01(p * 1.2), transform: `translate3d(0px, ${(10 * (1 - p)).toFixed(2)}px, 0px)` }; };
-const Caps = ({ x, y, text, f, a, size = 26, color = SOFT, w = 900, out = 1 }) => (
-  <div style={{ position: "absolute", left: x - w / 2, width: w, top: y, textAlign: "center", fontFamily: VOICE, fontWeight: 700, fontSize: size, letterSpacing: size * 0.24,
+const Caps = ({ x, y, text, f, a, size = 26, color = GREY, w = 900, out = 1, weight = 700 }) => (
+  <div style={{ position: "absolute", left: x - w / 2, width: w, top: y, textAlign: "center", fontFamily: VOICE, fontWeight: weight, fontSize: size, letterSpacing: size * 0.22,
     color, lineHeight: 1, whiteSpace: "nowrap", ...settle(f, a), opacity: clamp01(rGlide(f, a, a + 14) * 1.2) * out }}>{text}</div>
 );
-const Big = ({ x, y, text, f, a, size = 120, color = INK, w = 1000, out = 1 }) => (
-  <div style={{ position: "absolute", left: x - w / 2, width: w, top: y, textAlign: "center", fontFamily: SHOUT, fontSize: size, letterSpacing: size / 60,
+// the $352B figure's face: light Figtree, tight, navy
+const Fig = ({ x, y, text, f, a, size = 64, color = NAVY, w = 320, out = 1 }) => (
+  <div style={{ position: "absolute", left: x - w / 2, width: w, top: y, textAlign: "center", fontFamily: VOICE, fontWeight: 300, fontSize: size, letterSpacing: -1,
     color, lineHeight: 1, whiteSpace: "nowrap", ...settle(f, a, 16), opacity: clamp01(rGlide(f, a, a + 16) * 1.2) * out }}>{text}</div>
 );
-// a Treasury bill, drawn as the placeholder the wallet icon is in the reference: a small certificate with its real wording
-const BillIcon = ({ x, y, f, a, out }) => {
-  const w = 400, h = 214, p = rGlide(f, a, a + 18);
-  if (p <= 0) return null;
-  return (
-    <div data-probe-object="a Treasury bill" style={{ position: "absolute", left: x - w / 2, top: y, width: w, height: h, opacity: clamp01(p * 1.3) * out,
-      transform: `translate3d(0px, ${(14 * (1 - p)).toFixed(2)}px, 0px) scale(${(0.94 + 0.06 * p).toFixed(4)})` }}>
-      <div style={{ position: "absolute", inset: 0, borderRadius: 10, background: "linear-gradient(160deg, #F4F1E6 0%, #E6E1CF 100%)", boxShadow: "0 18px 40px rgba(0,8,30,0.45)" }} />
-      <div style={{ position: "absolute", inset: 9, borderRadius: 6, border: "2px solid #2E5A47", outline: "1px solid rgba(46,90,71,0.45)", outlineOffset: 3,
-        background: "repeating-linear-gradient(45deg, rgba(46,90,71,0.07) 0 2px, rgba(0,0,0,0) 2px 7px)" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 24, textAlign: "center", fontFamily: VOICE, fontWeight: 700, fontSize: 13, letterSpacing: 3, color: "#2E5A47" }}>THE UNITED STATES OF AMERICA</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 48, textAlign: "center", fontFamily: SHOUT, fontSize: 46, letterSpacing: 2, color: "#1F3E31", lineHeight: 1 }}>TREASURY BILL</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 104, textAlign: "center", fontFamily: VOICE, fontWeight: 600, fontSize: 12, letterSpacing: 1.5, color: "#3D5E50" }}>PAYABLE AT MATURITY TO THE HOLDER</div>
-      <div style={{ position: "absolute", left: 26, bottom: 26, fontFamily: VOICE, fontWeight: 800, fontSize: 18, letterSpacing: 2, color: "#2E5A47" }}>13-WEEK</div>
-      <div style={{ position: "absolute", right: 26, bottom: 20, fontFamily: SHOUT, fontSize: 40, color: "#1F3E31", lineHeight: 1 }}>$10,000</div>
-      <div style={{ position: "absolute", left: w / 2 - 26, bottom: 18, width: 52, height: 52, borderRadius: 26, border: "2px solid #2E5A47",
-        background: "radial-gradient(circle, rgba(46,90,71,0.18) 0%, rgba(46,90,71,0.05) 70%)" }} />
-    </div>
-  );
-};
-// a person node (YOU, later BERKSHIRE)
-const PersonNode = ({ x, y, f, a, out, label }) => {
+// YOU (BERKSHIRE from "Berkshire does that"): a clean navy pill with the word in it
+const YouPill = ({ f, a, out, label }) => {
   const p = rGlide(f, a, a + 16);
-  if (p <= 0) return null;
+  if (p <= 0 || out <= 1e-3) return null;
+  const k = rGlide(f, T.brk - 4, T.brk + 10), w = 190 + (380 - 190) * k;
   return (
-    <div style={{ position: "absolute", left: x - 74, top: y - 74, width: 148, height: 148, opacity: clamp01(p * 1.3) * out, transform: `scale(${(0.9 + 0.1 * p).toFixed(4)})` }}>
-      <svg width={148} height={148} viewBox="0 0 148 148" style={{ position: "absolute", inset: 0 }}>
-        <circle cx={74} cy={74} r={70} fill={NODE} stroke={ACC} strokeWidth={3} />
-        <circle cx={74} cy={58} r={20} fill="none" stroke={INK} strokeWidth={5} />
-        <path d="M 38 112 C 42 88 56 82 74 82 C 92 82 106 88 110 112" fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" />
-      </svg>
-      <div style={{ position: "absolute", left: -200, width: 548, top: 160, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 28, letterSpacing: 6, color: INK }}>{label}</div>
+    <div style={{ position: "absolute", left: YOU.x - w / 2, top: YOU.y - 40, width: w, height: 80, borderRadius: 40, background: NAVY, opacity: clamp01(p * 1.3) * out,
+      transform: `scale(${(0.92 + 0.08 * p).toFixed(4)})`, boxShadow: "0 14px 30px rgba(10,30,60,0.18)" }}>
+      <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: VOICE, fontWeight: 700, fontSize: 32,
+        letterSpacing: 6, color: "#FFFFFF" }}>
+        <span style={{ position: "absolute", opacity: 1 - k }}>YOU</span>
+        <span style={{ position: "absolute", opacity: k }}>BERKSHIRE</span>
+      </div>
     </div>
   );
 };
+// three months: a hairline ring; ONE dot runs the whole circle, drawing the blue arc behind it, and comes home to the top
 const Clock = ({ f, a, out, fill }) => {
-  const p = rGlide(f, a, a + 16), { x, y, r } = CLOCK, C = 2 * Math.PI * (r - 10);
-  if (p <= 0) return null;
+  const p = rGlide(f, a, a + 16), { x, y, r } = CLOCK, R = r - 12, C = 2 * Math.PI * R;
+  if (p <= 0 || out <= 1e-3) return null;
+  const th = -Math.PI / 2 + 2 * Math.PI * fill;
   return (
     <div style={{ position: "absolute", left: x - r, top: y - r, width: 2 * r, height: 2 * r, opacity: clamp01(p * 1.3) * out }}>
       <svg width={2 * r} height={2 * r} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-        <circle cx={r} cy={r} r={r} fill={NODE} stroke="rgba(127,180,242,0.55)" strokeWidth={2} />
-        <circle cx={r} cy={r} r={r - 10} fill="none" stroke="rgba(127,180,242,0.18)" strokeWidth={8} />
-        <circle cx={r} cy={r} r={r - 10} fill="none" stroke={ACC} strokeWidth={8} strokeLinecap="round" strokeDasharray={`${(C * fill).toFixed(2)} ${C}`} transform={`rotate(-90 ${r} ${r})`} />
+        <circle cx={r} cy={r} r={r} fill="#FFFFFF" stroke="rgba(10,30,60,0.14)" strokeWidth={2} style={{ filter: "drop-shadow(0 10px 22px rgba(10,30,60,0.12))" }} />
+        <circle cx={r} cy={r} r={R} fill="none" stroke="rgba(0,93,200,0.14)" strokeWidth={6} />
+        {fill > 1e-3 && <circle cx={r} cy={r} r={R} fill="none" stroke={BLUE} strokeWidth={6} strokeLinecap="butt" strokeDasharray={`${(C * fill).toFixed(2)} ${C}`} transform={`rotate(-90 ${r} ${r})`} />}
+        <circle cx={r + R * Math.cos(th)} cy={r + R * Math.sin(th)} r={10} fill={BLUE} stroke="#FFFFFF" strokeWidth={3} />
       </svg>
-      <div style={{ position: "absolute", left: 0, right: 0, top: r - 44, textAlign: "center", fontFamily: SHOUT, fontSize: 62, color: INK, lineHeight: 1 }}>3</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: r + 22, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 17, letterSpacing: 3, color: SOFT }}>MONTHS</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: r - 52, textAlign: "center", fontFamily: VOICE, fontWeight: 300, fontSize: 84, color: NAVY, lineHeight: 1, letterSpacing: -2 }}>3</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: r + 30, textAlign: "center", fontFamily: VOICE, fontWeight: 700, fontSize: 15, letterSpacing: 4, color: GREY }}>MONTHS</div>
     </div>
   );
 };
-const GovBox = ({ f, a, out, pulse }) => {
-  const p = rGlide(f, a, a + 16), { x, y, w, h } = GOV;
-  if (p <= 0) return null;
+// ★ the REAL US Treasury building (Washington, D.C.), cut out of its photo; set in depth: it tilts a little with the camera's height and
+// casts a soft ground shadow, so it reads as a solid building on the page rather than a flat picture
+const Treasury = ({ f, a, out, pulse, cam }) => {
+  const p = rGlide(f, a, a + 22);
+  if (p <= 0 || out <= 1e-3 || !TREASURY) return null;
+  const tilt = Math.max(-7, Math.min(7, (cam.y - TREAS.y) * 0.012));
+  const yaw = Math.max(-6, Math.min(6, (cam.x - TREAS.x) * -0.01));
   return (
-    <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: clamp01(p * 1.3) * out,
-      transform: `scale(${(0.95 + 0.05 * p + 0.03 * pulse).toFixed(4)})`, borderRadius: 18, background: `linear-gradient(180deg, #0E3C78 0%, ${NODE} 100%)`,
-      border: `2px solid ${ACC}`, boxShadow: `0 20px 50px rgba(0,6,24,0.5), 0 0 ${(40 * pulse).toFixed(1)}px rgba(127,180,242,${(0.6 * pulse).toFixed(3)})` }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 30, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 18, letterSpacing: 5, color: SOFT }}>U.S. TREASURY</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 62, textAlign: "center", fontFamily: SHOUT, fontSize: 64, letterSpacing: 2, color: INK, lineHeight: 1 }}>US GOVERNMENT</div>
+    <div data-probe-object="the US Treasury building" style={{ position: "absolute", left: TREAS.x - TW / 2, top: TREAS.y - TH / 2, width: TW, height: TH + 120, opacity: clamp01(p * 1.3) * out }}>
+      <div style={{ position: "absolute", left: TW * 0.04, width: TW * 0.92, top: TH - 26, height: 60, borderRadius: "50%",
+        background: "radial-gradient(closest-side, rgba(10,30,60,0.28), rgba(10,30,60,0))" }} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: TW, height: TH, perspective: "1600px" }}>
+        <Img src={TREASURY} style={{ position: "absolute", left: 0, top: 0, width: TW, height: TH, transformOrigin: "50% 100%",
+          transform: `translate3d(0px, ${(18 * (1 - p)).toFixed(2)}px, 0px) rotateX(${tilt.toFixed(3)}deg) rotateY(${yaw.toFixed(3)}deg) scale(${(1 + 0.025 * pulse).toFixed(4)})`,
+          filter: `drop-shadow(0 18px 26px rgba(10,30,60,0.22)) brightness(${(1 + 0.08 * pulse).toFixed(3)})` }} />
+      </div>
+      <div style={{ position: "absolute", left: -100, width: TW + 200, top: TH + 34, textAlign: "center", fontFamily: VOICE, fontWeight: 700, fontSize: 32, letterSpacing: 7, color: NAVY }}>THE US GOVERNMENT</div>
+      <div style={{ position: "absolute", left: -100, width: TW + 200, top: TH + 82, textAlign: "center", fontFamily: VOICE, fontWeight: 600, fontSize: 18, letterSpacing: 4, color: GREY }}>U.S. TREASURY, WASHINGTON, D.C.</div>
     </div>
   );
 };
-// a bundle of $100 notes seen flat, the thing that travels (with a soft motion trail along its path)
-const Packet = ({ p, v, label, op = 1 }) => {
-  const w = 170, h = 78;
-  const one = (dx, dy, o, k) => (
+// a bundle of REAL $100 notes (the note photo), banded like a bank strap; the thing that travels, with a soft trail along its path
+const Packet = ({ p, v, op = 1 }) => {
+  const w = 214, h = Math.round(214 * 379 / 900);
+  const one = (dx, dy, o, k, shadow) => (
     <div key={k} style={{ position: "absolute", left: p.x - w / 2 + dx, top: p.y - h / 2 + dy, width: w, height: h, opacity: o * op }}>
-      {[6, 3, 0].map((d) => (
-        <div key={d} style={{ position: "absolute", left: d, top: -d, width: w, height: h, borderRadius: 5, background: "linear-gradient(160deg, #DCE9D3 0%, #A9C69E 100%)",
-          border: "1.5px solid #6F8F66", boxShadow: d ? undefined : "0 10px 22px rgba(0,8,30,0.45)" }}>
-          {!d && <>
-            <div style={{ position: "absolute", left: w / 2 - 22, top: 13, width: 44, height: 52, borderRadius: 22, border: "2px solid #55704E", background: "rgba(85,112,78,0.16)" }} />
-            <div style={{ position: "absolute", left: 9, top: 6, fontFamily: SHOUT, fontSize: 18, color: "#3F5A39" }}>100</div>
-            <div style={{ position: "absolute", right: 9, bottom: 5, fontFamily: SHOUT, fontSize: 18, color: "#3F5A39" }}>100</div>
-            <div style={{ position: "absolute", left: 30, top: 0, width: 26, height: h, background: "linear-gradient(90deg, #E8D9A8, #D2BE7E)", borderLeft: "1px solid #A8945A", borderRight: "1px solid #A8945A" }} />
-          </>}
+      {[7, 3.5, 0].map((d) => (
+        <div key={d} style={{ position: "absolute", left: d, top: -d, width: w, height: h, borderRadius: 3, overflow: "hidden",
+          boxShadow: d === 7 && shadow ? "0 14px 26px rgba(10,30,60,0.28)" : "0 0 0 0.6px rgba(60,70,60,0.35)" }}>
+          <Img src={aud("bill100.png")} style={{ position: "absolute", inset: 0, width: w, height: h, filter: "sepia(0.22) hue-rotate(38deg) saturate(1.35) brightness(1.02)" }} />
         </div>
       ))}
+      <div style={{ position: "absolute", left: w * 0.47, top: -9, width: 30, height: h + 9, background: "linear-gradient(90deg, #D9C27A, #EAD9A0 45%, #CDB264)",
+        boxShadow: "0 0 0 0.6px rgba(120,96,40,0.6)" }} />
     </div>
   );
   const sp = Math.hypot(v.x, v.y);
-  return (
-    <>
-      {sp > 2 && [3, 2, 1].map((k) => one(-v.x * k * 0.45, -v.y * k * 0.45, 0.12 * (4 - k), `g${k}`))}
-      {one(0, 0, 1, "m")}
-      {label && (
-        <div style={{ position: "absolute", left: p.x - 200, width: 400, top: p.y + h / 2 + 18, textAlign: "center", fontFamily: SHOUT, fontSize: 56, color: INK, lineHeight: 1, opacity: op,
-          textShadow: "0 4px 18px rgba(0,8,30,0.6)" }}>{label}</div>
-      )}
-    </>
-  );
+  return <>{sp > 2 && [3, 2, 1].map((k) => one(-v.x * k * 0.45, -v.y * k * 0.45, 0.1 * (4 - k), `g${k}`, false))}{one(0, 0, 1, "m", true)}</>;
 };
 // the big stack (the hook's pile kind of $100 straps), drawn in its own stage whose floor is placed at (x, y) of the world
 const BIG_R = rigOf({ eye: 1000, yaw: 8 });
@@ -250,9 +266,9 @@ const PileAt = ({ x, y, cols, f, id, k = 1 }) => (
     <Straps id={id} rig={BIG_R} cols={cols.map((c) => ({ ...c, list: calmStraps(c, f) }))} />
   </div>
 );
-// the rate card: a deep glass slab; the figure rolls digit by digit like a drum counter
+// the rate card: a deep glass slab; the figure rolls digit by digit like a drum counter (no glow on the digits: the glow drew a box
+// round each drum window — Timur: "a little like highlight over 4 … and 3 and 1. Just remove that")
 const Drum = ({ digit, size }) => {
-  // digit: a real number (e.g. 4.3 → between 4 and 5)
   const H = size * 1.0, d = ((digit % 10) + 10) % 10;
   return (
     <span style={{ display: "inline-block", height: H, overflow: "hidden", verticalAlign: "top", lineHeight: `${H}px` }}>
@@ -263,25 +279,21 @@ const Drum = ({ digit, size }) => {
   );
 };
 const RateCard = ({ f, a, out }) => {
-  const p = rGlide(f, a, a + 22), { x, y, w, h } = CARD;
+  const p = rGlide(f, a, a + 26), { x, y, w, h } = CARD;
   if (p <= 0 || out <= 1e-3) return null;
   const r = rGlide(f, M.roll.a, M.roll.b);
-  const v = 431 * r;                                   // hundredths of a percent, 0 → 431
-  // the drums: each digit eases toward its value, the leading ones arriving last (a counter's carry)
-  // an odometer: the last drum turns smoothly, each drum to its left turns only while the one to its right passes 9 → 0
+  const v = 431 * r;
   const carry = (x, m) => Math.max(0, (x % m) - (m - 1));
   const d2 = v, d1 = Math.floor(v / 10) + carry(v, 10), d0 = Math.floor(v / 100) + carry(v, 100);
   const SZ = 230;
-  const glow = rInOut(f, T.rateW - 4, T.rateW + 10) * (1 - rInOut(f, T.rateW + 24, T.rateW + 44));
   return (
     <div data-probe-object="the 3-month Treasury bill rate" style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: clamp01(p * 1.3) * out,
-      transform: `translate3d(0px, ${(40 * (1 - p)).toFixed(2)}px, 0px) scale(${(0.96 + 0.04 * p).toFixed(4)})` }}>
-      <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: "linear-gradient(165deg, rgba(40,96,170,0.55) 0%, rgba(8,36,84,0.85) 55%, rgba(3,20,52,0.95) 100%)",
-        border: "1.5px solid rgba(170,206,250,0.55)", boxShadow: "0 40px 90px rgba(0,6,24,0.6), inset 0 1px 0 rgba(255,255,255,0.35)" }} />
+      transform: `translate3d(0px, ${(60 * (1 - p)).toFixed(2)}px, 0px) scale(${(0.95 + 0.05 * p).toFixed(4)})` }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: "linear-gradient(165deg, rgba(40,96,170,0.62) 0%, rgba(8,36,84,0.9) 55%, rgba(3,20,52,0.97) 100%)",
+        border: "1.5px solid rgba(170,206,250,0.55)", boxShadow: "0 40px 90px rgba(0,10,40,0.45), inset 0 1px 0 rgba(255,255,255,0.35)" }} />
       <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: "linear-gradient(115deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 38%)" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 44, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 25, letterSpacing: 6, color: SOFT }}>3-MONTH TREASURY BILL RATE</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 104, textAlign: "center", fontFamily: SHOUT, fontSize: SZ, color: INK, lineHeight: 1, height: SZ, whiteSpace: "nowrap",
-        textShadow: `0 0 ${(30 + 40 * glow).toFixed(1)}px rgba(127,180,242,${(0.35 + 0.4 * glow).toFixed(3)})` }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 44, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 25, letterSpacing: 6, color: "#9DBBE3" }}>3-MONTH TREASURY BILL RATE</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 104, textAlign: "center", fontFamily: SHOUT, fontSize: SZ, color: INK, lineHeight: 1, height: SZ, whiteSpace: "nowrap" }}>
         <Drum digit={d0} size={SZ} /><span>.</span><Drum digit={d1} size={SZ} /><Drum digit={d2} size={SZ} /><span style={{ fontSize: SZ * 0.62, verticalAlign: "top", lineHeight: `${SZ * 1.05}px` }}>%</span>
       </div>
       <div style={{ position: "absolute", left: 120, right: 120, top: 360, height: 1.5, background: "rgba(170,206,250,0.45)" }} />
@@ -289,82 +301,72 @@ const RateCard = ({ f, a, out }) => {
     </div>
   );
 };
-// the rail: two steel rails on sleepers, drawn out from the card's foot as far as `len`
-const Rail = ({ len }) => {
+// the railway, side-on: ballast, sleepers seen end-on under the rail, the rail itself — drawn out from the card's foot as far as `len`
+const Rail = ({ len, light }) => {
   if (len <= 1) return null;
   const pts = [];
-  for (let s = 0; s <= len; s += 18) pts.push(railPt(s));
+  for (let s = 0; s <= len; s += 14) pts.push(railPt(s));
   pts.push(railPt(len));
   const off = (o) => pts.map((p, i) => { const r = (p.a * Math.PI) / 180, nx = -Math.sin(r), ny = Math.cos(r); return `${i ? "L" : "M"} ${(p.x + nx * o).toFixed(1)} ${(p.y + ny * o).toFixed(1)}`; }).join(" ");
   const ties = [];
-  for (let s = 10; s < len; s += 34) {
-    const p = railPt(s), r = (p.a * Math.PI) / 180, nx = -Math.sin(r), ny = Math.cos(r);
-    ties.push(<line key={s} x1={p.x + nx * 34} y1={p.y + ny * 34} x2={p.x - nx * 34} y2={p.y - ny * 34} stroke="#4A3A2C" strokeWidth={11} strokeLinecap="round" />);
+  for (let s = 16; s < len; s += 44) {
+    const p = railPt(s), r = (p.a * Math.PI) / 180, nx = -Math.sin(r), ny = Math.cos(r), tx = Math.cos(r), ty = Math.sin(r);
+    const cx = p.x + nx * 15, cy = p.y + ny * 15;
+    ties.push(<path key={s} d={`M ${(cx - tx * 15).toFixed(1)} ${(cy - ty * 15).toFixed(1)} l ${(tx * 30).toFixed(1)} ${(ty * 30).toFixed(1)}`} stroke={mixHex("#5C4A38", "#6E5A44", light)} strokeWidth={14} />);
   }
+  const steel = mixHex("#C9D5E3", "#4A5A70", light), head = mixHex("#F4F8FC", "#8A99AC", light);
   return (
     <svg width={4000} height={3400} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-      <path d={off(0)} stroke="rgba(10,24,48,0.55)" strokeWidth={90} fill="none" strokeLinecap="round" />
+      <path d={off(30)} stroke={light > 0.5 ? "rgba(90,100,120,0.16)" : "rgba(0,12,36,0.32)"} strokeWidth={34} fill="none" strokeLinecap="round" />
       {ties}
-      <path d={off(20)} stroke="#B8C6D6" strokeWidth={6} fill="none" />
-      <path d={off(-20)} stroke="#B8C6D6" strokeWidth={6} fill="none" />
-      <path d={off(21.5)} stroke="#F2F6FA" strokeWidth={1.6} fill="none" />
-      <path d={off(-18.5)} stroke="#F2F6FA" strokeWidth={1.6} fill="none" />
+      <path d={off(4)} stroke={steel} strokeWidth={9} fill="none" />
+      <path d={off(-0.5)} stroke={head} strokeWidth={2.2} fill="none" />
     </svg>
   );
 };
-// the train seen from above (it turns with the rail): a BNSF locomotive hauling a flatcar of the pile's after-tax cash
-const Train = ({ s, f }) => {
-  const car = (ds, el) => { const p = railPt(Math.max(0, s - ds)); return (
-    <div style={{ position: "absolute", left: p.x, top: p.y, width: 0, height: 0, transform: `rotate(${p.a.toFixed(2)}deg)` }}>{el}</div>
-  ); };
-  const tag = rGlide(f, T.after - 6, T.after + 8);
+// ★ the train: a REAL locomotive (the photo, cut out), side-on, running on the rail and tilting with the grade
+const Train = ({ s }) => {
+  if (!LOCO) return null;
+  const mid = railPt(s - LOCO_W / 2), back = railPt(s - LOCO_W), front = railPt(s);
+  const ang = (Math.atan2(front.y - back.y, front.x - back.x) * 180) / Math.PI;
   return (
-    <>
-      {car(250, (
-        <div style={{ position: "absolute", left: -110, top: -40, width: 220, height: 80, borderRadius: 8, background: "linear-gradient(180deg, #3C4652 0%, #262E38 100%)", boxShadow: "0 10px 24px rgba(0,6,24,0.5)" }}>
-          {[0, 1, 2, 3].map((k) => (
-            <div key={k} style={{ position: "absolute", left: 14 + k * 50, top: 12, width: 44, height: 56, borderRadius: 3, background: "linear-gradient(160deg, #DCE9D3 0%, #A9C69E 100%)", border: "1.5px solid #6F8F66" }}>
-              <div style={{ position: "absolute", left: 0, right: 0, top: 22, height: 12, background: "linear-gradient(180deg, #E8D9A8, #D2BE7E)" }} />
-            </div>
-          ))}
-          {tag > 0 && (
-            <div style={{ position: "absolute", left: 0, width: 220, top: -64, textAlign: "center", opacity: tag }}>
-              <span style={{ display: "inline-block", padding: "8px 16px", borderRadius: 8, background: "#FFFFFF", fontFamily: VOICE, fontWeight: 800, fontSize: 20, letterSpacing: 3, color: NODE }}>AFTER TAX</span>
-            </div>
-          )}
-        </div>
-      ))}
-      {car(0, (
-        <div style={{ position: "absolute", left: -125, top: -44, width: 250, height: 88, borderRadius: "10px 40px 40px 10px", background: "linear-gradient(180deg, #2F5F9E 0%, #173B6E 100%)",
-          border: "2px solid #0B2347", boxShadow: "0 12px 26px rgba(0,6,24,0.55)" }}>
-          <div style={{ position: "absolute", left: 18, top: 16, width: 120, height: 56, borderRadius: 6, background: "linear-gradient(180deg, #24508A, #1A3D6C)", border: "1px solid rgba(255,255,255,0.2)" }} />
-          <div style={{ position: "absolute", left: 30, top: 22, fontFamily: SHOUT, fontSize: 40, letterSpacing: 3, color: "#FFFFFF", lineHeight: 1 }}>BNSF</div>
-          <div style={{ position: "absolute", right: 18, top: 18, width: 52, height: 52, borderRadius: 26, background: "linear-gradient(160deg, #6E8FBF, #2A4D80)", border: "1px solid rgba(255,255,255,0.3)" }} />
-          <div style={{ position: "absolute", right: -6, top: 30, width: 10, height: 28, borderRadius: 4, background: "#FFF3C8", boxShadow: "0 0 18px 6px rgba(255,236,170,0.6)" }} />
-        </div>
-      ))}
-    </>
+    <div data-probe-object="the locomotive" style={{ position: "absolute", left: mid.x, top: mid.y, width: 0, height: 0, transform: `rotate(${ang.toFixed(3)}deg)` }}>
+      <div style={{ position: "absolute", left: -LOCO_W / 2, top: -LOCO_H * LOCO_WHEEL, width: LOCO_W, height: LOCO_H }}>
+        <Img src={LOCO} style={{ position: "absolute", inset: 0, width: LOCO_W, height: LOCO_H, filter: "drop-shadow(0 10px 12px rgba(0,8,30,0.28))" }} />
+      </div>
+    </div>
   );
 };
-// the after-tax board: two quarters side by side as bars
+// ★ the after-tax board in the reference's minimal company-card style (Timur: "for the cash pile and BNSF railroad … that type of
+// minimalist … style, just like the Anthropic"): a small grey label on a thin rule drawn by a dot, then each row built in place — the
+// name in clean caps, the figure counting up in the light figure face, a fine bar to scale
 const Board = ({ f }) => {
-  const a1 = M.info.a, b1 = rGlide(f, T.more - 2, T.more + 26), b2 = rGlide(f, T.rail - 4, T.rail + 24), f2 = rGlide(f, T.bnsf - 6, T.bnsf + 10);
-  const L = 640, X0 = INFO.x - 450;
-  const bar = (y, k, w, col) => <div style={{ position: "absolute", left: X0, top: y, width: (w * k).toFixed(1) + "px", height: 70, borderRadius: 10, background: col, boxShadow: "0 12px 30px rgba(0,6,24,0.4)" }} />;
+  const X0 = BOARD.x - 430, W0 = 860, Y0 = BOARD.y - 240;
+  const r0 = rGlide(f, M.info.a - 4, M.info.a + 16);
+  const row = (y, name, at, val, frac, col) => {
+    const e = rGlide(f, at, at + 26), n = (val * e).toFixed(1);
+    return (
+      <>
+        <div style={{ position: "absolute", left: X0, top: y, fontFamily: VOICE, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: NAVY, lineHeight: 1, ...settle(f, at - 4, 12) }}>{name}</div>
+        <div style={{ position: "absolute", left: X0, width: W0, top: y + 44, textAlign: "right", fontFamily: VOICE, fontWeight: 300, fontSize: 150, letterSpacing: -3, color: NAVY,
+          lineHeight: 1, ...settle(f, at - 2, 14) }}>${n}B</div>
+        <div style={{ position: "absolute", left: X0, top: y + 212, width: W0, height: 3, background: "rgba(10,30,60,0.08)", opacity: clamp01(e * 3) }} />
+        <div style={{ position: "absolute", left: X0, top: y + 209, width: (W0 * frac * e).toFixed(1) + "px", height: 9, borderRadius: 5, background: col }} />
+      </>
+    );
+  };
   return (
     <div data-probe-object="after tax, a quarter: the pile vs BNSF">
-      <Caps x={INFO.x} y={INFO.y - 240} text="AFTER TAX, EACH QUARTER" f={f} a={a1} size={30} color={INK} w={1200} />
-      <Caps x={X0 + 180} y={INFO.y - 110} text="THE CASH PILE" f={f} a={T.more - 6} size={24} w={360} />
-      {bar(INFO.y - 66, b1, L, "linear-gradient(90deg, #7FB4F2 0%, #CFE3FB 100%)")}
-      <div style={{ position: "absolute", left: X0 + L * b1 + 22, top: INFO.y - 82, fontFamily: SHOUT, fontSize: 96, color: INK, lineHeight: 1, opacity: clamp01(b1 * 1.5) }}>$3.0B</div>
-      <Caps x={X0 + 180} y={INFO.y + 70} text="BNSF RAILROAD" f={f} a={T.rail - 6} size={24} w={360} />
-      {bar(INFO.y + 114, b2, (L * 1.73) / 3.0, "linear-gradient(90deg, #3E6AA6 0%, #6F95C8 100%)")}
-      <div style={{ position: "absolute", left: X0 + ((L * 1.73) / 3.0) * b2 + 22, top: INFO.y + 98, fontFamily: SHOUT, fontSize: 96, color: SOFT, lineHeight: 1, opacity: f2 }}>$1.7B</div>
+      <div style={{ position: "absolute", left: X0, top: Y0, fontFamily: VOICE, fontWeight: 700, fontSize: 22, letterSpacing: 5, color: GREY, lineHeight: 1, ...settle(f, M.info.a - 6, 12) }}>AFTER TAX, EACH QUARTER</div>
+      <div style={{ position: "absolute", left: X0, top: Y0 + 40, width: (W0 * r0).toFixed(1) + "px", height: 2, background: "rgba(10,30,60,0.28)" }} />
+      {r0 > 0 && r0 < 1 && <div style={{ position: "absolute", left: X0 + W0 * r0 - 6, top: Y0 + 35, width: 12, height: 12, borderRadius: 6, background: BLUE }} />}
+      {row(Y0 + 84, "BERKSHIRE'S CASH PILE", T.more - 4, 3.0, 1, BLUE)}
+      {row(Y0 + 330, "BNSF RAILROAD", T.rail - 4, 1.7, 1.7 / 3.0, "#8FA3BC")}
     </div>
   );
 };
 
-export const BcStory: React.FC<any> = ({ at, end, span }) => {
+export const BcStory: React.FC<any> = ({ at, end, span, stage = 0 }) => {
   const f = useCurrentFrame();
   const own = useOwn();
   if (own.ownEnter && f < at) return null;
@@ -374,27 +376,24 @@ export const BcStory: React.FC<any> = ({ at, end, span }) => {
   // parallax: the far layer follows the camera at half its travel, about the frame the big figure settles
   const PAR = 0.5, ref = camAt(T.billions + 10);
   const camP = { x: ref.x + (cam.x - ref.x) * PAR, y: ref.y + (cam.y - ref.y) * PAR, z: ref.z + (cam.z - ref.z) * PAR };
-  // what is on
-  const defOut = 1 - rGlide(f, T.you - 14, T.you + 4);                         // the definition leaves as the camera goes down
   const loopOut = 1 - rGlide(f, M.out.a, M.out.b);                              // the lines draw back in on "Berkshire does that"
-  const draw = rGlide(f, T.you - 4, T.you + 24) * loopOut;                      // the loop's lines draw out, then back in
-  const pulseGov = rInOut(f, M.pay.b - 4, M.pay.b + 2) * (1 - rInOut(f, M.pay.b + 4, M.pay.b + 20));
+  const draw = rGlide(f, T.you - 4, T.you + 26) * loopOut;                      // the loop's lines draw out, then back in
+  const pulseGov = rInOut(f, M.pay.b - 4, M.pay.b + 2) * (1 - rInOut(f, M.pay.b + 4, M.pay.b + 24));
   const stackIn = rGlide(f, M.rise.a, M.rise.b), stackOut = rGlide(f, M.swap.a, M.swap.b);
-  const billionsOut = 1 - rGlide(f, M.swap.a - 4, M.swap.a + 10);
-  const cardOut = 1;                                                            // the card stays; the camera leaves it
-  const sideOut = 1 - rGlide(f, M.train.a + 10, M.train.a + 30) * 0;
+  const billionsOut = 1 - rGlide(f, M.swap.a - 2, M.swap.a + 18);
   const pv = (fn, g) => { const a = fn(g), b = fn(g - 1); return { x: a.x - b.x, y: a.y - b.y }; };
   const fig15 = rGlide(f, T.b15 - 4, T.b15 + 10), morph = rGlide(f, T.m42 - 8, T.m42 + 8);
+  const COINS = [0.24, 0.5, 0.76];
   return (
     <PlaceRoot>
       {/* the far layer: HUNDREDS OF / BILLIONS behind the stack (the hook's $352B treatment) */}
-      {f >= T.hundreds - 6 && billionsOut > 1e-3 && (
+      {f >= T.hundreds - 10 && billionsOut > 1e-3 && (
         <div style={{ position: "absolute", inset: 0, transformOrigin: "0 0", transform: xf(camP), opacity: billionsOut }}>
           <div style={{ position: "absolute", left: STACK.x - 900, width: 1800, top: STACK.y - 885, textAlign: "center", fontFamily: SHOUT, fontSize: 60, letterSpacing: 10,
-            color: "#9DBBE3", opacity: rGlide(f, T.hundreds - 4, T.hundreds + 10) }}>HUNDREDS OF</div>
+            color: SOFT, ...settle(f, T.hundreds - 8, 22) }}>HUNDREDS OF</div>
           <div style={{ position: "absolute", left: STACK.x - 900, width: 1800, top: STACK.y - 800, height: 300, overflow: "hidden", fontFamily: SHOUT, fontSize: 270, lineHeight: "270px",
-            letterSpacing: 6, color: "#C9DBF2", WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 75%, rgba(0,0,0,0.55) 100%)" }}>
-            <LetterRoll text="BILLIONS" f={f} a={T.hundreds + 2} H={270} />
+            letterSpacing: 6, color: "#D3E3F8", WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 75%, rgba(0,0,0,0.55) 100%)" }}>
+            <LetterRoll text="BILLIONS" f={f} a={T.hundreds - 2} H={270} step={2.8} dur={28} />
           </div>
         </div>
       )}
@@ -402,49 +401,45 @@ export const BcStory: React.FC<any> = ({ at, end, span }) => {
       <div style={{ position: "absolute", inset: 0, WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 235px, #000 340px, #000 100%)",
         maskImage: "linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 235px, #000 340px, #000 100%)" }}>
         <div data-probe-object="the Treasury bill flow" style={{ position: "absolute", left: 0, top: 0, width: 0, height: 0, transformOrigin: "0 0", transform: xf(cam) }}>
-          {/* ── 1. the definition ── */}
-          {defOut > 1e-3 && <>
-            <Caps x={540} y={330} text="A TREASURY BILL" f={f} a={T.a0 + 1} out={defOut} />
-            <BillIcon x={540} y={390} f={f} a={T.bill - 6} out={defOut} />
-            <Caps x={540} y={652} text="IS A" f={f} a={T.short - 8} out={defOut} size={22} />
-            <Big x={540} y={690} text="SHORT LOAN" f={f} a={T.loan - 4} size={150} color={ACC} out={defOut} />
-            <Caps x={540} y={866} text="TO THE US GOVERNMENT" f={f} a={T.gov - 8} out={defOut} />
-          </>}
-          {/* ── 2. the loop: you → the government → three months → you ── */}
+          {/* ── 1. the loop on white: you → the US Treasury → three months → you ── */}
           {draw > 1e-3 && (
-            <svg width={1080} height={2200} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-              {[[dOf(...LP), 0], [dOf(...RP), 4], [`M ${YOU.x} ${YOU.y + 126} L ${CLOCK.x} ${CLOCK.y - CLOCK.r}`, 2], [`M ${CLOCK.x} ${CLOCK.y + CLOCK.r} L ${GOV.x} ${GOV.y - GOV.h / 2}`, 6]].map(([d, k]) => (
-                <path key={k} d={d} pathLength={1} fill="none" stroke={LINE} strokeWidth={3} strokeDasharray={`${clamp01(draw * 1.25 - k * 0.04).toFixed(4)} 1`} strokeLinecap="round" />
+            <svg width={1080} height={2400} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+              {[[dOf(...LP), 0], [dOf(...RP), 4], [`M ${YOU.x} ${YOU.y + 52} L ${CLOCK.x} ${CLOCK.y - CLOCK.r - 12}`, 2], [`M ${CLOCK.x} ${CLOCK.y + CLOCK.r + 12} L ${TREAS.x} ${TREAS.y - TH / 2 - 6}`, 6]].map(([d, k]) => (
+                <path key={k} d={d} pathLength={1} fill="none" stroke={LINEW} strokeWidth={3} strokeDasharray={`${clamp01(draw * 1.25 - k * 0.04).toFixed(4)} 1`} strokeLinecap="round" />
               ))}
-              {[0.3, 0.55, 0.8].map((t, k) => { const a = PL(t), b = PR(t), o = clamp01(draw * 3 - 1.4 - k * 0.3); return (
+              {COINS.map((t, k) => { const a = PL(t), b = PR(1 - t), o = clamp01(draw * 3 - 1.4 - k * 0.3); return (
                 <g key={k} opacity={o}>
-                  <circle cx={a.x} cy={a.y} r={17} fill={NODE} stroke={ACC} strokeWidth={2} /><text x={a.x} y={a.y + 7} textAnchor="middle" fontFamily={SHOUT} fontSize={20} fill={INK}>$</text>
-                  <circle cx={b.x} cy={b.y} r={17} fill={NODE} stroke={ACC} strokeWidth={2} /><text x={b.x} y={b.y + 7} textAnchor="middle" fontFamily={SHOUT} fontSize={20} fill={INK}>$</text>
+                  {[a, b].map((q, j) => (
+                    <g key={j}>
+                      <circle cx={q.x} cy={q.y} r={19} fill="#FFFFFF" stroke={BLUE} strokeWidth={2.5} />
+                      <text x={q.x} y={q.y + 8} textAnchor="middle" fontFamily={VOICE} fontWeight={600} fontSize={22} fill={BLUE}>$</text>
+                    </g>
+                  ))}
                 </g>
               ); })}
             </svg>
           )}
-          <PersonNode x={YOU.x} y={YOU.y} f={f} a={T.you - 2} out={1 - rGlide(f, M.rise.a - 6, M.rise.a + 10)} label={f < T.brk ? "YOU" : "BERKSHIRE"} />
+          <YouPill f={f} a={T.you - 2} out={1 - rGlide(f, M.rise.a - 6, M.rise.a + 10)} />
           <Clock f={f} a={T.you + 10} out={loopOut} fill={rGlide(f, M.ring.a, M.ring.b)} />
-          <GovBox f={f} a={T.you + 6} out={loopOut} pulse={pulseGov} />
-          {/* the side labels: what you pay (left, in the loop) and what you get back (right) */}
-          <Caps x={336} y={1478} text="YOU PAY" f={f} a={T.p9894 - 8} size={20} w={240} out={loopOut} />
-          <Big x={336} y={1508} text="$9,894" f={f} a={T.p9894 - 4} size={66} w={240} out={loopOut} />
-          <Caps x={746} y={1478} text="YOU GET" f={f} a={T.pays - 4} size={20} w={240} out={loopOut} />
-          <Big x={746} y={1508} text="$10,000" f={f} a={T.p10k - 4} size={66} w={240} color={ACC} out={loopOut} />
+          <Treasury f={f} a={T.you + 6} out={loopOut} pulse={pulseGov} cam={cam} />
+          {/* what you pay (left) and what you get back (right), level, in the $352B figure's face */}
+          <Caps x={300} y={1530} text="YOU PAY" f={f} a={T.p9894 - 8} size={19} w={260} out={loopOut} />
+          <Fig x={300} y={1562} text="$9,894" f={f} a={T.p9894 - 4} size={66} w={300} out={loopOut} />
+          <Caps x={780} y={1530} text="YOU GET" f={f} a={T.pays - 4} size={19} w={260} out={loopOut} />
+          <Fig x={780} y={1562} text="$10,000" f={f} a={T.p10k - 4} size={66} w={300} color={BLUE} out={loopOut} />
           {/* the money that travels (tracked by the camera) */}
           {f >= T.pay - 4 && f < M.pay.b + 4 && <Packet p={f < M.pay.a ? PL(0.07) : payAt(f)} v={pv(payAt, f)} op={rGlide(f, T.pay - 4, T.pay + 6) * (1 - rGlide(f, M.pay.b - 4, M.pay.b + 2))} />}
           {f >= M.back.a - 4 && f < M.back.b + 6 && <Packet p={f < M.back.a ? PR(0) : backAt(f)} v={pv(backAt, f)} op={rGlide(f, M.back.a - 4, M.back.a + 6) * (1 - rGlide(f, M.back.b - 4, M.back.b + 4))} />}
-          {/* ── 3. hundreds of billions: the big stack comes up onto the screen, then sinks away for the rate card ── */}
+          {/* ── 2. hundreds of billions: the big stack glides up onto the screen, then sinks away for the rate card ── */}
           {stackIn > 1e-3 && stackOut < 1 && (
-            <div style={{ position: "absolute", left: 0, top: 0, opacity: clamp01(1 - 1.8 * stackOut), transform: `translate3d(0px, ${(900 * (1 - stackIn) + 500 * stackOut).toFixed(2)}px, 0px)` }}>
+            <div style={{ position: "absolute", left: 0, top: 0, opacity: clamp01(stackIn * 2.2) * clamp01(1 - 1.4 * stackOut), transform: `translate3d(0px, ${(700 * (1 - stackIn) + 520 * stackOut).toFixed(2)}px, 0px)` }}>
               <PileAt x={STACK.x} y={STACK.y} cols={BIG} f={f} id="bigpile" />
             </div>
           )}
-          {/* ── 4. the rate card in its place, the money at its side ── */}
-          <RateCard f={f} a={M.swap.a + 4} out={cardOut} />
-          {f >= M.side.a && (
-            <div style={{ opacity: sideOut }}>
+          {/* ── 3. the rate card in its place, the money at its side ── */}
+          <RateCard f={f} a={M.swap.a + 14} out={1} />
+          {f >= M.side.a && f < M.train.a + 44 && (
+            <div style={{ opacity: 1 - rGlide(f, M.train.a + 14, M.train.a + 42) }}>
               <PileAt x={SIDE.x} y={SIDE.y} cols={SIDE_COLS} f={f} id="sidepile" k={1.15} />
               <div style={{ position: "absolute", left: SIDE.x - 300, width: 600, top: SIDE.y - 640, textAlign: "center", opacity: fig15 }}>
                 <div style={{ fontFamily: SHOUT, fontSize: 130, color: INK, lineHeight: 1, height: 132, overflow: "hidden", position: "relative" }}>
@@ -460,10 +455,10 @@ export const BcStory: React.FC<any> = ({ at, end, span }) => {
               </div>
             </div>
           )}
-          {/* ── 5. the railway out of the card's foot, the train, the after-tax board ── */}
-          <Rail len={RAIL_LEN * rGlide(f, M.track.a, M.train.a + 40)} />
-          {f >= M.track.b - 6 && <div style={{ opacity: rGlide(f, M.track.b - 6, M.track.b + 4) }}><Train s={trainS(f)} f={f} /></div>}
-          {f >= M.info.a - 2 && <Board f={f} />}
+          {/* ── 4. the railway out of the card's foot, the locomotive, the after-tax board ── */}
+          <Rail len={RAIL_LEN * rGlide(f, M.track.a, M.train.a + 50)} light={stage} />
+          {f >= M.track.b - 12 && <div style={{ opacity: rGlide(f, M.track.b - 12, M.track.b + 4) }}><Train s={trainS(f)} /></div>}
+          {f >= M.info.a - 8 && <Board f={f} />}
         </div>
       </div>
     </PlaceRoot>

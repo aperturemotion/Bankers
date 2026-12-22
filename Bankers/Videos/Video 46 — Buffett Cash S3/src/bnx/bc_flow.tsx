@@ -10,7 +10,7 @@
 //  · FlatCard: the flat, sharp, modern card the calendar, the filing, the name card and the rate card are built on (no stands).
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { alpha, clamp01, rIn, rInOut, rOut, rFeather, feather } from "./anim";
+import { alpha, clamp01, rIn, rInOut, rOut, rFeather, feather, rGlide } from "./anim";
 import { Shot } from "./shot";
 import { VOICE } from "./fonts";
 
@@ -30,6 +30,8 @@ export const flowPose = (f, exit, enter) => {
       case "slide": tx += E.dir * SLIDE * (1 - q); s *= 1 - 0.045 * bump(q); break;
       case "pullpan": { const z = 1 - 0.34 * bump(q); tx += (E.dir * PANW - E.dir * PANW * q) * z; ty += (E.dy ?? 0) * (1 - q) * z; s *= z; break; }
       case "tilt": ty += TILT * (1 - q); break;
+      // ★ third note: ONE continuous camera glide (the reference's ease) — the next place travels in as the last one travels out
+      case "glide": { const g = rGlide(f, E.at, E.at + E.dur); ty += (E.dy ?? 0) * (1 - g); tx += (E.dx ?? 0) * (1 - g); s *= 1 + (E.zoom ?? 0) * (1 - g); break; }
       case "push": { s *= 0.7 + 0.3 * rOut(f, E.at + E.dur * 0.25, E.at + E.dur); op *= rInOut(f, E.at + E.dur * 0.4, E.at + E.dur * 0.82); break; }
       case "fall": {
         // ★ the abrupt change, then the camera lands like a feather: nothing before the cut; from the cut the camera is still travelling
@@ -48,6 +50,7 @@ export const flowPose = (f, exit, enter) => {
       case "slide": tx -= X.dir * SLIDE * q; s *= 1 - 0.045 * bump(q); break;
       case "pullpan": { const z = 1 - 0.34 * bump(q); tx += -X.dir * PANW * q * z; ty += -(X.dy ?? 0) * q * z; s *= z; break; }
       case "tilt": ty -= TILT * q; break;
+      case "glide": { const g = rGlide(f, X.at, X.at + X.dur); ty -= (X.dy ?? 0) * g; tx -= (X.dx ?? 0) * g; s *= 1 - (X.zoomOut ?? 0) * g; op *= 1 - rInOut(f, X.at + X.dur * 0.12, X.at + X.dur * 0.55); break; }
       case "push": {
         // a dolly into a focus point (fx, fy): scaling about it, so the focus stays put and nothing above it is swept upward into the caption
         const k = 1.5 * rInOut(f, X.at, X.at + X.dur * 0.8);
@@ -62,6 +65,7 @@ export const flowPose = (f, exit, enter) => {
         if (f >= X.cut) { op = 0; break; }
         const q = clamp01((f - X.at) / Math.max(1, X.cut - X.at));
         ty -= (X.drift ?? 70) * (0.55 * q + 0.45 * q * q);
+        if (X.fadeOut) op *= 1 - rInOut(f, X.cut - X.fadeOut, X.cut);
         break;
       }
       default: break;

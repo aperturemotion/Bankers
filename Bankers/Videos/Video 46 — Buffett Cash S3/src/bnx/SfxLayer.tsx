@@ -5,7 +5,7 @@ import * as jsx_runtime from "react/jsx-runtime";
 import { aud } from "./aud";
 
 const EVEN = {
-  crumble: 0.15,   // the RIP stone breaking up out of the ground (CC0 BigSoundBank layers; ~3 dB over the −39 dB rule: it is the beat's action)
+  crumble: 0.15,   // ★ 3rd note: a light gravel pour (BigSoundBank #1634 CC0, 5.60–7.45 s, high-passed 200 Hz); the cue plays it at 0.55 ≈ 7 dB under the old crumble
   belltoll: 0.081,   // the RIP stone's bell (−39 dB over 4 s)
   coin: 0.1,
   ding: 0.699,
@@ -125,7 +125,7 @@ const GAIN = Object.fromEntries(
 );
 const AUDIO_LEAD = 1;
 const LEN = {
-  crumble: 66,
+  crumble: 56,
   belltoll: 150,
   coin: 24,
   ding: 40,

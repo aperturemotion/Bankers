@@ -26,7 +26,7 @@ const T = (() => {
   return { s: s.at, filing, sep, where, pile,
     // ★ second note: "a very smooth fly through … the little dot moving down should also be smoother, going down into the form": the dot and
     // the camera share ONE glide, so the camera tracks the dot down the line instead of jumping after it
-    rule1: { a: s.at - 2, b: s.at + 16 }, down1: { a: filing - 4, b: filing + 30 }, cam1: { a: filing - 4, b: filing + 30 },
+    rule1: { a: s.at - 2, b: s.at + 16 }, down1: { a: filing - 8, b: filing + 36 }, cam1: { a: filing - 8, b: filing + 36 },
     rule2: { a: filing + 14, b: filing + 30 }, down2: { a: where - 8, b: where + 24 }, cam2: { a: where - 8, b: where + 24 },
     land: { a: pile - 6, b: pile + 10 } };
 })();
@@ -35,7 +35,10 @@ const INK = "#0A1E3C", GREY = "#7A8696", RULE = "#B7C0CC", BLUE = "#005DC8";
 const CX = 540;
 // the column (stage-local y; the frame's centre is at y ≈ 850)
 const Y = { lab1: 590, rule1: 640, name: 672, sub: 760, l1a: 830, l1b: 1560, lab2: 1600, rule2: 1640, doc: 1680, date: 2280, l2a: 2380, l2b: 2900, fig: 2940, floor: 3440 };
-const FOCUS = [720, 1960, 3200];   // a screen apart: the node before has left the frame when the camera lands
+// ★ 3rd note: "It can't start from the bottom. It needs to start from the top, more towards the top, and then smoothly move down to the
+// quarterly filing, and then to the pile": the column opens with the wordmark in the upper part of the frame (no rise from below: the
+// white bubble out of the stone brings the page in), then the camera glides down with the dot
+const FOCUS = [1060, 1960, 3200];
 const camY = (f) => {
   let y = FOCUS[0];
   y += (FOCUS[1] - FOCUS[0]) * rGlide(f, T.cam1.a, T.cam1.b);

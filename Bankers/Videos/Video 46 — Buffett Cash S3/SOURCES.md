@@ -41,8 +41,9 @@
   Form 10-Q for the quarter ended September 30, 2026, berkshirehathaway.com/qtrly/3rdqtr26.pdf (a public SEC filing), resized to 900 px.
 - Berkshire Hathaway wordmark (public/photo/berkshire_wordmark_ink.svg): Wikimedia Commons File:Berkshire_Hathaway.svg, a text-only logo
   (public domain as text below the threshold of originality; a trademark of Berkshire Hathaway Inc.), recoloured to navy #0A1E3C.
-- Crumble under the RIP stone (public/sfx/crumble.wav): our mix of three CC0 recordings by Joseph SARDIN, BigSoundBank.com (#580, #1634,
-  #1837): a thump, a dirt crumble, a rock crumble; 2.2 s, normalised.
+- Crumble under the RIP stone (public/sfx/crumble.wav), ★ replaced 2026-12-22 (third note: "sounds like a bulldozer"): one CC0
+  recording by Joseph SARDIN, BigSoundBank.com #1634 "Wheelbarrow of limestone, reversed", the 5.60–7.45 s span (a fine gravel pour),
+  high-passed at 200 Hz, faded; 1.85 s. (Was our mix of #580, #1634 and #1837 with a thump.)
 - RIP headstone: drawn after Timur's reference photo (ref/timur_rip_ref.png). T-bill flow: after his wallet-flow reference
   (ref/timur_flow_ref_wallet.png); the T-bill icon is our own drawing with its real wording; the BNSF locomotive is our own drawing.
 - Animation smoothness: measured from ref/ref_for_animations.mp4 (Timur's reference; only its easing is used).

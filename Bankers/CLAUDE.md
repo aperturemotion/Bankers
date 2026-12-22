@@ -367,6 +367,39 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★★★★★★★★★★★★★★★ 2026-12-22 (third note) — V46 S3: BUBBLE GROUNDS, REAL ASSETS NOT VECTOR ART, HERO-LINE DEFINITIONS (every film in this look)
+
+> **Timur, 2026-12-22 (third V46 S3 note):** *"you're generating a lot of vector art … the scene itself looks like it was completely … generated
+> … just get a real photo of a $100 bill … use the US Treasury building … high quality … It should basically look like exactly how it does in a
+> photo, but just more 3D … The color scheme from 558 frames onwards is just kind of fucked up … Sometimes not black, never black. You can make
+> it white too … the change of background can be like … a bubble … for every single change of background color … Focus on every animation …
+> Make sure nothing is not animated. Everything's smoothly eased in, eased out."*
+
+1. **GROUNDS: ONE STEADY GROUND PER SECTION, EVERY CHANGE A BUBBLE.** No drifting, pulsing or side-switching light pools. The house navy
+   (a calm light at the top centre), a brighter royal blue, or the white stage; never black. Each change is a circle of the new ground
+   growing out of a point of the picture (the stone, the clock, the train's nose, a hero line) on the glide ease over ~24 f
+   (`bc_ground.tsx`: GROUND_LIST in Composition). Captions and the watermark switch ink when the bubble's edge passes them.
+2. **REAL THINGS, NOT GENERATED VECTOR ART.** Money is the real note photo; a building is its real photo cut out (V46: the US Treasury in
+   Washington), set in depth (ground shadow, a slight tilt with the camera); a stock certificate is a real public-domain certificate scan;
+   a train is a real locomotive photo cut out, side-on, its own lettering (never a stuck-on label). Drawn icons (person glyphs, boxes
+   with a title) are replaced by clean typography (a navy pill "YOU") or the real object. A true 3-D render of a real building on Higgsfield
+   needs Timur's yes first (rule 10 of 2026-12-19).
+3. **A DEFINITION IS A HERO LINE, NOT A SCENE** ("A Treasury bill is a short loan to the US government"): the previous hero line recedes like
+   a camera pulling back (shrinks to the centre, blurs, fades), the new line arrives in its place in depth (a little close and tilted,
+   settling), holds over the blurred ground with nothing behind it, recedes the same way, and the film goes straight on.
+4. **SYMMETRY IN A DIAGRAM:** the right line is the exact mirror of the left; its nodes sit level with the left ones.
+5. **A FIGURE IN A DIAGRAM USES THE FILM'S FIGURE FACE** (V46: light Figtree, the $352B on the filing) — not a second display font.
+6. **NO GLOW ON DRUM DIGITS:** a text-shadow inside an overflow-hidden drum window draws a box round each digit.
+7. **A CLOCK/PROGRESS RING:** one dot runs the full circle and comes home; the arc is drawn behind it.
+8. **A TRAVELLING OBJECT LOOKS CALM:** keep the time, shorten the distance, ease on a sine (no hard pull-away or braking), camera a little
+   further out.
+9. **A COMPANY OR RESULT BOARD is the reference's minimal card:** small grey caps label on a thin rule drawn by a dot, each row built in place
+   (clean caps name, light figure counting up, a fine bar to scale), on white.
+10. **HAND-OVERS ARE GLIDES OR BUBBLES, NEVER A SHARP CUT** (V46 245→270): the camera glides from one place to the next as one move, or the
+   new ground bubbles over the last place as it fades. A filing opens at its TOP (the company), then glides down; nothing rises from below.
+11. **A STONE/PROP ON A CALENDAR fits the day's cell**; the camera pushes in on the day (one glide), the page stays put.
+12. **SOUND: a dirt crumble is fine and light** (high-passed, no low thump; it "sounds like a bulldozer" otherwise), well under the voice.
+
 ## ★★★★★★★★★★★★★★ 2026-12-22 (second note) — V46 S3: SMOOTH GLIDES, TRACKING CAMERA, FLOW-DIAGRAM EXPLANATIONS (every film in this look)
 
 > **Timur, 2026-12-22, with a RIP headstone photo, two flow-diagram images (the "IN THE WALLET / 1,818 BTC" wallet flow is the primary one)

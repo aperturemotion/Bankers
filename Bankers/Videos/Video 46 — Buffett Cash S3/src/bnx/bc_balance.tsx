@@ -17,6 +17,8 @@ import { actionCam, actionCamWindows } from "./actioncam";
 import { worldScr, xfApply } from "./tk_rig";
 import { FY, Fig, Ground, Lab, M, Mesh, Panel, Straps, Svg, at3, pose, pr, rigOf, sen, slab, wf } from "./bc";
 import { BLUE, calmStraps as colStraps } from "./bc_money";
+import { Img } from "remotion";
+import { CERT, CERT_AR } from "./story_assets.gen";
 
 const R = rigOf({ eye: 900, yaw: 6 });
 const PX = 540, PY = FY - 760, ARM = 330, DROP = 300, PAN_R = 165;
@@ -24,6 +26,7 @@ const PARTS = {
   certs: slab(250, 54, 190, 2, 3, 0, -27)
 };
 const BOWL = 30, SEAT = 18;
+const CW = 300;   // the certificate's width on the pan
 const T = (() => {
   const p = sen("powder", 0), c = sen("critics", 0);
   const cash = wf("powder", "cash", 0), dry = wf("powder", "dry", 0), giant = wf("powder", "giant", 0);
@@ -67,23 +70,35 @@ const Frame: React.FC<any> = ({ q }) => {
   const piv = P(PX, PY), top = P(PX, FY - 60);
   const f0 = P(PX - 150, FY), f1 = P(PX + 150, FY), f2 = P(PX + 95, FY - 34), f3 = P(PX - 95, FY - 34);
   const L = P(q.L[0], q.L[1]), Rr = P(q.Rr[0], q.Rr[1]);
-  const hang = (c, s) => [-1, 1].map((k) => ln(P(c[0], c[1] + 4), P(c[0] + k * (PAN_R - 14), c[1] + DROP), `${s}${k}`, "#9DB6D6", 3));
+  const hang = (c, s) => [-1, 0, 1].map((k) => ln(P(c[0], c[1] + 4), P(c[0] + k * (PAN_R - 14), c[1] + DROP), `${s}${k}`, k ? "#B4C8E0" : "rgba(180,200,224,0.55)", k ? 2.6 : 1.8));
   return (
     <Svg>
       <defs>
         <linearGradient id="balSteel" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#C9DAEE" /><stop offset="0.45" stopColor="#8FA9C8" /><stop offset="1" stopColor="#5F7EA6" />
         </linearGradient>
+        <linearGradient id="balPost" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#E6EEF8" /><stop offset="0.22" stopColor="#B7CAE2" /><stop offset="0.6" stopColor="#7F9BC0" /><stop offset="1" stopColor="#4D6A93" />
+        </linearGradient>
       </defs>
-      <path d={`M ${f0[0]} ${f0[1]} L ${f1[0]} ${f1[1]} L ${f2[0]} ${f2[1]} L ${f3[0]} ${f3[1]} Z`} fill={STEEL} stroke={EDGE} strokeWidth={1.2} strokeLinejoin="round" />
-      {bar(top, piv, "post", 20)}
+      {/* a weighted round foot in two turned steps */}
+      <ellipse cx={(f0[0] + f1[0]) / 2} cy={f0[1] + 2} rx={(f1[0] - f0[0]) / 2 + 30} ry={20} fill="rgba(0,8,30,0.35)" />
+      <path d={`M ${f0[0]} ${f0[1]} L ${f1[0]} ${f1[1]} L ${f2[0]} ${f2[1]} L ${f3[0]} ${f3[1]} Z`} fill="url(#balPost)" stroke={EDGE} strokeWidth={1.2} strokeLinejoin="round" />
+      <rect x={f3[0] + 30} y={f3[1] - 22} width={f2[0] - f3[0] - 60} height={22} rx={6} fill="url(#balPost)" stroke={EDGE} strokeWidth={1} />
+      {/* the post: a turned column, lit from the left, with two collars */}
+      <rect x={top[0] - 12} y={piv[1]} width={24} height={top[1] - piv[1]} fill="url(#balPost)" />
+      <rect x={top[0] - 12} y={piv[1]} width={5} height={top[1] - piv[1]} fill="rgba(255,255,255,0.35)" />
+      {[0.32, 0.86].map((k) => <rect key={k} x={top[0] - 19} y={piv[1] + (top[1] - piv[1]) * k} width={38} height={12} rx={4} fill="url(#balPost)" stroke={EDGE} strokeWidth={1} />)}
       {hang(q.L, "l")}{hang(q.Rr, "r")}
-      {bar(L, Rr, "beam", 16)}
-      <circle cx={L[0]} cy={L[1]} r={10} fill={STEEL_D} stroke={EDGE} strokeWidth={1.2} />
-      <circle cx={Rr[0]} cy={Rr[1]} r={10} fill={STEEL_D} stroke={EDGE} strokeWidth={1.2} />
-      <circle cx={piv[0]} cy={piv[1]} r={22} fill={STEEL} stroke={EDGE} strokeWidth={1.5} />
-      <circle cx={piv[0]} cy={piv[1]} r={7} fill="#E8F0FA" />
-      <path d={`M ${piv[0] - 11} ${piv[1] - 26} L ${piv[0]} ${piv[1] - 46} L ${piv[0] + 11} ${piv[1] - 26} Z`} fill="#C9DAEE" />
+      {bar(L, Rr, "beam", 15)}
+      {ln([L[0], L[1] - 4], [Rr[0], Rr[1] - 4], "beamHi", "rgba(255,255,255,0.55)", 2)}
+      {[L, Rr].map((e, k) => <g key={k}><circle cx={e[0]} cy={e[1]} r={12} fill="url(#balPost)" stroke={EDGE} strokeWidth={1.2} /><circle cx={e[0]} cy={e[1]} r={4} fill="#EAF2FB" /></g>)}
+      <circle cx={piv[0]} cy={piv[1]} r={25} fill="url(#balPost)" stroke={EDGE} strokeWidth={1.5} />
+      <circle cx={piv[0]} cy={piv[1]} r={14} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={1.5} />
+      <circle cx={piv[0]} cy={piv[1]} r={6} fill="#EEF4FB" />
+      {/* the crown: a pointer over the pivot */}
+      <path d={`M ${piv[0] - 9} ${piv[1] - 24} L ${piv[0]} ${piv[1] - 64} L ${piv[0] + 9} ${piv[1] - 24} Z`} fill="url(#balPost)" stroke={EDGE} strokeWidth={1} />
+      <circle cx={piv[0]} cy={piv[1] - 68} r={7} fill="url(#balPost)" stroke={EDGE} strokeWidth={1} />
     </Svg>
   );
 };
@@ -92,7 +107,9 @@ const Bowl: React.FC<any> = ({ pc }) => {
   const a = worldScr(R, [pc[0] - PAN_R, pc[1], 0]), b = worldScr(R, [pc[0] + PAN_R, pc[1], 0]), m = worldScr(R, [pc[0], pc[1] + 2 * BOWL, 0]);
   return (
     <Svg>
-      <path d={`M ${a[0] - 4} ${a[1]} L ${b[0] + 4} ${b[1]} Q ${m[0]} ${m[1] + 6} ${a[0] - 4} ${a[1]} Z`} fill="url(#balSteel)" stroke="rgba(255,255,255,0.35)" strokeWidth={1.2} />
+      <defs><linearGradient id="panG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D5E2F2" /><stop offset="0.5" stopColor="#8FA9C8" /><stop offset="1" stopColor="#4D6A93" /></linearGradient></defs>
+      <path d={`M ${a[0] - 4} ${a[1]} L ${b[0] + 4} ${b[1]} Q ${m[0]} ${m[1] + 6} ${a[0] - 4} ${a[1]} Z`} fill="url(#panG)" stroke="rgba(255,255,255,0.45)" strokeWidth={1.2} />
+      <line x1={a[0] - 6} y1={a[1]} x2={b[0] + 6} y2={b[1]} stroke="#EEF4FB" strokeWidth={3} strokeLinecap="round" />
     </Svg>
   );
 };
@@ -120,19 +137,15 @@ export const BcBalance: React.FC<any> = ({ at, end, span, stage }) => {
             <Bowl pc={q.panL} />
             <div style={{ position: "absolute", inset: 0, opacity: certOn }}>
               <Mesh rig={R} probe="the stack of stock certificates" parts={[{ xf: cxf, faces: PARTS.certs, ramp: M.paper, spec: 0.3 }]} />
-              <Panel rig={R} xf={pose(q.panR[0], q.panR[1] + SEAT - 54 - lift, -40)} w={250} h={170} d={6} ramp={M.paper} r={3} bev={1} probe="the top stock certificate">
-                <div data-print style={{ position: "absolute", inset: 0, borderRadius: 3, background: "radial-gradient(ellipse at 50% 40%, #FBFCFE 0%, #E9EFF6 100%)" }} />
-                <div data-print style={{ position: "absolute", inset: 8, borderRadius: 3, border: "4px double #2B5A93" }} />
-                <div data-print style={{ position: "absolute", left: 0, top: 40, width: 250, ...pr(36, "#0B2E5C", { track: 2 }) }}>STOCK</div>
-                <div data-print style={{ position: "absolute", left: 0, top: 84, width: 250, ...pr(20, "#2B5A93", { track: 3 }) }}>CERTIFICATE</div>
-                <div data-print style={{ position: "absolute", left: 0, top: 118, width: 250, ...pr(16, "#2B5A93", { track: 3 }) }}>SHARES</div>
+              {/* ★ 3rd note: "use a real image of a stock certificate": a real engraved certificate (public domain), standing on the stack */}
+              <Panel rig={R} xf={pose(q.panR[0], q.panR[1] + SEAT - 54 - lift - (CW / CERT_AR - 170) / 2, -40)} w={CW} h={Math.round(CW / CERT_AR)} d={4} ramp={M.paper} r={2} bev={1} probe="the top stock certificate">
+                {CERT ? <Img data-print src={CERT} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", borderRadius: 2 }} /> : null}
               </Panel>
             </div>
             <Bowl pc={q.panR} />
             <Fig rig={R} p={[q.panL[0], q.panL[1] + SEAT - 3 * 21.6 - 40, 0]} on={rOut(f, T.dry - 6, T.dry + 4) * (1 - rInOut(f, T.c - 8, T.c + 2))} fig="DRY POWDER" size={72} sub="CASH" subOn={rOut(f, T.cash - 2, T.cash + 8) * (1 - rInOut(f, T.c - 8, T.c + 2))} probe="dry powder" />
             <Lab rig={R} p={[q.panL[0], q.panL[1] + 2 * BOWL + 24, 0]} on={rOut(f, T.giant - 4, T.giant + 6) * (1 - rInOut(f, T.c - 8, T.c + 2))} text="READY FOR A GIANT DEAL" probe="ready for a deal" />
             <Lab rig={R} p={[q.panL[0], q.panL[1] + 2 * BOWL + 24, 0]} on={rOut(f, T.bill - 4, T.bill + 6)} text="EARNING BILL RATES" probe="bill rates" />
-            <Fig rig={R} p={[q.panR[0], q.panR[1] + SEAT - 230, 0]} on={rOut(f, T.owning - 2, T.owning + 8)} fig="BUSINESSES" size={72} sub="OWNING" subOn={rOut(f, T.owning - 6, T.owning + 4)} probe="owning businesses" />
             <Lab rig={R} p={[q.panR[0], q.panR[1] + 2 * BOWL + 24, 0]} on={rOut(f, T.bus - 4, T.bus + 8)} text="STOCK CERTIFICATES" probe="stock certificates" />
           </Turn>
         </div>

@@ -26,6 +26,7 @@ const T = (() => {
     mound: { a: dec - 5, b: dec + 6 }, rise: { a: dec - 1, b: dec + 19 }, bloom: { a: dec + 17, b: dec + 27 } };
 })();
 export const calT = T;
+const CAM1Y = 790;   // where the 1's cell lands in the stage (≈ y 900 on screen: the white bubble grows out of the stone there)
 // the real December 2026: the 1st is a Tuesday (column 2), 31 days → 5 weeks
 const CELLS = Array.from({ length: 35 }, (_, i) => {
   const day = i - 1, r = Math.floor(i / 7), c = i % 7;
@@ -39,7 +40,7 @@ const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const CAL_BUILD = { head: T.s - 14, week: T.s - 11, wave: T.s - 9, ring: T.dec };
 export const calendarCamWindows = () => [];   // the page is static (Timur, 2nd Dec 22 note): no camera move, no whoosh
 export const calendarSfx = () => [
-  { job: "crumble", a: T.shake.a, vol: 1 },   // the earth cracking and the stone grinding up through it
+  { job: "crumble", a: T.shake.a, vol: 0.55 },   // ★ 3rd note: quieter and finer (it "sounds like a bulldozer")
   { job: "bell", a: T.rise.b - 1, vol: 1 }    // the toll lands with the stone
 ];
 const RED = "#D9343B", INK = "#161616", GRID = "#D6D6D6";
@@ -71,7 +72,7 @@ const Binding = ({ w }) => {
 // sound effect. It should shake a little bit. The ground should shake, and then dirt should come out, and then it should come out."
 // A granite headstone: dark speckled grey, an uneven rounded top, a carved bevel, R.I.P. cut in a serif; a dirt mound at its foot with
 // a few white daisies, as in his picture.
-const STONE = { w: 168, h: 186 };   // twice the old stone, and its top stays under the "December" header
+const STONE = { w: 82, h: 94 };     // ★ 3rd note: "make it smaller, make it fit the number 1": the stone stands inside the 1's cell
 const Stone = ({ w, h }) => {
   const r = w * 0.5;
   // the top: a slightly lopsided arch with two small chips
@@ -108,7 +109,7 @@ const Stone = ({ w, h }) => {
 };
 // a deterministic dirt clump cloud: thrown up out of the crack, falling back under gravity
 const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-const CLUMPS = Array.from({ length: 40 }, (_, i) => ({ t0: rnd(i, 1) * 0.7, x0: (rnd(i, 2) - 0.5) * 110, vx: (rnd(i, 3) - 0.5) * 9, vy: -(6 + rnd(i, 4) * 11), s: 4 + rnd(i, 5) * 9,
+const CLUMPS = Array.from({ length: 34 }, (_, i) => ({ t0: rnd(i, 1) * 0.7, x0: (rnd(i, 2) - 0.5) * 60, vx: (rnd(i, 3) - 0.5) * 5, vy: -(4 + rnd(i, 4) * 7), s: 2.5 + rnd(i, 5) * 5,
   c: ["#3A2716", "#4E3520", "#5E432A", "#2C1E12"][i % 4] }));
 const Dirt = ({ f, cx, gy }) => {
   const d = T.burst.b - T.burst.a;
@@ -117,7 +118,7 @@ const Dirt = ({ f, cx, gy }) => {
       {CLUMPS.map((c, i) => {
         const t = f - (T.burst.a + c.t0 * d);
         if (t < 0) return null;
-        const x = cx + c.x0 + c.vx * t, y = gy + c.vy * t + 0.55 * t * t;
+        const x = cx + c.x0 + c.vx * t, y = gy + c.vy * t + 0.42 * t * t;
         if (y > gy + 6) return null;
         return <ellipse key={i} cx={x} cy={y} rx={c.s * 0.6} ry={c.s * 0.48} transform={`rotate(${(i * 37) % 180} ${x} ${y})`} fill={c.c} />;
       })}
@@ -168,19 +169,25 @@ export const BcCalendar: React.FC<any> = ({ at, end }) => {
   const C = CAL;
   // ★ the page holds ONE place the whole scene (Timur: "it shouldn't be like that. It should just be at a certain location")
   const K = 0.86, PT = 470;
+  // ★ 3rd note: "zoom in to number 1 a little bit closer, like the actual camera zooms in": ONE glide of the camera in onto the 1's cell
+  // (the page itself stays where it is), landing with the cell a little above the frame's centre
+  const PX = 540 + (DEC1.x - CAL.left - C.w / 2) * K, PY = PT + (DEC1.y - CAL.y) * K;
+  const zq = rGlide(f, T.dec - 6, T.dec + 32), Z = 1 + 0.45 * zq;
+  const QX = PX + (540 - PX) * zq, QY = PY + (CAM1Y - PY) * zq;
   // the ground shake: a quick tremor that dies away, then a small bump as the stone lands
   const amp = 5 * (1 - rGlide(f, T.shake.a, T.shake.b)) * (f >= T.shake.a ? 1 : 0) + 3 * (1 - rGlide(f, T.rise.b, T.rise.b + 8)) * (f >= T.rise.b ? 1 : 0);
   const sx = amp * Math.sin(f * 2.1), sy = amp * 0.6 * Math.cos(f * 2.9);
   const tint = rInOut(f, T.dec - 2, T.dec + 8);
   const cellX = C.gx + C1.c * C.colW, cellY = C.gy + C1.r * C.rowH;
-  const cx = cellX + C.colW / 2, gy = cellY + C.rowH - 8;     // the "ground" under the 1
+  const cx = cellX + C.colW / 2 + 14, gy = cellY + C.rowH - 8;     // the "ground" under the 1 (the stone a little right of the numeral)
   const rise = rGlide(f, T.rise.a, T.rise.b);
   const wob = (1 - rise) * (f >= T.rise.a ? 1 : 0) * 2.2 * Math.sin(f * 3.3);
   const mound = rGlide(f, T.mound.a, T.mound.b);
   const crack = rGlide(f, T.crack.a, T.crack.b);
-  const MW = 240;
+  const MW = 150;
   return (
     <PlaceRoot>
+      <div style={{ position: "absolute", inset: 0, transformOrigin: "0px 0px", transform: `translate(${QX.toFixed(2)}px, ${QY.toFixed(2)}px) scale(${Z.toFixed(5)}) translate(${(-PX).toFixed(2)}px, ${(-PY).toFixed(2)}px)` }}>
       <div data-probe-object="the December 2026 wall calendar" style={{ position: "absolute", left: 540 - C.w / 2, top: PT, width: C.w, height: C.h, transformOrigin: "50% 0%",
         transform: `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0px) scale(${K})` }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: C.w, height: C.h, borderRadius: 6, background: "#FFFFFF",
@@ -219,9 +226,10 @@ export const BcCalendar: React.FC<any> = ({ at, end }) => {
             </div>
           )}
         </div>
-        {mound > 1e-3 && <div style={{ position: "absolute", left: cx - MW / 2, top: gy - 90 + 30, width: MW, height: 90 }}><Mound w={MW} p={mound} /></div>}
-        <div style={{ position: "absolute", left: cx - MW / 2, top: gy - 90 + 22, width: MW, height: 90 }}><Flowers w={MW} p={rGlide(f, T.bloom.a, T.bloom.b)} /></div>
+        {mound > 1e-3 && <div style={{ position: "absolute", left: cx - MW / 2, top: gy - 90 + 30, width: MW, height: 90, transformOrigin: "50% 100%", transform: "scale(1, 0.5)" }}><Mound w={MW} p={mound} /></div>}
+        <div style={{ position: "absolute", left: cx - MW / 2, top: gy - 90 + 22, width: MW, height: 90, transformOrigin: "50% 75%", transform: "scale(0.55)" }}><Flowers w={MW} p={rGlide(f, T.bloom.a, T.bloom.b)} /></div>
         <Dirt f={f} cx={cx} gy={gy + 8} />
+      </div>
       </div>
     </PlaceRoot>
   );
