@@ -9,6 +9,7 @@
 import React from "react";
 import { WIN } from "./windows";
 import { keyPath } from "./heq_cam";
+import { glide } from "./cameq_glide";
 import { Lobby, LobbyLights, LobbyAir } from "./h2eq_lobby";
 export const O_F = [0, 0, 600];
 const w0 = WIN().fund;
@@ -28,6 +29,9 @@ const KEYS = [
   { f: w0.end + 8, ...K_END, v: vEnd },
 ];
 const W3 = (p) => [p[0] + O_F[0], p[1] + O_F[1], p[2] + O_F[2]];   // shots are in WORLD coords
-const shots = () => keyPath(KEYS, { raw: true, from: w0.start }).map((s, i) => ({ ...s, pos: W3(s.pos), target: W3(s.target), ...(i === 0 ? { a: w0.start, b: w0.start, cut: true } : {}) }));
+// ★ rev 3 (CAM, Timur: "one smooth movement … not too fast"): the same crane as ONE glide (cameq_glide): from the wordmark down and in to
+//   the pallet in one swell (the keyed path peaked at 31 px/f and jolted as it landed), settling on the band and placard as "$100 million."
+//   is said, then the slow push.
+const shots = () => glide(KEYS.map(({ pos, target, fov }) => ({ pos: W3(pos), target: W3(target), fov })), { a: w0.start, e: w0.end, settle: { k: 2, f: F_SET + 4 }, v0: 3, ramp: [0.3, 0.45] });
 const Scene = ({ f }) => (<group><LobbyAir /><Lobby /><LobbyLights /></group>);
 export const ST = { id: "fund", origin: O_F, from: w0.start - 8, to: w0.end + 8, light: LIGHT_F, shots, Scene, sfx: () => [] };

@@ -8,23 +8,24 @@ import React from "react";
 import { ReqRedraw } from "./req_kit";
 import { WIN, wAt } from "./windows";
 import { RQ } from "./eq_street";
+import { glide } from "./cameq_glide";
 import { PostOfficeSet, POSTER_AT, POSTER_LINES } from "./req_po";
 
 const O = RQ.postoffice;
 const w = (p) => [p[0] + O[0], p[1] + O[1], p[2] + O[2]];
 
+// ★ rev 3 (CAM, Timur: "one smooth movement … not too fast"): ONE glide (cameq_glide) from the 3/4 sidewalk view in and down to the notice,
+//   landing on CLAIM DEADLINE / DEC 28 / 2026 on "December 28." and pushing on slowly to the end; the old three eased legs stopped and
+//   started (76 px/f, then a dip to 10 px/f on "deadline").
 const shots = () => {
-  const A = WIN().postoffice.start, E = WIN().postoffice.end, dl = wAt("deadline", 1372), dec = wAt("December 28.", 1395);
-  const yb = POSTER_AT.top - POSTER_LINES.band, yd = POSTER_AT.top - POSTER_LINES.date;   // the band, the date baseline
-  const ym = (yb + yd) / 2;
-  return [
-    { a: A, b: A, cut: true, pos: w([-1.5, 2.65, 6.2]), target: w([0.05, 2.72, 0]), fov: 34 },
-    { a: A + 1, b: dl + 8, pos: w([-0.75, 2.45, 3.2]), target: w([0.02, 2.4, 0]), fov: 34 },
-    // ★ F2: framed so the whole notice's width (its text block) fits the 9:16 frame and LEGAL NOTICE → CLAIM DEADLINE / DEC 28 / 2026
-    //   → HOW TO GET A PAYMENT all sit above the caption band (only the website / administrator fine print runs under it)
-    { a: dl + 4, b: dec, pos: w([-0.15, POSTER_AT.top - 0.5 + 0.05, POSTER_AT.z + 1.88]), target: w([0.0, POSTER_AT.top - 0.5, POSTER_AT.z]), fov: 32 },
-    { a: dec, b: E + 10, pos: w([-0.12, POSTER_AT.top - 0.478 + 0.045, POSTER_AT.z + 1.8]), target: w([0.0, POSTER_AT.top - 0.478, POSTER_AT.z]), fov: 32 },
-  ];
+  const A = WIN().postoffice.start, E = WIN().postoffice.end, dec = wAt("December 28.", 1395);
+  const T0 = POSTER_AT.top - 0.5;
+  return glide([
+    { pos: w([-0.8, 2.52, 4.1]), target: w([0.03, 2.42, 0]), fov: 34 },
+    { pos: w([-0.4, 2.3, 2.85]), target: w([0.01, 2.24, POSTER_AT.z]), fov: 33 },
+    { pos: w([-0.15, T0 + 0.05, POSTER_AT.z + 1.88]), target: w([0.0, T0 + 0.01, POSTER_AT.z]), fov: 32 },
+    { pos: w([-0.12, T0 + 0.035, POSTER_AT.z + 1.8]), target: w([0.0, T0 - 0.003, POSTER_AT.z]), fov: 32 },
+  ], { a: A, e: E, settle: { k: 2, f: dec + 10 }, v0: 4, ramp: [0.3, 0.45] });
 };
 
 const Scene = ({ f }) => {

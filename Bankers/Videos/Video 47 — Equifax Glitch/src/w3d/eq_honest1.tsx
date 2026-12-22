@@ -10,6 +10,7 @@ import React from "react";
 import { WIN } from "./windows";
 import { O_H } from "./eq_hook";
 import { keyPath } from "./heq_cam";
+import { glide } from "./cameq_glide";
 import { HQDay, SIGN2 } from "./h2eq_hq";
 const w0 = WIN().honest1;
 export const LIGHT_D = { target: [SIGN2[0], 1.5, SIGN2[2] - 2], shadowBox: 9, keyI: 1.9, fillI: 1.15, rimI: 0.8, key: [-9, 15, 13] };
@@ -27,6 +28,14 @@ export const KEYS_H1 = [
   { f: 1600, ...K_SET, v: vEnd },
   { f: w0.end + 8, ...K_END, v: vEnd },
 ];
-const shots = () => keyPath(KEYS_H1, { raw: true, from: w0.start }).map((s, i) => (i === 0 ? { ...s, a: w0.start, b: w0.start, cut: true } : s));
+// ★ rev 3 (CAM, Timur: "one smooth movement … not too fast"): the same journey as ONE glide (cameq_glide) — the keyed path pulled back at
+//   76 px/f, nearly stopped at 1561 and swung down at 40 px/f; now one swell (≤ 30 px/f) through the same places, landing on the sign
+//   as its display turns to 300,000, then the slow push.
+const KEYS_G = [
+  { pos: [2.5, 22, 45], target: [1.5, 25, 15], fov: 44 },           // on the curtain wall: the offices behind the glass
+  { pos: [-4.6, 8, 94], target: [-0.5, 27, 15], fov: 50 },               // the whole headquarters, EQUIFAX on its crown ("Equifax has said")
+  K_SET, K_END,                                                      // down onto the monument sign (300,000 on 1606)
+];
+const shots = () => glide(KEYS_G, { a: w0.start, e: w0.end, settle: { k: 2, f: 1628 }, v0: 0.5, ramp: [0.22, 0.4] });
 const Scene = ({ f }) => <HQDay f={f} />;
 export const ST = { id: "honest1", origin: O_H, from: w0.start - 8, to: w0.end + 8, light: LIGHT_D, shots, Scene, sfx: () => [] };

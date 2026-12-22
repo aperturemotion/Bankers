@@ -11,6 +11,7 @@ import { CeqPbrSync } from "./ceq_pbr";
 import { RateDesk, SHEET, rowZ } from "./ceq_rate";
 import { RS } from "./i1eq_print";
 import { perFrame } from "./eq_office";
+import { glide } from "./cameq_glide";
 
 export const O_RATE = [3200, 0, 150];
 const W = (p) => [p[0] + O_RATE[0], p[1] + O_RATE[1], p[2] + O_RATE[2]];
@@ -35,14 +36,14 @@ const Scene = ({ f }) => {
 const shots = () => {
   const t = TR();
   const mid = (rowZ(2) + rowZ(3)) / 2;
-  // makeCam keys: each key EASES from the previous pose over [a, b] (overlapping keys blend into one continuous glide)
-  const keys = [
-    { a: t.s0, b: t.s0, pos: S(0.0, 0.3, 0.47), target: S(0.0, -0.03), fov: 44 },
-    { a: t.s0, b: t.your, pos: S(0.012, 0.3, 0.44), target: S(0.012, mid - 0.025), fov: 44 },
-    { a: t.helps + 12, b: t.rate + 8, pos: S(rateX * 0.85, rowZ(2) + 0.16, 0.22), target: S(rateX * 0.95, rowZ(2) - 0.006), fov: 44 },
-    { a: t.rate + 8, b: t.end + 8, pos: S(rateX * 0.86, rowZ(2) + 0.15, 0.205), target: S(rateX * 0.95, rowZ(2) - 0.006), fov: 44 },
-  ];
-  return perFrame(keys, t.s0, t.end + 8, W);
+  // ★ rev 3 (CAM, Timur: "one smooth movement … not too fast"): ONE glide (cameq_glide) down the sheet and in onto the 7.40 % tier (the
+  //   overlapping makeCam legs nearly stopped at 1155 and then rushed in at 30 px/f), landing on "rate." and pushing on slowly
+  return glide([
+    { pos: W(S(0.0, 0.3, 0.47)), target: W(S(0.0, -0.03)), fov: 44 },
+    { pos: W(S(0.012, 0.3, 0.44)), target: W(S(0.012, mid - 0.025)), fov: 44 },
+    { pos: W(S(rateX * 0.85, rowZ(2) + 0.16, 0.22)), target: W(S(rateX * 0.95, rowZ(2) - 0.006)), fov: 44 },
+    { pos: W(S(rateX * 0.86, rowZ(2) + 0.15, 0.205)), target: W(S(rateX * 0.95, rowZ(2) - 0.006)), fov: 44 },
+  ], { a: t.s0, e: t.end, settle: { k: 2, f: t.rate + 4 }, v0: 0.5, ramp: [0.35, 0.4] });
 };
 const w0 = WIN().ratesheet;
 export const ST = {

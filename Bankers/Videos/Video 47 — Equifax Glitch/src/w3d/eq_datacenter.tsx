@@ -13,6 +13,7 @@ import React from "react";
 import { WIN, wAt } from "./windows";
 import { HallSet, HallLights, cartPanel, DISP } from "./deq_hall";
 import { warm, D2Redraw } from "./d2eq_pbr";
+import { glidePath } from "./dq_cam";
 // every PBR set of the hall starts loading at import (a frame never renders before its maps have arrived)
 warm(["Metal009", "DiamondPlate008A", "OfficeCeiling001", "concrete_block_wall"]);
 
@@ -41,21 +42,24 @@ const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
 // ★ F1: 0.780 m (the panel overfills the frame by ≈ 5 %): at 0.816 (and still at 0.800) rack LEDs far down the right row showed past the
 //   panel's right edge at 946 (x ≈ 1040–1080, y ≈ 880–1090) — tiny marks on the code frame
 export const DC_OPEN = { d: 0.78, fov: 40 };
+// ★ rev 3 (Timur, 32 s: "make the camera movement a lot more smoother and consistent, right now it's really shaky, and moves by point,
+//   it should be one smooth movement"): ONE glide (dq_cam.glidePath) from the code full-frame to under the NOC display — an ease-in on
+//   "calculation", one continuous pull back and up with the aim swinging down the aisle and rising to the display, and a long ease-out
+//   that is still drifting back (never stopping, never reversing) while EVERY REQUEST reads and the lender's request runs toward us.
+//   It starts inside the aisle (no door header ever crosses the lens) and passes its key poses on their words.
 const shots = () => {
   const T = DC_T(), P = cartPanel(), c = P.c, n = P.n;
   const open = add(c, n, DC_OPEN.d);
-  return [
-    // the matched cut: the code full-frame (the panel fills the frame)
-    { a: T.s0, b: T.s0, cut: true, pos: W(sub(open, drift(T.s0 + 1))), target: W(c), fov: DC_OPEN.fov },
-    // the slow start of the pull-out (still square on the screen)
-    { a: T.s0 + 1, b: T.calc + 18, pos: W(sub(add(c, n, 1.1), drift(T.calc + 18))), target: W(c), fov: 40, zoom: false },
-    // the pull-out: back and up, the aim swinging from the screen to down the aisle (the cart stays lower-left)
-    { a: T.calc, b: T.every + 2, pos: W([0.18, 1.78, -0.8]), target: W([-0.06, 2.1, -10]), fov: 44, zoom: false },
-    // under the display: EVERY REQUEST settled and big
-    { a: T.every + 2, b: T.lender + 2, pos: W([0.24, 1.9, -0.4]), target: W([-0.04, 2.42, -10]), fov: 46, zoom: false },
-    // the request comes toward us: a slow drift and a slight tilt down along the aisle
-    { a: T.lender + 2, b: w0.end + 8, pos: W([0.27, 1.88, -0.25]), target: W([-0.04, 2.27, -12]), fov: 46, zoom: false },
-  ];
+  const K = (pos, target, fov) => ({ pos: W(pos), target: W(target), fov });
+  // the image speed: rest on the code frame (946), up to the glide by ≈ 962, a long glide-and-decay (EVERY REQUEST settles in frame on
+  // "every", 1001), still drifting gently back when the lender's request runs toward us and into the cut (1050)
+  const s0 = T.s0 + 1;
+  return glidePath([
+    K(open, c, DC_OPEN.fov),
+    K([-0.05, 1.56, -1.8], [-0.2, 1.95, -7.2], 42),
+    K([0.15, 1.87, -0.7], [-0.06, 2.38, -10.0], 45.5),
+    K([0.21, 1.9, -0.45], [-0.05, 2.38, -10.5], 46),
+  ], [[s0, 0], [s0 + 14, 0.85], [s0 + 22, 1], [s0 + 34, 0.8], [T.every - 2, 0.2], [T.every + 14, 0.07], [w0.end, 0.03]], { from: s0, to: w0.end + 8, cutAt: T.s0 });
 };
 export const LIGHT_DC = { target: [0, 1.0, -6], shadowBox: 10, keyI: 0.7, fillI: 0.3, rimI: 0.45, key: [-3, 9, 5] };
 export const ST = { id: "datacenter", origin: O_DC, from: w0.start - 8, to: w0.end + 8, light: LIGHT_DC, shots, Scene, sfx: () => [] };

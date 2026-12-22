@@ -1,0 +1,1 @@
+cd /dev/shm/m47/CAM && npx esbuild scratchpad/cam_dmvis_entry.ts --bundle --platform=node --format=cjs --inject:scratchpad/camdump_shim.js --loader:.png=empty --loader:.jpg=empty --loader:.mp3=empty --loader:.wav=empty --outfile=out/cam_dmvis.cjs --log-level=error && node out/cam_dmvis.cjs 2>&1 | grep -v -i inputprops | grep -v "typeof window\|To hide"

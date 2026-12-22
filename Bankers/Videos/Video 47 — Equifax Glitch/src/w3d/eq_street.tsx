@@ -9,6 +9,7 @@ import React from "react";
 import { R1Redraw } from "./r1eq_kit";
 import { WIN, wAt } from "./windows";
 import { TableSet, TABLE, TS } from "./req_street";
+import { glide } from "./cameq_glide";
 
 export const RQ = { street: [1600, 0, 0], porch: [1600, 0, 150], postoffice: [1600, 0, 300], doormat: [1600, 0, 450] };
 const O = RQ.street;
@@ -23,16 +24,22 @@ const look = (tx, tz, d, pd, yd = 0, at = 0, ty = TY) => {
   return { pos: w([tx + d * Math.cos(p) * Math.sin(y) - k[0], ty + d * Math.sin(p) - k[1], tz + d * Math.cos(p) * Math.cos(y) - k[2]]), target: w([tx, ty, tz]) };
 };
 
+// ★ rev 3 (CAM, Timur: "one smooth movement … not too fast"): ONE glide (cameq_glide, which removes the drift itself) through the same
+//   framings — the form's header, the card on "loans,", the insurance form beside it, the whole table for "other services." — the old
+//   legs stopped dead at "loans," (1.3 px/f between 17 and 27).
+const look0 = (tx, tz, d, pd, yd = 0, ty = TY) => {
+  const p = (pd * Math.PI) / 180, y = (yd * Math.PI) / 180;
+  return { pos: w([tx + d * Math.cos(p) * Math.sin(y), ty + d * Math.sin(p), tz + d * Math.cos(p) * Math.cos(y)]), target: w([tx, ty, tz]) };
+};
 const shots = () => {
   const A = WIN().street.start, E = WIN().street.end, t = TS();
-  return [
-    { a: A, b: A, cut: true, ...look(1.696, -0.95, 0.5, 64, 0, A), fov: 40 },
-    { a: A + 1, b: t.loans + 4, ...look(1.698, -0.875, 0.52, 63, 1, t.loans), fov: 40 },
-    { a: t.loans + 4, b: t.ins + 16, ...look(1.815, -0.835, 0.76, 61, 2, t.ins + 16), fov: 40 },
-    // ★ F2: the wide is a steep, portrait look at the whole stack (top forms → loan + insurance → wireless), filling the 9:16 frame
-    { a: t.other - 6, b: t.serv + 20, ...look(1.825, -0.775, 1.22, 66, 3, t.serv + 20), fov: 42 },
-    { a: t.serv + 20, b: E + 10, ...look(1.825, -0.78, 1.26, 67, 4, E + 10), fov: 42 },
-  ];
+  return glide([
+    { ...look0(1.696, -0.915, 0.5, 64, 0), fov: 40 },   // the header a little higher in the frame (less bare wood above it)
+    { ...look0(1.698, -0.875, 0.52, 63, 1), fov: 40 },
+    { ...look0(1.815, -0.835, 0.76, 61, 2), fov: 40 },
+    { ...look0(1.825, -0.775, 1.22, 66, 3), fov: 42 },
+    { ...look0(1.825, -0.78, 1.26, 67, 4), fov: 42 },
+  ], { a: A, e: E, settle: { k: 3, f: t.serv + 16 }, v0: 0.5, ramp: [0.4, 0.4] });
 };
 
 const Scene = ({ f }) => {

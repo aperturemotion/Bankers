@@ -62,7 +62,7 @@ const varTube = (curve, n, segs, radius, squash = 1) => {
 /** a cushion: a rounded box with a crowned top face (bulge b) — world-scale uv */
 const cushion = (x0, x1, y0, y1, z0, z1, r, b, front = false) => {
   const w = x1 - x0, h = y1 - y0, d = z1 - z0;
-  const g = new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w / 2.2, h / 2.2, d / 2.2)); const p = g.attributes.position;
+  const g = new RoundedBoxGeometry(w, h, d, 9, Math.min(r, w / 2.2, h / 2.2, d / 2.2)); const p = g.attributes.position;   // rev 3: 9 segments (5 showed stepped bands on the rounded edges)
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i) / (w / 2), y = p.getY(i) / (h / 2), z = p.getZ(i) / (d / 2);
     if (!front && y > 0) p.setY(i, p.getY(i) + b * (1 - x * x) * (1 - z * z) * y);
@@ -253,7 +253,7 @@ const Sofa = () => {
     const P = new Parts();
     // the plinth and the back frame
     P.geo("velD", cushion(X0 + 0.16, X1 - 0.16, 0.13, SEAT - 0.02, Z0 + 0.1, Z1, 0.03, 0));
-    P.geo("velD", cushion(X0 + 0.15, X1 - 0.15, 0.13, 0.82, Z0 + 0.02, Z0 + 0.22, 0.05, 0.01));
+    P.geo("velD", cushion(X0 + 0.15, X1 - 0.15, 0.13, 0.82, Z0 + 0.02, Z0 + 0.16, 0.05, 0.01));
     // rolled arms: the body and the roll
     for (const [a, b] of [[X0, X0 + 0.18], [X1 - 0.18, X1]]) {
       P.geo("vel", cushion(a, b, 0.13, 0.58, Z0 + 0.02, Z1 + 0.02, 0.05, 0.0));
@@ -261,14 +261,25 @@ const Sofa = () => {
       for (const z of [Z1 + 0.012, Z0 + 0.012]) { const t = new THREE.TorusGeometry(0.1, 0.006, 8, 64); t.translate((a + b) / 2, 0.58, z); P.geo("pipe", t); }
     }
     // three seat cushions (crowned, piped top and bottom) and three back cushions (leaning, crowned front, piped)
+    // ★ rev 3 builder DQ (Timur: "at the start of the ending scene the sofa glitches between its pillows, fix that"): every part now
+    //   stands clear of its neighbours — no coplanar or interpenetrating faces left to fight in depth:
+    //   · the cushions span the inner width evenly with 12 mm gaps, 5 mm clear of the arm rolls (the rolls used to be TANGENT to the end
+    //     cushions' side faces, and the right end left a 17 cm hole);
+    //   · the seat cushions float 2 mm over the deck (their bottoms were coplanar with the plinth top) and start 9 mm in front of the back
+    //     cushions' lowest front edge (the back cushions' bottoms and their piping used to sink 2–4 cm into the seat tops);
+    //   · the back cushions lean 0.10 rad (was 0.14) against a thinner back frame: their rear faces clear it top to bottom (their tops
+    //     used to cut 8 cm into it);
+    //   · the throw is a folded blanket shaped to the cushion's crown (the flat wavy sheet sank into the crowned seat and flickered).
+    const GAP = 0.012, IN0 = X0 + 0.195, IN1 = X1 - 0.195, CW = (IN1 - IN0 - 2 * GAP) / 3;
+    const SZ0 = Z0 + 0.4, SZ1 = Z1 + 0.03, SY0 = SEAT - 0.018, SY1 = SEAT + 0.12, LEAN = 0.1, PIV = [SEAT + 0.1, Z0 + 0.3];
     for (let i = 0; i < 3; i++) {
-      const xa = X0 + 0.19 + i * 0.59, xb = xa + 0.58;
-      P.geo("vel", cushion(xa, xb, SEAT - 0.02, SEAT + 0.12, Z0 + 0.36, Z1 + 0.03, 0.045, 0.022));
-      P.geo("pipe", piping((xa + xb) / 2, SEAT + 0.112, (Z0 + 0.36 + Z1 + 0.03) / 2, xb - xa - 0.02, Z1 + 0.03 - Z0 - 0.36 - 0.02, 0.04, "y"));
-      P.geo("pipe", piping((xa + xb) / 2, SEAT - 0.012, (Z0 + 0.36 + Z1 + 0.03) / 2, xb - xa - 0.02, Z1 + 0.03 - Z0 - 0.36 - 0.02, 0.04, "y"));
-      const bc = cushion(xa, xb, SEAT + 0.1, SEAT + 0.56, Z0 + 0.2, Z0 + 0.38, 0.05, 0.03, true);
-      const piB = piping((xa + xb) / 2, SEAT + 0.33, Z0 + 0.375, xb - xa - 0.03, 0.43, 0.045, "z");
-      for (const g of [bc, piB]) { g.translate(0, -(SEAT + 0.1), -(Z0 + 0.29)); g.rotateX(-0.14); g.translate(0, SEAT + 0.1, Z0 + 0.29); }
+      const xa = IN0 + i * (CW + GAP), xb = xa + CW;
+      P.geo("vel", cushion(xa, xb, SY0, SY1, SZ0, SZ1, 0.045, 0.022));
+      P.geo("pipe", piping((xa + xb) / 2, SY1 - 0.008, (SZ0 + SZ1) / 2, xb - xa - 0.02, SZ1 - SZ0 - 0.02, 0.04, "y"));
+      P.geo("pipe", piping((xa + xb) / 2, SY0 + 0.008, (SZ0 + SZ1) / 2, xb - xa - 0.02, SZ1 - SZ0 - 0.02, 0.04, "y"));
+      const bc = cushion(xa, xb, PIV[0], SEAT + 0.56, PIV[1] - 0.09, PIV[1] + 0.09, 0.05, 0.03, true);
+      const piB = piping((xa + xb) / 2, SEAT + 0.33, PIV[1] + 0.085, xb - xa - 0.03, 0.43, 0.045, "z");
+      for (const g of [bc, piB]) { g.translate(0, -PIV[0], -PIV[1]); g.rotateX(-LEAN); g.translate(0, PIV[0], PIV[1]); }
       P.geo("vel", bc); P.geo("pipe", piB);
     }
     // tapered walnut legs with brass caps
@@ -283,20 +294,38 @@ const Sofa = () => {
     const g = new THREE.SphereGeometry(1, 64, 40); g.rotateX(Math.PI / 2); const p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i); const z = p.getZ(i); const r = Math.hypot(x, y), m = Math.max(Math.abs(x), Math.abs(y)); if (m > 1e-4) { const f = Math.pow(r / m, 0.9); x *= f; y *= f; } const k = Math.max(0.1, (1 - Math.pow(Math.abs(x), 3)) * (1 - Math.pow(Math.abs(y), 3))); p.setXYZ(i, x * 0.22, y * 0.22, z * 0.08 * Math.pow(k, 0.55)); uv.setXY(i, x * 0.5 + 0.5, y * 0.5 + 0.5); }
     g.computeVertexNormals();
-    const pipe = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rrShape(0.43, 0.43, 0.05).getSpacedPoints(120).map((q) => new THREE.Vector3(q.x, q.y, 0)), true), 200, 0.006, 8, true);
+    // rev 3: the piping follows the pillow's OWN seam (the same mapping as the body's equator) — the old rounded-square ring stood
+    // 1–2 cm off the puffed corners, its corners poking out of the fabric
+    const seam = []; for (let k = 0; k < 160; k++) { const a = (k / 160) * Math.PI * 2; let x = Math.cos(a), y = Math.sin(a); const m = Math.max(Math.abs(x), Math.abs(y)); const f = Math.pow(1 / m, 0.9); seam.push(new THREE.Vector3(x * f * 0.22, y * f * 0.22, 0)); }
+    const pipe = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(seam, true), 240, 0.006, 8, true);
     return { g, pipe };
   }, []);
-  const throwGeo = useMemo(() => { const g = new THREE.PlaneGeometry(0.62, 0.95, 50, 70); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.018 * Math.sin(x * 20 + y * 3) + 0.01 * Math.sin(y * 27) + 0.03 * Math.max(0, Math.sin(y * 4))); } g.computeVertexNormals(); return g; }, []);
+  // rev 3: the throw is a FOLDED knit blanket lying on the right seat cushion, its underside shaped to that cushion's crown (+ 2 mm),
+  // soft (rounded edges, a gentle sag and a fold line) — it touches the velvet and never passes through it
+  const throwGeo = useMemo(() => {
+    const GAP = 0.012, IN0 = X0 + 0.195, IN1 = X1 - 0.195, CW = (IN1 - IN0 - 2 * GAP) / 3;
+    const xa = IN0 + 2 * (CW + GAP), xb = xa + CW, SZ0 = Z0 + 0.4, SZ1 = Z1 + 0.03, top = SEAT + 0.12;
+    const crown = (x, z) => { const xn = (x - (xa + xb) / 2) / ((xb - xa) / 2), zn = (z - (SZ0 + SZ1) / 2) / ((SZ1 - SZ0) / 2); return top + 0.022 * Math.max(0, 1 - xn * xn) * Math.max(0, 1 - zn * zn); };
+    const W = 0.44, T = 0.032, D = 0.27, cx = xa + CW * 0.52, cz = Z1 - 0.19, yaw = 0.16;
+    const g = new RoundedBoxGeometry(W, T, D, 8, 0.014); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      y += 0.0035 * Math.sin(x * 31 + 1.3) * Math.sin(z * 23) + (Math.abs(z + 0.02) < 0.012 && y > 0 ? -0.004 : 0);   // knit lumps and the fold line
+      const wx = cx + x * Math.cos(yaw) + z * Math.sin(yaw), wz = cz - x * Math.sin(yaw) + z * Math.cos(yaw);
+      p.setXYZ(i, wx, crown(wx, wz) + 0.002 + T / 2 + y, wz);
+    }
+    g.computeVertexNormals(); worldUV(g); return g;
+  }, []);
   return (
     <group>
       {Object.entries(G).map(([k, g]) => <mesh key={k} geometry={g} material={M[k]} />)}
-      <group position={[X0 + 0.44, SEAT + 0.33, Z0 + 0.5]} rotation={[-0.32, 0.22, 0.06]}>
+      <group position={[X0 + 0.44, SEAT + 0.365, Z0 + 0.51]} rotation={[-0.32, 0.22, 0.06]}>
         <mesh geometry={pillow.g} material={M.pilA} /><mesh geometry={pillow.pipe} material={M.navyPipe} />
       </group>
-      <group position={[X1 - 0.44, SEAT + 0.33, Z0 + 0.5]} rotation={[-0.3, -0.26, -0.08]}>
+      <group position={[X1 - 0.44, SEAT + 0.37, Z0 + 0.51]} rotation={[-0.3, -0.26, -0.08]}>
         <mesh geometry={pillow.g} material={M.pilB} /><mesh geometry={pillow.pipe} material={M.navyPipe} />
       </group>
-      <mesh geometry={throwGeo} material={M.throw} position={[X1 - 0.5, SEAT + 0.13, Z1 - 0.33]} rotation={[-Math.PI / 2, 0, Math.PI / 2 + 0.12]} />
+      <mesh geometry={throwGeo} material={M.throw} />
       <ShadeLayer build={(s) => s.floor("rect", [0, 0.002, (Z0 + Z1) / 2], X1 - X0 + 0.2, Z1 - Z0 + 0.2, 0, 0.6)} />
     </group>
   );

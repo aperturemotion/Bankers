@@ -10,6 +10,7 @@
 import React from "react";
 import { WIN, wAt } from "./windows";
 import { makeCam } from "./kit";
+import { glide } from "./cameq_glide";
 import { OfficeSet, dispPt, LID_N, COL_C, COL_HM, CARD_C } from "./ieq_office";
 
 export const O_OFFICE = [2400, 0, 0];
@@ -27,18 +28,18 @@ export const perFrame = (keys, a, b, toWorld) => {
   }
   return out;
 };
+// ★ rev 3 (CAM, Timur: "one smooth movement … not too fast"): ONE glide (cameq_glide) — one swell from the wide room in to the score card,
+//   landing on it on "Your", then a steady slow push (no stop) straight into the screen until the code column fills the frame exactly at
+//   945 (the match cut). The old makeCam legs stopped on the card (dip to 10 px/f) and raced into the screen at 31 px/f.
 const shots = () => {
-  const fYour = wAt("your", 860), fIsnt = wAt("isn't", fYour);
+  const fYour = wAt("your", 860);
   const card = dispPt(CARD_C[0], CARD_C[1]), col = dispPt(COL_C[0], COL_C[1]);
   const dEnd = COL_HM / 2 / Math.tan((34 / 2) * Math.PI / 180);        // the code column exactly fills the 34° frame
-  const keys = [
-    { a: w0.start, b: w0.start, pos: [0.95, 1.52, 1.62], target: [-0.12, 1.2, -1.35], fov: 46 },
-    { a: w0.start + 1, b: fYour - 16, pos: [0.42, 1.25, 0.2], target: [-0.03, 1.0, -1.08], fov: 40 },
-    { a: fYour - 20, b: fYour + 16, pos: add(card, LID_N, 0.5), target: card, fov: 34 },
-    { a: fIsnt - 2, b: w0.end, pos: add(col, LID_N, dEnd), target: col, fov: 34 },
-    { a: w0.end, b: w0.end + 10, pos: add(col, LID_N, dEnd * 0.96), target: col, fov: 34 },
-  ];
-  return perFrame(keys, w0.start, w0.end + 8, W);
+  return glide([
+    { pos: W([0.6, 1.34, 0.7]), target: W([-0.07, 1.08, -1.18]), fov: 42 },
+    { pos: W(add(card, LID_N, 0.5)), target: W(card), fov: 34 },
+    { pos: W(add(col, LID_N, dEnd)), target: W(col), fov: 34 },
+  ], { a: w0.start, e: w0.end, settle: { k: 1, f: fYour + 15 }, v0: 0.5, ramp: [0.25, 0.4] });
 };
 const Scene = ({ f }) => <OfficeSet f={f} />;
 export const ST = {

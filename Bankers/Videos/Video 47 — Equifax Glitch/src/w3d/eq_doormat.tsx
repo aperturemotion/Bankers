@@ -8,21 +8,28 @@ import React from "react";
 import { ReqRedraw } from "./req_kit";
 import { WIN, wAt } from "./windows";
 import { RQ } from "./eq_street";
+import { glide } from "./cameq_glide";
 import { HallSet, envPose, flapAngle, ENV_REST } from "./req_hall";
 
 const O = RQ.doormat;
 const w = (p) => [p[0] + O[0], p[1] + O[1], p[2] + O[2]];
 const t0 = () => wAt("sent", 1460) - 3;
 
+// ★ rev 3 (CAM, Timur: "one smooth movement … not too fast"): ONE glide (cameq_glide) from the hall down onto the card on the mat — the
+//   old legs stopped by "sent" and then dived at 97 px/f; now one swell that lands on the boxed CLAIM ID on "claim", then a slow push.
 const shots = () => {
-  const A = WIN().doormat.start, E = WIN().doormat.end, sent = wAt("sent", 1460), claim = wAt("claim", 1490);
+  const A = WIN().doormat.start, E = WIN().doormat.end, claim = wAt("claim", 1490);
   const tg = [ENV_REST[0] + 0.039, ENV_REST[1], ENV_REST[2] - 0.016];
-  return [
-    { a: A, b: A, cut: true, pos: w([0.45, 1.5, 2.7]), target: w([0.0, 0.75, 0.15]), fov: 38 },
-    { a: A + 1, b: sent - 2, pos: w([0.28, 1.12, 1.85]), target: w([0.0, 0.55, 0.2]), fov: 38 },
-    { a: sent - 6, b: claim + 12, pos: w([tg[0] + 0.01, 0.34, tg[2] + 0.14]), target: w(tg), fov: 34 },
-    { a: claim + 12, b: E + 10, pos: w([tg[0] + 0.01, 0.325, tg[2] + 0.134]), target: w(tg), fov: 34 },
-  ];
+  // ★ rev 3b (coordinator): the card coming through the slot IS the beat — the opening holds the slot AND the mat in one portrait frame
+  //   (the slot in the top quarter, the mat low), a slow push/descend keeps the card in view for its whole trip (through the slot,
+  //   falling, landing), then the same glide carries on down onto its boxed CLAIM ID (≈ 1510)
+  const P = (t, d, pd, yd) => { const p = (pd * Math.PI) / 180, y = (yd * Math.PI) / 180; return [t[0] + d * Math.cos(p) * Math.sin(y), t[1] + d * Math.sin(p), t[2] + d * Math.cos(p) * Math.cos(y)]; };
+  return glide([
+    { pos: w([0.25, 1.3, 2.25]), target: w([0.07, 0.56, 0.36]), fov: 42 },
+    { pos: w([0.2, 1.1, 2.02]), target: w([0.07, 0.4, 0.38]), fov: 41 },
+    { pos: w(P(tg, 1.0, 40, 6)), target: w(tg), fov: 38 },
+    { pos: w(P(tg, 0.975, 40.5, 5.5)), target: w(tg), fov: 38 },
+  ], { a: A, e: E, settle: { k: 2, f: claim + 16 }, v0: 0.5, ramp: [0.62, 0.36] });
 };
 
 const Scene = ({ f }) => {

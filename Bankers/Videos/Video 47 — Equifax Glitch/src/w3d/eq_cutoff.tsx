@@ -14,7 +14,8 @@ import React from "react";
 import { WIN, wAt } from "./windows";
 import { ease, lerp } from "./kit";
 import { CutoffOffice, MON, sxy } from "./ceq_cutoff";
-import { sx, BTN_APPROVE } from "./i2eq_print";
+import { sx, BTN_APPROVE, AIM, CUR0, CUR1 } from "./dq_print";
+import { glidePath } from "./dq_cam";
 
 export const O_CUT = [3200, 0, 300];
 const W = (p) => [p[0] + O_CUT[0], p[1] + O_CUT[1], p[2] + O_CUT[2]];
@@ -31,32 +32,38 @@ export const stateAt = (f, t) => {
   const s = scoreAt(f, t);
   const cross = t.points + 6;                                  // ≈ the frame the marker passes 680
   // the cursor: resting over the pricing panel, one eased glide to the Approve button, a click, and it stays
-  const c0 = [1780, 1000], c1 = [BTN_APPROVE.x + BTN_APPROVE.w * 0.55, BTN_APPROVE.y + BTN_APPROVE.h * 0.52];
+  const c0 = CUR0, c1 = [BTN_APPROVE.x + BTN_APPROVE.w * 0.55, BTN_APPROVE.y + BTN_APPROVE.h * 0.52];
   const m = ease(f, t.few - 4, t.decide - 3);
   const arc = Math.sin(Math.PI * m) * 30;                      // a hand's path bows slightly
   const click = t.decide;
   return {
     markerX: sx(s), markerV: Math.round(s),
-    price: ease(f, cross, cross + 6),
+    // rev 3: the old rate clears (cross → + 3), then the new one fades in (+ 3 → + 8): the two figures never overlap
+    priceClear: ease(f, cross, cross + 3),
+    price: ease(f, cross + 3, cross + 8),
     // after the click the hand eases the pointer off the decision text, to the empty margin under it
-    curX: lerp(lerp(c0[0], c1[0], m) + arc * 0.3, 1650, ease(f, click + 4, click + 17)), curY: lerp(lerp(c0[1], c1[1], m) - arc, 1318, ease(f, click + 4, click + 17)),
+    curX: lerp(lerp(c0[0], c1[0], m) + arc * 0.3, CUR1[0], ease(f, click + 4, click + 17)), curY: lerp(lerp(c0[1], c1[1], m) - arc, CUR1[1], ease(f, click + 4, click + 17)),
     cur: 1,
     press: ease(f, click - 3, click) * (1 - ease(f, click + 3, click + 7)),
-    badge: ease(f, click + 2, click + 8),
+    // rev 3: the buttons clear first (click + 2 → + 5), then the APPROVED row fades in (+ 5 → + 10): never both at once
+    clear: ease(f, click + 2, click + 5),
+    badge: ease(f, click + 5, click + 10),
   };
 };
 const Scene = ({ f }) => <CutoffOffice st={stateAt(f, TU())} />;
+// ★ rev 3 (Timur: "camera movements should be smooth without any shakiness and too fast movements"): ONE glide (dq_cam.glidePath) —
+//   cut in already moving over the officer's chair, one eased push to the screen that lands square on the score card while the marker
+//   settles under the line ("a lender's cutoff,"), and the same move carries on as a slow settle in to the close of the line.
 const shots = () => {
   const t = TU();
-  const aim = SP(1370, 880);
-  return [
-    // over the officer's pushed-back chair: the desk, the monitor, the glass office and the open plan beyond
-    { a: t.s0, b: t.s0, cut: true, pos: W([1.05, 1.52, 1.75]), target: W([-0.12, 0.98, -0.8]), fov: 40 },
-    // one push to the screen, landing square on the score card as the marker settles under the line
-    { a: t.s0 + 1, b: t.cutoff - 2, pos: W([aim[0] + 0.04, aim[1] + 0.05, MON.z + 0.86]), target: W([aim[0], aim[1] - 0.01, aim[2]]), fov: 36 },
-    // a slow settle in through the rest of the line
-    { a: t.cutoff - 8, b: t.end + 10, pos: W([aim[0] + 0.015, aim[1] + 0.03, MON.z + 0.76]), target: W([aim[0], aim[1] - 0.005, aim[2]]), fov: 36 },
-  ];
+  const aim = SP(AIM[0], AIM[1]);
+  const K = (pos, target, fov) => ({ pos: W(pos), target: W(target), fov });
+  const s0 = t.s0 + 1;
+  return glidePath([
+    K([1.05, 1.52, 1.75], [-0.12, 0.98, -0.8], 40),
+    K([aim[0] + 0.04, aim[1] + 0.05, MON.z + 0.86], [aim[0], aim[1] - 0.01, aim[2]], 36),
+    K([aim[0] + 0.015, aim[1] + 0.03, MON.z + 0.74], [aim[0], aim[1] - 0.005, aim[2]], 36),
+  ], [[s0, 0.35], [s0 + 12, 0.92], [s0 + 30, 1], [t.cutoff + 16, 0.15], [t.end, 0.03]], { from: s0, to: t.end + 8, cutAt: t.s0 });
 };
 const w0 = WIN().cutoff;
 export const ST = {

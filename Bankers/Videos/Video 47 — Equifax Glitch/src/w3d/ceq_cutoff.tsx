@@ -11,7 +11,7 @@
 //   · the open plan beyond: bench desks with fabric screens, monitors showing real app screens, keyboards, chairs, pedestals, mugs;
 //     a back wall with a clock and a framed print; carpet tiles laid quarter-turned; a lay-in tile ceiling with LED panels, air grilles and
 //     sprinkler heads; a window wall with mullions and a detailed overcast city (curtain-wall and limestone towers) beyond.
-//   The monitor shows the underwriting app (i2eq_print.ts): base canvas + overlay planes (price, chip, decision) + the score marker + the
+//   The monitor shows the underwriting app (dq_print.ts, rev 3: simplified): base canvas + overlay planes (price, chip, decision) + the score marker + the
 //   arrow cursor, each a few tenths of a millimetre proud of the panel with polygon offset (no z-fight).
 import React, { useMemo } from "react";
 import * as THREE from "three";
@@ -22,7 +22,7 @@ import { rnd } from "./kit";
 import { Mug, Plant } from "./ieq_kit";
 import { ShadeLayer } from "./b_shade41";
 import { screenTex, overlayTex, markerTex, cursorTex, deskScreenTex, paperTex, folderLabelTex, keyboardTex, keypadTex, facadeTex, frostTex, meshTex, clockTex, coastTex,
-  SC, MK, CUR, R_PRICE, R_CHIP, R_DEC, KEYS, KB } from "./i2eq_print";
+  SC, MK, CUR, R_PRICE, R_CHIP, R_DEC, KEYS, KB } from "./dq_print";
 
 const TOP = 0.75;
 export const MON = { x: 0, y: TOP + 0.115 + 0.168, z: -0.42, w: 0.597, h: 0.336 };
@@ -135,7 +135,7 @@ export const Monitor = ({ M, st }) => {
       transparent: !!layer, depthWrite: !layer, ...(layer ? { polygonOffset: true, polygonOffsetFactor: -layer, polygonOffsetUnits: -layer } : {}) });
     return {
       scr: em(screenTex()),
-      price1: em(overlayTex("price", 1), 2), chip1: em(overlayTex("chip", 1), 2), dec1: em(overlayTex("dec", 1), 2), dec2: em(overlayTex("dec", 2), 3),
+      price2: em(overlayTex("price", 2), 2), price1: em(overlayTex("price", 1), 3), dec1: em(overlayTex("dec", 1), 2), dec3: em(overlayTex("dec", 3), 3), dec2: em(overlayTex("dec", 2), 4),
       cur: em(cursorTex(), 5),
     };
   }, []);
@@ -160,10 +160,11 @@ export const Monitor = ({ M, st }) => {
     <group position={[MON.x, MON.y, MON.z]}>
       <Meshes G={G} M={M} />
       <mesh material={mats.scr}><planeGeometry args={[MON.w, MON.h]} /></mesh>
-      {ov(R_PRICE, mats.price1, 0.0004, st.price, 3)}
-      {ov(R_CHIP, mats.chip1, 0.0004, st.price, 3)}
+      {ov(R_PRICE, mats.price2, 0.0004, st.priceClear ?? st.price, 3)}
+      {ov(R_PRICE, mats.price1, 0.00042, st.price, 4)}
       {ov(R_DEC, mats.dec1, 0.0004, st.press, 3)}
-      {ov(R_DEC, mats.dec2, 0.0005, st.badge, 4)}
+      {ov(R_DEC, mats.dec3, 0.00045, st.clear ?? 0, 4)}
+      {ov(R_DEC, mats.dec2, 0.0005, st.badge, 5)}
       <mesh position={[mx, my, 0.0006]} material={mkMat(st.markerV)} renderOrder={5}><planeGeometry args={[MK.w * PX, MK.h * PX]} /></mesh>
       {st.cur > 0.004 && (() => { mats.cur.opacity = Math.min(1, st.cur); return <mesh position={[cx, cy, 0.0008]} material={mats.cur} renderOrder={6}><planeGeometry args={[CUR.w * PX, CUR.h * PX]} /></mesh>; })()}
     </group>

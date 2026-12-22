@@ -13,6 +13,7 @@
 import React from "react";
 import { WIN, wAt } from "./windows";
 import { ease } from "./kit";
+import { glide } from "./cameq_glide";
 import { MacroSet, MacroLights, LMON, RMON, screenPt, screenN, panelOf } from "./deq_macro";
 import { warm, D2Redraw } from "./d2eq_pbr";
 // every PBR set of the desk starts loading at import (a frame never renders before its maps have arrived)
@@ -46,14 +47,19 @@ const shots = () => {
   const T = MC_T();
   const nL = screenN(LMON), rL = panelOf(LMON).r;
   // line 45 on the 2560 × 1440 code canvas: baseline 835 px, the ">" at ≈ 1190 px → u, v on the panel
-  const p0 = screenPt(LMON, 1010 / 2560 - 0.5, 0.5 - 812 / 1440), p1 = screenPt(LMON, 1250 / 2560 - 0.5, 0.5 - 812 / 1440);
+  const p0 = screenPt(LMON, 1135 / 2560 - 0.5, 0.5 - 812 / 1440), p1 = screenPt(LMON, 1250 / 2560 - 0.5, 0.5 - 812 / 1440);
   const R = panelOf(RMON), nR = R.n, cR = R.c;
+  // ★ rev 3 (CAM, Timur: "one smooth movement … not too fast"): each side of the designed cut on "and" is ONE glide (cameq_glide): the
+  //   slow slide along line 45 to the ">" (it peaked at 32 px/f), then the slow push on the app through the drop
   return [
-    { a: T.s0, b: T.s0, cut: true, pos: W(add(add(add(p0, nL, 0.3), rL, -0.085), [0, 0.022, 0])), target: W(p0), fov: 34 },
-    { a: T.s0 + 1, b: T.and + 4, pos: W(add(add(add(p1, nL, 0.29), rL, -0.08), [0, 0.02, 0])), target: W(p1), fov: 34, zoom: false },
-    // CUT on "and" to the app on the right monitor (the desk and the wall around it), then a slow push through the drop
-    { a: T.and, b: T.and, cut: true, pos: W(add(add(cR, nR, 1.85), [0, 0.07, 0])), target: W(add(cR, [0, 0.0, 0])), fov: 40 },
-    { a: T.and + 1, b: w0.end + 8, pos: W(add(add(cR, nR, 1.42), [0, 0.04, 0])), target: W(add(cR, [0, -0.005, 0])), fov: 40, zoom: false },
+    ...glide([
+      { pos: W(add(add(add(p0, nL, 0.3), rL, -0.085), [0, 0.022, 0])), target: W(p0), fov: 34 },
+      { pos: W(add(add(add(p1, nL, 0.29), rL, -0.08), [0, 0.02, 0])), target: W(p1), fov: 34 },
+    ], { a: T.s0, e: T.and, v0: 0.5, ramp: [0.5, 0.5] }).filter((s) => s.b <= T.and),
+    ...glide([
+      { pos: W(add(add(cR, nR, 1.85), [0, 0.07, 0])), target: W(add(cR, [0, 0.0, 0])), fov: 40 },
+      { pos: W(add(add(cR, nR, 1.42), [0, 0.04, 0])), target: W(add(cR, [0, -0.005, 0])), fov: 40 },
+    ], { a: T.and, e: w0.end, v0: 1, ramp: [0.3, 0.6] }),
   ];
 };
 export const LIGHT_M = { target: [0, 0.9, -0.2], shadowBox: 3, keyI: 0.35, fillI: 0.2, rimI: 0.35, key: [-3, 6, 4] };
