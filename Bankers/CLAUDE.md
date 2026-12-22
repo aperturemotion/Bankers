@@ -2173,6 +2173,20 @@ could replicate." He set these rules for every video from now on:
 12. **★ GPU PREVIEWS FAST (Timur, 2026-12-21: "Use GPU previews as fast as possible. Make this as fast as possible. Do whatever you need.")**
    — his go-ahead for the low-res Higgsfield GPU preview of this round, inside the standing 15-credit cap.
 
+## ★★★★★★★ 2026-12-22 — CAMERA: ONE SMOOTH MOVE, NEVER SHAKY, NEVER TOO FAST (Timur, V47 preview v2 notes — the whole video and "our style overall")
+> "camera movements should be smooth without any shakiness and too fast movements" … (32 s) "right now it's really shaky, and moves by point, it
+> should be one smooth movement, this also relates to the whole video, and to our style overall."
+1. **One continuous eased move per shot.** The camera never travels key-to-key with a slow-down at each key ("moves by point"): a shot is one
+   ease-in, one steady glide, one ease-out. Between two shots of one place, a single move links them.
+2. **No shake.** No jitter, no wobble, no rotation that flips back and forth; image motion changes gradually.
+3. **Never too fast.** Image speed (scratchpad/camsmooth.py, median px/f at 1080×1920 round the aim) ≤ 30 px/f everywhere; slower is better.
+4. **Scene changes inside a station are camera moves, not cuts,** where the places connect (V47: courthouse exterior → courtroom).
+5. **Proof:** `scratchpad/camdump.sh` then `python3 scratchpad/camsmooth.py out/cam_s.json <a> <b>` must print PASS for every window (FAST /
+   STEP / SHAKE lines = fail). camjerk.py alone is not enough: it masks flights and missed all of V47's fast moves.
+6. **Other V47 v2 notes as standing rules:** background buildings never shimmer (filtered/mip-mapped window textures, no per-frame random
+   flicker — only a scripted glitch may blink); signage text stays inside its sign; nothing upside down; a wreath hangs on its hook with its
+   ribbon touching nothing; a gavel strikes with its face; no z-fighting cushions; a screen UI shows one idea, nothing overlapping.
+
 ## ★★★★★ 2026-11-27 — CINEMATIC 3-D WORLD: TIMUR'S STYLE PREFERENCES (they override anything above that conflicts)
 
 > **Timur, 2026-11-27, reviewing Video 38 (Selbees):** "the main change … I need it to be a little slower in terms of the camera movement in
