@@ -32,3 +32,11 @@ All processed by the scripts in `scratchpad/meq/` (roads.py, earth_tex.py, metro
 | Sound `meq_surge.wav`, `meq_rise.wav` | synthesised here with numpy (`scratchpad/meq/sfx.py`) | own work | hook sound cues |
 
 Not used: anything from the 2017 breach; no logos except the tower's own EQUIFAX crown (the existing heq_tower model).
+
+## Rev 3 (2026-12-22)
+
+| Asset | Source | Licence | Use |
+|---|---|---|---|
+| Poly Haven `wood_table_001` 4k (diffuse, normal GL, roughness) in `public/tex/wood_table_001_4k/` | https://polyhaven.com/a/wood_table_001 | CC0 | the judge's bench top under the gavel and settlement |
+| `public/tex/map/metro_roads_far.jpg` | max-pooled here from the TIGER-based `metro_roads` raster | own work (from public-domain TIGER data) | the hook's metro street web seen from the globe |
+| `public/bed_radiohead847.mp3` | Video 35's bed (Radiohead), +3.6 dB | same as Video 35 | the song (Timur: "use the song that was used in the 847 powerball video") |

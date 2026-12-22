@@ -12,6 +12,7 @@ import { pbrMat } from "./ceq_pbr";
 import { Sky, Glow, canvasTex } from "./kit";
 import { friezeTex, flagTex, duskTex, officeWinTex } from "./ceq_print";
 import { filingTex, settleTex, padTex, sealTex, sealBump } from "./r1eq_print";
+import { GavelSet, BenchTop, PAD } from "./cp_gavel";
 
 export const CR = [60, 0, 0];
 // the two documents (courtroom coords): the filing on the bench, the settlement on the right counsel table
@@ -287,8 +288,7 @@ const buildRoom = () => {
   P.box("walnutV", -3.0, 3.0, 0, 1.6, -5.75, -5.55, 0.01);
   for (let i = 0; i < 4; i++) { const x0 = -2.85 + i * 1.425; P.box("walnut", x0 + 0.07, x0 + 1.355, 0.2, 1.38, -5.55, -5.52, 0.006); P.box("walnut", x0 + 0.15, x0 + 1.275, 0.28, 1.3, -5.52, -5.505, 0.004); }
   P.box("dark", -3.08, 3.08, 1.6, 1.66, -5.86, -5.47, 0.01);
-  P.box("walnut", -3.0, 3.0, 1.2, 1.26, -7.2, -5.75, 0.01);
-  P.box("greenLeather", -1.6, 1.6, 1.26, 1.266, -7.0, -5.9);
+  // ★ rev 3 (CP): the writing surface is cp_gavel.BenchTop (solid figured wood with a varnish, a gold-tooled leather pad)
   for (const s of [-1, 1]) P.box("walnutV", s * 3.0 - 0.1, s * 3.0 + 0.1, 0, 1.66, -7.4, -5.55, 0.01);
   // the clerk's desk in front of and below the bench
   P.box("walnutV", -2.2, 2.2, 0, 1.02, -5.4, -5.2, 0.01); P.box("dark", -2.26, 2.26, 1.02, 1.06, -5.46, -4.5, 0.01);
@@ -375,7 +375,6 @@ const chairGeo = () => {
 const Chair = ({ M, G, pos, ry }) => <group position={pos} rotation={[0, ry, 0]}>{Object.entries(G).map(([k, g]) => <mesh key={k} geometry={g} material={M[k]} />)}</group>;
 /** ★ rev 2: the gavel (turned walnut head with brass bands, a tapered turned handle) and its sound block (a turned walnut disc on felt).
  *  `lift` 0…1 raises the head about the handle's far end (the hand that holds it stays out of frame, past the handle's end). */
-export const GAVEL = { x: 0.2, z: -6.5, top: 1.266 };   // the block's centre on the judge's writing surface (courtroom coords)
 // ★ F2: a real turned walnut gavel. Lathe profiles in metres, UVs re-cut in metres (u round the circumference, v along the profile) so
 //   the walnut's long grain runs along the head and the handle at its true scale (the old 0..1 UVs blew the grain up ~7× = "toy").
 const lathe = (pts, seg = 64) => {
@@ -487,43 +486,48 @@ const Seal = ({ M, pos, r = 0.72 }) => {
   );
 };
 // ★ rev 2 documents: the defence filing on the LEFT counsel table (read from the gallery side), the settlement on the bench beside the gavel
-export const FDOC = { x: -2.05, y: 0.767 + 0.0045, z: -1.22, w: 0.216, h: 0.279, ry: -0.06 };
-export const SDOC2 = { x: -0.005, y: 1.266 + 0.0045, z: -6.55, w: 0.216, h: 0.279, ry: 0.05 };
-export const Courtroom = ({ f = 0, lift = 0, settle = 0 }) => {
+// ★ rev 3 (CP): both papers lie on the judge's bench, side by side on the leather pad (the filing left, the settlement right), the sound
+//   block on the bare wood beside them — so one continuous camera move carries "breaking the law" into "but agreed to settle."
+const PADY = 1.266 + 0.003;
+export const FDOC = { x: -0.225, y: PADY + 0.0045, z: -6.45, w: 0.216, h: 0.279, ry: -0.035 };
+export const SDOC2 = { x: 0.018, y: PADY + 0.0045, z: -6.49, w: 0.216, h: 0.279, ry: 0.045 };
+export const GAVEL = { x: 0.205, z: -6.43, top: 1.266 };   // the sound block's centre on the bench top
+export const Courtroom = ({ f = 0, gpose }) => {
   const M = useRoomMats();
   const G = useMemo(buildRoom, []);
   const CG = useMemo(chairGeo, []);
   const blob = useMemo(() => new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, opacity: 0.6 }), []);
   const pad = useMemo(() => new THREE.MeshStandardMaterial({ map: padTex(), roughness: 0.95 }), []);
-  const usFlag = useMemo(flagTex, []), gaFlag = useMemo(gaFlagTex, []);
+  const usFlag = useMemo(flagTex, []);
+  // rev 3b: the Georgia flag hangs outward from the left pole (mirrored group), so its map is mirrored back to read the right way round
+  const gaFlag = useMemo(() => { const t = gaFlagTex().clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; t.needsUpdate = true; return t; }, []);
   return (
     <group position={CR}>
       {Object.entries(G).map(([k, g]) => <mesh key={k} geometry={g} material={M[k]} userData={k === "ceil" || k === "downlight" ? { noShadow: true } : undefined} />)}
       {/* the seal on the panelled wall behind the bench, the two flags either side */}
       <Seal M={M} pos={[0, 3.05, RZ0 + 0.17]} />
-      <IndoorFlag M={M} pos={[3.9, 0.5, -8.3]} tex={usFlag} />
-      <IndoorFlag M={M} pos={[-3.9, 0.5, -8.3]} tex={gaFlag} />
+      <IndoorFlag M={M} pos={[1.12, 0.5, -8.3]} tex={usFlag} />
+      <group scale={[-1, 1, 1]}><IndoorFlag M={M} pos={[1.12, 0.5, -8.3]} tex={gaFlag} /></group>   {/* rev 3b: both flags flank the seal (the left one hangs outward; its map un-mirrored) */}
       {/* the judge's chair (pushed back), counsel chairs (facing the bench), the clerk's chair */}
       <Chair M={M} G={CG} pos={[-0.6, 0.5, -7.9]} ry={0.25} />
       {[-3.0, -1.8, 1.8, 3.1].map((x, i) => <Chair key={x} M={M} G={CG} pos={[x, 0, -0.35]} ry={Math.PI + (i % 2 ? 0.08 : -0.1)} />)}
       <Chair M={M} G={CG} pos={[0.9, 0, -4.1]} ry={Math.PI - 0.2} />
       {/* the bench: the settlement agreement, the gavel on its block, the microphone, a closed binder, a water glass */}
+      <BenchTop />
       <Doc tex={settleTex()} pos={[SDOC2.x, SDOC2.y, SDOC2.z]} ry={SDOC2.ry} M={M} backer />
-      <mesh position={[SDOC2.x, 1.2665, SDOC2.z]} rotation={[-Math.PI / 2, 0, 0]} material={blob}><planeGeometry args={[0.32, 0.38]} /></mesh>
-      <Gavel M={M} lift={lift} settle={settle} />
+      <Doc tex={filingTex()} pos={[FDOC.x, FDOC.y, FDOC.z]} ry={FDOC.ry} M={M} />
+      {gpose && <GavelSet at={[GAVEL.x, GAVEL.top, GAVEL.z]} pose={gpose} />}
       <Mic M={M} pos={[-0.62, 1.266, -6.55]} />
       <mesh position={[-1.05, 1.266 + 0.025, -6.4]} rotation={[0, 0.25, 0]} material={M.navyLeather}><boxGeometry args={[0.3, 0.05, 0.36]} /></mesh>
       {/* the defence table: the filing, a legal pad with notes, a pen, a closed folder; the plaintiffs' table: a binder and a pad */}
-      <Doc tex={filingTex()} pos={[FDOC.x, FDOC.y, FDOC.z]} ry={FDOC.ry} M={M} />
-      <mesh position={[FDOC.x, 0.7672, FDOC.z]} rotation={[-Math.PI / 2, 0, 0]} material={blob}><planeGeometry args={[0.3, 0.36]} /></mesh>
-      <group position={[FDOC.x + 0.2, 0.767 + 0.0068, FDOC.z + 0.05]} rotation={[0, 0.5, 0]}>
+      <group position={[-2.05 + 0.2, 0.767 + 0.0068, -1.22 + 0.05]} rotation={[0, 0.5, 0]}>
         <mesh rotation={[0, 0, Math.PI / 2]} material={M.black}><cylinderGeometry args={[0.0065, 0.0065, 0.14, 32]} /></mesh>
         <mesh position={[0.075, 0, 0]} rotation={[0, 0, Math.PI / 2]} material={M.brass}><cylinderGeometry args={[0.0066, 0.002, 0.012, 32]} /></mesh>
         <mesh position={[-0.03, 0.008, 0]} material={M.brass}><boxGeometry args={[0.05, 0.002, 0.003]} /></mesh>
       </group>
-      <mesh position={[FDOC.x - 0.34, 0.767 + 0.0037, FDOC.z - 0.02]} rotation={[-Math.PI / 2, 0, 0.18]} material={pad}><planeGeometry args={[0.215, 0.297]} /></mesh>
-      <mesh position={[FDOC.x - 0.34, 0.767 + 0.0017, FDOC.z - 0.02]} rotation={[0, 0.18, 0]} material={M.paperEdge}><boxGeometry args={[0.214, 0.0034, 0.296]} /></mesh>
-      <mesh position={[FDOC.x - 0.72, 0.767 + 0.012, FDOC.z + 0.02]} rotation={[0, 0.1, 0]} material={M.navyLeather}><boxGeometry args={[0.32, 0.024, 0.25]} /></mesh>
+      <mesh position={[-2.05 - 0.34, 0.767 + 0.0037, -1.22 - 0.02]} rotation={[-Math.PI / 2, 0, 0.18]} material={pad}><planeGeometry args={[0.215, 0.297]} /></mesh>
+      <mesh position={[-2.05 - 0.34, 0.767 + 0.0017, -1.22 - 0.02]} rotation={[0, 0.18, 0]} material={M.paperEdge}><boxGeometry args={[0.214, 0.0034, 0.296]} /></mesh>
+      <mesh position={[-2.05 - 0.72, 0.767 + 0.012, -1.22 + 0.02]} rotation={[0, 0.1, 0]} material={M.navyLeather}><boxGeometry args={[0.32, 0.024, 0.25]} /></mesh>
       <mesh position={[2.3, 0.767 + 0.03, -1.3]} rotation={[0, -0.12, 0]} material={M.navyLeather}><boxGeometry args={[0.3, 0.06, 0.34]} /></mesh>
       <mesh position={[1.9, 0.767 + 0.0037, -1.25]} rotation={[-Math.PI / 2, 0, -0.1]} material={pad}><planeGeometry args={[0.215, 0.297]} /></mesh>
       <mesh position={[1.9, 0.767 + 0.0017, -1.25]} rotation={[0, -0.1, 0]} material={M.paperEdge}><boxGeometry args={[0.214, 0.0034, 0.296]} /></mesh>

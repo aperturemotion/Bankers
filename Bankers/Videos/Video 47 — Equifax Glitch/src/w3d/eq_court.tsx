@@ -16,6 +16,8 @@ import { WIN, wAt } from "./windows";
 import { CeqPbrSync } from "./ceq_pbr";
 import { ease, easeOut } from "./kit";
 import { Courtroom, CR, FDOC, SDOC2, GAVEL } from "./ceq_court";
+import { handFor, HEAD_HALF } from "./cp_gavel";
+import { camGlide } from "./cp_cam";
 import { cueAt } from "../bnx/SfxLayer";
 
 export const O_CRT = [3200, 0, 0];
@@ -30,37 +32,62 @@ export const TC = () => {
   const but = wAt("but", law), agreed = wAt("agreed", but), settle = wAt("settle", agreed);
   return { s0, end: w.end, eq, denies, breaking, law, but, agreed, settle, cut: but - 1 };
 };
-/** the gavel: rises 629–640, a breath held, the strike accelerates into the block exactly on "settle." and rebounds once */
-export const gavelLift = (f) => {
-  const t = TC(), hit = t.settle, up0 = t.agreed - 3, up1 = hit - 9, dn0 = hit - 4;
-  if (f < up0) return 0;
-  if (f < dn0) return easeOut(f, up0, up1) + 0.06 * ease(f, up1, dn0);
-  if (f <= hit) { const x = (f - dn0) / (hit - dn0); return 1.06 * (1 - x * x); }
-  const r = f - hit; return r <= 4 ? 0.09 * Math.sin((r / 4) * Math.PI / 2) : r <= 10 ? 0.09 * (1 - ease(r, 4, 10)) : 0;
+// ★ rev 3 (CP) — THE GAVEL'S POSE, frame by frame (cp_gavel): at rest it lies across its block on its side, the handle sloping to the
+//   bench; on "agreed" an off-frame hand lifts it by the handle end, rolling the head upright (629–640); a breath held; then the wrist
+//   swings it down (645–649, accelerating) and the FLAT FACE lands square on the block on "settle." (pitch 0 and roll 0 at the hit: the head's
+//   axis is vertical, its face flush with the block top); a small rebound and it settles back onto the block, face down.
+const YAW = 0.22, BT = 0.038;   // the handle's direction (to the right and back, toward the judge's seat); the block top (local)
+const REST = (() => { const head = [0, BT + 0.0309, 0], hy = 0.0112, p = -Math.asin((head[1] - hy) / 0.2765); return { hand: handFor(head, YAW, p), pitch: p, roll: Math.PI / 2 }; })();
+const HIT = { hand: handFor([0, BT + HEAD_HALF, 0], YAW, 0), pitch: 0, roll: 0 };
+const UP = { hand: [HIT.hand[0], HIT.hand[1] + 0.05, HIT.hand[2]], pitch: -0.6, roll: 0 };   // the head ≈ 27 cm over the block, in frame
+const mix = (A, B, t) => ({ hand: A.hand.map((v, i) => v + (B.hand[i] - v) * t), pitch: A.pitch + (B.pitch - A.pitch) * t, roll: A.roll + (B.roll - A.roll) * t, yaw: YAW });
+export const gavelPose = (f) => {
+  const t = TC(), hit = t.settle, up0 = t.agreed + 2, up1 = hit - 9, dn0 = hit - 4;
+  if (f < up0) return mix(REST, REST, 0);
+  if (f < up1) {
+    // the lift: the hand rises first (clears the block), the roll and the raise follow
+    const e = easeOut(f, up0, up1), er = ease(f, up0 + 1, up1);
+    const p = mix(REST, UP, e); p.roll = REST.roll * (1 - er); p.hand[1] += 0.03 * Math.sin(Math.PI * e); return p;
+  }
+  if (f < dn0) { const p = mix(UP, UP, 0); p.pitch -= 0.06 * ease(f, up1, dn0); return p; }
+  const UP2 = { ...UP, pitch: UP.pitch - 0.06 };
+  if (f <= hit) { const x = (f - dn0) / (hit - dn0); return mix(UP2, HIT, x * x); }
+  const r = f - hit, k = r <= 3 ? Math.sin((r / 3) * Math.PI / 2) : r <= 9 ? 1 - ease(r, 3, 9) : 0;
+  const p = mix(HIT, HIT, 0); p.pitch = -0.12 * k; return p;
 };
 const Scene = ({ f }) => (
   <group>
     <CeqPbrSync />
-    <Courtroom f={f} lift={gavelLift(f)} />
+    <Courtroom f={f} gpose={gavelPose(f)} />
   </group>
 );
-// a filing's canvas fraction (0 top … 1 bottom) → courtroom z (the page's top faces −z, read from the gallery side)
-const zAt = (v) => FDOC.z - FDOC.h / 2 + v * FDOC.h;
-const shots = () => {
+// ★ rev 3 (CP) — ONE CAMERA MOVE for the whole sentence (Timur: "combine the scene ending on sec 20 and the one starting on sec 21 into
+//   one whole using camera movement … smooth without any shakiness and too fast movements"). From the well of the court (the bench, the
+//   seal, the panelled wall) the camera glides forward and rises over the bench front, settles into a slow pass over the defence's answer
+//   on the bench ("breaking the law,": I. EQUIFAX DENIES WRONGDOING), and carries on, without a stop, to the right and a little back onto the
+//   SETTLEMENT AGREEMENT and the gavel on its carved block ("but agreed to settle."), easing out as the gavel strikes. Image speed ≤ 30 px/f
+//   by construction (cp_cam.camGlide).
+const C = (p) => [p[0] + CR[0], p[1] + CR[1], p[2] + CR[2]];
+const sph = (t, d, pd, yd) => { const p = (pd * Math.PI) / 180, y = (yd * Math.PI) / 180; return [t[0] + d * Math.cos(p) * Math.sin(y), t[1] + d * Math.sin(p), t[2] + d * Math.cos(p) * Math.cos(y)]; };
+const K = (t, d, pd, yd, fov) => ({ pos: W(C(sph(t, d, pd, yd))), target: W(C(t)), fov });
+export const courtGlide = () => {
   const t = TC();
-  const head = [FDOC.x - 0.004, FDOC.y, zAt(0.5)];
-  const bench = [(SDOC2.x + GAVEL.x) / 2 + 0.01, SDOC2.y, SDOC2.z + 0.02];
-  return [
-    // the gallery: down the centre aisle toward the bench, the seal and the flags
-    { a: t.s0, b: t.s0, cut: true, ...P([0.2, 1.75, 6.6], [0, 1.95, -8.5], 46, t.s0) },
-    // bending down to the defence table: the whole filing, then the push onto the heading and the highlighted line
-    { a: t.s0 + 1, b: t.law + 1, ...look([FDOC.x - 0.01, FDOC.y, zAt(0.45)], 0.8, 58, 0, 42, t.law + 1) },
-    { a: t.law + 1, b: t.but - 2, ...look(head, 0.47, 63, 0, 42, t.but - 2) },
-    // "but agreed to settle.": the bench top, high over its front — the settlement beside the gavel; a slow push to the strike
-    { a: t.cut, b: t.cut, cut: true, ...look(bench, 1.3, 43, 5, 48, t.cut) },
-    { a: t.cut + 1, b: t.end + 10, ...look(bench, 1.08, 45, 2, 48, t.end + 10) },
-  ];
+  // rev 3b (coordinator): OPEN ON THE COURTROOM (the seal on the panelled wall, the US and Georgia flags flanking it, the bench) and crane
+  // down / push in, in one move, onto the bench top — first over the answer ("breaking the law,"), then settling, still creeping in, on
+  // the whole story at once: the answer (left), the settlement (centre) and the gavel on its block (right), whose lift and strike stay
+  // inside the frame while the handle runs out past its right edge (the hand that holds it is never in shot, so nothing floats).
+  const mid = [-0.08, FDOC.y, -6.47], fin = [0.04, 1.3, -6.47];
+  return camGlide({
+    a: t.s0, b: t.end,
+    keys: [
+      K([-0.05, 1.75, -6.9], 6.4, 12, 0, 54),               // the courtroom: seal, flags, bench, the well
+      K(mid, 1.55, 48, -2, 50),                          // over the bench pad, the answer left of centre
+      K(fin, 1.5, 62, -2, 50),                          // the answer, the settlement and the gavel
+    ],
+    prof: [[t.s0, 0], [t.s0 + 8, 0.14], [t.s0 + 18, 0.5], [t.s0 + 30, 1], [t.law, 0.8], [t.agreed, 0.3], [t.end, 0.12]],
+  });
 };
+const shots = () => { const g = courtGlide(); return [{ a: TC().s0, b: TC().s0, cut: true, ...g.first }, ...g.shots]; };
 const w0 = WIN().court;
 export const ST = {
   id: "court", origin: O_CRT, from: w0.start - 8, to: w0.end + 8,

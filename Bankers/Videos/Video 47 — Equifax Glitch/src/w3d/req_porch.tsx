@@ -22,6 +22,7 @@ import { sidingG, Wreath, Shrub, embossMat } from "./r2eq_parts";
 import { canvasTex, rnd } from "./kit";
 import { bevelBox } from "./mx";
 import { Snow } from "./req_snow";
+import { CpDoor, CpDoorTrim, CpWreath } from "./cp_porch_parts";
 
 export const PF = 0.6;                                         // porch floor
 export const MBOX = { x: 0.98, y: 1.92, w: 0.38, h: 0.36, d: 0.13, z: 0.045 };   // centre x, y, size; its back at z
@@ -51,10 +52,18 @@ const M = () => ({
 });
 
 // the mailbox front (recessed panel): powder-coated black, U.S. MAIL embossed, brass numbers 1247 (colour + bump from one canvas)
-const mailFrontTex = () => canvasTex("r2eq_mailfront_v1", 1280, 1080, (c, w, h) => {
+const mailFrontTex = () => canvasTex("cp_mailfront_v2", 1280, 1080, (c, w, h) => {
   c.fillStyle = "#26292E"; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(255,255,255,${0.025 * rnd(i * 3)})`; c.fillRect(rnd(i * 5) * w, rnd(i * 7) * h, 2, 2); }
-  c.strokeStyle = "#3A3E44"; c.lineWidth = 22; c.strokeRect(40, 40, w - 80, h - 80);
+  // ★ rev 3 (CP): a pressed double border with scrolls in the corners and a leaf-and-dart band across the foot; wear on the edges
+  c.strokeStyle = "#3E4248"; c.lineWidth = 16; c.strokeRect(34, 34, w - 68, h - 68); c.lineWidth = 6; c.strokeRect(70, 70, w - 140, h - 140);
+  for (const [x, y, sx, sy] of [[70, 70, 1, 1], [w - 70, 70, -1, 1], [70, h - 70, 1, -1], [w - 70, h - 70, -1, -1]]) {
+    c.save(); c.translate(x, y); c.scale(sx, sy); c.strokeStyle = "#464A51"; c.lineWidth = 8;
+    c.beginPath(); c.moveTo(0, 90); c.bezierCurveTo(30, 60, 30, 30, 60, 30); c.bezierCurveTo(85, 30, 95, 55, 75, 65); c.bezierCurveTo(60, 72, 50, 58, 58, 50); c.stroke();
+    c.beginPath(); c.moveTo(90, 0); c.bezierCurveTo(60, 30, 30, 30, 30, 60); c.stroke(); c.restore();
+  }
+  for (let x = 200; x < w - 200; x += 44) { c.fillStyle = "#3C4046"; c.beginPath(); c.ellipse(x, h - 150, 12, 22, 0, 0, 7); c.fill(); c.fillRect(x + 20, h - 166, 4, 32); }
+  for (let i = 0; i < 400; i++) { const e = rnd(i * 41), x = e < 0.5 ? rnd(i * 43) * w : (rnd(i * 47) < 0.5 ? 20 : w - 40) + rnd(i * 53) * 20, y = e < 0.5 ? (rnd(i * 59) < 0.5 ? 20 : h - 40) + rnd(i * 61) * 20 : rnd(i * 67) * h; c.fillStyle = `rgba(120,80,50,${0.15 + 0.2 * rnd(i)})`; c.fillRect(x, y, 3 + rnd(i * 71) * 8, 2 + rnd(i * 73) * 5); }
   c.font = `800 150px ${FIG}`; c.textAlign = "center"; c.textBaseline = "alphabetic";
   if ("letterSpacing" in c) c.letterSpacing = "30px";
   c.fillStyle = "#1A1C20"; c.fillText("U.S. MAIL", w / 2 + 6, 336);
@@ -79,18 +88,34 @@ export const Mailbox = ({ m, lid = 0, rise = RISE.rest }) => {
   const chqMats = useMemo(() => { const e = S("#EEF1EC", 0.8); return [e, e, e, e, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72 }), new THREE.MeshStandardMaterial({ map: back, roughness: 0.85 })]; }, [tex]);
   const frontM = useMemo(() => embossMat(front, { bump: 2.2, rough: 0.5, metal: 0.3 }), [front]);
   const inner = useMemo(() => S("#121417", 0.8), []);
+  // ★ rev 3 (CP): powder-coat over steel, weathered — the pitting and roughness of old painted metal (normal/roughness maps), charcoal
+  const shell = useMemo(() => TN("rusty_painted_metal", 0.45, "#2C2F35", { rough: 0.5, metal: 0.35, ns: 0.35 }), []);
+  const red = useMemo(() => TN("Metal009", 0.2, "#A3242A", { rough: 0.45, metal: 0.3, ns: 0.5 }), []);
+  const rivet = useMemo(() => new THREE.SphereGeometry(0.0035, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), []);
   const top = RIM + rise;
   return (
     <group>
       <mesh position={[MBOX.x, MBOX.y, 0.033]} geometry={bevelBox(w + 0.08, h + 0.09, 0.024, 0.004, 2)} material={m.trim} />
       {[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([a, b], i) => <Screw key={i} p={[MBOX.x + a * (w / 2 + 0.024), MBOX.y + b * (h / 2 + 0.028), 0.0455]} m={m.steel} />)}
       <group position={[MBOX.x, MBOX.y, MBOX.z]}>
-        <B p={[0, 0, t / 2]} s={[w, h, t]} m={m.steel} />
+        <B p={[0, 0, t / 2]} s={[w, h, t]} m={shell} />
         <B p={[0, 0, t + 0.0005]} s={[w - 0.01, h - 0.01, 0.001]} m={inner} />
-        <B p={[-w / 2 + t / 2, 0, d / 2]} s={[t, h, d]} m={m.steel} />
-        <B p={[w / 2 - t / 2, 0, d / 2]} s={[t, h, d]} m={m.steel} />
-        <B p={[0, -h / 2 + t / 2, d / 2]} s={[w - 0.006, t, d]} m={m.steel} />
-        <mesh position={[0, 0, d - 0.004]} geometry={bevelBox(w, h, 0.008, 0.003, 3)} material={m.steel} />
+        <B p={[-w / 2 + t / 2, 0, d / 2]} s={[t, h, d]} m={shell} />
+        <B p={[w / 2 - t / 2, 0, d / 2]} s={[t, h, d]} m={shell} />
+        <B p={[0, -h / 2 + t / 2, d / 2]} s={[w - 0.006, t, d]} m={shell} />
+        <mesh position={[0, 0, d - 0.004]} geometry={bevelBox(w, h, 0.008, 0.003, 3)} material={shell} />
+        {/* rolled hems on the front's vertical edges and its foot, folded seams down the sides, rivets */}
+        {[-1, 1].map((sx) => <mesh key={sx} position={[sx * (w / 2 - 0.002), -0.004, d - 0.002]} geometry={useMemo(() => new THREE.CylinderGeometry(0.0045, 0.0045, h - 0.008, 16), [])} material={shell} />)}
+        <mesh position={[0, -h / 2 + 0.002, d - 0.002]} rotation={[0, 0, Math.PI / 2]} geometry={useMemo(() => new THREE.CylinderGeometry(0.0045, 0.0045, w - 0.004, 16), [])} material={shell} />
+        {[-1, 1].map((sx) => <B key={"s" + sx} p={[sx * (w / 2 + 0.0008), 0, d * 0.32]} s={[0.002, h - 0.01, 0.006]} m={shell} />)}
+        {[-1, 1].flatMap((sx) => [-0.12, 0, 0.12].map((y) => <mesh key={sx + "r" + y} position={[sx * (w / 2 + 0.0012), y, d * 0.32]} rotation={[0, 0, -sx * Math.PI / 2]} geometry={rivet} material={m.steel} />))}
+        {[-1, 1].flatMap((sx) => [-1, 1].map((sy) => <mesh key={sx + "f" + sy} position={[sx * (w / 2 - 0.018), sy * (h / 2 - 0.018), d + 0.0005]} rotation={[Math.PI / 2, 0, 0]} geometry={rivet} material={m.steel} />))}
+        {/* the outgoing-mail flag on the right side (down: nothing to send), a pivot rivet, a stop tab */}
+        <group position={[w / 2 + 0.003, -0.02, d * 0.62]}>
+          <B p={[0.003, -0.05, 0]} s={[0.004, 0.13, 0.016]} m={red} />
+          <B p={[0.003, -0.115, 0.022]} s={[0.004, 0.05, 0.06]} m={red} />
+          <mesh position={[0.006, 0, 0]} rotation={[0, 0, -Math.PI / 2]} geometry={useMemo(() => new THREE.CylinderGeometry(0.006, 0.006, 0.006, 16), [])} material={m.steel} />
+        </group>
         <mesh position={[0, -0.012, d + 0.0015]} geometry={useMemo(() => new THREE.PlaneGeometry(w - 0.05, h - 0.075), [])} material={frontM} />
         <mesh position={[0, h / 2 - 0.004, d - 0.002]} rotation={[0, 0, Math.PI / 2]} geometry={useMemo(() => new THREE.CylinderGeometry(0.006, 0.006, w, 24), [])} material={m.steel} />
         <group position={[0, h / 2 + 0.004, 0.006]} rotation={[-lid * 1.48, 0, 0]}>
@@ -191,37 +216,10 @@ export const PorchSet = ({ f, lid, rise }) => {
       <mesh geometry={siding} material={m.siding} />
       <B p={[-3.2, 1.9, 0.03]} s={[0.14, 2.6, 0.04]} m={m.trim} />
       <B p={[0.1, PF / 2, RZ + 0.05]} s={[6.6, PF, 0.1]} m={m.brick} />
-      {/* ── the front door */}
-      <group position={[DOOR.x, PF, -0.05]}>
-        <B p={[0, 0.72, -0.012]} s={[DOOR.w, 1.44, 0.02]} m={m.door} />
-        <B p={[0, 2.01, -0.012]} s={[DOOR.w, 0.14, 0.02]} m={m.door} />
-        {[[-DOOR.w / 2 + 0.065, DOOR.h / 2, 0.13, DOOR.h], [DOOR.w / 2 - 0.065, DOOR.h / 2, 0.13, DOOR.h], [0, DOOR.h - 0.06, DOOR.w - 0.26, 0.12], [0, 1.3, DOOR.w - 0.26, 0.14], [0, 0.15, DOOR.w - 0.26, 0.3], [0, 0.76, 0.1, 0.94]].map(([x, y, w, h], i) => <B key={i} p={[x, y, 0.0125]} s={[w, h, 0.025]} m={m.door} />)}
-        {[-0.19, 0.19].map((x, i) => <group key={i} position={[x, 0.76, 0]}>
-          <B p={[0, 0, 0.004]} s={[0.29, 0.94, 0.008]} m={m.door} />
-          <mesh position={[0, 0, 0.012]} geometry={bevelBox(0.23, 0.86, 0.016, 0.02, 2)} material={m.door} />
-        </group>)}
-        <mesh position={[0, 1.39, 0.04]} geometry={bevelBox(DOOR.w - 0.18, 0.035, 0.06, 0.006, 2)} material={m.door} />
-        <mesh geometry={dentils} material={m.door} />
-        <mesh position={[0, 1.69, -0.004]} geometry={planeG(0.68, 0.5)} material={m.glass} renderOrder={3} userData={{ noShadow: true }} />
-        <B p={[0, 1.69, 0.008]} s={[0.035, 0.5, 0.016]} m={m.door} /><B p={[0, 1.69, 0.008]} s={[0.68, 0.035, 0.016]} m={m.door} />
-        <mesh position={[0, 1.69, -0.6]} geometry={planeG(1.4, 1.0)} material={m.plaster} />
-        <mesh position={[0.25, 1.92, -0.55]} geometry={useMemo(() => new THREE.SphereGeometry(0.07, 24, 12), [])} material={ext} />
-        {[0.25, 1.05, 1.85].map((y, i) => <group key={i} position={[-DOOR.w / 2 + 0.006, y, 0.026]}><B p={[0, 0, 0]} s={[0.022, 0.09, 0.004]} m={m.brass} /><Cyl p={[-0.008, 0, 0.002]} r0={0.006} h={0.09} m={m.brass} seg={16} /></group>)}
-        <group position={[DOOR.w / 2 - 0.065, 0.98, 0.026]}>
-          <mesh position={[0, 0, 0.004]} geometry={bevelBox(0.06, 0.3, 0.008, 0.012, 3)} material={m.brass} />
-          <mesh position={[0.0, 0.0, 0.035]} rotation={[0, Math.PI / 2, 0]} geometry={useMemo(() => new THREE.TorusGeometry(0.07, 0.009, 12, 32, Math.PI), [])} material={m.brass} />
-          <B p={[0, 0.11, 0.022]} s={[0.018, 0.012, 0.035]} m={m.brass} />
-          <Cyl p={[0, 0.25, 0.008]} r0={0.03} h={0.016} m={m.brass} rot={[Math.PI / 2, 0, 0]} seg={32} />
-          <B p={[0, 0.25, 0.018]} s={[0.006, 0.02, 0.004]} m={S("#2A2010", 0.6)} />
-        </group>
-        <mesh position={[0, 0.115, 0.0275]} geometry={bevelBox(DOOR.w - 0.06, 0.2, 0.003, 0.0012, 1)} material={m.brass} />
-      </group>
-      <B p={[DOOR.x, PF + 0.012, 0.0]} s={[DOOR.w + 0.04, 0.024, 0.12]} m={m.brass} />
-      {[-1, 1].map((s) => <B key={s} p={[DOOR.x + s * (DOOR.w / 2 + CAS / 2), PF + DOOR.h / 2 + 0.05, 0.03]} s={[CAS, DOOR.h + 0.1, 0.05]} m={m.trim} />)}
-      <B p={[DOOR.x, PF + DOOR.h + 0.13, 0.03]} s={[DOOR.w + 2 * CAS + 0.04, 0.16, 0.05]} m={m.trim} />
-      <mesh position={[DOOR.x, PF + DOOR.h + 0.225, 0.045]} geometry={bevelBox(DOOR.w + 2 * CAS + 0.1, 0.035, 0.08, 0.008, 2)} material={m.trim} />
-      <mesh position={[DOOR.x, PF + DOOR.h + 0.25, 0.05]} geometry={bevelBox(DOOR.w + 2 * CAS + 0.06, 0.025, 0.07, 0.012, 3)} material={m.snow} />
-      <Wreath p={[DOOR.x, PF + 1.69, 0.06]} R={0.2} />
+      {/* ── the front door (rev 3, CP: cp_porch_parts — a detailed painted door, its trim, the wreath hung on a hook) */}
+      <group position={[DOOR.x, PF, -0.05]}><CpDoor /></group>
+      <CpDoorTrim x={DOOR.x} PF={PF} cas={CAS} />
+      <CpWreath p={[DOOR.x, PF + 1.715]} R={0.2} zBack={-0.05 + 0.025} hookY={PF + 2.025} strapTop={PF + 2.08} />
       <Lantern m={m} p={[-0.82, PF + 1.78, 0.0]} />
       {/* ── the 6-over-6 window */}
       <group>

@@ -12,6 +12,7 @@ import { WIN, wAt } from "./windows";
 import { RQ } from "./eq_street";
 import { PorchSet, RISE, PF, MBOX, RIM, ENV_Z } from "./req_porch";
 import { ease } from "./kit";
+import { camGlide } from "./cp_cam";
 
 const O = RQ.porch;
 const w = (p) => [p[0] + O[0], p[1] + O[1], p[2] + O[2]];
@@ -26,19 +27,26 @@ export const porchAnim = (f) => {
   return { lid, rise };
 };
 
-// (integrator, rev 2) the cheque close-ups pulled back to 0.74–0.80 m and centred: the whole 216-mm cheque fits the portrait frame with margin
-const shots = () => {
-  const A = WIN().porch.start, E = WIN().porch.end, est = wAt("estimated", 660), fig = wAt("$95 to $280", 700), valid = wAt("valid", 770);
+// ★ rev 3 (CP) — ONE SMOOTH MOVE (Timur: "camera movements should be smooth without any shakiness and too fast movements … one smooth
+//   movement"; rev 2 flew in at up to 89 px/f): the cut lands on the porch already gliding — the whole door with its wreath and the
+//   mailbox beside it — and one continuous eased push carries in to the mailbox as its lid lifts ("estimated"), arrives on the cheque as
+//   its amount clears the rim ("$95 to $280", 708) and keeps creeping in, ever slower, while PER VALID CLAIM rises into view (780).
+export const porchGlide = () => {
+  const A = WIN().porch.start, E = WIN().porch.end;
   const cz = MBOX.z + ENV_Z;     // the cheque plane
-  return [
-    { a: A, b: A, cut: true, pos: w([-0.75, 2.0, 5.3]), target: w([0.4, 1.6, 0.2]), fov: 36 },
-    { a: A + 1, b: est + 12, pos: w([0.3, 1.98, 3.0]), target: w([0.75, 1.82, 0.15]), fov: 35 },
-    { a: est - 12, b: fig - 4, pos: w([MBOX.x, RIM - 0.02, cz + 0.8]), target: w([MBOX.x, RIM - 0.035, cz]), fov: 32 },
-    { a: fig - 4, b: valid - 22, pos: w([MBOX.x, RIM - 0.022, cz + 0.78]), target: w([MBOX.x, RIM - 0.037, cz]), fov: 32 },
-    { a: valid - 24, b: valid + 10, pos: w([MBOX.x, RIM + 0.012, cz + 0.76]), target: w([MBOX.x, RIM - 0.002, cz]), fov: 32 },
-    { a: valid + 10, b: E + 10, pos: w([MBOX.x, RIM + 0.011, cz + 0.74]), target: w([MBOX.x, RIM - 0.003, cz]), fov: 32 },
-  ];
+  const K = (t, d, pd, yd, fov) => { const p = (pd * Math.PI) / 180, y = (yd * Math.PI) / 180; return { pos: w([t[0] + d * Math.cos(p) * Math.sin(y), t[1] + d * Math.sin(p), t[2] + d * Math.cos(p) * Math.cos(y)]), target: w(t), fov }; };
+  return camGlide({
+    a: A, b: E + 8,
+    keys: [
+      K([0.44, 1.98, 0.05], 4.3, 2, -4, 42),                     // the door, the wreath, the lantern and the mailbox
+      K([MBOX.x, RIM - 0.02, 0.1], 1.7, 1.5, -2, 36),               // in toward the mailbox
+      K([MBOX.x, RIM - 0.035, cz], 0.86, 1, 0, 32),               // the cheque's amount over the rim
+      K([MBOX.x, RIM - 0.004, cz], 0.8, 1, 0, 32),             // PER VALID CLAIM and the memo over the rim
+    ],
+    prof: [[A, 0.8], [A + 12, 1], [A + 55, 0.75], [A + 95, 0.22], [A + 125, 0.08], [E + 8, 0]],
+  });
 };
+const shots = () => { const g = porchGlide(); return [{ a: WIN().porch.start, b: WIN().porch.start, cut: true, ...g.first }, ...g.shots]; };
 
 const Scene = ({ f }) => {
   const W = WIN().porch, on = f >= W.start - 8 && f <= W.end + 8;
