@@ -98,15 +98,24 @@ const toP = (k) => {
 const PK = KEYS.map(toP);
 for (let i = 1; i < PK.length; i++) { while (PK[i][4] - PK[i - 1][4] > Math.PI) PK[i][4] -= 2 * Math.PI; while (PK[i][4] - PK[i - 1][4] < -Math.PI) PK[i][4] += 2 * Math.PI; }
 const CH = [0, 1, 2, 3, 4, 5, 6].map((j) => mono(KEYS.map((k, i) => [k.f, PK[i][j]])));
-/** the virtual camera at frame f: { pos, target, fov, d } */
-export const vPose = (f) => {
+// ★ rev 3 (camera law: one continuous eased move, ≤ 30 px/f): the key path is kept, but TIME is re-mapped so the image speed follows ONE
+//   profile — already gliding at 0 (22 px/f), easing up to 27.5 px/f by 10, one steady glide through the glitch (no hold at 13), then one
+//   long ease-out into the counter at 94. WARP[f] = the key-path frame shown at film frame f (0..94; made by scratchpad/meq/warp.py from
+//   the measured image speed of the key path); before 0 the slope at 0 carries on, after 94 time runs 1:1.
+const WARP = [15.0, 15.62618, 16.17919, 16.66816, 17.15133, 17.60616, 18.0646, 18.53587, 19.01965, 19.51157, 20.00641, 20.49834, 20.98097, 21.44349, 21.88655, 22.30175, 22.67936, 23.03308, 23.3699, 23.6944, 24.00942, 24.31762, 24.62107, 24.92149, 25.22038, 25.51908, 25.81882, 26.12082, 26.42628, 26.73647, 27.05271, 27.37633, 27.708, 28.04932, 28.4047, 28.78207, 29.18265, 29.61134, 30.08794, 30.59174, 31.14061, 31.74886, 32.42574, 33.19483, 34.10114, 35.25428, 37.10957, 39.35453, 42.52471, 45.50301, 47.93188, 50.07787, 52.16323, 54.19531, 56.05298, 57.71231, 59.26028, 60.75066, 62.17901, 63.46256, 64.61976, 65.71064, 66.76368, 67.7986, 68.838, 69.90723, 70.96865, 71.95657, 72.88961, 73.78475, 74.65699, 75.52062, 76.39967, 77.32261, 78.30026, 79.55302, 81.08882, 82.45744, 83.70024, 84.76024, 85.72395, 86.6136, 87.45348, 88.23451, 88.95517, 89.61971, 90.23127, 90.79226, 91.30449, 91.76915, 92.19103, 92.57888, 92.95139, 93.34944, 94.0];
+const warp = (f) => { if (f <= 0) return WARP[0] + f * (WARP[1] - WARP[0]); if (f >= 94) return f; const i = Math.floor(f), t = f - i; return WARP[i] + (WARP[i + 1] - WARP[i]) * t; };
+export const vPoseKey = (f) => {
   const v = CH.map((c) => c(f)), d = Math.exp(v[3]), az = v[4], pt = v[5];
   const target = [v[0] * d, v[1] * d, v[2] * d];
   const look = [Math.sin(az) * Math.cos(pt), -Math.sin(pt), -Math.cos(az) * Math.cos(pt)];
   return { pos: [target[0] - look[0] * d, target[1] - look[1] * d, target[2] - look[2] * d], target, fov: v[6], d };
 };
+/** the virtual camera at frame f: { pos, target, fov, d } */
+export const vPose = (f) => vPoseKey(warp(f));
 /** the scene scale at frame f (virtual metres → world units) */
-export const sAt = (f) => DREF / vPose(f).d;
+// rev 3: the scale as a function of aim distance (DREF units from the camera to its aim)
+export const sOfD = (d) => DREF / d;
+export const sAt = (f) => sOfD(vPose(f).d);
 /** the virtual camera's altitude above the ground (metres, sphere) */
 export const altAt = (f) => { const p = vPose(f).pos; return Math.hypot(p[0], p[1] + R_E, p[2]) - R_E; };
 export const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

@@ -39,34 +39,46 @@ void main(){ vec3 lamp = lampAt(vW.xz);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-// trees: irregular clustered canopies (merged noise-displaced blobs), deep green, a warm amber underside from the lamps, a cool moonlit top
+// trees: clustered canopies — many small leaf masses (smooth normals: no low-poly facets), leaf-scale light/dark break-up filtered by its
+//   screen size, deep green, a warm amber underside from the lamp pools, a cool moonlit crown, light through the gaps at the rim
 const TREE_FS = `${LIT}
 varying vec3 vW; varying vec3 vN; varying vec3 vLoc; varying vec3 vCol; varying float vDv; varying vec3 vV;
 float h3(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 vec3 ambLamp(vec2 xz){ vec2 c = vec2((xz.x + 1700.0) / 3400.0, 1.0 - (xz.y + 1700.0) / 3400.0); vec3 L = texture2D(tLight, c).rgb;
-  return vec3(1.0, 0.62, 0.28) * (0.22 + L.r * 1.1 + L.g * 0.6); }
-void main(){ vec3 lamp = ambLamp(vW.xz);
-  float clump = h3(floor(vLoc * 4.0 + vCol * 10.0)) * 0.55 + h3(floor(vLoc * 9.0)) * 0.45;
-  float under = clamp(-vN.y * 0.75 + 0.3, 0.0, 1.0), top = max(vN.y, 0.0);
-  vec3 leaf = vec3(0.055, 0.115, 0.045) * (0.45 + 0.95 * clump);
-  float rim = pow(1.0 - max(dot(vN, vV), 0.0), 3.0);
-  vec3 col = leaf * (vec3(0.16, 0.21, 0.30) * (0.3 + 1.1 * top)) + leaf * lamp * under * 2.4
-           + vec3(0.10, 0.14, 0.22) * rim * top * 0.22 + vec3(0.9, 0.55, 0.25) * under * rim * 0.05;
+  return vec3(1.0, 0.64, 0.30) * (0.30 + L.r * 1.2 + L.g * 0.7); }
+void main(){ vec3 lamp = ambLamp(vW.xz); vec3 n = normalize(vN);
+  vec3 q = vLoc * 9.0 + floor(vCol.x * 50.0);
+  float fw = length(fwidth(q));
+  float leaf = mix(n3(q) * 0.65 + n3(q * 2.3) * 0.35, 0.5, smoothstep(0.35, 0.9, fw));      // leaf masses → their average when tiny
+  float under = clamp(-n.y * 0.8 + 0.35, 0.0, 1.0), top = max(n.y, 0.0);
+  vec3 green = mix(vec3(0.035, 0.085, 0.030), vec3(0.10, 0.19, 0.06), leaf);
+  float rim = pow(1.0 - max(dot(n, vV), 0.0), 2.5);
+  vec3 col = green * (vec3(0.34, 0.42, 0.52) * (0.3 + 1.0 * top)) + green * lamp * top * 0.7
+           + green * lamp * under * (1.6 + 1.6 * leaf)
+           + vec3(0.12, 0.16, 0.24) * rim * top * 0.35 * leaf + vec3(0.95, 0.62, 0.30) * rim * under * 0.06;
+  col *= 0.55 + 0.6 * smoothstep(0.25, 0.75, leaf);                                         // gaps between the masses read darker
   col = mix(col, uHaze, haze(vDv)); gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-// a canopy: 5–6 merged icosahedral blobs, each vertex pushed by a hash noise (deterministic), so no two read as a ball
-const canopyGeo = (det = 1) => {
-  const pos = [];
-  const blobs = [[0, 0.15, 0, 0.82], [0.55, -0.05, 0.2, 0.62], [-0.5, 0.0, -0.25, 0.6], [0.1, 0.05, -0.6, 0.58], [-0.2, -0.1, 0.6, 0.56], [0.05, 0.55, 0.05, 0.5]];
+// a canopy: N smooth leaf masses scattered in a crown-shaped ellipsoid, each vertex pushed a little by a hash (deterministic)
+const canopyGeo = (det = 1, nb = 7, seed = 1) => {
+  const pos = [], nor = [];
   const hh = (x, y, z) => { const v = Math.sin(x * 12.99 + y * 78.23 + z * 37.71) * 43758.55; return v - Math.floor(v); };
-  for (const [bx, by, bz, br] of blobs) {
-    const g = new THREE.IcosahedronGeometry(br, det).toNonIndexed(); const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const k = 0.82 + 0.36 * hh(Math.round(x * 9), Math.round(y * 9), Math.round(z * 9));
-      pos.push(bx + x * k, by + y * k * 0.85, bz + z * k); }
+  const blobs = [];
+  for (let i = 0; i < nb; i++) {
+    const a = hh(i, seed, 1) * Math.PI * 2, r = Math.sqrt(hh(i, seed, 2)) * 0.62, y = (hh(i, seed, 3) - 0.35) * 0.75;
+    blobs.push([Math.cos(a) * r, y + (0.62 - r) * 0.35, Math.sin(a) * r, (nb > 8 ? 0.30 : 0.48) + hh(i, seed, 4) * (nb > 8 ? 0.16 : 0.22)]);
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
+  for (const [bx, by, bz, br] of blobs) {
+    const g = new THREE.IcosahedronGeometry(1, det).toNonIndexed(); const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const k = br * (0.86 + 0.28 * hh(Math.round(x * 7) + bx * 9, Math.round(y * 7), Math.round(z * 7)));
+      pos.push(bx + x * k, by + y * k * 0.85, bz + z * k); const l = Math.hypot(x, y * 0.85, z); nor.push(x / l, y / 0.85 / l * 0.85, z / l); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); return g;
 };
 const PAINT = [[0.55, 0.56, 0.58], [0.06, 0.06, 0.07], [0.32, 0.34, 0.37], [0.42, 0.05, 0.04], [0.06, 0.12, 0.28], [0.75, 0.74, 0.70]].map((c) => c.map((v) => v * 0.45));
 const uni = () => ({ tLight: { value: mapTex("city_light.png") }, tDist: { value: mapTex("metro_dist.png", { nearest: true }) },
@@ -216,20 +228,24 @@ export const TowerDress = () => {
     const gran = new THREE.MeshStandardMaterial({ color: "#6A6F76", roughness: 0.45, metalness: 0.1, map: texFile("granite_tile", "diff"), emissive: "#4A3520", emissiveIntensity: 0.3 });
     const rimM = new THREE.MeshStandardMaterial({ color: "#A8ACB2", roughness: 0.35, metalness: 0.1, emissive: "#6A5030", emissiveIntensity: 0.45 });
     const soil = new THREE.MeshStandardMaterial({ color: "#1A140E", roughness: 1 });
+    const bark = new THREE.MeshStandardMaterial({ color: "#5A4A3C", roughness: 0.9, emissive: "#3A2410", emissiveIntensity: 0.5 });
+    const shrub = new THREE.MeshStandardMaterial({ color: "#2E5A24", roughness: 0.85, emissive: "#4A3A14", emissiveIntensity: 0.55 });
     const canopy = new THREE.MeshStandardMaterial({ color: "#1A1F26", roughness: 0.3, metalness: 0.8, emissive: "#FFD9A0", emissiveIntensity: 0.0 });
     const glow = new THREE.MeshBasicMaterial({ color: "#FFB866", transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
     const jet = new THREE.MeshBasicMaterial({ color: "#CFE4FF", transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     const asph = new THREE.MeshStandardMaterial({ color: "#2A2D33", roughness: 0.35, metalness: 0.0, map: texFile("asphalt_02", "diff") });
     const memb = smat(MEMB_FS), water = smat(WATER_FS), shadow = smat(SHADOW_FS, { transparent: true, depthWrite: false });
     const unit = (w, h, d) => { const m = smat(UNIT_FS); m.uniforms = { uSize: { value: new THREE.Vector3(w, h, d) } }; return m; };
-    return { glass, plant, gran, rimM, soil, canopy, glow, jet, asph, memb, water, shadow, unit };
+    return { glass, plant, gran, rimM, soil, bark, shrub, canopy, glow, jet, asph, memb, water, shadow, unit };
   }, []);
   const T = 67.53;   // on heq_tower's roof slab (crown + 0.5)
   const planters = [[-24, 24], [-24, 36], [24, 24], [24, 36], [-12, 44], [12, 44]];
   // roof units: two jackets over heq_tower's own plant boxes, three more
   const units = [[-7, -5, 8.3, 3.5, 6.3], [8, -6, 5.3, 4.3, 5.3], [3, -7, 4, 1.8, 5], [10, 4, 5, 2.6, 4], [-4, 6, 7, 1.6, 3]];
-  const trees = useMemo(() => inst(canopyGeo(2), TREE_FS, planters.map(([x, z], i) => [x, z, i]),
-    (t, P, q, S) => { P.set(t[0], 4.9, t[1]); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), t[2] * 1.7); S.set(2.9, 2.6, 2.9); }, (t) => [t[2] * 0.17, 0, 0]), []);
+  const trees = useMemo(() => inst(canopyGeo(2, 18, 3), TREE_FS, planters.map(([x, z], i) => [x, z, i]),
+    (t, P, q, S) => { P.set(t[0], 5.3, t[1]); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), t[2] * 1.7); S.set(3.0, 2.5, 3.0); }, (t) => [t[2] * 0.17, 0, 0]), []);
+  const cover = useMemo(() => inst(canopyGeo(1, 22, 9), TREE_FS, planters.map(([x, z], i) => [x, z, i]),
+    (t, P, q, S) => { P.set(t[0], 1.05, t[1]); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), t[2] * 2.3); S.set(2.15, 0.45, 2.15); }, (t) => [t[2] * 0.11 + 0.5, 0, 0]), []);
   return (
     <group userData={{ noShadow: true }}>
       {/* roof */}
@@ -247,9 +263,13 @@ export const TowerDress = () => {
           {[[0, 2.45, 5.2, 0.3], [0, -2.45, 5.2, 0.3], [2.45, 0, 0.3, 4.6], [-2.45, 0, 0.3, 4.6]].map(([rx, rz, w, d], j) => (
             <mesh key={j} material={M.rimM} position={[rx, 0.96, rz]} userData={{ noShadow: true }}><boxGeometry args={[w, 0.12, d]} /></mesh>))}
           <mesh material={M.soil} position={[0, 0.91, 0]} userData={{ noShadow: true }}><boxGeometry args={[4.6, 0.04, 4.6]} /></mesh>
-          <mesh material={M.plant} position={[0, 2.6, 0]} userData={{ noShadow: true }}><cylinderGeometry args={[0.14, 0.24, 3.4, 6]} /></mesh>
+          <mesh material={M.bark} position={[0, 2.5, 0]} userData={{ noShadow: true }}><cylinderGeometry args={[0.13, 0.2, 3.2, 10]} /></mesh>
+          {[0, 2.1, 4.2].map((r, j) => (
+            <mesh key={"b" + j} material={M.bark} position={[Math.cos(r) * 0.35, 3.8, Math.sin(r) * 0.35]} rotation={[Math.sin(r) * 0.5, 0, -Math.cos(r) * 0.5]} userData={{ noShadow: true }}><cylinderGeometry args={[0.05, 0.09, 1.4, 6]} /></mesh>))}
+
         </group>))}
       <primitive object={trees} />
+      <primitive object={cover} />
       {/* the drive-in loop round a fountain: granite basin, lit rim, water mirroring the lobby, a jet */}
       <mesh material={M.asph} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.07, 30]} userData={{ noShadow: true }}><ringGeometry args={[7, 13, 48, 1, Math.PI, Math.PI]} /></mesh>
       <mesh material={M.gran} position={[0, 0.3, 30]} userData={{ noShadow: true }}><cylinderGeometry args={[6.8, 6.9, 0.6, 48]} /></mesh>

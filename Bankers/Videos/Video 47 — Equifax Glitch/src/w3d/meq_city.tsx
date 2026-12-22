@@ -180,17 +180,28 @@ const BLD_FS = `
 varying vec3 vL; varying vec3 vN; varying vec4 vB; varying float vStyle; varying float vDv; varying vec3 vV; varying float vY0;
 uniform float uGlitch; uniform float uDim;
 ${COMMON}
+// ★ rev 3 (Timur: "the background buildings are really low quality … glitchy, blinking … the windows are shaking"): five facade systems,
+//   every feature BAND-LIMITED: each line/aperture is box-filtered by its screen footprint (fwidth) and thin lines lose contrast as they go
+//   sub-pixel; the whole window pattern blends to its exact average as a bay drops from 8 px to 3 px. Nothing depends on the frame: a
+//   window is lit or dark for the whole film (only the Equifax tower's own scripted 14–18 flicker blinks, in heq_tower).
 float hsh(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+float vn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hsh(vec3(i, 1.0)), hsh(vec3(i + vec2(1.0, 0.0), 1.0)), f.x), mix(hsh(vec3(i + vec2(0.0, 1.0), 1.0)), hsh(vec3(i + vec2(1.0, 1.0), 1.0)), f.x), f.y); }
+// box-filtered band [a, b] of a coordinate x (filter width w); thin bands fade to their coverage instead of aliasing
+float band(float x, float a, float b, float w){ w = max(w, 1e-4);
+  float c = clamp((min(x + w * 0.5, b) - max(x - w * 0.5, a)) / w, 0.0, 1.0); return c; }
 void main(){
-  float seed = vB.w;
-  float st = vStyle;
-  vec3 n = normalize(vN);
-  if (n.y > 0.5) {   // the roof: dark membrane, a parapet line, a little plant
-    vec2 q = vL.xz;
-    float pe = step(min(vB.x * 0.5 - abs(q.x), vB.z * 0.5 - abs(q.y)), 0.6);
-    vec3 col = vec3(0.020, 0.024, 0.032) * (0.8 + 0.4 * hsh(vec3(floor(q / 3.0), seed))) + pe * vec3(0.02, 0.025, 0.035);
-    col = mix(col, uHaze, haze(vDv));
-    gl_FragColor = vec4(col, 1.0);
+  // the seed arrives through an INTERPOLATED varying: tiny per-pixel float jitter through the hash = per-pixel noise (the 'sparkle' Timur saw).
+  // Snap it (and the style) back to exact values first.
+  float seed = mod(floor(vB.w), 997.0) + 0.5, st = floor(vStyle + 0.5); vec3 n = normalize(vN);
+  float r0 = hsh(vec3(seed, 1.0, 7.0)), r1 = hsh(vec3(seed, 3.0, 2.0)), r2 = hsh(vec3(seed, 5.0, 9.0)), r3 = hsh(vec3(seed, 8.0, 4.0));
+  float H = vB.y + vY0;
+  if (n.y > 0.5) {   // the roof: membrane in smooth noise (no blocky hash: it shimmered), a lit parapet edge, the plant's warm spill
+    vec2 q = vL.xz; float e = min(vB.x * 0.5 - abs(q.x), vB.z * 0.5 - abs(q.y));
+    vec3 col = vec3(0.035, 0.038, 0.045) * (0.8 + 0.35 * vn2(q / 4.0 + seed));
+    float pw = fwidth(e) + 1e-3; col += vec3(0.09, 0.095, 0.105) * clamp((0.7 - e) / pw, 0.0, 1.0);
+    col += vec3(0.8, 0.5, 0.25) * 0.02 * vn2(q / 9.0 + seed * 3.0);
+    col = mix(col, uHaze, haze(vDv)); gl_FragColor = vec4(col * uDim, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     return;
@@ -198,50 +209,88 @@ void main(){
   float face = abs(n.x) > 0.5 ? (n.x > 0.0 ? 1.0 : 2.0) : (n.z > 0.0 ? 3.0 : 4.0);
   float u = abs(n.x) > 0.5 ? vL.z : vL.x;
   float y = vL.y + vY0;
-  float fh = st < 0.5 ? 4.0 : st < 1.5 ? 3.7 : 3.1;
-  float bw = st < 0.5 ? 1.55 : st < 1.5 ? 2.6 : 3.4;
-  float r0 = hsh(vec3(seed, 1.0, 7.0)), r1 = hsh(vec3(seed, 3.0, 2.0));
-  vec2 g = vec2(u / bw, y / fh);
-  vec2 cell = floor(g), fr = fract(g);
-  float lobby = y < 5.0 ? 1.0 : 0.0;
-  // window aperture in its cell
-  vec2 wmin = st < 0.5 ? vec2(0.04, 0.10) : st < 1.5 ? vec2(0.18, 0.22) : vec2(0.26, 0.26);
-  vec2 wmax = 1.0 - wmin;
-  vec2 fw = fwidth(g);
-  vec2 aw = smoothstep(wmin - fw, wmin + fw, fr) * (1.0 - smoothstep(wmax - fw, wmax + fw, fr));
-  float win = aw.x * aw.y;
-  float litFrac = 0.07 + 0.30 * r0 * r0;
-  float h = hsh(vec3(cell, seed + face * 17.0));
-  float lit = step(h, litFrac);
-  float floorLit = step(hsh(vec3(cell.y, seed, face)), 0.035) * step(st, 0.5);   // a cleaning crew's floor, now and then
-  lit = max(lit, floorLit);
-  float warm = hsh(vec3(cell + 3.0, seed));
-  vec3 litC = mix(vec3(1.0, 0.70, 0.40), vec3(0.78, 0.84, 0.95), step(0.62, warm)) * (0.30 + 0.35 * hsh(vec3(cell + 7.0, seed)));
-  litC *= 0.75 + 0.45 * smoothstep(0.0, 1.0, fr.y);                   // the ceiling light's falloff inside
-  float sky = pow(1.0 - clamp(abs(vV.y), 0.0, 1.0), 3.0);
-  vec3 darkC = mix(vec3(0.004, 0.008, 0.018), vec3(0.020, 0.040, 0.080), sky) * (st < 0.5 ? 1.3 : 0.9);
-  vec3 facade = (st < 0.5 ? vec3(0.010, 0.013, 0.019) : st < 1.5 ? vec3(0.018, 0.017, 0.017) : vec3(0.020, 0.015, 0.012)) * (0.8 + 0.4 * r1);
-  // mullions / spandrels read faintly (the curtain wall's frame)
-  vec3 winC = mix(darkC, litC, lit);
-  // curtain wall (style 0): the glass mirrors the night sky and the lit towers across the street; thin bright mullions
-  if (st < 0.5) {
-    float refl = step(0.82, hsh(vec3(floor(u / 7.0), floor(y / 9.0), seed + face))) * 0.05 + 0.012 * hsh(vec3(floor(u / 2.0), floor(y / 30.0), seed));
-    darkC += vec3(0.85, 0.70, 0.52) * refl + vec3(0.03, 0.06, 0.12) * sky * 0.8;
-    float mul = 1.0 - smoothstep(0.0, fw.x * 1.2 + 0.015, min(fr.x, 1.0 - fr.x));
-    facade = mix(facade, vec3(0.045, 0.05, 0.06), mul);
+  // the facade system: 0 glass curtain wall, 1 punched masonry, 2 precast concrete fins, 3 ribbon windows, 4 stone piers (deco/postmodern)
+  float S = st < 0.5 ? (r1 > 0.72 ? 3.0 : 0.0) : st < 1.5 ? (r1 > 0.55 ? 4.0 : 1.0) : (r1 > 0.5 ? 3.0 : 2.0);
+  float fh = S < 0.5 ? 4.0 : S < 1.5 ? 3.5 : S < 2.5 ? 3.8 : S < 3.5 ? 3.9 : 3.6;
+  float bw = S < 0.5 ? 1.5 : S < 1.5 ? 2.4 : S < 2.5 ? 3.0 : S < 3.5 ? 1.6 : 1.9;
+  vec2 wmin = S < 0.5 ? vec2(0.035, 0.30) : S < 1.5 ? vec2(0.22, 0.24) : S < 2.5 ? vec2(0.17, 0.30) : S < 3.5 ? vec2(0.02, 0.42) : vec2(0.30, 0.10);
+  vec2 wmax = S < 0.5 ? vec2(0.965, 0.97) : S < 1.5 ? vec2(0.78, 0.80) : S < 2.5 ? vec2(0.83, 0.90) : S < 3.5 ? vec2(0.98, 0.92) : vec2(0.70, 0.93);
+  vec2 g = vec2(u / bw, y / fh); vec2 cell = floor(g), fr = fract(g); vec2 fw = fwidth(g);
+  float win = band(fr.x, wmin.x, wmax.x, fw.x) * band(fr.y, wmin.y, wmax.y, fw.y);
+  // ── lighting on the facade: cool moon/sky from above, the face toward the moon a little brighter, the streets' warm glow from below ──
+  float faceK = face < 1.5 ? 0.95 : face < 2.5 ? 0.55 : face < 3.5 ? 0.8 : 0.65;
+  vec3 Lf = vec3(0.10, 0.12, 0.17) * faceK + vec3(1.0, 0.6, 0.3) * 0.28 * exp(-y / 16.0) + vec3(0.35, 0.22, 0.14) * 0.05;
+  // ── the wall's own material ──
+  vec3 alb = S < 0.5 ? vec3(0.30, 0.32, 0.36)                                            // aluminium mullions
+           : S < 1.5 ? mix(vec3(0.42, 0.27, 0.20), vec3(0.58, 0.53, 0.45), step(0.5, r2))  // brick / limestone
+           : S < 2.5 ? vec3(0.46, 0.45, 0.43)                                            // precast concrete
+           : S < 3.5 ? mix(vec3(0.26, 0.29, 0.33), vec3(0.50, 0.49, 0.46), step(0.5, r2))  // metal panel / white concrete bands
+           :           mix(vec3(0.50, 0.38, 0.34), vec3(0.56, 0.52, 0.47), step(0.6, r2)); // pink granite / limestone piers
+  alb *= 0.85 + 0.3 * r3;
+  alb *= 0.92 + 0.16 * vn2(vec2(u, y) / 6.0 + seed);                                     // weathering, low frequency only
+  // depth cues on the wall, all filtered: a lit slab edge / sill under each window, the head's shadow over it, fins' lit and dark sides
+  float sill = S > 0.5 && S < 1.5 ? band(fr.y, wmin.y - 0.05, wmin.y, fw.y) * band(fr.x, wmin.x - 0.04, wmax.x + 0.04, fw.x) : 0.0;
+  float slab = S < 0.5 || S > 2.5 ? band(fr.y, 0.0, 0.05, fw.y) : 0.0;
+  float finL = S > 1.5 && S < 2.5 ? band(fr.x, 0.0, wmin.x, fw.x) : S > 3.5 ? band(fr.x, 0.0, wmin.x, fw.x) : 0.0;
+  vec3 wall = alb * Lf * (1.0 + 0.9 * sill + 0.6 * slab) * (1.0 - 0.35 * finL * step(2.5, face));
+  // the spandrel of a curtain wall is opaque dark glass in the building's tint; a ribbon's spandrel is the panel band
+  vec3 tint = r2 < 0.3 ? vec3(0.55, 0.75, 1.0) : r2 < 0.55 ? vec3(0.55, 0.85, 0.80) : r2 < 0.8 ? vec3(0.95, 0.78, 0.55) : vec3(0.80, 0.84, 0.90);
+  float sky = pow(1.0 - clamp(abs(vV.y), 0.0, 1.0), 2.0);
+  float fres = 0.25 + 0.75 * pow(1.0 - clamp(dot(n, vV), 0.0, 1.0), 4.0);
+  vec3 refl = mix(vec3(0.010, 0.020, 0.040), vec3(0.06, 0.09, 0.15), clamp(y / max(H, 1.0), 0.0, 1.0)) * (0.6 + 0.8 * sky);
+  refl += vec3(0.9, 0.62, 0.35) * 0.045 * smoothstep(0.55, 0.95, vn2(vec2(u / 9.0, y / 12.0) + seed * 1.7));   // a lit neighbour, mirrored (soft)
+  vec3 glassDark = refl * tint * fres * 1.4 + vec3(0.004, 0.006, 0.010);
+  if (S < 0.5) {
+    float mulHi = band(fr.x, 0.0, 0.018, fw.x) + band(fr.x, 0.982, 1.0, fw.x);
+    wall = mix(glassDark * 0.8 + alb * Lf * 0.15, wall, slab);
+    wall = mix(wall, alb * Lf * 2.2, mulHi);
   }
-  vec3 detail = mix(facade, winC, win);
-  // a stone base on the masonry and concrete buildings (two floors), warm-lit from the street
-  if (st > 0.5 && y < 8.0 && y >= 5.0) detail = vec3(0.075, 0.068, 0.060) * (0.8 + 0.4 * hsh(vec3(floor(u / 1.2), floor(y / 0.6), seed))) * (0.5 + 0.9 * exp(-(y - 5.0) / 4.0));
-  // lit shopfronts and lobbies at street level, a warm wash up the lowest floors from the street lights
-  if (lobby > 0.5) detail = mix(vec3(0.05, 0.047, 0.043), vec3(1.0, 0.74, 0.46) * (0.45 + 0.5 * h), step(0.22, r1) * win);
-  detail += vec3(1.0, 0.6, 0.26) * 0.035 * exp(-y / 7.0);
-  // filtered average (no strobing when a window is smaller than a pixel)
+  // ── the offices: lit in clusters (a firm's floor), the rest dark glass; colour temperature per building; blinds part-drawn ──
+  float litFrac = 0.10 + 0.30 * r0 * r0;
+  // lit by the TENANCY (a run of 5 bays on one floor), never by scattered single cells: real night towers, and no salt-and-pepper speckle
+  float cl = floor(cell.x / 5.0);
+  float litCl = step(hsh(vec3(cl, cell.y, seed + face * 17.0)), litFrac * 1.15);
+  litCl = max(litCl, step(hsh(vec3(cell.y, seed, face)), 0.03) * step(S, 0.5));   // a whole floor lit, now and then (curtain walls)
+  float lit = litCl * step(0.1, hsh(vec3(cell, seed + face * 17.0)));
+  float warmB = step(0.5, r3);
+  float warmCl = mix(warmB, step(0.75, hsh(vec3(cl + 3.0, cell.y, seed))), 0.35);
+  float kCl = 0.36 + 0.18 * hsh(vec3(cl + 7.0, cell.y, seed));
+  vec3 litC = mix(vec3(0.80, 0.86, 0.98), vec3(1.0, 0.72, 0.44), warmCl) * kCl * (0.92 + 0.16 * hsh(vec3(cell + 7.0, seed)));
+  float blind = hsh(vec3(cell + 11.0, seed)) * 0.55;
+  float wy = clamp((fr.y - wmin.y) / (wmax.y - wmin.y), 0.0, 1.0);
+  litC *= mix(1.0, 0.45, step(1.0 - blind, wy)) * (0.8 + 0.3 * wy);   // blinds over the top; brighter near the ceiling
+  litC *= 0.55 + 0.45 * smoothstep(0.0, 0.12, (wmax.y - fr.y) / (wmax.y - wmin.y) * 1.0 + 0.0);  // the head's shadow (reveal depth)
+  // a dark office still reads through the glass: the ceiling grid's faint glow, exit lights, a monitor left on (static per bay)
+  vec3 dimIn = vec3(0.10, 0.12, 0.16) * (0.08 + 0.10 * hsh(vec3(cell + 13.0, seed))) * (0.6 + 0.4 * wy);
+  vec3 winC = mix(glassDark + dimIn, litC, lit);
+  vec3 detail = mix(wall, winC, win);
+  // base: two stone storeys (dark granite under glass), lit lobbies and shopfronts at street level
+  float lobby = 1.0 - smoothstep(4.8, 5.2, y);
+  vec3 baseC = (S < 0.5 ? vec3(0.10, 0.10, 0.11) : vec3(0.30, 0.27, 0.24)) * Lf * 2.2;
+  if (y >= 5.0 && y < 9.0) detail = mix(detail, baseC, 0.85 * (1.0 - smoothstep(8.6, 9.0, y)));
+  float shop = band(fract(u / 3.0), 0.06, 0.94, fwidth(u / 3.0)) * band(y, 0.3, 4.4, fwidth(y));
+  vec3 lobC = mix(vec3(0.05, 0.047, 0.043), vec3(1.0, 0.74, 0.46) * (0.45 + 0.35 * hsh(vec3(floor(u / 3.0), seed, 2.0))), shop * step(0.2, r1 + 0.3));
+  detail = mix(detail, lobC, lobby);
+  // the parapet / cornice: a lit band at the top; a floodlit crown on some towers
+  float top = band(y, H - 1.1, H, fwidth(y));
+  detail = mix(detail, alb * Lf * 1.8, top * 0.8);
+  detail += vec3(1.0, 0.75, 0.45) * 0.10 * step(0.72, r3) * smoothstep(H - 14.0, H, y) * step(40.0, H) * (1.0 - win * 0.6);
+  // ── the exact-ish average of all that, for bays under 8 px: never a sub-pixel window popping on and off ──
   float wa = (wmax.x - wmin.x) * (wmax.y - wmin.y);
-  vec3 avgLit = vec3(0.95, 0.74, 0.50) * 0.42;
-  vec3 avg = mix(facade, mix(darkC, avgLit, litFrac + 0.035 * step(st, 0.5)), wa);
-  float far = smoothstep(0.18, 0.55, max(fw.x, fw.y));
-  vec3 col = mix(detail, avg, far) * uDim;
+  vec3 litAvg = mix(vec3(0.80, 0.86, 0.98), vec3(1.0, 0.72, 0.44), mix(warmB, 0.25, 0.35)) * 0.45 * 0.80 * 0.9;
+  float lfE = (litFrac * 1.15 + 0.03 * step(S, 0.5)) * 0.9;
+  vec3 wallAvg = S < 0.5 ? mix(glassDark * 0.8 + alb * Lf * 0.15, alb * Lf * 1.6, 0.05) : alb * Lf * (1.0 + 0.04);
+  vec3 avg = mix(wallAvg, mix(glassDark + vec3(0.10, 0.12, 0.16) * 0.11, litAvg, lfE), wa);
+  if (y < 5.0) avg = mix(vec3(0.05, 0.047, 0.043), vec3(1.0, 0.74, 0.46) * 0.6, 0.6 * step(0.2, r1 + 0.3));
+  // the middle level: bays under 12 px read as each tenancy's lit strip on its floor (the floor band still filtered by its own size)
+  vec3 litMid = mix(vec3(0.80, 0.86, 0.98), vec3(1.0, 0.72, 0.44), warmCl) * kCl * 0.80;
+  float wx = wmax.x - wmin.x, wyB = band(fr.y, wmin.y, wmax.y, fw.y);
+  vec3 midWin = mix(glassDark + vec3(0.10, 0.12, 0.16) * 0.11, litMid, litCl * 0.9);
+  vec3 mid = mix(wallAvg, midWin, wx * wyB);
+  if (y < 9.0) mid = mix(mid, detail, 0.0);
+  float tBay = smoothstep(0.08, 0.22, fw.x);
+  float far = smoothstep(0.12, 0.33, max(fw.y, fw.x / 5.0));
+  vec3 col = mix(mix(detail, mid, tBay * step(9.0, y) * (1.0 - lobby)), avg, far) * uDim;
   col = mix(col, uHaze, haze(vDv));
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -252,7 +301,7 @@ const buildingsMesh = () => {
   const n = ALLB.length, box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
   const g = new THREE.InstancedBufferGeometry().copy(box);
   const aB = new Float32Array(n * 4), aS = new Float32Array(n * 2);
-  const mat = new THREE.ShaderMaterial({ vertexShader: BLD_VS, fragmentShader: BLD_FS, fog: false,
+  const mat = new THREE.ShaderMaterial({ vertexShader: BLD_VS, fragmentShader: BLD_FS, fog: false, extensions: { derivatives: true },
     uniforms: { uFront: { value: -1 }, uHazeK: { value: 0.001 }, uInvS: { value: 1 }, uF: { value: 0 }, uHaze: { value: new THREE.Color() }, uGlitch: { value: 0 }, uDim: { value: 1 } } });
   const im = new THREE.InstancedMesh(g, mat, n);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
@@ -284,8 +333,8 @@ const lampList = () => {
 const LAMP_VS = `attribute float aDist; uniform float uPx, uRes, uPixAng; varying float vDist; varying float vA;
 ${COMMON}
 void main(){ vDist = aDist; vec4 mv = modelViewMatrix * vec4(position, 1.0); float dv = length(mv.xyz) * uInvS;
-  gl_Position = projectionMatrix * mv; float sz = uPx / (max(dv, 1.0) * uPixAng); vA = clamp(sz / 2.5, 0.2, 1.0) * (1.0 - haze(dv));
-  gl_PointSize = clamp(sz, 1.5, 44.0) * uRes * (1.0 + 1.2 * bandOf(aDist)); }`;
+  gl_Position = projectionMatrix * mv; float sz = uPx / (max(dv, 1.0) * uPixAng); vA = clamp(sz / 3.0, 0.0, 1.0) * clamp(sz / 3.0, 0.0, 1.0) * (1.0 - haze(dv));
+  gl_PointSize = clamp(sz, 3.0, 44.0) * uRes * (1.0 + 1.2 * bandOf(aDist)); }`;
 const LAMP_FS = `varying float vDist; varying float vA; uniform float uOp;
 ${COMMON}
 void main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float r = dot(q, q); if (r > 1.0) discard;

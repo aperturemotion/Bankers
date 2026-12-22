@@ -140,7 +140,7 @@ const Scene = ({ f }) => {
   // what draws at this altitude
   const cityOn = alt < 9000, metroOn = alt > 150 && alt < 520000, earthOn = alt > 9000;
   const lampOp = 1 - ss(2500, 7000, alt), groundOp = 1 - ss(1800, 5000, alt);
-  const metroFade = 1 - ss(160000, 500000, alt);
+  const metroFade = 1 - ss(70000, 190000, alt);   // rev 3: the metro map hands over before it minifies into a glow
   return (
     <group>
       <Air f={f} />
@@ -157,7 +157,7 @@ const Scene = ({ f }) => {
           </group>
         )}
         {metroOn && <Metro f={f} fade={metroFade} camV={camV} alt={alt} over={!cityOn} hazeK={hk} />}
-        {alt > 900 && alt < 90000 && <Clouds f={f} fade={ss(900, 2500, alt) * (1 - ss(40000, 90000, alt))} camV={camV} />}
+        {alt > 900 && alt < 90000 && <Clouds f={f} fade={ss(900, 2500, alt) * (1 - ss(16000, 40000, alt))} camV={camV} />}
         {earthOn && <Earth f={f} fade={1} camV={camV} hole={metroOn ? metroFade : 0} />}
         {f >= 64 && <Arcs f={f} fovDeg={p.fov} fade={1} />}
         {f >= 70 && <Bursts f={f} fade={1} />}

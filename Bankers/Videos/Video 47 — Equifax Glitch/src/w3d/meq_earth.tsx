@@ -43,7 +43,7 @@ attribute vec2 aLL; attribute vec3 aE;
 varying vec2 vLL; varying vec3 vE; varying vec3 vP;
 void main(){ vLL = aLL; vE = aE; vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const EARTH_FS = `
-uniform sampler2D tUL, tULand, tGL, tGLand, tRL, tUS;
+uniform sampler2D tUL, tULand, tGL, tGLand, tRL, tUS, tRoads;
 uniform vec3 uAtl; uniform vec3 uCity[${NC}]; uniform float uCityR[${NC}]; uniform float uCityF[${NC}];
 uniform float uHole; uniform float uFront, uFade, uLightGain, uRelief; uniform vec3 uCam, uMoon; uniform mat3 uToLocal;
 varying vec2 vLL; varying vec3 vE; varying vec3 vP;
@@ -94,6 +94,31 @@ void main(){
     if (r > 0.0) { red = max(red, smoothstep(r, r * 0.55, di)); cflash = max(cflash, uCityF[i] * exp(-di / 60000.0)); }
   }
   red *= usM; band *= usM; cflash *= usM;
+  // ★ rev 3: a city at night from orbit is a WEB of lit streets, never a soft glow. (1) Within 60 km of the tower the light IS the metro
+  //   map's own road raster (TIGER streets, mip-mapped): the same streets the metro layer drew, so the handover is seamless and real.
+  //   (2) Elsewhere the satellite light map is broken into a street web (two octaves of Voronoi cell edges, 1.6 / 5 km), mean-preserving and
+  //   band-limited: once a cell edge is under ~3 px the web blends to its average, so the continental views are unchanged, nothing twinkles.
+  vec2 qkm = vec2(ll.x * cos(radians(ll.y)), ll.y) * 111.2;
+  float webM = 1.0;
+  for (int o = 0; o < 2; o++) {
+    float cs = o == 0 ? 1.6 : 5.0; vec2 c = qkm / cs; vec2 ci = floor(c), cf = fract(c);
+    float d1 = 8.0, d2 = 8.0;
+    for (int j = 0; j < 9; j++) {
+      vec2 oc = vec2(float(j - (j / 3) * 3 - 1), float(j / 3 - 1)); vec2 cc = ci + oc;
+      vec2 r = oc + vec2(fract(sin(dot(cc, vec2(127.1, 311.7))) * 43758.5), fract(sin(dot(cc, vec2(269.5, 183.3))) * 43758.5)) * 0.8 + 0.1 - cf;
+      float d = dot(r, r); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
+    }
+    float e = sqrt(d2) - sqrt(d1); float fwc = length(fwidth(c));
+    float wl = o == 0 ? 0.05 : 0.035;
+    float line = exp(-pow(e / (wl + 0.5 * fwc), 2.0)) * min(1.0, wl / max(fwc * 0.5, 1e-4));
+    float m = (line * 0.6 + 0.4) / (0.13 * 0.6 + 0.4);
+    webM *= mix(m, 1.0, smoothstep(0.25, 0.55, fwc));
+  }
+  vec2 uvM = (vP.xz + 60000.0) / 120000.0;
+  float wM = smoothstep(0.0, 0.08, uvM.x) * smoothstep(1.0, 0.92, uvM.x) * smoothstep(0.0, 0.08, uvM.y) * smoothstep(1.0, 0.92, uvM.y);
+  float rdE = wM > 0.0 ? texture2D(tRoads, vec2(uvM.x, 1.0 - uvM.y)).r : 0.0;   // metro_roads_far: 4×4 MAX-pooled, so the streets stay lines when minified
+  float Lweb = L * mix(1.0, webM, smoothstep(0.03, 0.15, L));
+  L = mix(Lweb, clamp(pow(rdE, 1.6) * 1.2 + L * 0.06, 0.0, 1.0), wM);
   float Lc = pow(L, 1.15) * uLightGain;
   vec3 amber = vec3(1.0, 0.64, 0.30) * Lc * 2.3 + vec3(1.0, 0.93, 0.80) * smoothstep(0.75, 1.0, L) * 1.4 * uLightGain;
   vec3 redC = vec3(1.0, 0.06, 0.035) * Lc * 2.6 + vec3(1.0, 0.30, 0.22) * smoothstep(0.85, 1.0, L) * 0.5 * uLightGain;
@@ -105,7 +130,7 @@ void main(){
   col += lights * (1.0 - 0.85 * water);
   // the front itself, faintly on the ground (the wave reads even over the dark country), and a red airglow over red cities
   col += vec3(0.55, 0.05, 0.03) * band * 0.06 * (1.0 - 0.6 * water);
-  col += vec3(0.6, 0.035, 0.02) * red * smoothstep(0.004, 0.25, L) * 0.10 * (1.0 - water);
+  col += vec3(0.6, 0.035, 0.02) * red * smoothstep(0.004, 0.25, L) * 0.10 * (1.0 - water) * smoothstep(0.35, 0.8, uLightGain);   // only from far out: low down it washed the streets pink
   // atmosphere haze toward the limb
   col = mix(col, vec3(0.10, 0.22, 0.48), pow(1.0 - mu, 5.0) * 0.75);
   gl_FragColor = vec4(col, uFade);
@@ -133,7 +158,7 @@ export const Earth = ({ f, fade, camV, hole = 0 }) => {
     vertexShader: EARTH_VS, fragmentShader: EARTH_FS, transparent: true, depthWrite: true, fog: false,
     uniforms: {
       tUL: { value: mapTex("us_lights.jpg") }, tULand: { value: mapTex("us_land.png") }, tGL: { value: mapTex("glob_lights.jpg") },
-      tGLand: { value: mapTex("glob_land.png") }, tRL: { value: mapTex("reg_lights.jpg") }, tUS: { value: mapTex("us_mask.png") },
+      tGLand: { value: mapTex("glob_land.png") }, tRL: { value: mapTex("reg_lights.jpg") }, tRoads: { value: mapTex("metro_roads_far.jpg") }, tUS: { value: mapTex("us_mask.png") },
       uAtl: { value: v3(ecef(ATL[0], ATL[1])) }, uCity: { value: CITIES.map((c) => v3(ecef(c.ll[0], c.ll[1]))) },
       uCityR: { value: new Array(NC).fill(0) }, uCityF: { value: new Array(NC).fill(0) },
       uFront: { value: -1 }, uFade: { value: 1 }, uLightGain: { value: 1 }, uHole: { value: 0 }, uRelief: { value: 22 }, uCam: { value: new THREE.Vector3() },
