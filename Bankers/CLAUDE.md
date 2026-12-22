@@ -367,6 +367,31 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★★★★★★★★★★★★★★★★ 2026-12-22 (fourth note) — V46 S3: BUBBLES ONLY WHERE THEY MEAN SOMETHING, ONE FIGURE STYLE, LABELS LEAVE ALONE, A CLEAN WHITE END
+
+> **Timur, 2026-12-22 (fourth V46 S3 note):** *"scratch that circle animation … forget about that circle changing colors. Although keep that
+> animation for the scene at 1026 frames up until 1054 … the same for 1,354 frames up until 1,380. Just add some sound effect for these 2
+> circle animations that make it sound like something's actually happening, and add some Gaussian blur or some sort of blur around the
+> corners … keep the actual font … similar for all these places. So for example, for 4.31%, just use this, don't use that rectangle, make it
+> look similar to … the Berkshire cash pile and the BNSF Railroad, that type of clean minimalist style … The bottom text should be there the
+> whole time … only the cash dry powder gets animated out and the bottom stays the same … at 1872 frames, remove that circle animation,
+> just keep it white, and then move it up … while the text is moving up, it sort of slides … the new bankers like logo but blue."*
+
+1. **A BUBBLE IS RARE.** A ground change is a soft cross-dissolve (~20 f, `fade: true` in GROUND_LIST) by default. A circle reveal is kept
+   only where it carries the story (V46: the stack rising into royal blue, 1026–1054; the board growing out of the train's nose, 1354–1380).
+2. **A KEPT BUBBLE IS DESIGNED, NOT A PLAIN WIPE** (forum recipe: Adobe Community / Creative COW iris threads, Sapphire WipeCircle, Noble
+   Desktop): a soft edge that widens with the edge's speed (12 px at rest → ~80 px mid-move, fake motion blur), one mid-tint circle leading
+   by 3 frames, a thin glowing ring just ahead of the edge fading out over the last third, the stage softening (≤ 2.5 px blur, −1.5 %
+   scale) and recovering as it passes; no bounce, no RGB split, no multicolour rings.
+3. **A BUBBLE HAS ITS SOUND:** a short riser into the edge's fastest moment, the large whoosh peaking on it, a soft low bloom as the new
+   ground closes the frame, all well under the voice (no click, no ping).
+4. **ONE FIGURE STYLE PER FILM.** Every figure card is the minimal board (small caps label on a thin rule drawn by a dot, clean caps name,
+   the figure in the film's light figure face counting up, a fine bar): never a rounded rectangle / glass slab, never Anton drums for a rate.
+5. **A LABEL LEAVES ON ITS OWN.** When a headline over an object animates out, the object's own bottom label stays (it is up from the start of
+   the scene, and changes in place when its meaning changes).
+6. **THE END IS WHITE:** no bubble into the brand; the question lifts away and the Bankers logo in its blue (#005DC8) slides up from the
+   bottom on the glide ease and settles at the centre.
+
 ## ★★★★★★★★★★★★★★★ 2026-12-22 (third note) — V46 S3: BUBBLE GROUNDS, REAL ASSETS NOT VECTOR ART, HERO-LINE DEFINITIONS (every film in this look)
 
 > **Timur, 2026-12-22 (third V46 S3 note):** *"you're generating a lot of vector art … the scene itself looks like it was completely … generated

@@ -144,9 +144,12 @@ export const BcBalance: React.FC<any> = ({ at, end, span, stage }) => {
             </div>
             <Bowl pc={q.panR} />
             <Fig rig={R} p={[q.panL[0], q.panL[1] + SEAT - 3 * 21.6 - 40, 0]} on={rOut(f, T.dry - 6, T.dry + 4) * (1 - rInOut(f, T.c - 8, T.c + 2))} fig="DRY POWDER" size={72} sub="CASH" subOn={rOut(f, T.cash - 2, T.cash + 8) * (1 - rInOut(f, T.c - 8, T.c + 2))} probe="dry powder" />
-            <Lab rig={R} p={[q.panL[0], q.panL[1] + 2 * BOWL + 24, 0]} on={rOut(f, T.giant - 4, T.giant + 6) * (1 - rInOut(f, T.c - 8, T.c + 2))} text="READY FOR A GIANT DEAL" probe="ready for a deal" />
-            <Lab rig={R} p={[q.panL[0], q.panL[1] + 2 * BOWL + 24, 0]} on={rOut(f, T.bill - 4, T.bill + 6)} text="EARNING BILL RATES" probe="bill rates" />
-            <Lab rig={R} p={[q.panR[0], q.panR[1] + 2 * BOWL + 24, 0]} on={rOut(f, T.bus - 4, T.bus + 8)} text="STOCK CERTIFICATES" probe="stock certificates" />
+            {/* ★ 4th note (Timur: "The bottom text should be there the whole time. Then the cash goes on, then the cash dry powder, then only the
+                cash dry powder gets animated out and the bottom stays the same … the same for the right side"): each pan's bottom label is up from
+                the start of the scene and never leaves with the big label; the left one turns from the supporters' word to the critics' in place */}
+            <Lab rig={R} p={[q.panL[0], q.panL[1] + 2 * BOWL + 24, 0]} on={rOut(f, T.p, T.p + 10) * (1 - rInOut(f, T.bill - 6, T.bill + 2))} text="READY FOR A GIANT DEAL" probe="ready for a deal" />
+            <Lab rig={R} p={[q.panL[0], q.panL[1] + 2 * BOWL + 24, 0]} on={rInOut(f, T.bill - 2, T.bill + 6)} text="EARNING BILL RATES" probe="bill rates" />
+            <Lab rig={R} p={[q.panR[0], q.panR[1] + 2 * BOWL + 24, 0]} on={rOut(f, T.p + 4, T.p + 14)} text="STOCK CERTIFICATES" probe="stock certificates" />
           </Turn>
         </div>
       </CamFn>

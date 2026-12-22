@@ -278,26 +278,27 @@ const Drum = ({ digit, size }) => {
     </span>
   );
 };
+// ★ 4th note (Timur: "for 4.31%, just use this, don't use that rectangle, make it look similar to … the Berkshire cash pile and the BNSF
+// Railroad, that type of clean minimalist style"): no slab — the board's grammar on the royal ground: a small date label on a thin rule
+// drawn by a dot, the name in clean caps, the rate counting up in the light figure face (the $352B face), a fine bar drawn under it
 const RateCard = ({ f, a, out }) => {
-  const p = rGlide(f, a, a + 26), { x, y, w, h } = CARD;
+  const p = rGlide(f, a - 4, a + 20);
   if (p <= 0 || out <= 1e-3) return null;
-  const r = rGlide(f, M.roll.a, M.roll.b);
-  const v = 431 * r;
-  const carry = (x, m) => Math.max(0, (x % m) - (m - 1));
-  const d2 = v, d1 = Math.floor(v / 10) + carry(v, 10), d0 = Math.floor(v / 100) + carry(v, 100);
-  const SZ = 230;
+  const { x, y, w, h } = CARD;
+  const X0 = x - w / 2 + 70, W0 = w - 200, Y0 = y - h / 2 + 20;   // clear of the frame edge and of the $15B pile beside it
+  const r0 = rGlide(f, a - 4, a + 16);
+  const v = (4.31 * rGlide(f, M.roll.a, M.roll.b)).toFixed(2);
+  const e = rGlide(f, M.roll.a, M.roll.b);
   return (
-    <div data-probe-object="the 3-month Treasury bill rate" style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, opacity: clamp01(p * 1.3) * out,
-      transform: `translate3d(0px, ${(60 * (1 - p)).toFixed(2)}px, 0px) scale(${(0.95 + 0.05 * p).toFixed(4)})` }}>
-      <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: "linear-gradient(165deg, rgba(40,96,170,0.62) 0%, rgba(8,36,84,0.9) 55%, rgba(3,20,52,0.97) 100%)",
-        border: "1.5px solid rgba(170,206,250,0.55)", boxShadow: "0 40px 90px rgba(0,10,40,0.45), inset 0 1px 0 rgba(255,255,255,0.35)" }} />
-      <div style={{ position: "absolute", inset: 0, borderRadius: 34, background: "linear-gradient(115deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 38%)" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 44, textAlign: "center", fontFamily: VOICE, fontWeight: 800, fontSize: 25, letterSpacing: 6, color: "#9DBBE3" }}>3-MONTH TREASURY BILL RATE</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 104, textAlign: "center", fontFamily: SHOUT, fontSize: SZ, color: INK, lineHeight: 1, height: SZ, whiteSpace: "nowrap" }}>
-        <Drum digit={d0} size={SZ} /><span>.</span><Drum digit={d1} size={SZ} /><Drum digit={d2} size={SZ} /><span style={{ fontSize: SZ * 0.62, verticalAlign: "top", lineHeight: `${SZ * 1.05}px` }}>%</span>
-      </div>
-      <div style={{ position: "absolute", left: 120, right: 120, top: 360, height: 1.5, background: "rgba(170,206,250,0.45)" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 384, textAlign: "center", fontFamily: VOICE, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: INK }}>NOVEMBER 30, 2026</div>
+    <div data-probe-object="the 3-month Treasury bill rate" style={{ position: "absolute", left: 0, top: 0, opacity: clamp01(p * 1.4) * out }}>
+      <div style={{ position: "absolute", left: X0, top: Y0, fontFamily: VOICE, fontWeight: 700, fontSize: 22, letterSpacing: 5, color: SOFT, lineHeight: 1, whiteSpace: "nowrap", ...settle(f, a - 6, 12) }}>NOVEMBER 30, 2026</div>
+      <div style={{ position: "absolute", left: X0, top: Y0 + 40, width: (W0 * r0).toFixed(1) + "px", height: 2, background: "rgba(195,215,242,0.45)" }} />
+      {r0 > 0 && r0 < 1 && <div style={{ position: "absolute", left: X0 + W0 * r0 - 6, top: Y0 + 35, width: 12, height: 12, borderRadius: 6, background: ACC }} />}
+      <div style={{ position: "absolute", left: X0, top: Y0 + 84, fontFamily: VOICE, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: INK, lineHeight: 1, whiteSpace: "nowrap", ...settle(f, a + 2, 12) }}>3-MONTH TREASURY BILL RATE</div>
+      <div style={{ position: "absolute", left: X0, width: W0, top: Y0 + 128, textAlign: "right", fontFamily: VOICE, fontWeight: 300, fontSize: 176, letterSpacing: -4, color: INK,
+        lineHeight: 1, whiteSpace: "nowrap", ...settle(f, a + 4, 14) }}>{v}%</div>
+      <div style={{ position: "absolute", left: X0, top: Y0 + 342, width: W0, height: 3, background: "rgba(195,215,242,0.16)", opacity: clamp01(p * 3) }} />
+      <div style={{ position: "absolute", left: X0, top: Y0 + 339, width: (W0 * e).toFixed(1) + "px", height: 9, borderRadius: 5, background: ACC }} />
     </div>
   );
 };

@@ -159,3 +159,23 @@ export const Watermark = ({ lit, outAt }) => {
   ] });
 };
 export const QuestionStage = () => null;
+/** ★ 4th note (Timur, 2026-12-22: "at 1872 frames, remove that circle animation, just keep it white, and then move it up. And then while the
+ *  text is moving up, it sort of slides something at the bottom to show the new bankers like logo but blue"): the ground stays white; as the
+ *  question lifts away, the logo in its own blue (#005DC8, the client's file) slides up from below the frame on the glide ease and settles at
+ *  the centre, with a soft blue shadow under it — no bubble, no glow card */
+const GLIDE_E = (t) => { const u = clamp01(t); return 1 - Math.pow(1 - u, 4); };
+export const BrandCloseBlue = ({ at, y = 960 }) => {
+  const f = (0,esm.useCurrentFrame)();
+  if (f < at - 1) return null;
+  const p = GLIDE_E((f - at) / 40);
+  const LH = LOGO_W / LOGO_ASPECT;
+  const yy = y + (1920 - y + LH) * (1 - p);
+  const v = (1920 - y + LH) * (GLIDE_E((f + 1 - at) / 40) - p);
+  const blur = Math.min(6, v * 0.12);
+  return /* @__PURE__ */ (0,jsx_runtime.jsxs)("div", { "data-probe": "bg", style: { position: "absolute", left: CX, top: yy, width: 0, height: 0 }, children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("div", { style: { position: "absolute", left: -LOGO_W * 0.55, top: LH * 0.42, width: LOGO_W * 1.1, height: 70, borderRadius: "50%",
+      background: "radial-gradient(ellipse, rgba(0,93,200,0.22) 0%, rgba(0,93,200,0) 70%)", filter: "blur(10px)", opacity: clamp01(p * 1.5) } }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.Img, { src: LOGO, style: { position: "absolute", left: -LOGO_W / 2, top: -LH / 2, width: LOGO_W, height: LH,
+      filter: blur > 0.1 ? `blur(${blur.toFixed(2)}px)` : undefined } })
+  ] });
+};

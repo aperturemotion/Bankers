@@ -14,7 +14,7 @@ import { PlaceLight } from "./world";
 import { FlowShot, INKB, PIV, StageSvg, THREAD, ThreadDot, ThreadPath, camApply, cut as cutPts, flowWindow, flowLights, mapPt, placePose, poseXf, sCurve, SLIDE } from "./bc_flow";
 import { Plx } from "./backdrops";
 import { BANNER_END, HEROES as HEROES0, LAST_WORD_END, SCENES, SENTENCES, TICKER, TOTAL_FRAMES, VO_LEAD, WORDS } from "./captions";
-import { FilmGround, coverAt, groundAt } from "./bc_ground";
+import { bubblePulse, FilmGround, coverAt, groundAt } from "./bc_ground";
 import { BcHook, hookCamWindows, hookSfx } from "./bc_hook";
 import { BcCalendar, CAL, DEC1, calendarCamWindows, calendarSfx } from "./bc_calendar";
 import { BcFiling, PAGE, filingCamWindows, filingSfx } from "./bc_filing";
@@ -26,7 +26,7 @@ import { BcStacks, stacksCamWindows, stacksSfx } from "./bc_stacks";
 import { BcRate, RATE_LINE, rateCam, rateCamWindows, rateDot, rateSfx } from "./bc_rate";
 import { BcRail, railCamWindows, railSfx } from "./bc_rail";
 import { BcBalance, balanceCamWindows, balanceSfx } from "./bc_balance";
-import { BrandClose, Watermark } from "./close";
+import { BrandCloseBlue, Watermark } from "./close";
 import { TrackText } from "./track";
 import { Q, QUESTION, Q_WORDS } from "./question";
 import { ONSET_OF, SfxLayer, cueAt, hold, within } from "./SfxLayer";
@@ -191,17 +191,21 @@ const PLACES = [
 const DROP = 110;
 // ★ the grounds (bc_ground): one steady ground per section, every change a bubble out of a point of the picture (screen px)
 const BUB = 24;
+// ★ 4th note (Timur, 2026-12-22: "scratch that circle animation … forget about that circle changing colors. Although keep that animation for
+// the scene at 1026 frames up until 1054 frames … the same for 1,354 frames up until 1,380"): every other change is a soft cross-dissolve
+// (fade: true); the two kept bubbles carry a sound and a soft, blurred, glowing edge (bc_ground)
+const FADE = 20;
 const GROUND_LIST = [
   { at: -9999, g: "blue" },
-  { at: P.filing.at - 16, dur: BUB, g: "white", x: 540, y: 900 },                     // out of the RIP stone into the filing
-  { at: P.abel.at - 14, dur: BUB, g: "blue", x: 540, y: 740 },                        // out of Greg Abel's portrait
-  { at: storyT.you - 12, dur: BUB, g: "white", ...STORY_ORIGIN.loop },                 // the loop on white
-  { at: storyM.out.a + 2, dur: BUB, g: "royal", ...STORY_ORIGIN.stack },               // hundreds of billions, the rate: royal blue
-  { at: storyM.info.a - 20, dur: BUB, g: "white", ...STORY_ORIGIN.train },              // out of the train's nose: the after-tax board on white
-  { at: heroPaint("honest") - 6, dur: BUB, g: "blue", x: 540, y: 880 },               // the honest line, the balance: the house blue
-  { at: P.close.at - 40, dur: BUB, g: "white", x: 540, y: 960 },                      // the close
-  { at: P.brand.at - 16, dur: BUB, g: "blue", x: 540, y: 960 }
+  { at: P.filing.at - 16, dur: FADE, g: "white", fade: true },                         // into the filing
+  { at: P.abel.at - 14, dur: FADE, g: "blue", fade: true },                            // Greg Abel's portrait
+  { at: storyT.you - 12, dur: FADE, g: "white", fade: true },                          // the loop on white
+  { at: storyM.out.a + 2, dur: BUB, g: "royal", ...STORY_ORIGIN.stack },               // ★ KEPT BUBBLE 1: hundreds of billions, royal blue
+  { at: storyM.info.a - 20, dur: BUB, g: "white", ...STORY_ORIGIN.train },              // ★ KEPT BUBBLE 2: out of the train's nose, the board on white
+  { at: heroPaint("honest") - 6, dur: FADE, g: "blue", fade: true },                   // the honest line, the balance: the house blue
+  { at: P.close.at - 40, dur: FADE, g: "white", fade: true }                           // the close stays white to the end (no blue brand bubble)
 ];
+export const KEPT_BUBBLES = GROUND_LIST.filter((g) => g.x !== undefined && !g.fade).map((g) => ({ at: g.at, dur: g.dur }));
 const SCN = [
   { id: "hook", span: SPAN.hook, exit: "hook2", cams: hookCamWindows(), ev: hookSfx() },
   { id: "calendar", span: P.calendar, exit: "calendar", cams: calendarCamWindows(), ev: calendarSfx() },
@@ -309,7 +313,17 @@ const CUES_RAW = [
     const at = Q_WORDS[ln.idx[0]].at;
     return whoosh(P.close, "whooshsoft", at - 8, at + 20, ln.accent ? 0.5 : 0.35);
   }),
-  span("whooshlong", P.close.end - 12, P.brand.at + 18, 0.5)
+  span("whooshlong", P.close.end - 12, P.brand.at + 18, 0.5),
+  // ★ 4th note: "add some sound effect for these 2 circle animations that make it sound like something's actually happening": a short riser
+  // into the edge's fastest moment, the large whoosh peaking on it, and a soft low bloom as the new ground closes the frame
+  ...KEPT_BUBBLES.flatMap((b) => {
+    const fast = b.at + 5;
+    return [
+      { s: "riserwhoosh", at: fast - 18, dur: 24, skip: 62, fadeIn: 4, fade: 3, vol: 0.32 },
+      whoosh(null, EE.travel, b.at - 2, b.at + b.dur, 0.5, "rise"),
+      { s: "sub", at: b.at + b.dur - 4, vol: 0.45 }
+    ];
+  })
 ];
 const FLAM = 3;
 const CUES = CUES_RAW.filter((c, i) => c.s !== "airwoosh"
@@ -456,7 +470,10 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
     else FOCUS_WINDOWS.push({ ...fw });
   }
   const focusOff = clamp01(FOCUS_WINDOWS.reduce((acc, fw) => acc + rInOut(f, fw.a, fw.a + F_IN) * (1 - rInOut(f, fw.b, fw.b + F_OUT)), 0));
-  const stageFilter = focusOff > 0.02 ? `blur(${(14 * focusOff).toFixed(2)}px) brightness(${(1 - 0.22 * focusOff).toFixed(3)})` : undefined;
+  // ★ 4th note: under a kept bubble the stage softens a touch and breathes (blur ≤ 2.5 px, scale −1.5 %) as the new ground sweeps past
+  const bp = bubblePulse(GROUND_LIST, f);
+  const blurPx = 14 * focusOff + 2.5 * bp;
+  const stageFilter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)${focusOff > 0.02 ? ` brightness(${(1 - 0.22 * focusOff).toFixed(3)})` : ""}` : undefined;
   const on = (bw) => f >= bw.at - 2 && f < bw.end + 2;
   const shot = (id, el) => {
     const bw = P[id], ho = HO[id];
@@ -474,7 +491,7 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
         <>
           <FilmGround list={GROUND_LIST} />
           <Plx z={z} dx={dx} dy={dy} depth={1}>
-            <div style={{ position: "absolute", inset: 0, filter: stageFilter }}>
+            <div style={{ position: "absolute", inset: 0, filter: stageFilter, transform: bp > 1e-3 ? `scale(${(1 - 0.015 * bp).toFixed(4)})` : undefined }}>
               <div style={{ position: "absolute", inset: 0, transform: `translateY(${DROP}px)` }}>
                 {shot("hook", <BcHook {...pl("hook")} span={SPAN.hook} />)}
                 {shot("hook2", <BcHook {...pl("hook2")} span={SPAN.hook} />)}
@@ -493,7 +510,7 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
                 {shot("critics", <BcBalance {...pl("critics")} span={SPAN.balance} />)}
                 {/* the carried thread (borrowed from a reference reel) is off: Timur, Dec 22 — notes without references */}
               </div>
-              {on(P.brand) && <BrandClose at={P.brand.at + 22} y={960} />}
+              
             </div>
           </Plx>
           {!hero && <WordCaption words={CAPTION_WORDS} onLight={capLight} accentAt={CAPTION_ACCENT_AT} />}
@@ -509,6 +526,7 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
                 lift={1800 * rInOut(f, P.brand.at - 6, P.brand.at + 40)} ink={fieldLight} />
             </div>
           )}
+          {f >= P.brand.at - 6 && <BrandCloseBlue at={P.brand.at - 2} y={960} />}
           <Watermark lit={coverAt(gs, 540, 1745)} outAt={P.brand.at} />
           {probe === true && <Probe />}
         </>
