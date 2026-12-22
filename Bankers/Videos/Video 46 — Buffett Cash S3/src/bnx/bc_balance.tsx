@@ -7,6 +7,7 @@
 // light-blue beam on a pivot ring, hangers and two shallow pans — no stepped 3-D base. The beam tips and levels with a calm ease
 // (no overshoot); the cash glides into the left pan, the certificates settle into the right one.
 import React from "react";
+import { cashLandings } from "./cash_sfx";
 import { useCurrentFrame } from "remotion";
 import { rOut, rInOut } from "./anim";
 import { PlaceRoot, useOwn } from "./shot";
@@ -51,10 +52,9 @@ const shots = () => [
 ];
 export const balanceCamWindows = () => actionCamWindows(shots());
 export const balanceSfx = () => [
-  { job: "process", a: T.cashIn.a - 4, b: T.cashIn.b, k: "io", vol: 0.5 },
-  { job: "land", a: T.cashIn.b - 5, b: T.cashIn.b + 1, vol: 0.45 },
+  ...cashLandings([0, 1, 2].map((c) => T.cashIn.a + ((T.cashIn.b - T.cashIn.a) * c) / 3), 0.9),
   { job: "label", a: T.dry - 4, b: T.dry + 8, vol: 0.4 },
-  { job: "land", a: T.certIn.b - 5, b: T.certIn.b + 1, vol: 0.4 },
+  { job: "cashland", s: "cashland2", a: T.certIn.b - 3, vol: 0.7 },   // the certificates touch the pan
   { job: "label", a: T.bus - 4, b: T.bus + 8, vol: 0.4 }
 ];
 /** the balance as one solid, flat steel object (Dec 22, notes without references): a weighted foot, a thick post, a solid beam

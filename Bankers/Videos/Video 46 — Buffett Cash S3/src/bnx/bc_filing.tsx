@@ -9,6 +9,7 @@
 //   → a line drawn down by the dot on "filing" → QUARTERLY FILING: a small stack of report pages with real cover text, SEPTEMBER 30, 2026
 //   → a line drawn down on "where" → THE PILE: $352B over a stack of $100 straps landing course by course on "pile".
 import React from "react";
+import { cashRun } from "./cash_sfx";
 import { useCurrentFrame } from "remotion";
 import { clamp01, rGlide, rInOut, rOut } from "./anim";
 import { BRK_WORDMARK, Q10_COVER } from "./filing_assets.gen";
@@ -26,9 +27,10 @@ const T = (() => {
   return { s: s.at, filing, sep, where, pile,
     // ★ second note: "a very smooth fly through … the little dot moving down should also be smoother, going down into the form": the dot and
     // the camera share ONE glide, so the camera tracks the dot down the line instead of jumping after it
-    rule1: { a: s.at - 2, b: s.at + 16 }, down1: { a: filing - 8, b: filing + 36 }, cam1: { a: filing - 8, b: filing + 36 },
-    rule2: { a: filing + 14, b: filing + 30 }, down2: { a: where - 8, b: where + 24 }, cam2: { a: where - 8, b: where + 24 },
-    land: { a: pile - 6, b: pile + 10 } };
+    // ★ 5th note: the scene fades in from 316 (the headstone holds until then), so its opening beats start later
+    rule1: { a: s.at + 11, b: s.at + 29 }, down1: { a: filing + 15, b: filing + 51 }, cam1: { a: filing + 15, b: filing + 51 },
+    rule2: { a: filing + 26, b: filing + 42 }, down2: { a: where - 2, b: where + 30 }, cam2: { a: where - 2, b: where + 30 },
+    land: { a: pile - 4, b: pile + 12 } };
 })();
 export const filT = T;
 const INK = "#0A1E3C", GREY = "#7A8696", RULE = "#B7C0CC", BLUE = "#005DC8";
@@ -49,8 +51,7 @@ export const filingCamWindows = () => [{ a: T.cam1.a, b: T.cam1.a + 18 }, { a: T
 export const filingSfx = () => [
   { job: "label", a: T.rule1.a, b: T.rule1.b, vol: 0.3 },
   { job: "label", a: T.sep - 2, b: T.sep + 8, vol: 0.3 },
-  { job: "process", a: T.land.a - 4, b: T.land.b, k: "io", vol: 0.45 },
-  { job: "land", a: T.land.b - 6, b: T.land.b + 1, vol: 0.35 }
+  ...cashRun(T.land.a, T.land.b + 3, 5, 0.9)
 ];
 
 // the pile at the end of the line: three columns of straps, front-on, standing on their own
@@ -97,7 +98,7 @@ export const BcFiling: React.FC<any> = ({ at, end, stage }) => {
   // which dot is travelling
   let dot = null;
   if (f < T.down1.a) dot = { x: 190 + 700 * r1, y: Y.rule1, op: rOut(f, T.rule1.a - 4, T.rule1.a + 2) * (1 - rInOut(f, T.rule1.b, T.rule1.b + 8)) };
-  else if (f < T.down1.b + 8) dot = { x: CX, y: Y.l1a + (Y.l1b - Y.l1a) * d1, op: 1 - rInOut(f, T.down1.b, T.down1.b + 8) };
+  else if (f < T.down1.b + 4) dot = { x: CX, y: Y.l1a + (Y.l1b - Y.l1a) * d1, op: 1 - rInOut(f, T.down1.b - 4, T.down1.b + 3) };
   else if (f < T.down2.a) dot = { x: 290 + 500 * r2, y: Y.rule2, op: rOut(f, T.rule2.a - 4, T.rule2.a + 2) * (1 - rInOut(f, T.rule2.b, T.rule2.b + 8)) };
   else dot = { x: CX, y: Y.l2a + (Y.l2b - Y.l2a) * d2, op: 1 - rInOut(f, T.down2.b, T.down2.b + 8) };
   const FLOOR_SHIFT = Y.floor - FY;
@@ -109,9 +110,9 @@ export const BcFiling: React.FC<any> = ({ at, end, stage }) => {
       <div data-probe-object="Berkshire Hathaway → the filing → the pile" style={{ position: "absolute", inset: 0, transform: `translate3d(0px, ${cy.toFixed(2)}px, 0px)` }}>
         {/* ── the company ── */}
         {/* ★ no "COMPANY" label; the real wordmark, text only (Timur: "a high quality real logo of Berkshire Hathaway. Just the text") */}
-        <img src={BRK_WORDMARK} style={{ position: "absolute", left: 540 - 440, top: Y.name, width: 880, height: Math.round(880 * 17.079 / 223.938), ...settle(f, T.s + 2, 12, 0) }} />
+        <img src={BRK_WORDMARK} style={{ position: "absolute", left: 540 - 440, top: Y.name, width: 880, height: Math.round(880 * 17.079 / 223.938), ...settle(f, T.s + 9, 12, 0) }} />
         <div style={{ position: "absolute", left: 0, width: 1080, top: Y.sub, textAlign: "center", fontFamily: VOICE, fontWeight: 600, fontSize: 24, lineHeight: 1,
-          letterSpacing: 6, color: GREY, ...settle(f, T.s + 8, 12, 0) }}>OMAHA, NEBRASKA</div>
+          letterSpacing: 6, color: GREY, ...settle(f, T.s + 13, 12, 0) }}>OMAHA, NEBRASKA</div>
         {/* ── the filing ── */}
         <Label y={Y.lab2} text="QUARTERLY FILING" at={T.rule2.a - 2} f={f} />
         <ReportStack x={CX} y={Y.doc} f={f} at={T.filing + 8} />

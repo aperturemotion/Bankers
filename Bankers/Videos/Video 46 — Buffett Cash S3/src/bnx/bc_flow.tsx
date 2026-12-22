@@ -32,6 +32,8 @@ export const flowPose = (f, exit, enter) => {
       case "tilt": ty += TILT * (1 - q); break;
       // ★ third note: ONE continuous camera glide (the reference's ease) — the next place travels in as the last one travels out
       case "glide": { const g = rGlide(f, E.at, E.at + E.dur); ty += (E.dy ?? 0) * (1 - g); tx += (E.dx ?? 0) * (1 - g); s *= 1 + (E.zoom ?? 0) * (1 - g); break; }
+      // ★ 5th note ("slower and just more smooth"): a calm dissolve in one slow camera drift; the old place fades first, the next one settles in
+      case "calm": { const g = rGlide(f, E.at + E.dur * 0.2, E.at + E.dur * 1.25); op *= rInOut(f, E.at + E.dur * 0.36, E.at + E.dur * 0.95); ty += (E.dy ?? 0) * (1 - g); break; }
       case "push": { s *= 0.7 + 0.3 * rOut(f, E.at + E.dur * 0.25, E.at + E.dur); op *= rInOut(f, E.at + E.dur * 0.4, E.at + E.dur * 0.82); break; }
       case "fall": {
         // ★ the abrupt change, then the camera lands like a feather: nothing before the cut; from the cut the camera is still travelling
@@ -51,6 +53,7 @@ export const flowPose = (f, exit, enter) => {
       case "pullpan": { const z = 1 - 0.34 * bump(q); tx += -X.dir * PANW * q * z; ty += -(X.dy ?? 0) * q * z; s *= z; break; }
       case "tilt": ty -= TILT * q; break;
       case "glide": { const g = rGlide(f, X.at, X.at + X.dur); ty -= (X.dy ?? 0) * g; tx -= (X.dx ?? 0) * g; s *= 1 - (X.zoomOut ?? 0) * g; op *= 1 - rInOut(f, X.at + X.dur * 0.12, X.at + X.dur * 0.55); break; }
+      case "calm": { const g = rInOut(f, X.at, X.at + X.dur); op *= 1 - rInOut(f, X.at, X.at + X.dur * 0.62); ty -= (X.dy ?? 0) * 0.6 * g; s *= 1 - 0.05 * g; break; }
       case "push": {
         // a dolly into a focus point (fx, fy): scaling about it, so the focus stays put and nothing above it is swept upward into the caption
         const k = 1.5 * rInOut(f, X.at, X.at + X.dur * 0.8);

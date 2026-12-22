@@ -1,9 +1,10 @@
 // @ts-nocheck
 // V46 S3 — HOOK (frames 0 → the calendar cut). "Warren Buffett built a $352 billion pile of cash. The US government pays it about
-// $42 million a day." Frame 0 is already the hero: a stepped pile of real $100 straps standing on the plain ground (rev 2026-12-21
+// $42 million a day." Frame 0 is already in motion: the first stacks of real $100 straps are falling onto what becomes a stepped pile, standing on the plain ground (rev 2026-12-21
 // night: no display base — "it can just be a stack of money"; a soft contact shadow holds it down). $352B lands ON
 // "$352 billion"; on "$42 million" fresh straps drop onto the front column, one course at a time, through "a day".
 import React from "react";
+import { cashLandings } from "./cash_sfx";
 import { useCurrentFrame } from "remotion";
 import { rOut, rInOut, rFeather, clamp01 } from "./anim";
 import { SHOUT } from "./fonts";
@@ -12,8 +13,9 @@ import { CamFn } from "./s3";
 import { travelling } from "./common";
 import { Turn } from "./kit";
 import { actionCam, actionCamWindows } from "./actioncam";
-import { FY, Ground, CB, Fig, at3, colCorners, rigOf, sen, wf, Straps } from "./bc";
-import { SoftContact, calmStraps as colStraps } from "./bc_money";
+import { FY, Ground, CB, CB_SLOT, bundlesOf, cashFace, at3, colCorners, rigOf, sen, wf, Straps } from "./bc";
+import { cashXf } from "./sales_cash";
+import { SoftContact } from "./bc_money";
 
 const R = rigOf({ eye: 1100, yaw: 10 });
 const BW = 940, BD = 600;
@@ -42,34 +44,71 @@ export const hookTimes = () => {
   return t;
 };
 const T = hookTimes();
-const landOf = (i) => {
-  const c = Math.floor(i / 2) - 19;
-  if (c < 0) return -1e4;
-  return T.drop.a + ((T.drop.b - T.drop.a) * (c + (i % 2) * 0.35)) / ADD;
+// ── ★ THE PILE FALLS IN (Timur, 2026-12-22, fifth note: "instead of the pile of cash just being there when the video starts, it should
+// all land in stacks … a few at a time together. And the physics should be realistic … then it should stop for a small period of time
+// before … the other small stacks of cash land on top"). Every stack is a free fall: constant acceleration, a slow constant turn that ends
+// flat on the pile, one small dead rebound. Stacks of 3–5 courses in waves of two or three; the last lands on "pile", then the pile
+// stands still until the four small ones of "$42 million a day" (they enter at ≈ 163, as before).
+const G = 5, FLY = 26, REST = 0.07;          // px/f², frames in the air (from above the frame), restitution
+const DROPS = {                              // per column: [courses, landing frame] bottom to top
+  bl: [[4, 5], [4, 36], [5, 63]],
+  bm: [[4, 9], [4, 33], [4, 60], [4, 77], [3, 93]],
+  br: [[4, 12], [4, 39], [5, 66]],
+  fl: [[3, 22], [3, 50]],
+  fm: [[3, 47], [3, 73], [3, 87]],
+  fr: [[3, 25], [3, 53]]
 };
-const colsAt = (g) =>
-  COLS.map((c) => {
-    const cc = c.key === "bm" ? { ...c, courses: c.courses + ADD, land: landOf, h: 150, fly: 12 } : c;
-    return { ...cc, list: colStraps(cc, g) };
+const ADDS = Array.from({ length: ADD }, (_, c) => [1, T.drop.a + ((T.drop.b - T.drop.a) * c) / ADD]);
+const PLAN = Object.fromEntries(COLS.map((c) => {
+  const rows = [];
+  [...DROPS[c.key], ...(c.key === "bm" ? ADDS : [])].forEach(([n, at], d) => { for (let k = 0; k < n; k++) rows.push({ at, k, d, n }); });
+  return [c.key, rows];
+}));
+export const PILE_DONE = Math.max(...Object.values(DROPS).flat().map((d) => d[1]));
+const bundles = Object.fromEntries(COLS.map((c) => [c.key, bundlesOf(400, c.seed)]));
+const fallStraps = (c, g) => {
+  const out = [], rows = PLAN[c.key];
+  rows.forEach((r, course) => {
+    for (const side of [0, 1]) {
+      const i = course * 2 + side, b = bundles[c.key][i];
+      const L = r.at + r.k * 0.1 + side * (r.n === 1 ? 0.25 : 0.1);   // a stack closes up as it lands: its upper straps a touch later
+      const t = L - g;                                               // frames left in the air
+      if (t > FLY) continue;
+      const rest = c.base - (course + 0.5) * CB.H, landed = t <= 0;
+      let lift = 0, turn = 0, tilt = 0;
+      if (!landed) { const h = FLY - t; lift = (G / 2) * (FLY * FLY - h * h); turn = 0.22 * t; tilt = 0.09 * t; }
+      else { const v = REST * G * FLY, u = -t; lift = Math.max(0, v * u - (G / 2) * u * u) * ((r.k + 1) / r.n); }
+      const sg = (r.d + c.seed) % 2 ? 1 : -1;
+      out.push({ key: `${c.key}_${i}`, i, course, x: cashXf([c.x + b.dx, rest - lift, c.z + (side ? CB_SLOT : -CB_SLOT) + b.dz], b.yaw + sg * turn, 1, sg * tilt, -sg * tilt * 0.6),
+        landed, op: 1, b, kh: 1, L, rest });
+    }
   });
-const topOf = (key, g) => {
-  const c = colsAt(g).find((q) => q.key === key);
-  const landed = c.list.filter((s) => s.landed).length;
-  return TOP - Math.ceil(landed / 2) * CB.H;
+  for (const s of out) {
+    const up = out.find((q) => q.i === s.i + 2 && q.landed && g - q.L >= 6);
+    const un = out.find((q) => q.i === s.i - 2);
+    s.face = !up;
+    s.under = un && un.landed ? un.x : undefined;
+    if (!s.landed && un && un.landed) { const top = cashFace(un.x, true); s.surf = { y: Math.min(...top.map((q) => q[1])), clip: top }; }
+  }
+  return out;
 };
+const colsAt = (g) => COLS.map((c) => ({ ...c, list: fallStraps(c, g) }));
+// the camera's aim: the finished column's top, rising smoothly as the small stacks land
+const topOf = (g) => TOP - (19 + ADD * rInOut(g, T.drop.a - 6, T.drop.b)) * CB.H;
 const shots = () => [
   // frame 0: in close on the pile's flank, the bands and the note faces
   { a: -9999, z: 0.84, push: 0.07, at: () => at3(R, [540, TOP - 190, 0]) },
   // up the pile as $352B lands over it (the whole pile and the figure)
   { a: T.k352 - 16, dur: 40, z: 0.9, push: 0.02, ride: { a: T.k352 - 10, b: T.k352 + 40 }, at: (g) => at3(R, [540, TOP - 250 - 40 * rInOut(g, T.k352 - 10, T.k352 + 40), 0]) },
   // down onto the front column, RIDING its top up as the new straps land
-  { a: T.s1 + 4, dur: 34, z: 0.9, push: 0, ride: { a: T.drop.a, b: T.drop.b + 6 }, at: (g) => at3(R, [540, topOf("bm", g) - 110, -132]) }
+  { a: T.s1 + 4, dur: 34, z: 0.9, push: 0, ride: { a: T.drop.a, b: T.drop.b + 6 }, at: (g) => at3(R, [540, topOf(g) - 110, -132]) }
 ];
 export const hookCamWindows = () => actionCamWindows(shots());
 export const hookSfx = () => [
   { job: "label", a: T.fig.a, b: T.fig.b + 6, vol: 0.5 },
-  { job: "process", a: T.drop.a - 10, b: T.drop.b, k: "io", vol: 0.55 },
-  { job: "land", a: T.drop.b - 6, b: T.drop.b + 1, vol: 0.4 },
+  // each wave lands with a real wad-of-notes landing; nothing sounds while the pile stands still
+  ...cashLandings(Object.values(DROPS).flat().map((d) => d[1]).sort((a, b) => a - b), 0.9),
+  ...cashLandings(ADDS.map(([, a]) => a), 0.8),
   { job: "label", a: T.k42 - 9, b: T.k42 + 12, vol: 0.4 }   // the roll from $352B into $42M
 ];
 // ── ★ THE FIGURE BEHIND THE PILE (Timur, 2026-12-22: "put the 352B behind the stack of cash, just like … West Virginia … this 3D
@@ -121,7 +160,6 @@ export const BcHook: React.FC<any> = ({ at, end, span, stage }) => {
   if (own.ownExit && f >= end) return null;
   const cols = colsAt(f);
   const casters = [...cols.map((c) => ({ corners: colCorners(c.list), k: 0.8 }))];
-  const bmTop = topOf("bm", f);
   const camAt = actionCam(shots());
   return (
     <PlaceRoot>
@@ -130,7 +168,7 @@ export const BcHook: React.FC<any> = ({ at, end, span, stage }) => {
         <div data-probe-leaving={travelling(f, hookCamWindows())} style={{ position: "absolute", inset: 0 }}>
           <Turn at={span.at} end={span.end} from={-6} to={4.5} amp={0.9}>
             <Ground rig={R} casters={casters} pool={{ x: 540, w: 1000 }} stage={stage} />
-            <SoftContact id="hk" rig={R} x0={250 - 140} x1={830 + 140} z0={-230} z1={230} k={0.9} />
+            <SoftContact id="hk" rig={R} x0={250 - 140} x1={830 + 140} z0={-230} z1={230} k={0.9} on={rInOut(f, 4, 14)} />
             <Straps id="hk" rig={R} cols={cols} probe="the pile of $100 straps" />
           </Turn>
         </div>

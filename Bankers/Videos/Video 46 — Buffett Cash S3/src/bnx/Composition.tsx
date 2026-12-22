@@ -16,7 +16,7 @@ import { Plx } from "./backdrops";
 import { BANNER_END, HEROES as HEROES0, LAST_WORD_END, SCENES, SENTENCES, TICKER, TOTAL_FRAMES, VO_LEAD, WORDS } from "./captions";
 import { bubblePulse, FilmGround, coverAt, groundAt } from "./bc_ground";
 import { BcHook, hookCamWindows, hookSfx } from "./bc_hook";
-import { BcCalendar, CAL, DEC1, calendarCamWindows, calendarSfx } from "./bc_calendar";
+import { BcCalendar, STONE_HOLD, CAL, DEC1, calendarCamWindows, calendarSfx } from "./bc_calendar";
 import { BcFiling, PAGE, filingCamWindows, filingSfx } from "./bc_filing";
 import { BcSplit, splitCamWindows, splitSfx } from "./bc_split";
 import { BcAbel, abelCamWindows, abelSfx } from "./bc_abel";
@@ -150,7 +150,7 @@ const CAPTION_ACCENT_AT = new Set(CAPTION_ACCENT.flatMap(({ scene, word, occ = 1
 const fall = (cut, o = {}) => ({ k: "fall", cut, drift: 70, land: 46, dyIn: 240, zoomIn: 0, ...o, at: cut - (o.dur0 ?? 34), dur: (o.dur0 ?? 34) + (o.land ?? 46) });
 const MV = {
   hookCal: { k: "glide", at: P.calendar.at - 16, dur: 32, dy: 1500 },   // ★ 3rd note: ONE smooth camera glide down from the pile onto the calendar       // ★ the calendar is simply THERE, still (Timur, 2nd Dec 22 note)     // 1 the pile drifts up, cut: in onto the calendar
-  calFil: fall(P.filing.at, { dyIn: 0, dur0: 10, drift: 0, land: 0, fadeOut: 8 }),   // under the white bubble out of the stone; the filing opens at its top           // 2 down onto BERKSHIRE HATHAWAY at the top of the flow
+  calFil: { k: "calm", at: STONE_HOLD, dur: 34, dy: 90 },   // ★ 5th note: the headstone holds until 316, then ONE slow, smooth dissolve into the filing
   filSplit: fall(P.split.at, { dyIn: 220, zoomIn: 0.06, dur0: 20, drift: 50 }),                // 3 down onto the nine-in-ten
   splitAbel: fall(P.abel.at, { dyIn: 90, zoomIn: 0.12, fadeOut: 10 }),                 // 4 in onto Greg Abel's portrait
   abelHero: fall(P.abel.end, { land: 0 }),                                // 5 the drift, then the black hero line
@@ -197,7 +197,7 @@ const BUB = 24;
 const FADE = 20;
 const GROUND_LIST = [
   { at: -9999, g: "blue" },
-  { at: P.filing.at - 16, dur: FADE, g: "white", fade: true },                         // into the filing
+  { at: STONE_HOLD, dur: 32, g: "white", fade: true },                         // into the filing
   { at: P.abel.at - 14, dur: FADE, g: "blue", fade: true },                            // Greg Abel's portrait
   { at: storyT.you - 12, dur: FADE, g: "white", fade: true },                          // the loop on white
   { at: storyM.out.a + 2, dur: BUB, g: "royal", ...STORY_ORIGIN.stack },               // ★ KEPT BUBBLE 1: hundreds of billions, royal blue
@@ -245,6 +245,7 @@ const TRAVEL_TRIM = 1.41;
 const moveCue = (m, vol) => {
   if (m.k === "own" || m.k === "approach") return [];
   if (m.k === "fall") return [whoosh(null, EE.handover, m.cut - 9, m.cut + 13, vol * TRAVEL_TRIM, "io")];
+  if (m.k === "calm") return [whoosh(null, EE.handover, m.at, m.at + m.dur, vol * TRAVEL_TRIM * 0.6, "io")];   // a soft one under a slow move
   const fam = /^slide|^pullpan|^tilt/.test(m.k) ? EE.travel : EE.handover;
   return [whoosh(null, fam, m.at, m.at + m.dur, vol * TRAVEL_TRIM, m.k === "approach" ? "out" : "io")];
 };
@@ -288,6 +289,10 @@ const evCues = (beat, evs) => evs.flatMap((e) => {
       return [within(beat)(EE.tear, e.a, undefined, 0.45 * v)];
     case "crumble":
       return [within({ at: e.a - 10, end: e.a + 60 })("crumble", e.a, undefined, v)];
+    case "cashland":
+      return [within({ at: e.a - 4, end: e.a + 16 })(e.s, Math.round(e.a), undefined, v)];
+    case "unearth":
+      return [within({ at: e.a - 10, end: e.a + 80 })("unearth", e.a, undefined, v)];
     case "bell":
       return [within({ at: e.a - 10, end: e.a + 150 })("belltoll", e.a, undefined, v)];
     case "thud":

@@ -6,6 +6,7 @@
 // Camera-led: everything is built where it stands; on "decides" the CAMERA travels down (fast start, feather landing) to the pile below
 // the card, whose $100 straps land course by course on "what happens to it".
 import React from "react";
+import { cashRun } from "./cash_sfx";
 import { useCurrentFrame } from "remotion";
 import { clamp01, rFeather, rInOut, rOut } from "./anim";
 import { PlaceRoot, useOwn } from "./shot";
@@ -32,8 +33,7 @@ const camY = (f) => 850 - (840 + (1900 - 840) * rFeather(f, T.cam.a, T.cam.b));
 export const abelCamWindows = () => [{ a: T.cam.a, b: T.cam.a + 18 }];
 export const abelSfx = () => [
   { job: "label", a: T.jan - 2, b: T.jan + 8, vol: 0.35 },
-  { job: "process", a: T.land.a - 4, b: T.land.b, k: "io", vol: 0.45 },
-  { job: "land", a: T.land.b - 6, b: T.land.b + 1, vol: 0.35 }
+  ...cashRun(T.land.a, T.land.b + 3, 7, 1)   // the pile lands on "decides what happens to it"
 ];
 export const BcAbel: React.FC<any> = ({ at, end, stage }) => {
   const f = useCurrentFrame();

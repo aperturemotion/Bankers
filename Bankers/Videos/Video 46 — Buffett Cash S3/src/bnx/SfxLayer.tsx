@@ -5,6 +5,11 @@ import * as jsx_runtime from "react/jsx-runtime";
 import { aud } from "./aud";
 
 const EVEN = {
+  // ★ 5th note: wads of notes landing, and the stone coming out of the ground (scratchpad/mix_sfx5.py)
+  cashland1: 0.377,
+  cashland2: 0.439,
+  cashheavy: 0.340,
+  unearth: 0.223,
   crumble: 0.15,   // ★ 3rd note: a light gravel pour (BigSoundBank #1634 CC0, 5.60–7.45 s, high-passed 200 Hz); the cue plays it at 0.55 ≈ 7 dB under the old crumble
   belltoll: 0.081,   // the RIP stone's bell (−39 dB over 4 s)
   coin: 0.1,
@@ -125,6 +130,10 @@ const GAIN = Object.fromEntries(
 );
 const AUDIO_LEAD = 1;
 const LEN = {
+  cashland1: 7,
+  cashland2: 7,
+  cashheavy: 15,
+  unearth: 68,
   crumble: 56,
   belltoll: 150,
   coin: 24,
@@ -185,6 +194,10 @@ const LEN = {
   ee_amb_press_conference_busy_camera_shutters: 293
 };
 const ONSET = {
+  cashland1: 0,
+  cashland2: 0,
+  cashheavy: 0,
+  unearth: 0,
   crumble: 0,
   belltoll: 0,
   coin: 0,

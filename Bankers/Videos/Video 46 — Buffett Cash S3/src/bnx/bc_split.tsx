@@ -3,6 +3,7 @@
 // Front-on on the plain light field: ten $100 straps-stacks in two rows land one after another on "nine of every ten dollars";
 // on "Treasury bills" the tenth (front right) steps forward and greys, the nine carry the label. Dark ink on the white stage.
 import React from "react";
+import { cashLandings } from "./cash_sfx";
 import { useCurrentFrame } from "remotion";
 import { rOut, rInOut } from "./anim";
 import { BehindText } from "./bc_behind";
@@ -41,7 +42,7 @@ const shots = () => [
 ];
 export const splitCamWindows = () => actionCamWindows(shots());
 export const splitSfx = () => [
-  { job: "process", a: T.nine - 4, b: T.nine + 38, k: "io", vol: 0.45 },
+  ...cashLandings(ORDER.map((_, n) => T.nine - 2 + 5.6 * n + 0.9 * (COURSES - 1)), 0.75),   // one per stack, as it completes
   { job: "label", a: T.fig.a, b: T.fig.b + 6, vol: 0.4 },
   { job: "label", a: T.tre - 2, b: T.tre + 8, vol: 0.35 }
 ];

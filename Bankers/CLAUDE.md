@@ -367,6 +367,10 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★ 2026-12-22 — V47 EQUIFAX GLITCH FINAL, HANDED IN (Timur: "the music is too quiet make it louder … final high qualified render, and submit it with captions")
+- Bed +4.5 dB (−18.0 LUFS film, −2.8 dBFS peak); full-size CPU render, crf 16, 2,078 frames, 69.27 s; the tilted hook figure fixed (below);
+  swept clean. delivered/Bankers_EquifaxGlitch_2026-12-22_v4.mp4 + .srt + CAPTION.txt on the Worker app ("Video 15 of 15"), waiting for review.
+
 ## ★ 2026-12-22 — A PROP THAT FOLLOWS THE CAMERA GETS A FRESH COPY EVERY FRAME (V47 final)
 - `quaternion={camera.quaternion}` (or any vector/matrix that is mutated in place) is applied only once: R3F compares props by
   reference, sees the same object and never re-applies it. In a continuous render the thing keeps its mount-time rotation while the camera
@@ -375,6 +379,31 @@ the other accounts (100bps, offcamcelebs and more).
 - **What catches it:** `scratchpad/freshcmp47.py` (cold stills vs decoded MP4 frames, 48-px tiles, limit 10: the tilt read 84–115) and
   `seamstep.py`. flash and tabflicker do not. Take the stills LATE in each scene, not at its first frames. A match with an
   earlier preview proves nothing: the preview carried the same fault.
+
+## ★★★★★★★★★★★★★★★★★ 2026-12-22 (fifth note) — V46 S3: LET IT STAND, THINGS FALL WITH REAL PHYSICS, EVERY LANDING IS HEARD
+
+> **Timur, 2026-12-22 (fifth V46 S3 note, three messages):** *"the death of um Warren Buffett [December] was way too fast. Um, the rip should
+> stay up for a little bit longer, and the animation plays too long. I think the animation should finish at 316 … and then start
+> transitioning. It should also be more of a out the ground sound instead of like that ding, the bell … Should be slower and just more
+> smooth"*; *"for the hook scene … instead of the pile of [cash] just being there when the video starts, it should all land in stacks …
+> a few at a time together. And the physics should be realistic … then it should sort of stop for a small period of time before … the other
+> small stacks of [cash] land on top"*; *"make sure there's sound effects of the stacks of [cash] sort of landing on each other, and anywhere
+> else where it's applicable. There should be sound effects for these kinds of visuals. You have access to … Openverse and the Epidemic
+> Sound Library if you need it."*
+
+1. **THE BUILD IS SHORT, THE HOLD IS LONG.** The picture that carries the line is finished early and then stands still (V46: the headstone
+   is up by 288 and nothing moves until 316); only then does the hand-over start.
+2. **A HAND-OVER AFTER A HEAVY BEAT IS ONE SLOW DISSOLVE** (`k: "calm"` in bc_flow: 34 f, the old place fades first, the next one settles in
+   on one drift), with a soft whoosh, not a push or a bubble. The next scene's own beats start later so none plays under the held picture.
+3. **NO BELL OR DING ON A DEATH.** The sound is the thing itself: earth breaking, stone pushing up, dirt running off (`unearth`).
+4. **MONEY ARRIVES BY FALLING.** Never standing there at frame 0: whole stacks of 3–5 straps drop from above the frame in waves of two or
+   three, under constant acceleration, turning slowly at a constant rate, one small dead rebound (bc_hook `fallStraps`). Frame 0 already has
+   stacks in the air. Then a real pause before the next group lands (V46: down by 93, still until 163).
+5. **EVERY VISIBLE LANDING HAS ITS SOUND, ON ITS FRAME** (`cash_sfx.ts`: `cashLandings` one per stack, `cashRun` for a stream): real wads of notes
+   thrown down, two takes alternating plus a heavier last one, ~5 dB above the old "subtle" level so they are heard under the voice.
+6. **SOUND SOURCES:** Epidemic Sound is open to us through the Higgsfield connector (`search_sound_effects`, `download_sound_effect`): Timur
+   cleared it for sound effects on 2026-12-22 and a download cost 0 credits. One download is for ONE video: never copy an Epidemic
+   file into another film, download it again. BigSoundBank (CC0) and Openverse as before.
 
 ## ★★★★★★★★★★★★★★★★ 2026-12-22 (fourth note) — V46 S3: BUBBLES ONLY WHERE THEY MEAN SOMETHING, ONE FIGURE STYLE, LABELS LEAVE ALONE, A CLEAN WHITE END
 

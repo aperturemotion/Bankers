@@ -54,3 +54,10 @@
   - Locomotive: BNSF #5984, GE ES44AC, Rozet, Wyoming, 2018 — photo by **James St. John, CC BY 2.0** (Flickr 29059077408 via
     Wikimedia Commons); cut out of its background, trailing unit removed. Credit required: in CAPTION.txt.
 - Animation smoothness: measured from ref/ref_for_animations.mp4 (Timur's reference; only its easing is used).
+
+- **Fifth note (2026-12-22), sounds** (mixed by scratchpad/mix_sfx5.py; the bell and the old crumble are no longer played):
+  - Notes landing (cashland1, cashland2, cashheavy.wav): Epidemic Sound, "Paper, Impact, Money, Notes, Bills, Wad, Throw Down On Surface"
+    01 and 02, downloaded for this video only (licence: one download, one video).
+  - Headstone out of the ground (unearth.wav): Epidemic Sound "Designed, Rumble, Earth, Growing, Raising From Ground" (this video only),
+    with CC0 BigSoundBank.com recordings by Joseph SARDIN: #0580 Tombstone opening, #1305 Dig with a shovel, #1634 Wheelbarrow of
+    limestone reversed, #1837 Jumping on dirt road 1.

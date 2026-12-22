@@ -21,11 +21,14 @@ export const CAL = (() => {
 })();
 const T = (() => {
   const s = sen("calendar", 0), dec = wf("calendar", "December", 0);
-  // the ground shakes and cracks under the 1, dirt bursts, the stone pushes up out of the mound and settles; the bell on its landing
-  return { s: s.at, dec, shake: { a: dec - 8, b: dec + 24 }, crack: { a: dec - 8, b: dec - 2 }, burst: { a: dec - 5, b: dec + 14 },
-    mound: { a: dec - 5, b: dec + 6 }, rise: { a: dec - 1, b: dec + 19 }, bloom: { a: dec + 17, b: dec + 27 } };
+  // ★ 5th note (Timur, 2026-12-22): "the RIP should stay up for a little bit longer, and the animation plays too long … it should stay
+  // until 316": the ground breaks on "died" (258), the stone is up and settled by ≈ 286, then everything HOLDS still until STONE_HOLD
+  const d = wf("calendar", "died", 0);
+  return { s: s.at, dec, died: d, shake: { a: d, b: d + 28 }, crack: { a: d, b: d + 7 }, burst: { a: d + 3, b: d + 20 },
+    mound: { a: d + 2, b: d + 14 }, rise: { a: d + 5, b: d + 29 }, bloom: { a: d + 22, b: d + 32 } };
 })();
 export const calT = T;
+export const STONE_HOLD = 316;   // Timur: the scene stands until frame 316; only then does the hand-over start
 const CAM1Y = 790;   // where the 1's cell lands in the stage (≈ y 900 on screen: the white bubble grows out of the stone there)
 // the real December 2026: the 1st is a Tuesday (column 2), 31 days → 5 weeks
 const CELLS = Array.from({ length: 35 }, (_, i) => {
@@ -40,8 +43,7 @@ const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export const CAL_BUILD = { head: T.s - 14, week: T.s - 11, wave: T.s - 9, ring: T.dec };
 export const calendarCamWindows = () => [];   // the page is static (Timur, 2nd Dec 22 note): no camera move, no whoosh
 export const calendarSfx = () => [
-  { job: "crumble", a: T.shake.a, vol: 0.55 },   // ★ 3rd note: quieter and finer (it "sounds like a bulldozer")
-  { job: "bell", a: T.rise.b - 1, vol: 1 }    // the toll lands with the stone
+  { job: "unearth", a: T.shake.a, vol: 1 }   // ★ 5th note: "more of an out the ground sound instead of like that ding, the bell": earth breaking and the stone pushing up
 ];
 const RED = "#D9343B", INK = "#161616", GRID = "#D6D6D6";
 const RINGS = 24;
@@ -172,12 +174,12 @@ export const BcCalendar: React.FC<any> = ({ at, end }) => {
   // ★ 3rd note: "zoom in to number 1 a little bit closer, like the actual camera zooms in": ONE glide of the camera in onto the 1's cell
   // (the page itself stays where it is), landing with the cell a little above the frame's centre
   const PX = 540 + (DEC1.x - CAL.left - C.w / 2) * K, PY = PT + (DEC1.y - CAL.y) * K;
-  const zq = rGlide(f, T.dec - 6, T.dec + 32), Z = 1 + 0.45 * zq;
+  const zq = rGlide(f, T.died - 1, T.died + 34), Z = 1 + 0.45 * zq;
   const QX = PX + (540 - PX) * zq, QY = PY + (CAM1Y - PY) * zq;
   // the ground shake: a quick tremor that dies away, then a small bump as the stone lands
   const amp = 5 * (1 - rGlide(f, T.shake.a, T.shake.b)) * (f >= T.shake.a ? 1 : 0) + 3 * (1 - rGlide(f, T.rise.b, T.rise.b + 8)) * (f >= T.rise.b ? 1 : 0);
   const sx = amp * Math.sin(f * 2.1), sy = amp * 0.6 * Math.cos(f * 2.9);
-  const tint = rInOut(f, T.dec - 2, T.dec + 8);
+  const tint = rInOut(f, T.died, T.died + 10);
   const cellX = C.gx + C1.c * C.colW, cellY = C.gy + C1.r * C.rowH;
   const cx = cellX + C.colW / 2 + 14, gy = cellY + C.rowH - 8;     // the "ground" under the 1 (the stone a little right of the numeral)
   const rise = rGlide(f, T.rise.a, T.rise.b);

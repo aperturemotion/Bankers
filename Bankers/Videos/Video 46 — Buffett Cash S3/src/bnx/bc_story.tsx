@@ -21,6 +21,7 @@
 // The world is a tall diagram on the blue ground (thin light lines, small caps labels, Anton figures); the CAMERA glides between its
 // nodes (anim.ts GLIDE) and, while something travels, rides with it, zoomed in.
 import React from "react";
+import { cashRun } from "./cash_sfx";
 import { useCurrentFrame } from "remotion";
 import { clamp01, mixHex, rGlide, rInOut } from "./anim";
 import { Img } from "remotion";
@@ -157,9 +158,9 @@ export const storySfx = () => [
   { job: "obj", a: M.back.a, b: M.back.b, k: "io", vol: 0.5 },
   { job: "coin", a: M.back.b - 2, vol: 0.7 },
   { job: "process", a: M.rise.a, b: M.rise.b, k: "io", vol: 0.5 },
-  { job: "land", a: M.rise.b - 6, b: M.rise.b + 1, vol: 0.4 },
+  { job: "cashland", s: "cashheavy", a: M.rise.a + 0.69 * (M.rise.b - M.rise.a), vol: 1 },
   { job: "data", a: M.roll.a, b: M.roll.b, k: "io", vol: 0.45 },
-  { job: "process", a: M.side.a + 8, b: M.side.b, k: "io", vol: 0.4 },
+  ...cashRun(M.side.a + 11, M.side.b + 8, 6, 0.8),
   { job: "mech", a: M.train.a, b: M.train.b, vol: 0.4 },
   { job: "label", a: T.more - 2, b: T.more + 10, vol: 0.35 },
   { job: "label", a: T.rail - 2, b: T.rail + 10, vol: 0.35 }
