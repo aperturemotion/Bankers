@@ -1,0 +1,95 @@
+1
+00:00:00,000 --> 00:00:05,000
+A computer glitch sent wrong credit scores
+and data on about 4 million Americans.
+
+2
+00:00:05,033 --> 00:00:07,933
+Equifax agreed to pay $100 million.
+
+3
+00:00:07,967 --> 00:00:10,500
+Between March 17 and April 8, 2022,
+
+4
+00:00:10,500 --> 00:00:15,167
+a coding issue at Equifax sent
+lenders some wrong credit scores.
+
+5
+00:00:15,267 --> 00:00:18,933
+It hit people applying for loans,
+insurance and other services.
+
+6
+00:00:18,967 --> 00:00:21,867
+Equifax denies breaking the
+law, but agreed to settle.
+
+7
+00:00:21,867 --> 00:00:27,067
+The estimated payment is $95
+to $280 per valid claim.
+
+8
+00:00:27,100 --> 00:00:29,167
+Here's what almost nobody understands.
+
+9
+00:00:29,167 --> 00:00:31,367
+Your credit score isn't a fact about you.
+
+10
+00:00:31,633 --> 00:00:35,100
+It's a calculation a computer
+runs every time a lender asks.
+
+11
+00:00:35,133 --> 00:00:37,467
+Change the code, and the number changes.
+
+12
+00:00:37,467 --> 00:00:39,733
+And that number helps
+set your interest rate.
+
+13
+00:00:39,767 --> 00:00:45,633
+On a $400,000 mortgage, a rate a quarter
+point higher costs about $68 a month.
+
+14
+00:00:45,667 --> 00:00:48,267
+The deadline to file is December 28.
+
+15
+00:00:48,267 --> 00:00:50,767
+Eligible people were sent
+a notice with a claim ID.
+
+16
+00:00:50,767 --> 00:00:51,833
+Now, the honest part.
+
+17
+00:00:51,833 --> 00:00:57,767
+Equifax has said fewer than 300,000 consumers
+saw their score move 25 points or more.
+
+18
+00:00:57,767 --> 00:01:01,967
+But for a borrower near a lender's
+cutoff, a few points can decide the rate.
+
+19
+00:01:02,000 --> 00:01:03,167
+So be honest.
+
+20
+00:01:03,200 --> 00:01:04,767
+How often do you check your credit score?
+
+21
+00:01:05,067 --> 00:01:05,667
+Tell us below.
+

@@ -2194,7 +2194,9 @@ could replicate." He set these rules for every video from now on:
    (V47 court: flags ±3.9 → ±1.12 m, papers and gavel pulled in) or frame wider — never speed up and never drop the establishing view.
 9. **Lessons:** a shimmering window grid came from a per-building seed sent through an interpolated varying (float jitter → hash) — snap seeds
    with floor(); a floating prop being "lifted by a hand" must keep its held end OFF frame every frame (project it per frame); bundle stills
-   into /dev/shm (TMPDIR) — /tmp bundles of ~200 MB each filled the root disk mid-round.
+   into /dev/shm (TMPDIR) — /tmp bundles of ~200 MB each filled the root disk mid-round. ★ /dev/shm is wiped on a restart: the GPU box
+   script template lives in the video's `scratchpad/box_prev_v2.tpl` (placeholders `__PIC__` / `__PUT__`, never a signed URL in it), not
+   only in /dev/shm (V47 rev 3 had to recover it from the transcript).
 
 ## ★★★★★ 2026-11-27 — CINEMATIC 3-D WORLD: TIMUR'S STYLE PREFERENCES (they override anything above that conflicts)
 

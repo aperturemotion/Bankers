@@ -175,3 +175,22 @@ construction instead, and never open two consecutive videos with the same one.
 - GPU preview on Higgsfield (Timur's yes, cap 15 credits): 2078 f at 540×960 on one L40S, 6 ranges in 3 Chromes, box 06:51:37–06:55:26, **4.52 credits**.
 - Sweep: flash = the designed hard cuts (new: 147→148 into the lobby); tabflicker flags looked at frame by frame (the glitch flicker 14–18, the cities flashing red and the counter ticking 66–80, calendar flips, the fast moves, the notice slide); −19.7 LUFS, −3.3 dBFS peak. popscan's own canary refused to run (no result).
 - delivered/Bankers_EquifaxGlitch_2026-12-22_v2_preview.mp4 + .srt + CAPTION.txt. NOT handed in.
+
+## V47 Equifax Glitch — preview v3 (2026-12-22): Timur's rev 3 notes
+- Five builders in parallel (MAP hook, DC dates/cables/datacenter, CP court/porch, CAM office…honest1, DQ cutoff/question/living), each sent back at least once; integrated in commits c81692a, ebbc906, ef5f791, 9fa8d1d, 2b9d208.
+  - Hook: towers' windows no longer shimmer or blink (per-building seed floored); only the Equifax building glitches; sharper metro roads (metro_roads_far.jpg).
+  - Sec 9: KEEP DOOR CLOSED / CONTAINMENT IN USE removed; FIRE DOOR KEEP CLOSED moved onto the door's right half, inside its sign. Sec 10: CAUTION sign upright.
+  - Sec 13: the wire move starts earlier (sink 346–370), glides under the floor 370–411, then rises with the wire 405–418 and turns to the computer; one move, no cut (cables 403 cut removed).
+  - Sec 20–21: the court is one continuous crane from the bench to the settlement desk (cuts 592/626 removed). Gavel and block rebuilt with carving, 4k CC0 wood on the bench and desk; the gavel strikes with its face.
+  - Sec 22: door, mailbox and wreath detailed (the wreath hangs on its hook, ribbon clear of everything).
+  - Sec 32 and the whole film: every station's camera rebuilt as one spline glide on a designed speed profile (cameq_glide / dq_cam / cp_cam / dc_campath); camsmooth PASS on all 17 windows, nothing over 30 px/f in a shot; SAME_ORIGIN_CUTS only [1074]; FAST_MOVES [[346,372],[404,420]].
+  - Sec 58: the cutoff screen simplified; Approve and Counteroffer separated. Ending: the sofa's pillows no longer z-fight.
+- The song is now V35's bed_radiohead.mp3 ("the 847 Powerball video"), +3.6 dB baked into public/bed_radiohead847.mp3, BED_START 0, matched as heard (−25.3 vs −25.1 LUFS).
+- Whole-film camsmooth 0–2077: one STEP at 339 (a dip to 9.8 px/f between 26.9 and 27.2 across the dates→cables boundary). It is the designed slow-down to read the laptop alert, not stop-and-go. Accepted.
+- GPU preview on Higgsfield (Timur's standing yes, cap 15 credits): one L40S, 6 ranges in 3 Chromes, **4.66 credits**. The box script template, lost with /dev/shm, was recovered from the transcript and kept as scratchpad/box_prev_v2.tpl (no signed URLs in it).
+- Sweep:
+  - flash: the 8 designed hard cuts (148 237 811 1052 1075 1122 1368 1858);
+  - tabflicker and popscan flags looked at frame by frame: the Equifax glitch 15–17, the web→night-map fade and counter 63–81, calendar flips, the sink/glide/rise, the office score count and code sweep, the notice slide, caption changes. The background towers are steady;
+  - station joins 454, 565 and 652 are clean cuts between settled framings;
+  - −19.7 LUFS, −3.6 dBFS peak; .srt identical to v2.
+- delivered/Bankers_EquifaxGlitch_2026-12-22_v3_preview.mp4 + .srt + CAPTION.txt. NOT handed in.
