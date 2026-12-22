@@ -2186,6 +2186,15 @@ could replicate." He set these rules for every video from now on:
 6. **Other V47 v2 notes as standing rules:** background buildings never shimmer (filtered/mip-mapped window textures, no per-frame random
    flicker — only a scripted glitch may blink); signage text stays inside its sign; nothing upside down; a wreath hangs on its hook with its
    ribbon touching nothing; a gavel strikes with its face; no z-fighting cushions; a screen UI shows one idea, nothing overlapping.
+7. **How (V47 rev 3, all windows PASS):** author the move as ONE spline through a few key poses and drive it by a designed IMAGE-speed profile
+   (rise → glide → fall, one peak, never a dip), measured with camsmooth's own cloud, then emit `raw` per-frame shots with makeCam's idle drift
+   subtracted. Tools: `src/w3d/cameq_glide.ts` (`glide(keys,{a,e,settle,v0})`), `dq_cam.ts` (`glidePath`), `cp_cam.ts` (`camGlide`),
+   `scratchpad/dc_campath.py` (designer that writes a path file). Start at v0 ≈ 0.5 px/f after a cut, or camsmooth reads a false SHAKE.
+8. **A budget, not a wish:** 30 px/f × frames = the image travel a window can afford. When a move doesn't fit, move the PROPS closer together
+   (V47 court: flags ±3.9 → ±1.12 m, papers and gavel pulled in) or frame wider — never speed up and never drop the establishing view.
+9. **Lessons:** a shimmering window grid came from a per-building seed sent through an interpolated varying (float jitter → hash) — snap seeds
+   with floor(); a floating prop being "lifted by a hand" must keep its held end OFF frame every frame (project it per frame); bundle stills
+   into /dev/shm (TMPDIR) — /tmp bundles of ~200 MB each filled the root disk mid-round.
 
 ## ★★★★★ 2026-11-27 — CINEMATIC 3-D WORLD: TIMUR'S STYLE PREFERENCES (they override anything above that conflicts)
 

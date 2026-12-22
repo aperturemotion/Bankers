@@ -98,7 +98,7 @@ const CUT_CHIPS = (() => {
   // the vault's cut on "worth" (1756) and fair → line (1876).
   // V45 STORY (2026-12-19): the hook's June → December switch on "Six" (118), the desk's man and back (871, 1004), oct → dec4 (1564),
   // the calendar → watchlist (1615), fair's HQ signs and the vault comparison (2032, 2062, 2086, 2102).
-  const SAME_ORIGIN_CUTS = [14, 403, 483, 592, 626, 1074];   // V47: same-place hard cuts (D 328/373/402, R 482, C 591/625, D 1073), drawn from cut+1
+  const SAME_ORIGIN_CUTS = [1074];   // V47 rev 3 (Timur: "one smooth movement"): the only same-place hard cut left is macro's on "and" (1073); hook 14, cables 403, street 483, court 592/626 are now continuous moves (was [14, 403, 483, 592, 626, 1074])
   const starts = [...STATIONS.filter((s, i) => i > 0 && W[s.id] && String(s.origin) !== String(STATIONS[i - 1].origin)).map((s) => W[s.id].start + 1), ...SAME_ORIGIN_CUTS].sort((a, b) => a - b);
   const out = CHIPS.map((c) => ({ ...c }));
   out.forEach((c, i) => { const cut = starts.find((x) => x > c.at && x < c.until && c.until - x <= 8); const n = out[i + 1]; if (cut != null && n && n.at === c.until) { c.until = cut; n.at = cut; } });
