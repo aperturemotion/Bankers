@@ -23,6 +23,10 @@ export const PATH_T = () => {
     under: sent + 4,           // in the plenum, following the tray
     branch: some + 5,          // the cut onto the branch desk (the cable surfacing from the grommet) — FIXED for builder B
     trayRed: wrong,
+    // ★ DC rev 3: ONE camera move 235 → 454 (dc_campath.ts); the camera is under the floor from 370 (rev 3b): at `swap` the room above unmounts
+    // and the lender's branch (standing over the same plenum) mounts; lights cross over swap … swap + 18
+    swap: 384,
+    up: 414,                   // the camera comes up through the branch's floor box with the blue cable
   };
   // the notification's slide: 0 → 1 over 6 f (eased), quantised to 8 steps (cached canvas states)
   T.noteQ = (f) => Math.round(ease(f, T.note, T.note + 6) * 8) / 8;

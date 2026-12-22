@@ -12,7 +12,8 @@
 //   No LOANS sign. Nothing on the monitor lights up but the screen.
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { std, rnd } from "./kit";
+import { std, rnd, canvasTex } from "./kit";
+import { BODY } from "./fonts3d";
 import { pbr, grain, warm } from "./beq_pbr";
 // every map the branch uses is requested at module load, so the first rendered frame already holds them (a map that arrives after the
 // frame was drawn left those surfaces black-and-mirror-smooth: the "grey chrome room" of the first stills)
@@ -23,6 +24,9 @@ import { Bx, Pl, bm, Desk, DESK_Y, GROM, MON, Monitor32, Keyboard, Mouse, DeskPh
 import { lenderScreen, shopSign, flatWindow, shopWindow, tellerPlate } from "./beq_tex";
 
 export const BR_Z = 150;
+// ★ DC rev 3: the branch now stands over the server room's plenum (dc_dc BR_O) and the camera rises into it out of a FLOOR BOX in front
+//   of the desk with the blue cable: FBL = the box's centre (branch-local x, z), FB_S its opening; the floor has the matching hole
+export const FBL = [0.05, 1.95], FB_S = 0.3;
 export const MON_P = [-0.05, DESK_Y, -0.19];
 export const DESK = { y: DESK_Y, mon: MON_P, grom: [GROM[0], DESK_Y, GROM[1]] };
 export const MON_W = MON.w, MON_H = MON.h;
@@ -103,12 +107,23 @@ const Window = ({ x }) => {
     </group>
   );
 };
+// the herringbone floor with the floor box's hole (a shape with a square hole; uv as the full plane's, so the parquet doesn't move)
+let _fg = null;
+const floorGeo = () => _fg ?? (_fg = (() => {
+  const w = 2 * RX, h = ZF - ZB, s = new THREE.Shape();
+  s.moveTo(-w / 2, -h / 2); s.lineTo(w / 2, -h / 2); s.lineTo(w / 2, h / 2); s.lineTo(-w / 2, h / 2); s.closePath();
+  const cx = FBL[0], cy = -(FBL[1] - (ZF + ZB) / 2), r = FB_S / 2 + 0.02;   // plane y = −z (turned −90° about x)
+  const hole = new THREE.Path(); hole.moveTo(cx - r, cy - r); hole.lineTo(cx - r, cy + r); hole.lineTo(cx + r, cy + r); hole.lineTo(cx + r, cy - r); hole.closePath(); s.holes.push(hole);
+  const g = new THREE.ShapeGeometry(s, 1);
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / w + 0.5, uv.getY(i) / h + 0.5);
+  return g;
+})());
 const Room = () => {
   const m = mats();
   const edges = [-RX, ...WINS.flatMap((x) => [x - WW / 2, x + WW / 2]), RX];
   return (
     <group>
-      <Pl w={2 * RX} h={ZF - ZB} p={[0, 0, (ZF + ZB) / 2]} r={[-Math.PI / 2, 0, 0]} m={m.floor} />
+      <mesh geometry={floorGeo()} position={[0, 0, (ZF + ZB) / 2]} rotation={[-Math.PI / 2, 0, 0]} material={m.floor} />
       {/* the rug under the desk and the visitor chairs */}
       <Bx s={[3.0, 0.008, 2.6]} p={[-0.05, 0.004, -0.45]} m={m.rugBorder} bev={0.003} />
       <Bx s={[2.7, 0.009, 2.3]} p={[-0.05, 0.0046, -0.45]} m={m.rug} bev={0.003} />
@@ -309,6 +324,71 @@ const pulseSleeve = () => new THREE.ShaderMaterial({
   vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
   fragmentShader: "uniform float ph; uniform vec3 col; varying vec2 vUv; void main(){ float s=0.0; for(int i=0;i<3;i++){ float c=fract(ph+float(i)*0.3333); float d=(vUv.x-c)*36.0; s+=exp(-d*d); } gl_FragColor=vec4(col*s*1.1, s*0.6); }",
 });
+// ★ DC rev 3: THE FLOOR BOX in front of the desk: a brushed-steel flange flush with the parquet, its lid (parquet inlay) hinged open
+//   on the near edge, the steel box below with a faceplate (two power sockets, two data jacks, real labels); the BLUE cable comes up
+//   out of it with the camera, out over the far edge into a black rubber cable protector across the floor and the rug to the desk,
+//   then up a cable spine (black vertebrae) under the grommet. The plenum below is the server room's (dc_dc).
+const BLUE_L = [0.08, 1.83];   // where the blue cable stands up in the box (branch-local x, z) = dc_dc BLUE_X/BLUE_Z − BR_O
+const floorCableCurve = () => new THREE.CatmullRomCurve3([
+  new THREE.Vector3(BLUE_L[0], -0.06, BLUE_L[1]), new THREE.Vector3(BLUE_L[0], -0.01, BLUE_L[1] - 0.002), new THREE.Vector3(BLUE_L[0] + 0.002, 0.012, BLUE_L[1] - 0.02),
+  new THREE.Vector3(BLUE_L[0] + 0.006, 0.01, FBL[1] - FB_S / 2 - 0.03), new THREE.Vector3(BLUE_L[0] + 0.02, 0.006, FBL[1] - FB_S / 2 - 0.09), new THREE.Vector3(0.115, 0.007, 1.57),
+], false, "catmullrom", 0.4);
+const PROT = { a: [0.115, 1.57], b: [0.27, 0.06] };   // the cable protector's two ends (on the floor, over the rug, into the knee space)
+const sockTex = () => canvasTex("dc_floorbox_plate", 512, 256, (c, w, h) => {
+  c.fillStyle = "#D9DCDF"; c.fillRect(0, 0, w, h);
+  const sock = (x) => { c.fillStyle = "#F4F4F1"; c.fillRect(x - 58, 40, 116, 130); c.fillStyle = "#1B1D21"; c.fillRect(x - 30, 80, 12, 34); c.fillRect(x + 18, 80, 12, 34); c.beginPath(); c.arc(x, 140, 10, 0, Math.PI * 2); c.fill(); };
+  sock(84); sock(220);
+  [330, 430].forEach((x) => { c.fillStyle = "#F4F4F1"; c.fillRect(x - 40, 60, 80, 90); c.fillStyle = "#24272C"; c.fillRect(x - 22, 88, 44, 34); c.fillStyle = "#3C7DD9"; c.fillRect(x - 22, 122, 44, 6); });
+  c.fillStyle = "#1B1D21"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 26px ${BODY}`;
+  c.fillText("POWER", 152, 210); c.fillText("DATA D-07", 380, 210);
+});
+const FloorBox = ({ blueMat, pm }) => {
+  const b = bm(); const m = mats();
+  const h = FB_S / 2;
+  const steel = useMemo(() => std("#B9BEC4", 0.32, 0.9), []);
+  const dark = useMemo(() => std("#5E646B", 0.5, 0.8), []);
+  const plate = useMemo(() => new THREE.MeshStandardMaterial({ map: sockTex(), roughness: 0.5 }), []);
+  const g = useMemo(() => {
+    const c = floorCableCurve();
+    const pa = new THREE.Vector3(PROT.a[0], 0, PROT.a[1]), pb = new THREE.Vector3(PROT.b[0], 0, PROT.b[1]);
+    const len = pa.distanceTo(pb), ang = Math.atan2(pb.x - pa.x, pb.z - pa.z);
+    const spine = []; for (let y = 0.02; y < 0.62; y += 0.032) spine.push(y);
+    const cs = new THREE.CatmullRomCurve3([new THREE.Vector3(PROT.b[0], 0.006, PROT.b[1]), new THREE.Vector3(0.285, 0.03, 0.0), new THREE.Vector3(0.295, 0.2, -0.025), new THREE.Vector3(0.3, 0.63, -0.03)]);
+    return { cab: new THREE.TubeGeometry(c, 80, 0.0035, 12, false), sl: new THREE.TubeGeometry(c, 80, 0.0044, 12, false), up: new THREE.TubeGeometry(cs, 60, 0.0035, 12, false),
+      mid: [(pa.x + pb.x) / 2, (pa.z + pb.z) / 2], len, ang, spine };
+  }, []);
+  return (
+    <group>
+      <group position={[FBL[0], 0, FBL[1]]}>
+        {/* the flange: four brushed-steel bars round the opening, flush on the parquet */}
+        {[-1, 1].map((s) => <Bx key={s} s={[FB_S + 0.06, 0.005, 0.03]} p={[0, 0.0025, s * (h + 0.015)]} m={steel} bev={0.0015} />)}
+        {[-1, 1].map((s) => <Bx key={"x" + s} s={[0.03, 0.005, FB_S]} p={[s * (h + 0.015), 0.0025, 0]} m={steel} bev={0.0015} />)}
+        {/* the box: four steel walls down to the tile, a faceplate with the sockets on the left wall */}
+        {[-1, 1].map((s) => <Bx key={"w" + s} s={[FB_S, 0.1, 0.004]} p={[0, -0.05, s * (h - 0.002)]} m={dark} bev={0.001} />)}
+        {[-1, 1].map((s) => <Bx key={"v" + s} s={[0.004, 0.1, FB_S]} p={[s * (h - 0.002), -0.05, 0]} m={dark} bev={0.001} />)}
+        <mesh position={[-h + 0.006, -0.035, 0]} rotation={[0, Math.PI / 2, 0]} material={plate}><planeGeometry args={[0.22, 0.06]} /></mesh>
+        {/* the lid: hinged on the near edge, open past upright; a parquet inlay in a steel tray, two lift slots */}
+        <group position={[0, 0.005, h + 0.03]} rotation={[1.95, 0, 0]}>
+          <Bx s={[FB_S + 0.05, 0.012, FB_S + 0.03]} p={[0, -0.006, -(FB_S + 0.03) / 2]} m={steel} bev={0.002} />
+          <mesh position={[0, 0.0005, -(FB_S + 0.03) / 2]} rotation={[-Math.PI / 2, 0, 0]} material={m.floor}><planeGeometry args={[FB_S + 0.01, FB_S - 0.01]} /></mesh>
+          {[-0.08, 0.08].map((x) => <Bx key={x} s={[0.05, 0.002, 0.012]} p={[x, 0.001, -0.03]} m={b.blackPl} bev={0.0008} />)}
+          <mesh position={[0, -0.004, 0]} rotation={[0, 0, Math.PI / 2]} material={steel}><cylinderGeometry args={[0.005, 0.005, FB_S, 16]} /></mesh>
+        </group>
+      </group>
+      {/* the blue cable: up out of the box, over its far edge, into the protector; then up the spine to the grommet */}
+      <mesh geometry={g.cab} material={blueMat} />
+      <mesh geometry={g.sl} material={pm} userData={{ noShadow: true }} renderOrder={3} />
+      <mesh geometry={g.up} material={blueMat} />
+      {/* the black rubber cable protector across the floor and the rug's edge */}
+      <group position={[g.mid[0], 0, g.mid[1]]} rotation={[0, g.ang, 0]}>
+        <Bx s={[0.075, 0.016, g.len]} p={[0, 0.008, 0]} m={b.blackPl} bev={0.006} />
+        <Bx s={[0.03, 0.003, g.len - 0.02]} p={[0, 0.0165, 0]} m={useMemo(() => std("#E0B53A", 0.6, 0), [])} bev={0.001} />
+      </group>
+      {/* the cable spine under the grommet (black vertebrae) */}
+      {g.spine.map((y, i) => <Bx key={i} s={[0.045, 0.022, 0.03]} p={[0.293, y + 0.011, -0.026]} m={b.blackPl} bev={0.004} />)}
+    </group>
+  );
+};
 // red (0..1): the wrong score arriving, quantised to 12 steps
 export const BranchSet = ({ f, red, pulseCol = "#9FD2FF" }) => {
   const b = bm();
@@ -330,6 +410,7 @@ export const BranchSet = ({ f, red, pulseCol = "#9FD2FF" }) => {
       <mesh geometry={cab.s} material={cab.pm} userData={{ noShadow: true }} renderOrder={3} />
       <mesh geometry={cab.pw} material={b.plastic} />
       <Monitor32 p={MON_P} screen={scr.get(q)} />
+      <FloorBox blueMat={cab.blue} pm={cab.pm} />
       <Keyboard p={[-0.07, DESK_Y, 0.13]} />
       <Mouse p={[0.27, DESK_Y, 0.16]} />
       <DeskPhone p={[-0.6, DESK_Y, 0.02]} ry={0.45} />
@@ -340,15 +421,15 @@ export const BranchSet = ({ f, red, pulseCol = "#9FD2FF" }) => {
     </group>
   );
 };
-export const BranchLights = () => (
+export const BranchLights = ({ k = 1 }) => (
   <group>
     {/* the pendant over the desk (the key on the desk), the downlight grid, daylight through the windows, the street in sun */}
-    <Spot p={[-0.05, 2.32, -0.05]} t={[-0.05, 0.75, 0.0]} color="#FFE3C4" intensity={9} angle={0.95} penumbra={0.9} shadow />
-    <pointLight position={[1.2, 2.7, 0.4]} color="#FFE6C8" intensity={2.4} distance={7} decay={2} />
-    <pointLight position={[-1.2, 2.7, -2.2]} color="#FFE6C8" intensity={2.4} distance={7} decay={2} />
-    <pointLight position={[-3.6, 2.7, -3.0]} color="#FFE6C8" intensity={2.6} distance={7} decay={2} />
-    <pointLight position={[1.2, 2.7, -4.6]} color="#FFE6C8" intensity={2.0} distance={7} decay={2} />
-    <Spot p={[0, 2.2, -6.0]} t={[0, 0.6, 0.5]} color="#E4ECF6" intensity={6} angle={1.1} penumbra={1} />
-    <Spot p={[0, 14, -9]} t={[0, 4, -21]} color="#FFF1DC" intensity={900} angle={0.9} penumbra={0.6} />
+    <Spot p={[-0.05, 2.32, -0.05]} t={[-0.05, 0.75, 0.0]} color="#FFE3C4" intensity={9 * k} angle={0.95} penumbra={0.9} shadow />
+    <pointLight position={[1.2, 2.7, 0.4]} color="#FFE6C8" intensity={2.4 * k} distance={7} decay={2} />
+    <pointLight position={[-1.2, 2.7, -2.2]} color="#FFE6C8" intensity={2.4 * k} distance={7} decay={2} />
+    <pointLight position={[-3.6, 2.7, -3.0]} color="#FFE6C8" intensity={2.6 * k} distance={7} decay={2} />
+    <pointLight position={[1.2, 2.7, -4.6]} color="#FFE6C8" intensity={2.0 * k} distance={7} decay={2} />
+    <Spot p={[0, 2.2, -6.0]} t={[0, 0.6, 0.5]} color="#E4ECF6" intensity={6 * k} angle={1.1} penumbra={1} />
+    <Spot p={[0, 14, -9]} t={[0, 4, -21]} color="#FFF1DC" intensity={900 * k} angle={0.9} penumbra={0.6} />
   </group>
 );
