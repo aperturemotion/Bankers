@@ -382,6 +382,12 @@ the other accounts (100bps, offcamcelebs and more).
   `seamstep.py`. flash and tabflicker do not. Take the stills LATE in each scene, not at its first frames. A match with an
   earlier preview proves nothing: the preview carried the same fault.
 
+## ★ 2026-12-22 — A COLOUR THAT FOLLOWS THE GROUND IS MIXED, NEVER SWITCHED (V46 S3 final render)
+- `light > 0.5 ? a : b` on a prop makes it jump in one frame halfway through a ground change (the rail's shadow, 1363/1364: 166 → 217 levels).
+  Mix it with `light` (mixHex, or interpolated rgba). `seamstep.py` caught it only because a chunk seam fell there; popscan does not see it.
+- **Fast CPU final:** `V46 S3/scratchpad/render_final46.mjs` (3 workers, resumable chunks; delete a chunk to redo it). In a new cloud container set
+  `REMOTION_CHROME` to the headless shell under /opt/pw-browsers and `CHROME_BIN` to `scratchpad/chrome-proxy.sh`, or Google Fonts fail.
+
 ## ★★★★★★★★★★★★★★★★★★★ 2026-12-22 (seventh note) — V46 S3: QUIETER EFFECTS, THE HEADSTONE SITS EXACTLY ON THE 1
 
 > **Timur, 2026-12-22:** *"Turn the sound effect for falling cash notes down by 50 LUFS or 50% volume, and most sound effects down by 30%.

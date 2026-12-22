@@ -319,7 +319,7 @@ const Rail = ({ len, light }) => {
   const steel = mixHex("#C9D5E3", "#4A5A70", light), head = mixHex("#F4F8FC", "#8A99AC", light);
   return (
     <svg width={4000} height={3400} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
-      <path d={off(30)} stroke={light > 0.5 ? "rgba(90,100,120,0.16)" : "rgba(0,12,36,0.32)"} strokeWidth={34} fill="none" strokeLinecap="round" />
+      <path d={off(30)} stroke={`rgba(${(90 * light).toFixed(1)},${(12 + 88 * light).toFixed(1)},${(36 + 84 * light).toFixed(1)},${(0.32 - 0.16 * light).toFixed(3)})`} strokeWidth={34} fill="none" strokeLinecap="round" />
       {ties}
       <path d={off(4)} stroke={steel} strokeWidth={9} fill="none" />
       <path d={off(-0.5)} stroke={head} strokeWidth={2.2} fill="none" />
