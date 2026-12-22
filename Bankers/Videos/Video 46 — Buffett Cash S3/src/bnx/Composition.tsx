@@ -42,7 +42,7 @@ const BED_FILE = "711.mp3";
 const BED_START = 3382;
 const MUSIC_VOL = 0.18;
 const HERO_ACCENT = [
-  { scene: "nobody", word: "understands.", tone: "white" },
+  { scene: "nobody", word: "understands.", tone: "accent" },   // blue on the film's one black ground
   { scene: "honest", word: "honest", tone: "white" },
   { scene: "close", word: "honest.", tone: "white" }
 ];
@@ -105,19 +105,25 @@ const CAPTION_ACCENT_AT = new Set(CAPTION_ACCENT.flatMap(({ scene, word, occ = 1
 // ★ ONE FLOWING FILM (Timur, 2026-12-21 night): every hand-over is chosen for the two scenes it joins, never the same move twice in a
 // row, no vertical crane chain (no vertical move at all now), no white flash. A hand-over object is SHARED by the outgoing place's exit
 // and the incoming place's enter, so both travel as one camera move (bc_flow.flowPose). dir +1: the next place lies to the right.
+// ★ Timur, 2026-12-22: "move the video with the actual camera … when animating out, the camera can move down slowly, and then the
+// animation can be quite abrupt and change … a speed up in the beginning, and then very slow, subtle falling down like feathers."
+// Every hand-over is now a FALL: the camera drifts slowly down through the scene's last second, the change is a hard cut on the next
+// sentence, and the camera lands on the new place at full speed then slowly (bc_flow "fall"). The landings vary: down onto the place
+// (dyIn), in onto it (zoomIn), or both. (balClose keeps the house close.)
+const fall = (cut, o = {}) => ({ k: "fall", cut, drift: 70, land: 46, dyIn: 240, zoomIn: 0, ...o, at: cut - (o.dur0 ?? 34), dur: (o.dur0 ?? 34) + (o.land ?? 46) });
 const MV = {
-  hookCal: { k: "push", fx: 540, fy: 760, at: P.hook2.end - 16, dur: 30 },                    // 1 dolly through the pile's lit top into the calendar
-  calFil: { k: "slide", dir: 1, at: P.filing.at - 11, dur: 30 },            // 2 the calendar slides out left, the 10-Q draws in from the right
-  filSplit: { k: "pullpan", dir: -1, at: P.split.at - 15, dur: 36 },        // 3 pull back and pan left: the nine-in-ten beside the page
-  splitAbel: { k: "push", fx: 540, fy: 1060, at: P.abel.at - 12, dur: 28 },                    // 4 push into the nine, out onto the name card
-  abelHero: { k: "pullBlur", at: P.abel.end - 12, dur: 50 },                // 5 a slow pull-back under the hero card
-  heroBill: { k: "slide", dir: 1, at: heroEnd("nobody") - 21, dur: 30 },    // 6 the hero line slides out left, the bill in from the right
-  billStacks: { k: "push", fx: 540, fy: 330, at: P.counter2.end - 14, dur: 30 },              // 7 push through the bill to the climbing stacks (MONEY: no sweep through the caption, ≥ 1008)
-  stacksRate: { k: "slide", dir: -1, at: P.rate.at - 14, dur: 30 },         // 8 the stacks slide out right, the rate card in from the left
-  rateRail: { k: "pullpan", dir: 1, at: P.day.end - 15, dur: 36 },          // 9 pull back and pan right along the thread to BNSF
-  railHero: { k: "pushBlur", at: P.bnsf.end - 10, dur: 44 },                // 10 a slow push into the rails under the hero card
-  heroBal: { k: "slide", dir: -1, at: heroEnd("honest") - 19, dur: 30 },    // 11 the hero line slides out right, the balance in from the left
-  balClose: { k: "pull", at: P.critics.end - 15, dur: 40 }                  // 12 the balance pulls away as the close's white stage rises
+  hookCal: fall(P.calendar.at, { dyIn: 60, zoomIn: 0.16, land: 40 }),     // 1 the pile drifts up, cut: in onto the calendar
+  calFil: fall(P.filing.at, { dyIn: 300, dur0: 12, drift: 30, land: 44 }),           // 2 down onto BERKSHIRE HATHAWAY at the top of the flow
+  filSplit: fall(P.split.at, { dyIn: 220, zoomIn: 0.06, dur0: 20, drift: 50 }),                // 3 down onto the nine-in-ten
+  splitAbel: fall(P.abel.at, { dyIn: 90, zoomIn: 0.12 }),                 // 4 in onto Greg Abel's portrait
+  abelHero: fall(P.abel.end, { land: 0 }),                                // 5 the drift, then the black hero line
+  heroBill: fall(P.tbill.at, { dyIn: 260 }),                              // 6 the hero line drifts up, cut: down onto the bill
+  billStacks: fall(P.stacks.at, { dyIn: 120, zoomIn: 0.12 }),             // 7 in onto the climbing stacks
+  stacksRate: fall(P.rate.at, { dyIn: 260 }),                             // 8 down onto the rate card
+  rateRail: fall(P.bnsf.at, { dyIn: 200, zoomIn: 0.05 }),                 // 9 down onto BNSF
+  railHero: fall(P.bnsf.end, { land: 0 }),                                // 10 the drift under the hero card
+  heroBal: fall(P.powder.at, { dyIn: 240 }),                              // 11 down onto the balance
+  balClose: { k: "pull", at: P.critics.end - 15, dur: 40 }                // 12 the balance pulls away as the close's white stage rises
 };
 const HO = (() => {
   const own = { k: "own" };
@@ -148,7 +154,7 @@ const PLACES = [
 const DROP = 110;
 const LIGHT_WINDOWS = [
   // the ONE light frame: the nine-in-ten split on the white stage — plus the house close
-  { a: P.split.at - 10, b: P.split.end, inF: 20, outF: 22 },
+  { a: P.filing.at, b: P.split.end + 1, inF: 1, outF: 1 },
   { a: P.close.at - 40, b: P.brand.at + 10, inF: 20, outF: 26 }
 ];
 const SCN = [
@@ -192,6 +198,7 @@ const whoosh = (beat, fam, a, b, vol, k = "io") => {
 const TRAVEL_TRIM = 1.41;
 const moveCue = (m, vol) => {
   if (m.k === "own" || m.k === "approach") return [];
+  if (m.k === "fall") return [whoosh(null, EE.handover, m.cut - 9, m.cut + 13, vol * TRAVEL_TRIM, "io")];
   const fam = /^slide|^pullpan|^tilt/.test(m.k) ? EE.travel : EE.handover;
   return [whoosh(null, fam, m.at, m.at + m.dur, vol * TRAVEL_TRIM, m.k === "approach" ? "out" : "io")];
 };
@@ -233,6 +240,8 @@ const evCues = (beat, evs) => evs.flatMap((e) => {
       return [within(beat)("coin", e.a, undefined, 0.62 * v)];
     case "flick":
       return [within(beat)(EE.tear, e.a, undefined, 0.45 * v)];
+    case "bell":
+      return [within({ at: e.a - 10, end: e.a + 150 })("belltoll", e.a, undefined, v)];
     case "thud":
       return [within(beat)("thud", e.a, undefined, 0.75 * v)];
     default:
@@ -269,8 +278,9 @@ const HeroSlide = ({ scene, children }) => {
   const f = useCurrentFrame();
   const m = scene === "nobody" ? MV.heroBill : scene === "honest" ? MV.heroBal : null;
   if (!m) return children;
-  const q = rInOut(f, m.at, m.at + m.dur);
-  return <div style={{ position: "absolute", inset: 0, transform: `translate3d(${(-m.dir * SLIDE * q).toFixed(2)}px, 0px, 0px)` }}>{children}</div>;
+  if (f >= m.cut) return null;
+  const q = clamp01((f - m.at) / Math.max(1, m.cut - m.at));
+  return <div style={{ position: "absolute", inset: 0, transform: `translate3d(0px, ${(-(m.drift ?? 70) * (0.55 * q + 0.45 * q * q)).toFixed(2)}px, 0px)` }}>{children}</div>;
 };
 // ── THE THREAD (the carried element): a thin light-blue rule drawn by a travelling dot, carried across hand-overs ──────────────
 // Chain 1: under the calendar's first week (the dot stops under the 1) → one sideways slide → the 10-Q's rule under its SEC header
@@ -384,6 +394,9 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
     return Math.max(acc, clamp01(up - down));
   }, 0);
   const lights = flowLights(f, PLACES);
+  // ★ the film's ONE black ground (Timur, 2026-12-22: "very rarely … some black, with blue text or white text, proving a big point"):
+  // "Here's what almost nobody understands." — switched on the cuts, like the white section
+  const darkK = f >= P.abel.end && f < P.tbill.at ? 1 : 0;
   const capLight = fieldLight >= 0.5 ? 1 : 0;
   const p = rInOut(f, sc.startFrame, sc.endFrame);
   const zig = sc.index % 2 === 0 ? 1 + 0.035 * p : 1.035 - 0.035 * p;
@@ -423,6 +436,7 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
             {lights.map((l) => <PlaceLight key={`d${l.i}`} layer="dark" {...l} white={fieldLight} />)}
             {fieldLight > 1e-3 && <div style={{ position: "absolute", inset: 0, background: theme.bgLight, opacity: fieldLight }} />}
             {lights.map((l) => <PlaceLight key={`w${l.i}`} layer="white" {...l} white={fieldLight} />)}
+            {darkK > 0 && <div style={{ position: "absolute", inset: 0, background: "radial-gradient(900px 1100px at 50% 44%, #0B1220 0%, #04070D 55%, #000000 100%)" }} />}
           </div>
           <Plx z={z} dx={dx} dy={dy} depth={1}>
             <div style={{ position: "absolute", inset: 0, filter: stageFilter }}>

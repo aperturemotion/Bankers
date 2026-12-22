@@ -11,6 +11,10 @@ export const rOut = (f, a, b) => (0,esm.interpolate)(f, [a, b], [0, 1], { ...cla
 export const rInOut = (f, a, b) => (0,esm.interpolate)(f, [a, b], [0, 1], { ...clampOpts, easing: INOUT });
 const rRise = (f, a, b) => interpolate(f, [a, b], [0, 1], { ...clampOpts, easing: RISE });
 export const rIn = (f, a, b) => (0,esm.interpolate)(f, [a, b], [0, 1], { ...clampOpts, easing: IN });
+// ★ Timur, 2026-12-22: "a speed up in the beginning, and then very slow, subtle falling down like feathers" — a quartic ease-out:
+// full speed at once, most of the move spent landing. Every camera move and settle uses it from now on.
+export const feather = (t) => 1 - Math.pow(1 - clamp01(t), 4);
+export const rFeather = (f, a, b) => (b <= a ? (f >= b ? 1 : 0) : feather((f - a) / (b - a)));
 export const rLin = (f, a, b) => (0,esm.interpolate)(f, [a, b], [0, 1], clampOpts);
 export const clamp01 = (x) => Math.max(0, Math.min(1, x));
 export const mix = (a, b, t) => a + (b - a) * clamp01(t);

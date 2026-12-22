@@ -5,6 +5,7 @@ import * as jsx_runtime from "react/jsx-runtime";
 import { aud } from "./aud";
 
 const EVEN = {
+  belltoll: 0.081,   // the RIP stone's bell (−39 dB over 4 s)
   coin: 0.1,
   ding: 0.699,
   flick: 0.09,
@@ -123,6 +124,7 @@ const GAIN = Object.fromEntries(
 );
 const AUDIO_LEAD = 1;
 const LEN = {
+  belltoll: 150,
   coin: 24,
   ding: 40,
   flick: 16,
@@ -181,6 +183,7 @@ const LEN = {
   ee_amb_press_conference_busy_camera_shutters: 293
 };
 const ONSET = {
+  belltoll: 0,
   coin: 0,
   ding: 0,
   flick: 0,

@@ -1,6 +1,6 @@
 // @ts-nocheck
 // Recovered from the published Studio bundle (webpack-concatenated output; TS types were stripped by the build).
-import { rInOut } from "./anim";
+import { rInOut, rFeather } from "./anim";
 import { aim } from "./common";
 import { smoothFollow } from "./chart";
 
@@ -11,7 +11,7 @@ export const actionCam = (shots) => {
   const raw = (g) => {
     let x = shots[0].at(g).x, y = shots[0].at(g).y, z = zAt(shots[0], g);
     for (let i = 1; i < shots.length; i++) {
-      const s = shots[i], e = rInOut(g, s.a, s.a + (s.dur ?? 40));
+      const s = shots[i], e = rFeather(g, s.a, s.a + (s.dur ?? 40) * 1.6); // fast start, feather landing (the tail is longer than the old ease)
       if (e <= 0) break;
       const p = s.at(g), zz = zAt(s, g);
       x += (p.x - x) * e;

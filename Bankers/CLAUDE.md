@@ -367,6 +367,40 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★★★★★★★★★★★★★ 2026-12-22 — V46 STYLE 3 NOTES: THE CAMERA MOVES, NOT THE ASSETS (from now on, every film in this look)
+
+> **Timur, 2026-12-22, on the V46 S3 Studio:** *"what I want you to do for the animations of the actual video from now on is instead of
+> moving the actual assets on screen more, I want you to move the video with the actual camera itself. So instead of the assets moving
+> down and up, I want the camera to move more down and up and the assets to be more stationary … when animating out, the camera can move
+> down slowly, and then the animation can be quite abrupt and change … the smoother the animations, the better … a speed up in the
+> beginning, and then very slow, subtle falling down like feathers."* Plus: a couple more colours ("that white for 9 of 10 is fine … very
+> rarely, occasionally, some black, with blue text or white text, proving a big point"), a figure behind its object like the reference's
+> West Virginia, a real calendar, a minimal company card like the reference's Anthropic.
+
+1. **CAMERA-LED MOTION.** Assets sit still in their places; the CAMERA travels between them (down/up, sideways, push/pull). Things are
+   built in place (a dot draws a line, a label settles) but never fly or slide across the frame to make a scene move.
+2. **THE EASE IS "FAST START, FEATHER LANDING".** Every camera move and settle accelerates quickly at the start and spends most of its
+   length decelerating very slowly to rest (an ease-out with a long tail, like a feather falling: e.g. 1−(1−t)^4 or an exponential-out);
+   no ease-in-out with a slow start, no linear.
+3. **LEAVING A SCENE:** the camera drifts down slowly through the scene's end, then the change to the next scene is ABRUPT (a hard cut or
+   a very short move), not a long transition.
+4. **A FIGURE BEHIND ITS OBJECT, IN PARALLAX** (the flow reference's "West Virginia", 15–19 s): the big figure (V46: $352B) is set huge,
+   pale, BEHIND the hero object on its own deeper layer, partly hidden by it, and moves less than the object when the camera moves, so it
+   reads as 3-D layers. A figure that changes (V46: $352B → $42M) morphs in place smoothly (no blur-out, no swap card).
+5. **GROUNDS: MOSTLY BLUE, SOME WHITE, RARELY BLACK.** The blue ground stays the default; white is fine where it is (V46's 9 of 10);
+   black (with blue or white type) is used rarely, only for a beat that proves a big point.
+6. **A REAL CALENDAR** is a spiral wall calendar (Timur's reference image: `Videos/Video 46 — Buffett Cash S3/ref/timur_calendar_ref.png`:
+   white page, ring binding with a hanger, month + year header, weekday bar with Sunday in red, Sunday dates in red, next month's dates
+   greyed, a soft window shadow). A date the voice names gets something that ACTS the line (V46: a small RIP gravestone rises out of the
+   "1" with a bell toll — a CC0 Openverse sound, timed to the stone's landing) and a gentle push-in on the day.
+7. **A COMPANY CARD IS THE REFERENCE'S MINIMAL CARD** (the flow reference's Anthropic, 20–27 s): a small caps label on a thin rule, the
+   company's mark + name in clean caps, then the figure/rows built in place on a light ground. A process is told by a line that leaves
+   that card and runs down/side to the next thing (V46: BERKSHIRE HATHAWAY → a line → the September 30 filing → a line → the pile of cash).
+8. **OBJECTS FACE THE CAMERA** (V46 "9 of 10 … more front facing"): an object that carries a figure is shown front-on unless the angle
+   carries meaning.
+9. **A REAL PERSON = A REAL, LICENSED PHOTO** (Greg Abel): from Wikimedia Commons or another source whose licence allows it, credited;
+   never generated. Framed cleanly (a portrait card with his name), never a cut-out on a pedestal.
+
 ## ★★★★★★★★★★★★ 2026-12-21 (midnight) — V46 ROLLED BACK; THE TWO V46 REFERENCE SECTIONS BELOW ARE ON HOLD
 Timur: "go back to the version … when I said open studio for video 46 … Don't use any reference videos, just go back to that version."
 - V46 is back to commit 96e5218 (the version that was in the Studio when he said "Open the studio for video 46"); Studio QY7oP2BiXpePEMhERUiHfF shows it again.

@@ -10,7 +10,7 @@
 //  · FlatCard: the flat, sharp, modern card the calendar, the filing, the name card and the rate card are built on (no stands).
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { alpha, clamp01, rIn, rInOut, rOut } from "./anim";
+import { alpha, clamp01, rIn, rInOut, rOut, rFeather, feather } from "./anim";
 import { Shot } from "./shot";
 import { VOICE } from "./fonts";
 
@@ -31,6 +31,14 @@ export const flowPose = (f, exit, enter) => {
       case "pullpan": { const z = 1 - 0.34 * bump(q); tx += (E.dir * PANW - E.dir * PANW * q) * z; ty += (E.dy ?? 0) * (1 - q) * z; s *= z; break; }
       case "tilt": ty += TILT * (1 - q); break;
       case "push": { s *= 0.7 + 0.3 * rOut(f, E.at + E.dur * 0.25, E.at + E.dur); op *= rInOut(f, E.at + E.dur * 0.4, E.at + E.dur * 0.82); break; }
+      case "fall": {
+        // ★ the abrupt change, then the camera lands like a feather: nothing before the cut; from the cut the camera is still travelling
+        // (down = the place rises into frame, or in = it settles from a closer framing) at full speed and spends the rest landing
+        if (f < E.cut) { op = 0; break; }
+        const u = rFeather(f, E.cut, E.cut + E.land);
+        ty += (E.dyIn ?? 240) * (1 - u); s *= 1 + (E.zoomIn ?? 0) * (1 - u); tx += (E.dxIn ?? 0) * (1 - u);
+        break;
+      }
       default: break;
     }
   }
@@ -49,6 +57,13 @@ export const flowPose = (f, exit, enter) => {
       case "pullBlur": { s *= 1 - 0.16 * rInOut(f, X.at, X.at + X.dur); op *= 1 - rInOut(f, X.at + X.dur * 0.45, X.at + X.dur); break; }
       case "pushBlur": { s *= 1 + 0.2 * rInOut(f, X.at, X.at + X.dur); op *= 1 - rInOut(f, X.at + X.dur * 0.45, X.at + X.dur); break; }
       case "pull": { s *= 1 - 0.3 * rInOut(f, X.at, X.at + X.dur); op *= 1 - rInOut(f, X.at + X.dur * 0.3, X.at + X.dur); break; }
+      case "fall": {
+        // ★ leaving: the camera drifts slowly down through the scene's last second or so (the place rises a little), then the cut
+        if (f >= X.cut) { op = 0; break; }
+        const q = clamp01((f - X.at) / Math.max(1, X.cut - X.at));
+        ty -= (X.drift ?? 70) * (0.55 * q + 0.45 * q * q);
+        break;
+      }
       default: break;
     }
   }
@@ -56,8 +71,8 @@ export const flowPose = (f, exit, enter) => {
 };
 // the flat cards' own slow life: a gentle push across the scene and a few px of float (applied to the card AND to its thread)
 export const IDLE = {
-  calendar: { a: 250, b: 335, s: 0.03, fl: 3 },
-  filing: { a: 305, b: 460, s: 0.035, fl: 3 }
+  // (the float is gone: the assets are stationary; the calendar's slow push-in on the 1 is its own camera, bc_calendar)
+
 };
 export const idleOf = (id, f) => {
   const k = IDLE[id];
@@ -166,9 +181,10 @@ export const txt = (size, color, o = {}) => ({
   letterSpacing: o.track ?? 0, textAlign: o.align ?? "left", textTransform: o.upper ? "uppercase" : undefined, ...(o.extra ?? {})
 });
 /** an element that settles where it stands: fades up and rises a few px, eased, no bounce */
+// ★ Timur, 2026-12-22: the assets stay where they stand — a settle is a fade (fast start, feather tail) with at most 2 px of rise
 export const settle = (f, a, dur = 10, rise = 10) => {
-  const p = rOut(f, a, a + dur);
-  return { opacity: clamp01(p), transform: `translate3d(0px, ${((1 - p) * rise).toFixed(2)}px, 0px)` };
+  const p = rFeather(f, a, a + dur * 1.4);
+  return { opacity: clamp01(p * 1.15), transform: `translate3d(0px, ${((1 - p) * Math.min(2, rise)).toFixed(2)}px, 0px)` };
 };
 export { alpha };
 /** a place-local point through a CamFn camera ({x, y, z} from actionCam): CamFn scales about (540, 883.2) after translating by (x, y) */

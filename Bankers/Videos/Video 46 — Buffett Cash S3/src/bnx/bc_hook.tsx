@@ -5,7 +5,8 @@
 // "$352 billion"; on "$42 million" fresh straps drop onto the front column, one course at a time, through "a day".
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { rOut, rInOut } from "./anim";
+import { rOut, rInOut, rFeather, clamp01 } from "./anim";
+import { SHOUT } from "./fonts";
 import { PlaceRoot, useOwn } from "./shot";
 import { CamFn } from "./s3";
 import { travelling } from "./common";
@@ -69,8 +70,50 @@ export const hookSfx = () => [
   { job: "label", a: T.fig.a, b: T.fig.b + 6, vol: 0.5 },
   { job: "process", a: T.drop.a - 10, b: T.drop.b, k: "io", vol: 0.55 },
   { job: "land", a: T.drop.b - 6, b: T.drop.b + 1, vol: 0.4 },
-  { job: "label", a: T.k42f.a, b: T.dayf.b + 6, vol: 0.4 }
+  { job: "label", a: T.k42 - 9, b: T.k42 + 12, vol: 0.4 }   // the roll from $352B into $42M
 ];
+// ── ★ THE FIGURE BEHIND THE PILE (Timur, 2026-12-22: "put the 352B behind the stack of cash, just like … West Virginia … this 3D
+// layer, parallax effect … like it's really behind the money"; then "the 352 billion moving … not blur, like a smooth animation into
+// 42 million. Behind"). Huge pale Anton on its own deeper layer, drawn BEFORE the pile so the pile's top hides its foot; it follows the
+// camera at PAR of the pile's travel and does not take the pile's slow turn, so it reads as a plane far behind. Placed by solving for
+// where it must stand so that, at the reference frame (the settled shot on "$352 billion"), its baseline sits at BASE_SCR on screen.
+const PAR = 0.5, FSIZE = 360, BASE_SCR = { x: 540, y: 815 };
+const ORIGIN = { x: 540, y: 883.2 };   // CamFn's transform origin (50% 46% of the 1920 frame)
+const Roll = ({ text, f, a, dir, H }) => (
+  // one string, its letters rolling through the band one after another (dir -1: out upward, +1: in from below)
+  <div style={{ position: "absolute", left: 0, right: 0, top: 0, display: "flex", justifyContent: "center" }}>
+    {text.split("").map((ch, i) => {
+      const t0 = a + 2.2 * i;
+      const e = dir < 0 ? rInOut(f, t0, t0 + 9) : rFeather(f, t0, t0 + 20);
+      const y = dir < 0 ? -H * 1.05 * e : H * 1.05 * (1 - e);
+      const op = dir < 0 ? 1 - e : clamp01(e * 1.4);
+      return <span key={i} style={{ display: "inline-block", transform: `translate3d(0px, ${y.toFixed(2)}px, 0px)`, opacity: op }}>{ch}</span>;
+    })}
+  </div>
+);
+const BehindFigure = ({ f, cam, ref0 }) => {
+  const zk = (c) => 1 + (c.z - 1) * PAR;
+  const z0 = zk(ref0);
+  const X = (BASE_SCR.x - ORIGIN.x) / z0 + ORIGIN.x - PAR * ref0.x;
+  const Y = (BASE_SCR.y - ORIGIN.y) / z0 + ORIGIN.y - PAR * ref0.y;
+  const on = rFeather(f, T.k352 - 8, T.k352 + 16);
+  if (on <= 1e-3) return null;
+  const m0 = T.k42 - 7;                       // the roll from $352B into $42M, landing on "$42"
+  const H = FSIZE * 1.0;
+  const W = 1400;
+  return (
+    <div data-probe-label="the pile's figure, behind it" style={{ position: "absolute", inset: 0, transformOrigin: `${ORIGIN.x}px ${ORIGIN.y}px`,
+      transform: `scale(${zk(cam).toFixed(5)}) translate(${(PAR * cam.x).toFixed(2)}px, ${(PAR * cam.y).toFixed(2)}px)` }}>
+      <div style={{ position: "absolute", left: X - W / 2, top: Y - H * 0.93, width: W, height: H * 1.12, overflow: "hidden", opacity: on,
+        fontFamily: SHOUT, fontSize: FSIZE, lineHeight: `${H}px`, letterSpacing: 6, whiteSpace: "nowrap",
+        color: "#C9DBF2", WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.78) 70%, rgba(0,0,0,0.6) 100%)",
+        textShadow: "0 0 60px rgba(120,170,235,0.18)" }}>
+        {f < m0 + 30 && <Roll text="$352B" f={f} a={m0} dir={-1} H={H} />}
+        {f >= m0 + 2 && <Roll text="$42M" f={f} a={m0 + 3} dir={1} H={H} />}
+      </div>
+    </div>
+  );
+};
 export const BcHook: React.FC<any> = ({ at, end, span, stage }) => {
   const f = useCurrentFrame();
   const own = useOwn();
@@ -79,17 +122,16 @@ export const BcHook: React.FC<any> = ({ at, end, span, stage }) => {
   const cols = colsAt(f);
   const casters = [...cols.map((c) => ({ corners: colCorners(c.list), k: 0.8 }))];
   const bmTop = topOf("bm", f);
+  const camAt = actionCam(shots());
   return (
     <PlaceRoot>
-      <CamFn at={actionCam(shots())}>
+      <BehindFigure f={f} cam={camAt(f)} ref0={camAt(T.k352 + 34)} />
+      <CamFn at={camAt}>
         <div data-probe-leaving={travelling(f, hookCamWindows())} style={{ position: "absolute", inset: 0 }}>
           <Turn at={span.at} end={span.end} from={-6} to={4.5} amp={0.9}>
             <Ground rig={R} casters={casters} pool={{ x: 540, w: 1000 }} stage={stage} />
             <SoftContact id="hk" rig={R} x0={250 - 140} x1={830 + 140} z0={-230} z1={230} k={0.9} />
             <Straps id="hk" rig={R} cols={cols} probe="the pile of $100 straps" />
-            <Fig rig={R} p={[540, TOP - 19 * CB.H - 30, -132]} on={rOut(f, T.fig.a, T.fig.b) * (1 - rInOut(f, T.figOut.a, T.figOut.b))} fig="$352B" size={96}
-              sub="PILE OF CASH" subOn={rOut(f, T.sub.a, T.sub.b) * (1 - rInOut(f, T.figOut.a, T.figOut.b))} probe="the pile's figure" />
-            <Fig rig={R} p={[540, TOP - (19 + ADD) * CB.H - 190, -132]} on={rOut(f, T.k42f.a, T.k42f.b)} fig="$42M" size={88} sub="A DAY" subOn={rOut(f, T.dayf.a, T.dayf.b)} probe="a day's interest" />
           </Turn>
         </div>
       </CamFn>

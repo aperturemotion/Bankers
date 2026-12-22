@@ -13,7 +13,8 @@ import { actionCam, actionCamWindows } from "./actioncam";
 import { FY, Fig, Ground, Lab, Straps, at3, colCorners, rigOf, sen, stackTop, wf } from "./bc";
 import { calmStraps as colStraps } from "./bc_money";
 
-const R = rigOf({ eye: 1250, yaw: 6, pitch: 4 });
+// ★ Timur, 2026-12-22: "it's a little bit to an angle. I want it to be more front facing … the treasury bills at the bottom you can remove"
+const R = rigOf({ eye: 1250, yaw: 0.01, pitch: 7 });
 const COURSES = 6, SP = 168;
 const T = (() => {
   const s = sen("split", 0), nine = wf("split", "9", 0), tre = wf("split", "Treasury", 0), bills = wf("split", "bills", 0);
@@ -23,7 +24,7 @@ const ORDER = [5, 6, 7, 8, 0, 1, 2, 3, 4, 9]; // the back row first, left to rig
 const colOf = (k) => {
   const back = k < 5, slot = back ? k : k - 5;
   const n = ORDER.indexOf(k), t0 = T.nine - 2 + 5.6 * n; // one strap after another: ~3 moving at any frame
-  return { key: `s${k}`, x: 540 + (slot - 2) * SP, z: back ? -190 : 190, yaw: 90, base: FY, courses: COURSES, per: 1, seed: 480 + k, h: 20, fly: 3,
+  return { key: `s${k}`, x: 540 + (slot - 2) * SP + (back ? SP / 2 : 0) - SP / 4, z: back ? -190 : 190, yaw: 90, base: FY, courses: COURSES, per: 1, seed: 480 + k, h: 20, fly: 3,
     land: (i) => t0 + 0.9 * i };
 };
 const COLS = Array.from({ length: 10 }, (_, k) => colOf(k));
@@ -48,19 +49,18 @@ export const BcSplit: React.FC<any> = ({ at, end, span, stage }) => {
   if (own.ownExit && f >= end) return null;
   const out = rInOut(f, T.out.a, T.out.b);
   const cols = COLS.map((c) => {
-    const cc = c.key === "s9" ? { ...c, z: c.z + 110 * out, dim: 1.2 * out, shade: 0.3 * out } : c;
+    const cc = c.key === "s9" ? { ...c, dim: 1.2 * out, shade: 0.3 * out } : c;   // the tenth greys where it stands
     return { ...cc, list: colStraps(cc, f) };
   });
   return (
     <PlaceRoot>
       <CamFn at={actionCam(shots())}>
         <div data-probe-leaving={travelling(f, splitCamWindows())} style={{ position: "absolute", inset: 0 }}>
-          <Turn at={span.at} end={span.end} from={-6} to={4.5} amp={0.9}>
+          <div style={{ position: "absolute", inset: 0 }}>
             <Ground rig={R} casters={cols.map((c) => ({ corners: colCorners(c.list), k: 0.8 }))} pool={{ x: 540, w: 1000 }} stage={stage} />
             <Straps id="sp" rig={R} cols={cols} probe="ten stacks of $100 straps" />
             <Fig rig={R} p={[540, top - 60, -190]} on={rOut(f, T.fig.a, T.fig.b) * (1 - rInOut(f, span.end - 20, span.end - 10))} fig="9 OF 10" size={96} sub="DOLLARS" subOn={rOut(f, T.fig.a + 6, T.fig.b + 8) * (1 - rInOut(f, span.end - 20, span.end - 10))} dark={stage} probe="nine of ten" />
-            <Lab rig={R} p={[440, FY + 30, 330]} on={rOut(f, T.tre - 4, T.tre + 6)} text="TREASURY BILLS" dark={stage} probe="the nine's label" />
-          </Turn>
+          </div>
         </div>
       </CamFn>
     </PlaceRoot>

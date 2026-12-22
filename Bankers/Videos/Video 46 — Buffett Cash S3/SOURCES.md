@@ -24,3 +24,14 @@
 - Berkshire Hathaway wordmark on the vault door, US Treasury seal on the bill stacks, BNSF logo on its bar (logos allowed on real carriers, CLAUDE.md 2026-12-19 rule 11).
 - PBR textures: Poly Haven / ambientCG CC0 (listed per station in PLAN.md).
 - Song: 711.mp3 (V38/V45 bed).
+
+## Style 3 revision (2026-12-22, Timur's notes)
+- Photo of Greg Abel: Wikimedia Commons "File:Greg Abel.jpg" by Tankforwin (own work, 27 Oct 2025), CC BY-SA 4.0 —
+  https://commons.wikimedia.org/wiki/File:Greg_Abel.jpg (original https://upload.wikimedia.org/wikipedia/commons/4/4e/Greg_Abel.jpg).
+  Shown unaltered (cropped only by its rounded frame), credited on screen under the photo ("Photo: Tankforwin, CC BY-SA 4.0").
+  File: public/photo/greg_abel_commons.jpg (inlined in src/bnx/photo_abel.gen.ts for the Studio).
+- Bell toll under the RIP stone: public/sfx/belltoll.wav, our own additive synthesis (scratchpad/synth_bell.py; no third-party audio).
+  The CC0 Commons recording "Cloche Marcel Notre Dame de Paris.ogg" (M4RC3LNOTES) was chosen but upload.wikimedia.org answered 429
+  (rate limit) every time; swap it in when it downloads.
+- Calendar: drawn after Timur's reference photo (ref/timur_calendar_ref.png); December 2026 grid (Dec 1 = Tuesday).
+- Filing node: the real cover wording of Berkshire's Form 10-Q for the period ended September 30, 2026 (SEC filing above), set in our own design.
