@@ -371,6 +371,7 @@ the other accounts (100bps, offcamcelebs and more).
 Timur: "go back to the version … when I said open studio for video 46 … Don't use any reference videos, just go back to that version."
 - V46 is back to commit 96e5218 (the version that was in the Studio when he said "Open the studio for video 46"); Studio QY7oP2BiXpePEMhERUiHfF shows it again.
 - Do NOT apply the "clean 3-D story" or "flow" reference sections below to V46 (nor the reels ref-clean3d / ref_for_bankers) unless Timur asks again. Wait for his next notes.
+- Dec 22: Timur said "Apply notes no refs": his Studio notes (modern flat calendar, 10-Q without a stand, varied side-to-side hand-overs, money without platforms, fewer 3-D objects, a big object only with meaning such as the BNSF RAILWAY lettering) are applied WITHOUT anything taken from a reference reel: the carried light-blue thread (from the reference's wire) is removed, the balance is a solid flat steel object (not the reference-style wire drawing). The calendar now builds before the push lands, so it is never a blank card.
 
 ## ★★★★★★★★★★★ 2026-12-21 (late night) — V46: THE "CLEAN 3-D STORY" REFERENCE (overrides the "flow" section below where they differ)
 

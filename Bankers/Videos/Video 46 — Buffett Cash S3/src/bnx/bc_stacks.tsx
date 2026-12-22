@@ -10,10 +10,11 @@ import { CamFn } from "./s3";
 import { travelling } from "./common";
 import { Turn } from "./kit";
 import { actionCam, actionCamWindows } from "./actioncam";
-import { FY, Fig, Ground, Straps, at3, colCorners, colStraps, rigOf, sen, stackTop, wf } from "./bc";
+import { FY, Fig, Ground, Straps, at3, colCorners, rigOf, sen, stackTop, wf } from "./bc";
+import { calmStraps as colStraps } from "./bc_money";
 
 const R = rigOf({ eye: 1000, yaw: 8 });
-const PRE = 5;
+const ADD = 5; // courses each column adds; the columns top up one after another (2–4 straps moving at any frame)
 const T = (() => {
   const s = sen("stacks", 0), h = wf("stacks", "hundreds", 0), b = wf("stacks", "billions", 0);
   return { s: s.at, h, b, rise: { a: h - 4, b: b + 6 } };
@@ -26,8 +27,8 @@ const DEF = [
   { key: "k5", x: 830, z: 150, courses: 24, seed: 505, d: 3 }
 ];
 const COLS = DEF.map((c) => {
-  const a = T.rise.a + 5 * c.d, b = T.rise.b + 2 * c.d, n = c.courses - PRE;
-  return { ...c, base: FY, h: 120, fly: 10, land: (i) => { const k = Math.floor(i / 2) - PRE; return k < 0 ? -1e4 : a + ((b - a) * (k + (i % 2) * 0.4)) / n; } };
+  const pre = c.courses - ADD, a = T.rise.a + 6 * c.d, b = a + 8;
+  return { ...c, base: FY, h: 18, fly: 3, land: (i) => { const k = Math.floor(i / 2) - pre; return k < 0 ? -1e4 : a + ((b - a) * (k + (i % 2) * 0.5)) / ADD; } };
 });
 const TOP = stackTop(FY, 34);
 const topNow = (g) => FY - Math.max(...COLS.map((c) => Math.ceil(colStraps(c, g).filter((s) => s.landed).length / 2) * 21.6));

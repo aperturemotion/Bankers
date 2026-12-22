@@ -1,30 +1,29 @@
 // @ts-nocheck
-// V46 S3 "Buffett Cash" — the Style 3 rebuild (Timur, 2026-12-21: "go back to the style … similar to 100 basis points … videos 30 to
-// 34 … for this video specifically"; then: "the almost 2D style with the plain background, with the plain blue background, not 3D, not
-// fully 3D at least"). Video 35's composition (the recovered engine), re-planned for the V46 take: ONE object at a time, front-on, on the
-// plain blue ground, with V35's in-place action cameras, own / crane / pushLight hand-overs, two flares, two LightBreaks, three hero
-// cards, the question as tracking text and the BANKER$ close. The voice, its word timings and the figures are V46's (FACTCHECK.md).
+// V46 S3 "Buffett Cash" — the Style 3 rebuild, revised 2026-12-21 night as ONE FLOWING FILM (Timur: "It needs to really look more like
+// one whole video is smoothly flowing instead of just the same animation happening again and again"; the 100bps flow reference).
+// Video 35's composition with the hand-overs replaced by bc_flow's moves (slide / pullpan / push / pullBlur / pushBlur / pull — see MV,
+// never the same move twice in a row, no vertical crane, no LightBreak or lens-flare flashes), the light-blue THREAD carried across
+// hand-overs (FlowThread), flat cards for the calendar, the 10-Q, the name card and the rate card. Hero cards, the question as tracking
+// text and the BANKER$ close are kept. The voice, its word timings and the figures are V46's (FACTCHECK.md).
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, useCurrentFrame } from "remotion";
 import { aud } from "./aud";
-import { clamp01, drift2, rIn, rInOut, rLin } from "./anim";
+import { clamp01, drift2, rIn, rInOut, rLin, rOut } from "./anim";
 import { theme } from "./theme";
-import { Shot, shotWindow } from "./shot";
-import { PlaceLight, placeLights } from "./world";
+import { PlaceLight } from "./world";
+import { FlowShot, INKB, PIV, StageSvg, THREAD, ThreadDot, ThreadPath, camApply, cut as cutPts, flowWindow, flowLights, mapPt, placePose, poseXf, sCurve, SLIDE } from "./bc_flow";
 import { Plx } from "./backdrops";
-import { LightBreak } from "./s3";
 import { BANNER_END, HEROES, LAST_WORD_END, SCENES, SENTENCES, TICKER, TOTAL_FRAMES, VO_LEAD, heroAt } from "./captions";
 import { BcHook, hookCamWindows, hookSfx } from "./bc_hook";
-import { BcCalendar, calendarCamWindows, calendarSfx } from "./bc_calendar";
-import { BcFiling, filingCamWindows, filingSfx } from "./bc_filing";
+import { BcCalendar, CAL, DEC1, calendarCamWindows, calendarSfx } from "./bc_calendar";
+import { BcFiling, PAGE, filingCamWindows, filingSfx } from "./bc_filing";
 import { BcSplit, splitCamWindows, splitSfx } from "./bc_split";
 import { BcAbel, abelCamWindows, abelSfx } from "./bc_abel";
 import { BcBill, billCamWindows, billSfx } from "./bc_bill";
 import { BcStacks, stacksCamWindows, stacksSfx } from "./bc_stacks";
-import { BcRate, rateCamWindows, rateSfx } from "./bc_rate";
+import { BcRate, RATE_LINE, rateCam, rateCamWindows, rateDot, rateSfx } from "./bc_rate";
 import { BcRail, railCamWindows, railSfx } from "./bc_rail";
 import { BcBalance, balanceCamWindows, balanceSfx } from "./bc_balance";
-import { FLARE_T, LensFlare, flareLevel } from "./flare";
 import { BrandClose, Watermark } from "./close";
 import { TrackText } from "./track";
 import { Q, QUESTION, Q_WORDS } from "./question";
@@ -57,7 +56,6 @@ const LEAD = 0;
 const cut = (scene, n) => sen(scene, n).at - LEAD;
 const heroPaint = (scene, n = 0) => HEROES.filter((h) => h.scene === scene)[n].paint;
 const heroEnd = (scene, n = 0) => HEROES.filter((h) => h.scene === scene)[n].end;
-const BREAKS = [sen("nobody", 0).at - 2, sen("honest", 0).at - 2];
 const P = {
   hook: { at: 0, end: cut("hook", 1) },
   hook2: { at: cut("hook", 1), end: cut("calendar", 0) },
@@ -104,27 +102,41 @@ const CAPTION_ACCENT_AT = new Set(CAPTION_ACCENT.flatMap(({ scene, word, occ = 1
   if (hits.length < occ) throw new Error(`CAPTION_ACCENT: "${word}" (#${occ}) is not in the ${scene} captions`);
   return [hits[occ - 1].at];
 }));
+// ★ ONE FLOWING FILM (Timur, 2026-12-21 night): every hand-over is chosen for the two scenes it joins, never the same move twice in a
+// row, no vertical crane chain (no vertical move at all now), no white flash. A hand-over object is SHARED by the outgoing place's exit
+// and the incoming place's enter, so both travel as one camera move (bc_flow.flowPose). dir +1: the next place lies to the right.
+const MV = {
+  hookCal: { k: "push", fx: 540, fy: 760, at: P.hook2.end - 16, dur: 30 },                    // 1 dolly through the pile's lit top into the calendar
+  calFil: { k: "slide", dir: 1, at: P.filing.at - 11, dur: 30 },            // 2 the calendar slides out left, the 10-Q draws in from the right
+  filSplit: { k: "pullpan", dir: -1, at: P.split.at - 15, dur: 36 },        // 3 pull back and pan left: the nine-in-ten beside the page
+  splitAbel: { k: "push", fx: 540, fy: 1060, at: P.abel.at - 12, dur: 28 },                    // 4 push into the nine, out onto the name card
+  abelHero: { k: "pullBlur", at: P.abel.end - 12, dur: 50 },                // 5 a slow pull-back under the hero card
+  heroBill: { k: "slide", dir: 1, at: heroEnd("nobody") - 21, dur: 30 },    // 6 the hero line slides out left, the bill in from the right
+  billStacks: { k: "push", fx: 540, fy: 330, at: P.counter2.end - 14, dur: 30 },              // 7 push through the bill to the climbing stacks (MONEY: no sweep through the caption, ≥ 1008)
+  stacksRate: { k: "slide", dir: -1, at: P.rate.at - 14, dur: 30 },         // 8 the stacks slide out right, the rate card in from the left
+  rateRail: { k: "pullpan", dir: 1, at: P.day.end - 15, dur: 36 },          // 9 pull back and pan right along the thread to BNSF
+  railHero: { k: "pushBlur", at: P.bnsf.end - 10, dur: 44 },                // 10 a slow push into the rails under the hero card
+  heroBal: { k: "slide", dir: -1, at: heroEnd("honest") - 19, dur: 30 },    // 11 the hero line slides out right, the balance in from the left
+  balClose: { k: "pull", at: P.critics.end - 15, dur: 40 }                  // 12 the balance pulls away as the close's white stage rises
+};
 const HO = (() => {
-  const crane = (B) => ({ at: B - 20, dur: 40 });
-  const before = (E, dur) => ({ at: E + 2 - dur, dur });
   const own = { k: "own" };
   return {
     hook: { enter: own, exit: own },
-    hook2: { enter: own, exit: { k: "pushLight", ...before(P.hook2.end, 20) } },
-    calendar: { enter: { k: "approach", at: P.calendar.at + 2, dur: 36 }, exit: { k: "craneDown", ...crane(P.calendar.end) } },
-    filing: { enter: { k: "fromBelow", ...crane(P.filing.at) }, exit: { k: "craneDown", ...crane(P.filing.end) } },
-    split: { enter: { k: "fromBelow", ...crane(P.split.at) }, exit: { k: "craneDown", ...crane(P.split.end) } },
-    abel: { enter: { k: "fromBelow", ...crane(P.abel.at) }, exit: { k: "pushLight", ...before(P.abel.end, 22) } },
-    // the punch card alone; the bill rises from below under its end
-    tbill: { enter: { k: "fromBelow", at: heroEnd("nobody") - 17, dur: 44 }, exit: own },
+    hook2: { enter: own, exit: MV.hookCal },
+    calendar: { enter: MV.hookCal, exit: MV.calFil },
+    filing: { enter: MV.calFil, exit: MV.filSplit },
+    split: { enter: MV.filSplit, exit: MV.splitAbel },
+    abel: { enter: MV.splitAbel, exit: MV.abelHero },
+    tbill: { enter: MV.heroBill, exit: own },
     counter: { enter: own, exit: own },
-    counter2: { enter: own, exit: { k: "craneDown", ...crane(P.counter2.end) } },
-    stacks: { enter: { k: "fromBelow", ...crane(P.stacks.at) }, exit: { k: "craneDown", ...crane(P.stacks.end) } },
-    rate: { enter: { k: "fromBelow", ...crane(P.rate.at) }, exit: own },
-    day: { enter: own, exit: { k: "craneDown", ...crane(P.day.end) } },
-    bnsf: { enter: { k: "fromBelow", ...crane(P.bnsf.at) }, exit: { k: "pushLight", ...before(P.bnsf.end, 22) } },
-    powder: { enter: { k: "fromBelow", at: heroEnd("honest") - 17, dur: 44 }, exit: own },
-    critics: { enter: own, exit: { k: "pushLight", ...before(P.critics.end, 22) } },
+    counter2: { enter: own, exit: MV.billStacks },
+    stacks: { enter: MV.billStacks, exit: MV.stacksRate },
+    rate: { enter: MV.stacksRate, exit: own },
+    day: { enter: own, exit: MV.rateRail },
+    bnsf: { enter: MV.rateRail, exit: MV.railHero },
+    powder: { enter: MV.heroBal, exit: own },
+    critics: { enter: own, exit: MV.balClose },
     close: { enter: { k: "approach", at: P.close.at + 2, dur: 36 }, exit: own }
   };
 })();
@@ -151,14 +163,6 @@ const SCN = [
   { id: "bnsf", span: P.bnsf, exit: "bnsf", cams: railCamWindows(), ev: railSfx() },
   { id: "powder", span: SPAN.balance, exit: "critics", cams: balanceCamWindows(), ev: balanceSfx() }
 ];
-const FLARES = [
-  // out of the pile's lit top, into the calendar
-  { peak: P.hook2.end - 2, from: { x: 540, y: 640 }, to: { x: 320, y: 820 }, ghost: 2.2, grow: 24, hold: 2, recede: 16 },
-  // the balance's lit beam, into the closing hero
-  { peak: P.critics.end - 1, from: { x: 560, y: 760 }, to: { x: 480, y: 960 }, grow: 26 }
-];
-const ft = (fl) => ({ grow: fl.grow ?? FLARE_T.grow, hold: fl.hold ?? FLARE_T.hold, recede: fl.recede ?? FLARE_T.recede });
-const flash = (f0) => ({ at: f0 - 30, end: f0 + 21 });
 const span = (s, visFrom, visTo, vol = 1) => within({ at: visFrom - 30, end: visTo + 12 })(s, visFrom, visTo, vol);
 const EASE = {
   io: { v10: 0.033, peak: 0.391, p90: 0.689 },
@@ -187,14 +191,14 @@ const whoosh = (beat, fam, a, b, vol, k = "io") => {
 };
 const TRAVEL_TRIM = 1.41;
 const moveCue = (m, vol) => {
-  if (m.k === "own" || m.k === "pushLight") return [];
-  const fam = /^pan|^crane|^from/.test(m.k) ? EE.travel : EE.handover;
+  if (m.k === "own" || m.k === "approach") return [];
+  const fam = /^slide|^pullpan|^tilt/.test(m.k) ? EE.travel : EE.handover;
   return [whoosh(null, fam, m.at, m.at + m.dur, vol * TRAVEL_TRIM, m.k === "approach" ? "out" : "io")];
 };
 const camCue = (beat, k, vol = 0.36) => whoosh(beat, "airwoosh", k.a, k.a + k.dur, vol * TRAVEL_TRIM);
 const RISER_PEAK = 80;
 const riserCue = (m, vol) => {
-  if (m.k === "own" || !/^pan|^crane|^from|^pull/.test(m.k)) return [];
+  if (m.k === "own" || !/^pullpan|^tilt/.test(m.k)) return [];
   const fast = Math.round(m.at + EASE.io.peak * m.dur);
   const skip = Math.max(0, RISER_PEAK - (fast - m.at));
   return [{ s: "riserwhoosh", at: fast - (RISER_PEAK - skip), dur: 84 - skip, skip, fadeIn: 3, fade: 2, vol }];
@@ -235,7 +239,6 @@ const evCues = (beat, evs) => evs.flatMap((e) => {
       return [];
   }
 });
-const BRKS = BREAKS.map(flash);
 const CUES_RAW = [
   cueAt("whooshlong", 0, 40, 0.35),
   ...SCN.flatMap((x) => {
@@ -247,18 +250,8 @@ const CUES_RAW = [
       ...riserCue(ho.exit, 0.31)
     ];
   }),
-  ...moveCue(HO.calendar.enter, 0.38),
-  ...moveCue(HO.tbill.enter, 0.4),
-  ...riserCue(HO.tbill.enter, 0.31),
-  ...moveCue(HO.powder.enter, 0.4),
-  ...riserCue(HO.powder.enter, 0.31),
-  within(BRKS[0])(EE.flash, BREAKS[0] - 11, BRKS[0].end, 0.6),
-  within(BRKS[1])(EE.flash, BREAKS[1] - 11, BRKS[1].end, 0.6),
-  span("whooshsoft", heroEnd("nobody") - 26, heroEnd("nobody") - 6, 0.35),
-  ...FLARES.map((fl) => {
-    const T = ft(fl);
-    return within({ at: fl.peak - T.grow, end: fl.peak + T.hold + T.recede })(EE.flash, fl.peak - Math.round(0.55 * T.grow), fl.peak + T.hold + T.recede, 0.6);
-  }),
+  ...moveCue(HO.tbill.enter, 0.36),
+  ...moveCue(HO.powder.enter, 0.36),
   ...QUESTION.map((ln) => {
     const at = Q_WORDS[ln.idx[0]].at;
     return whoosh(P.close, "whooshsoft", at - 8, at + 20, ln.accent ? 0.5 : 0.35);
@@ -270,13 +263,116 @@ const CUES = CUES_RAW.filter((c, i) => c.s !== "airwoosh"
   ? c.grp !== undefined || !CUES_RAW.some((d, j) => j !== i && d.s === c.s && d.grp === undefined && Math.abs(d.at - c.at) <= FLAM && ((d.vol ?? 1) > (c.vol ?? 1) || ((d.vol ?? 1) === (c.vol ?? 1) && j < i)))
   : !CUES_RAW.some((d, j) => j !== i && d.s === "airwoosh" && Math.abs(d.at - c.at) <= 10 && ((d.vol ?? 1) > (c.vol ?? 1) || ((d.vol ?? 1) === (c.vol ?? 1) && j < i))));
 
+
+// the hero lines leave as half of ONE sideways travel: the line slides out one way while the next place slides in from the other
+const HeroSlide = ({ scene, children }) => {
+  const f = useCurrentFrame();
+  const m = scene === "nobody" ? MV.heroBill : scene === "honest" ? MV.heroBal : null;
+  if (!m) return children;
+  const q = rInOut(f, m.at, m.at + m.dur);
+  return <div style={{ position: "absolute", inset: 0, transform: `translate3d(${(-m.dir * SLIDE * q).toFixed(2)}px, 0px, 0px)` }}>{children}</div>;
+};
+// ── THE THREAD (the carried element): a thin light-blue rule drawn by a travelling dot, carried across hand-overs ──────────────
+// Chain 1: under the calendar's first week (the dot stops under the 1) → one sideways slide → the 10-Q's rule under its SEC header
+// → pull back and pan left → the baseline the nine-in-ten stacks stand on. Chain 2 (drawn inside bc_rate): the timeline under the rate
+// card that the column stands on → pull back and pan right → the ground line under BNSF's after-tax column.
+// Everything is in the stage's local coordinates; a place's piece rides its pose (placePose), a connector joins two posed anchors.
+const poseOf = (id, f) => placePose(f, id, HO[id].exit, HO[id].enter);
+const Y1 = CAL.yT;                         // = PAGE.yT: the calendar's and the 10-Q's thread height
+const SPLIT_Y = 1238, SPLIT_X = 110;       // the split's front-row foot line (measured on stills) and where the dot rests
+const RAIL_X = 370;                        // under BNSF's after-tax column
+const railY = (f) => 1250 + 110 * rInOut(f, 1340, 1392);   // the rail place's camera rides up the column: its foot line sinks
+const T1 = {
+  cal: { a: P.calendar.at + 2, b: P.calendar.at + 18, out: MV.calFil.at },
+  calFil: { a: MV.calFil.at + 8, b: MV.calFil.at + 22 },
+  fil: { a: MV.calFil.at + 22, b: MV.calFil.at + 32 },
+  filSplit: { a: MV.filSplit.at + 3, b: MV.filSplit.at + 24 },
+  split: { a: MV.filSplit.at + 24, b: MV.filSplit.at + 40, fade: MV.filSplit.at + 44 },
+  rail: { a: MV.rateRail.at + 8, b: MV.rateRail.at + 26, c: MV.rateRail.at + 38, fade: MV.rateRail.at + 46 }
+};
+const CardInk = ({ id, rect, pts, pose }) => (
+  <g>
+    <clipPath id={`ink_${id}`} clipPathUnits="userSpaceOnUse"><rect x={rect.x} y={rect.y} width={rect.w} height={rect.h} rx={rect.r ?? 0} /></clipPath>
+    <g clipPath={`url(#ink_${id})`}><ThreadPath pts={pts} color={INKB} glow={0} w={2.6} /></g>
+  </g>
+);
+const FlowThread = ({ stage }) => {
+  const f = useCurrentFrame();
+  const col = stage > 0.5 ? INKB : THREAD;
+  const out = [];
+  const seg = (key, pose, pts, op = 1, ink) => out.push(
+    <g key={key} transform={poseXf(pose)}>
+      <ThreadPath pts={pts} op={op} color={col} />
+      {ink && op > 1e-3 && <CardInk id={key} rect={ink} pts={pts} pose={pose} />}
+    </g>
+  );
+  let dot = null, dotOp = 0;
+  const calRect = { x: CAL.left, y: CAL.y, w: CAL.w, h: CAL.h, r: 34 };
+  const pageRect = { x: PAGE.left, y: PAGE.y, w: PAGE.w, h: PAGE.h, r: 10 };
+  // ── chain 1 ──
+  if (f >= T1.cal.a - 4 && f < MV.calFil.at + MV.calFil.dur + 2) {
+    const pc = poseOf("calendar", f);
+    const x = f < T1.cal.out ? -140 + (DEC1.x + 140) * rInOut(f, T1.cal.a, T1.cal.b) : DEC1.x + (1080 - DEC1.x) * rInOut(f, T1.cal.out, T1.calFil.a);
+    seg("cal", pc, [{ x: -140, y: Y1 }, { x, y: Y1 }], 1, calRect);
+    if (f < T1.calFil.a) { dot = mapPt(pc, x, Y1 + 0); dotOp = rOut(f, T1.cal.a - 4, T1.cal.a + 2); }
+  }
+  if (f >= T1.calFil.a && f < MV.calFil.at + MV.calFil.dur + 14) {
+    const A = mapPt(poseOf("calendar", Math.min(f, MV.calFil.at + MV.calFil.dur)), 1080, Y1), B = mapPt(poseOf("filing", f), 0, Y1);
+    const pts = cutPts(sCurve(A, B), rInOut(f, T1.calFil.a, T1.calFil.b));
+    out.push(<ThreadPath key="c1" pts={pts} op={1 - rInOut(f, MV.calFil.at + MV.calFil.dur, MV.calFil.at + MV.calFil.dur + 12)} color={col} />);
+    if (f < T1.calFil.b) { dot = pts[pts.length - 1]; dotOp = 1; }
+  }
+  if (f >= T1.fil.a && f < MV.filSplit.at + MV.filSplit.dur + 2) {
+    const pf = poseOf("filing", f), rest = PAGE.left + PAGE.w - 24;
+    const x = rest * rInOut(f, T1.fil.a, T1.fil.b);
+    seg("fil", pf, [{ x: 0, y: Y1 }, { x: Math.max(1, x), y: Y1 }], 1, pageRect);
+    if (f < MV.filSplit.at + 6) { dot = mapPt(pf, x, Y1); dotOp = 1 - rInOut(f, MV.filSplit.at - 2, MV.filSplit.at + 6); }
+  }
+  if (f >= T1.filSplit.a && f < T1.split.fade + 16) {
+    const A = mapPt(poseOf("filing", Math.min(f, MV.filSplit.at + MV.filSplit.dur)), 0, Y1), B = mapPt(poseOf("split", f), 1080, SPLIT_Y);
+    const pts = cutPts(sCurve(A, B), rInOut(f, T1.filSplit.a, T1.filSplit.b));
+    out.push(<ThreadPath key="c2" pts={pts} op={1 - rInOut(f, MV.filSplit.at + MV.filSplit.dur - 6, MV.filSplit.at + MV.filSplit.dur + 6)} color={col} />);
+    if (f < T1.filSplit.b) { dot = pts[pts.length - 1]; dotOp = rOut(f, T1.filSplit.a, T1.filSplit.a + 4); }
+  }
+  if (f >= T1.split.a && f < T1.split.fade + 16) {
+    const ps = poseOf("split", f);
+    const x = 1080 - (1080 - SPLIT_X) * rInOut(f, T1.split.a, T1.split.b);
+    const op = 1 - rInOut(f, T1.split.fade, T1.split.fade + 14);
+    seg("split", ps, [{ x: 1080, y: SPLIT_Y }, { x, y: SPLIT_Y }], op);
+    dot = mapPt(ps, x, SPLIT_Y); dotOp = op;
+  }
+  // ── chain 2: the connector out of the rate card's timeline (its own part is drawn in bc_rate) into BNSF ──
+  const RR = MV.rateRail;
+  if (f >= T1.rail.a && f < T1.rail.fade + 16) {
+    const fr = Math.min(f, RR.at + RR.dur);
+    const a0 = camApply(rateCam(fr), RATE_LINE.x1, RATE_LINE.y);
+    const A = mapPt(poseOf("day", fr), a0.x, a0.y), pb = poseOf("bnsf", f), B = mapPt(pb, 0, railY(f));
+    const pts = cutPts(sCurve(A, B), rInOut(f, T1.rail.a, T1.rail.b));
+    out.push(<ThreadPath key="c3" pts={pts} op={1 - rInOut(f, RR.at + RR.dur - 4, RR.at + RR.dur + 8)} color={col} />);
+    if (f < T1.rail.b) { dot = pts[pts.length - 1]; dotOp = 1; }
+    if (f >= T1.rail.b) {
+      const x = RAIL_X * rInOut(f, T1.rail.b, T1.rail.c);
+      const op = 1 - rInOut(f, T1.rail.fade, T1.rail.fade + 14);
+      seg("rail", pb, [{ x: 0, y: railY(f) }, { x: Math.max(1, x), y: railY(f) }], op);
+      dot = mapPt(pb, x, railY(f)); dotOp = op;
+    }
+  }
+  if (!out.length && !dot) return null;
+  return (
+    <StageSvg>
+      {out}
+      <ThreadDot p={dot} op={dotOp} />
+    </StageSvg>
+  );
+};
+
 export const BuffettCash = ({ solo, probe, dumpCues }) => {
   const f = useCurrentFrame();
   if (dumpCues && f === 0) console.log("CUES" + JSON.stringify(CUES));
   if (dumpCues && f === 0) console.log("MOVES" + JSON.stringify({
     places: PLACES,
     cams: SCN.flatMap((x) => x.cams.map((k) => ({ id: x.id, ...k }))),
-    lights: [...FLARES.map((fl) => { const T = ft(fl); return { a: fl.peak - T.grow, b: fl.peak + T.hold + T.recede }; }), ...BREAKS.map((b) => ({ a: b - 11, b: b + 21 }))]
+    lights: []
   }));
   // solo "picture" mounts no audio at all (the GPU picture-only path); solo "audio" draws no picture
   const play = (k) => solo !== "picture" && (!solo || solo === "audio" || solo === k);
@@ -287,10 +383,8 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
     const down = lw.outF ? rInOut(f, lw.b - lw.outF, lw.b) : f >= lw.b ? 1 : 0;
     return Math.max(acc, clamp01(up - down));
   }, 0);
-  const lights = placeLights(f, PLACES);
-  const brk = BREAKS.reduce((a, b) => Math.max(a, f < b + 5 ? rInOut(f, b - 11, b) : 1 - rInOut(f, b + 5, b + 21)), 0);
-  const flr = FLARES.reduce((a, fl) => { const T = ft(fl); return Math.max(a, flareLevel(f, fl.peak, T.grow, T.hold, T.recede)); }, 0);
-  const capLight = Math.max(brk >= 0.5 ? 1 : 0, 1 - (1 - fieldLight) * (1 - flr) >= 0.5 ? 1 : 0);
+  const lights = flowLights(f, PLACES);
+  const capLight = fieldLight >= 0.5 ? 1 : 0;
   const p = rInOut(f, sc.startFrame, sc.endFrame);
   const zig = sc.index % 2 === 0 ? 1 + 0.035 * p : 1.035 - 0.035 * p;
   const z = zig + 0.015 * rLin(f, 0, TOTAL_FRAMES);
@@ -298,7 +392,9 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
   const dy = drift2(f, 173, 79, 4);
   const hero = heroAt(f);
   const F_IN = 20, F_OUT = 18;
-  const raw = HEROES.map((h) => ({ a: h.paint, b: h.end })).sort((x, y) => x.a - y.a);
+  // the stage clears as the next place slides in under the leaving hero line (not after it)
+  const HERO_OUT = { nobody: MV.heroBill.at + 2, honest: MV.heroBal.at + 2 };
+  const raw = HEROES.map((h) => ({ a: h.paint, b: HERO_OUT[h.scene] ?? h.end })).sort((x, y) => x.a - y.a);
   const FOCUS_WINDOWS = [];
   for (const fw of raw) {
     const last = FOCUS_WINDOWS[FOCUS_WINDOWS.length - 1];
@@ -310,10 +406,9 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
   const on = (bw) => f >= bw.at - 2 && f < bw.end + 2;
   const shot = (id, el) => {
     const bw = P[id], ho = HO[id];
-    const wnd = shotWindow(bw.at, bw.end, ho.exit, ho.enter);
-    const brk2 = BREAKS.find((b) => b > bw.at - 2 && b <= bw.at + 2);
-    if (f < Math.max(wnd.from, brk2 ?? -Infinity) || f >= wnd.to) return null;
-    return <Shot key={id} exit={ho.exit} enter={ho.enter}>{el}</Shot>;
+    const wnd = flowWindow(bw.at, bw.end, ho.exit, ho.enter);
+    if (f < wnd.from || f >= wnd.to) return null;
+    return <FlowShot key={id} id={id} exit={ho.exit} enter={ho.enter}>{el}</FlowShot>;
   };
   const pl = (id) => ({ ...P[id], stage: fieldLight });
   return (
@@ -342,21 +437,20 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
                 {shot("counter", <BcBill {...pl("counter")} span={SPAN.bill} />)}
                 {shot("counter2", <BcBill {...pl("counter2")} span={SPAN.bill} />)}
                 {shot("stacks", <BcStacks {...pl("stacks")} span={P.stacks} />)}
-                {shot("rate", <BcRate {...pl("rate")} span={SPAN.rate} />)}
-                {shot("day", <BcRate {...pl("day")} span={SPAN.rate} />)}
+                {shot("rate", <BcRate {...pl("rate")} span={SPAN.rate} exitAt={MV.rateRail.at} />)}
+                {shot("day", <BcRate {...pl("day")} span={SPAN.rate} exitAt={MV.rateRail.at} />)}
                 {shot("bnsf", <BcRail {...pl("bnsf")} span={P.bnsf} />)}
                 {shot("powder", <BcBalance {...pl("powder")} span={SPAN.balance} />)}
                 {shot("critics", <BcBalance {...pl("critics")} span={SPAN.balance} />)}
+                {/* the carried thread (borrowed from a reference reel) is off: Timur, Dec 22 — notes without references */}
               </div>
               {on(P.brand) && <BrandClose at={P.brand.at + 22} y={960} />}
             </div>
           </Plx>
-          {FLARES.map((fl, i) => <LensFlare key={i} {...fl} stage={fieldLight} />)}
-          {BREAKS.map((b, i) => <LightBreak key={i} at={b} hold={5} />)}
           {!hero && <WordCaption words={CAPTION_WORDS} onLight={capLight} accentAt={CAPTION_ACCENT_AT} />}
           {HEROES.map((h, i) => (
-            <HeroSentence key={i} words={h.words} end={h.scene === "close" ? Math.min(h.end, Q.at - 2) : h.end} paint={h.paint} y={880}
-              size={isPunch(h) ? 74 : h.words.length > 7 ? 54 : 64} onLight={capLight} display={isPunch(h)} emph={[]} accent={accentOf(h)} />
+            <HeroSlide key={i} scene={h.scene}><HeroSentence key={i} words={h.words} end={h.scene === "close" ? Math.min(h.end, Q.at - 2) : h.end} paint={h.paint} y={880}
+              size={isPunch(h) ? 74 : h.words.length > 7 ? 54 : 64} onLight={capLight} display={isPunch(h)} emph={[]} accent={accentOf(h)} /></HeroSlide>
           ))}
           {f >= Q.at - 6 && f < P.brand.at + 40 && (
             <div data-probe-group="hero" style={{ position: "absolute", inset: 0 }}>
@@ -366,7 +460,7 @@ export const BuffettCash = ({ solo, probe, dumpCues }) => {
                 lift={1800 * rInOut(f, P.brand.at - 6, P.brand.at + 40)} ink={fieldLight} />
             </div>
           )}
-          <Watermark lit={1 - (1 - fieldLight) * (1 - Math.max(flr, brk))} outAt={P.brand.at} />
+          <Watermark lit={fieldLight} outAt={P.brand.at} />
           {probe === true && <Probe />}
         </>
       )}

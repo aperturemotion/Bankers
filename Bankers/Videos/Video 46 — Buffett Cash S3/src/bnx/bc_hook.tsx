@@ -1,6 +1,7 @@
 // @ts-nocheck
 // V46 S3 — HOOK (frames 0 → the calendar cut). "Warren Buffett built a $352 billion pile of cash. The US government pays it about
-// $42 million a day." Frame 0 is already the hero: a stepped pile of real $100 straps on a graphite display base. $352B lands ON
+// $42 million a day." Frame 0 is already the hero: a stepped pile of real $100 straps standing on the plain ground (rev 2026-12-21
+// night: no display base — "it can just be a stack of money"; a soft contact shadow holds it down). $352B lands ON
 // "$352 billion"; on "$42 million" fresh straps drop onto the front column, one course at a time, through "a day".
 import React from "react";
 import { useCurrentFrame } from "remotion";
@@ -10,11 +11,12 @@ import { CamFn } from "./s3";
 import { travelling } from "./common";
 import { Turn } from "./kit";
 import { actionCam, actionCamWindows } from "./actioncam";
-import { Ground, Base, CB, Fig, at3, baseCorners, baseTop, colCorners, colStraps, rigOf, sen, wf, Straps } from "./bc";
+import { FY, Ground, CB, Fig, at3, colCorners, rigOf, sen, wf, Straps } from "./bc";
+import { SoftContact, calmStraps as colStraps } from "./bc_money";
 
 const R = rigOf({ eye: 1100, yaw: 10 });
 const BW = 940, BD = 600;
-const TOP = baseTop();
+const TOP = FY; // the pile stands on the ground itself (no base)
 const COLS = [
   { key: "bl", x: 250, z: -132, courses: 13, seed: 461 },
   { key: "bm", x: 540, z: -132, courses: 19, seed: 462 },
@@ -46,7 +48,7 @@ const landOf = (i) => {
 };
 const colsAt = (g) =>
   COLS.map((c) => {
-    const cc = c.key === "bm" ? { ...c, courses: c.courses + ADD, land: landOf, h: 150 } : c;
+    const cc = c.key === "bm" ? { ...c, courses: c.courses + ADD, land: landOf, h: 150, fly: 12 } : c;
     return { ...cc, list: colStraps(cc, g) };
   });
 const topOf = (key, g) => {
@@ -75,7 +77,7 @@ export const BcHook: React.FC<any> = ({ at, end, span, stage }) => {
   if (own.ownEnter && f < at) return null;
   if (own.ownExit && f >= end) return null;
   const cols = colsAt(f);
-  const casters = [{ corners: baseCorners(540, 0, BW, BD) }, ...cols.map((c) => ({ corners: colCorners(c.list), k: 0.8 }))];
+  const casters = [...cols.map((c) => ({ corners: colCorners(c.list), k: 0.8 }))];
   const bmTop = topOf("bm", f);
   return (
     <PlaceRoot>
@@ -83,7 +85,7 @@ export const BcHook: React.FC<any> = ({ at, end, span, stage }) => {
         <div data-probe-leaving={travelling(f, hookCamWindows())} style={{ position: "absolute", inset: 0 }}>
           <Turn at={span.at} end={span.end} from={-6} to={4.5} amp={0.9}>
             <Ground rig={R} casters={casters} pool={{ x: 540, w: 1000 }} stage={stage} />
-            <Base id="hkB" rig={R} x={540} w={BW} d={BD} probe="the pile's display base" />
+            <SoftContact id="hk" rig={R} x0={250 - 140} x1={830 + 140} z0={-230} z1={230} k={0.9} />
             <Straps id="hk" rig={R} cols={cols} probe="the pile of $100 straps" />
             <Fig rig={R} p={[540, TOP - 19 * CB.H - 30, -132]} on={rOut(f, T.fig.a, T.fig.b) * (1 - rInOut(f, T.figOut.a, T.figOut.b))} fig="$352B" size={96}
               sub="PILE OF CASH" subOn={rOut(f, T.sub.a, T.sub.b) * (1 - rInOut(f, T.figOut.a, T.figOut.b))} probe="the pile's figure" />
