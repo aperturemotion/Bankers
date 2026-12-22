@@ -380,6 +380,26 @@ the other accounts (100bps, offcamcelebs and more).
   `seamstep.py`. flash and tabflicker do not. Take the stills LATE in each scene, not at its first frames. A match with an
   earlier preview proves nothing: the preview carried the same fault.
 
+## ★★★★★★★★★★★★★★★★★★★ 2026-12-22 (seventh note) — V46 S3: QUIETER EFFECTS, THE HEADSTONE SITS EXACTLY ON THE 1
+
+> **Timur, 2026-12-22:** *"Turn the sound effect for falling cash notes down by 50 LUFS or 50% volume, and most sound effects down by 30%.
+> … the RIP. The graveyards should be level and completely on the number 1 section. … the spacing should be correct over the number 1, not to
+> the right of it. The animation itself is not bad. Make it a little bit longer. Make sure it covers the 1 completely."*
+
+> Then: *"just basically make the audio levels for the sound effect and the song itself and the voiceover the usual audio levels that we have on
+> Bankers. Check the other videos."*
+
+1. **THE USUAL BANKERS LEVELS, IN EVERY FILM** (measured from the audio passes of V36, V41, V45; `V46 S3/scratchpad/stemlevels.py` and
+   `sfxpeaks.py`):
+   - **Voice** at volume 1, about −21 LUFS.
+   - **Song** 4.2–4.4 LU under the voice while he speaks (711.mp3 = 0.18). V47's louder song was asked for in that film only.
+   - **Effects** peak 18–26 dB under the voice's peak at the top 10 %, median 24–35 dB under, none closer than ~15 dB.
+   - **Whole film** about −19.7 LUFS, peak under −2.5 dBFS.
+   - V46: cash landings ×0.35, every other effect ×0.7 (`TRIM` in SfxLayer.tsx). This replaces the fifth note's louder landings.
+2. **AN OBJECT PLACED ON A CELL, BOX OR NUMBER IS CENTRED ON IT, UPRIGHT, AND COVERS IT WHOLE:** no offset to one side, no spill into the next
+   cell. Check it on a full-size crop. The headstone fills the 1's cell (106 × 104 in 116 × 112), mound no wider than the cell.
+3. The grave's build is a little longer (up by ≈ 298, flowers by 301) and still holds to 316.
+
 ## ★★★★★★★★★★★★★★★★★★ 2026-12-22 (sixth note) — EVERY TEXT-ONLY SCENE HAS AT LEAST ONE WORD IN THE FANCY FONT
 
 > **Timur, 2026-12-22:** *"for the [scene] around, for example, 23 seconds, and then the scene after that at around 26 seconds, I need you to

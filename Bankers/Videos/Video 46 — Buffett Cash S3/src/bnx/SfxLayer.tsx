@@ -125,8 +125,12 @@ const EVEN = {
   // 9.76s · active -27.7 dB · peak -0.6 dBFS · equal-mean x 0.71
 };
 const PRESENCE = 1.25;
+// ★ 7th note (Timur, 2026-12-22): "turn the sound effect for falling cash notes down by … 50% volume, and most sound effects down by 30%"
+//   then "the usual audio levels that we have on Bankers. Check the other videos": measured against V36, V41, V45 (scratchpad/stemlevels.py), the
+//   cash still sat ~3 dB over the usual effect peak at 0.5, so it is 0.35
+const TRIM = (k) => (k.startsWith("cash") ? 0.35 : 0.7);
 const GAIN = Object.fromEntries(
-  Object.entries(EVEN).map(([k, v]) => [k, v * PRESENCE])
+  Object.entries(EVEN).map(([k, v]) => [k, v * PRESENCE * TRIM(k)])
 );
 const AUDIO_LEAD = 1;
 const LEN = {
