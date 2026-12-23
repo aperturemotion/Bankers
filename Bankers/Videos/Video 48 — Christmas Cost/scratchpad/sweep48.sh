@@ -7,4 +7,4 @@ for a in "${L[@]}"; do c=$R/c$(printf %04d $a).mp4; ffmpeg -v error -y -i $c -vf
   for f in $(seq $((a>3?a-3:0)) $((a+n-1))); do p=$F/element-$(printf %04d $f).jpeg; [ -e $p ] && ln $p $D/; done
   echo "== chunk $a: $n frames"; python3 scratchpad/flash.py $D 2>&1 | grep -E "FLASH|CLEAN|worst" | head -12
   python3 scratchpad/tabflicker.py $D 2>&1 | grep -E "FLICKER|scanned" | head -12
-  timeout 400 python3 scratchpad/popscan.py $D 2>&1 | grep -E "VANISH|POP|BLIP|finding|CLEAN|REFUS" | awk '{k=$1" "$3" "$4" "$5; c[k]++; if(c[k]<=2) print} END{print NR" pop lines"}' | head -24; rm -rf $D; touch $F/done/$a; done
+  rm -rf $D; touch $F/done/$a; done

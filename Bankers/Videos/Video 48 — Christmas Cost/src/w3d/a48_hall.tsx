@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { rnd } from "./kit";
 import { canvasTex, mats48, built, frame, B48, rb, Lm, fir, sprigGeo, sprigMat, mesh, slab, glows, garland, swag, bow, gift, papers, txt, FIG } from "./a48_kit";
 import { HALL } from "./a48_town";
+import { Travelers, taken, OWN } from "./a48_people";
 import { T48, path48 } from "./a48_cam";
 
 const TR = "#E3E8EF", STEEL = "#8995A5";
@@ -60,11 +61,11 @@ const SIGNS = ["CHECK-IN", "BAG DROP", "DEPARTURES", "GATES"];
 
 // ── luggage ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const LC = ["#1F4478", "#A8232D", "#20262F", "#5E7488", "#2B5A40", "#C49A4A", "#7C2F45", "#3B6FA8", "#D8DCE2"];
-const suitcase = (m, p, ry, h, c, up = true) => frame(m, p, ry, 1, () => {   // hard shell: ribs, corner bumpers, four wheels, telescopic handle, a paper bag tag
+const suitcase = (m, p, ry, h, c, up = true, ext = 0.42) => frame(m, p, ry, 1, () => {   // hard shell: ribs, corner bumpers, four wheels, telescopic handle, a paper bag tag
   const w = h * 0.66, d = h * 0.38, y = 0.09 + h / 2; rb(m, "car", [0, y, 0], [w, h, d], c, { rad: 0.06, seg: 3 });
-  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) rb(m, "car", [(i - 2.5) * w * 0.145, y, s * (d / 2 + 0.004)], [w * 0.06, h * 0.84, 0.022], c, { rad: 0.01, seg: 1 });
+  for (let i = 0; i < 6; i++) for (const s of [-1, 1]) B48(m, "car", [(i - 2.5) * w * 0.145, y, s * (d / 2 + 0.004)], [w * 0.06, h * 0.84, 0.022], c);
   B48(m, "rubber", [0, y, 0], [w + 0.012, h + 0.012, 0.02], "#1A1E25"); for (const x of [-1, 1]) for (const z of [-1, 1]) m.cyl("rubber", [x * w * 0.38, 0.045, z * d * 0.33], 0.045, 0.04, "#14171C", { r: [0, 0, Math.PI / 2], seg: 10 });
-  if (up) { for (const x of [-1, 1]) m.cyl("metal", [x * w * 0.24, 0.09 + h + 0.2, -d * 0.3], 0.011, 0.42, "#C5CCD6", { seg: 6 }); rb(m, "rubber", [0, 0.09 + h + 0.42, -d * 0.3], [w * 0.56, 0.045, 0.045], "#1A1E25", { rad: 0.015, seg: 1 }); }
+  if (up) { for (const x of [-1, 1]) m.cyl("metal", [x * w * 0.24, 0.09 + h + ext / 2 - 0.01, -d * 0.3], 0.011, ext, "#C5CCD6", { seg: 6 }); rb(m, "rubber", [0, 0.09 + h + ext, -d * 0.3], [w * 0.56, 0.045, 0.045], "#1A1E25", { rad: 0.015, seg: 1 }); }
   B48(m, "paint", [w * 0.18, 0.09 + h - 0.1, d / 2 + 0.03], [0.05, 0.2, 0.004], "#F2F0EA"); rb(m, "rubber", [0, 0.09 + h + 0.03, 0.02], [w * 0.3, 0.03, 0.04], "#1A1E25", { rad: 0.012, seg: 1 });
 });
 const bagGift = (m, p, ry, c) => frame(m, p, ry, 1, () => { rb(m, "p_" + c, [0, 0.26, 0], [0.42, 0.52, 0.2], "#FFFFFF", { rad: 0.006 }); for (const z of [-1, 1]) m.add("rubber", new THREE.TorusGeometry(0.075, 0.008, 6, 14, Math.PI), Lm([0, 0.52, z * 0.09]), "#C9A050"); for (let i = 0; i < 5; i++) m.add("satin", new THREE.ConeGeometry(0.07, 0.18, 5), Lm([-0.14 + i * 0.07, 0.55, 0.02 * (i % 2)], [1, 1, 0.6], [0.2 * (i % 3 - 1), i, 0]), "#F4F0E8"); });
@@ -110,7 +111,8 @@ const hallGroup = () => {
       const g = garland(swag([x - 1.25, 1.04, z + 0.4], [x + 0.36, 1.04, z + 0.4], 0.16, 7), { size: 0.24, n: 15, thick: 0.13, seed: i }); S.push(...g.list); for (let k = 0; k < 9; k++) { const p = g.curve.getPointAt((k + 0.5) / 9); m.sph("lamp", [p.x, p.y, p.z + 0.1], 0.022, "#FFE0A0", { seg: 6 }); W.push([p.x, p.y, p.z + 0.12, 0.4, "#FFC574"]); } }
     // the rope lanes and the luggage queue in them
     for (let l = -2; l <= 2; l++) for (let k = 0; k < 6; k++) { const x = l * 2.1, z = 0.6 + k * 1.9; m.cyl("metal", [x, 0.02, z], 0.18, 0.04, "#AEB8C6", { seg: 20 }); m.cyl("metal", [x, 0.5, z], 0.032, 1.0, "#C9D1DC", { seg: 10 }); m.sph("metal", [x, 1.02, z], 0.05, "#C9D1DC", { seg: 10 }); if (k < 5) B48(m, "rug", [x, 0.93, z + 0.95], [0.012, 0.055, 1.86], "#1D4078"); }
-    for (let l = 0; l < 4; l++) for (let k = 0; k < 9; k++) { const x = -3.15 + l * 2.1, z = 0.9 + k * 1.12 + 0.3 * rnd(l * 9 + k), q = l * 31 + k * 7; if (l === 3 && k > 3 && k < 7) continue; if (q % 5 === 1) trolley(m, [x, 0, z], Math.PI + 0.2 * (rnd(q) - 0.5), q); else { suitcase(m, [x - 0.34 + 0.12 * rnd(q), 0, z], 0.5 * (rnd(q * 3) - 0.5), 0.66 + 0.24 * rnd(q * 5), LC[q % 9]); if (q % 3) suitcase(m, [x + 0.36, 0, z + 0.2 * rnd(q * 7)], 0.6 * (rnd(q * 9) - 0.5), 0.5 + 0.16 * rnd(q * 11), LC[(q + 3) % 9]); else bagGift(m, [x + 0.36, 0, z + 0.1], 0.4 * (rnd(q) - 0.5), ["stripe", "stars", "dots", "plaid", "flakes"][q % 5]); } }
+    for (let l = 0; l < 4; l++) for (let k = 0; k < 9; k++) { const x = -3.15 + l * 2.1, z = 0.9 + k * 1.12 + 0.3 * rnd(l * 9 + k), q = l * 31 + k * 7; if ((l === 3 && k > 3 && k < 7) || taken(x, z)) continue; if (q % 5 === 1) trolley(m, [x, 0, z], Math.PI + 0.2 * (rnd(q) - 0.5), q); else { suitcase(m, [x - 0.34 + 0.12 * rnd(q), 0, z], 0.5 * (rnd(q * 3) - 0.5), 0.66 + 0.24 * rnd(q * 5), LC[q % 9]); if (q % 3) suitcase(m, [x + 0.36, 0, z + 0.2 * rnd(q * 7)], 0.6 * (rnd(q * 9) - 0.5), 0.5 + 0.16 * rnd(q * 11), LC[(q + 3) % 9]); else bagGift(m, [x + 0.36, 0, z + 0.1], 0.4 * (rnd(q) - 0.5), ["stripe", "stars", "dots", "plaid", "flakes"][q % 5]); } }
+    for (const q of OWN) frame(m, q.p, 0, q.s, () => suitcase(m, [0, 0, 0], q.ry, q.h, LC[(q.i * 4 + 1) % 9], true, q.ext));
     for (const [x, z, k] of [[-4.9, 12.6, 2], [-3.9, 15.2, 5], [4.8, 12.4, 1], [2.9, 16.4, 7]]) trolley(m, [x, 0, z], Math.PI + 0.3 * (rnd(k) - 0.5), k);
     // the big tree by the lanes: balls, warm lights, star, wrapped boxes round its foot
     { const tx = 4.35, tz = 5.2, th = 5.3, F = fir({ h: th, r: 1.65, y0: 0.7, whorls: 20, per: 15, card: 0.46, seed: 9 }); for (const s of F.list) S.push([s[0] + tx, s[1], s[2] + tz, ...s.slice(3)]); m.cyl("wood", [tx, 0.4, tz], 0.1, 0.8, "#6E4E38", { seg: 12 }); m.cyl("rug", [tx, 0.05, tz], 1.2, 0.1, "#A3262F", { seg: 40, rt: 0.7 });
@@ -120,7 +122,7 @@ const hallGroup = () => {
       [["flakes", "#D9DEE6"], ["stripe", "#1F5A3E"], ["stars", "#A81F2A"], ["plaid", "#D8B25C"], ["dots", "#1D4078"], ["gold", "#A81F2A"], ["pines", "#A81F2A"]].forEach(([p, c], i) => { const a = 0.1 + i * 0.52, r = 1.5 + 0.3 * rnd(i); gift(m, [tx + Math.cos(a) * r, 0.01, tz + Math.sin(a) * r], [0.5 + 0.3 * rnd(i * 3), 0.35 + 0.35 * rnd(i * 5), 0.5], a, p, c, { bw: 0.07, bs: 0.2 }); }); }
     for (const [g, mx] of G) m.add("snow", g, mx, "#FFFFFF");
   }, extra));
-  root.add(mesh(sprigGeo(S), sprigMat(0)));
+  root.add(mesh(sprigGeo(S, 1), sprigMat(0)));
   { const b = new THREE.MeshStandardMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide }); for (const [p, s] of [[[-15.4, 7, 14.5], [0.1, 14.6, 45]], [[-9.8, 7.2, 36.3], [11, 14.4, 0.1]], [[0, 12, 36.3], [9, 4, 0.1]], [[9.8, 7.2, 36.3], [11, 14.4, 0.1]]]) { const q = new THREE.Mesh(new THREE.BoxGeometry(...s), b); q.position.set(...p); q.castShadow = true; root.add(q); } }   // the tinted glazing keeps the moonlight out of the lit hall
   { const g = glows(W.map(([x, y, z, s, c]) => [x, y, z, s * HALL.k * 0.62, c]), { opacity: 0.5 }); root.add(g); }
   return (_g = root);
@@ -133,7 +135,7 @@ const FarGlow = ({ f }) => {
 };
 export const Hall = ({ f }) => (
   <group position={[HALL.x, HALL.y, HALL.z]} scale={HALL.k}>
-    <primitive object={useMemo(hallGroup, [])} /><Board f={f} /><FarGlow f={f} />
+    <primitive object={useMemo(hallGroup, [])} /><Board f={f} /><FarGlow f={f} /><Travelers />
     <pointLight position={[0, 11.5, 11]} color="#FFE3BE" intensity={11} distance={9} decay={2} /><pointLight position={[-2, 10.5, 27]} color="#FFDDB4" intensity={9} distance={9} decay={2} /><pointLight position={[3, 3.2, 1.2]} color="#FFD9A8" intensity={3.4} distance={6} decay={2} />
   </group>
 );

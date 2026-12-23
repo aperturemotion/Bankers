@@ -11,6 +11,7 @@ import { Snow } from "./req_snow";
 import { townGroup, DuskSky, Smoke } from "./a48_town";
 import { HeroHouse, BZ, FL } from "./a48_house";
 import { Hall } from "./a48_hall";
+import { NearCars } from "./a48_cars";
 import { cueAt } from "../bnx/SfxLayer";
 const O = [0, 0, 0], W = WIN(), FROM = W.hook.start - 8, TO = W.depart.end + 8;
 export const LIGHT = { target: [1, 0, -18], shadowBox: 24, keyI: 1.15, fillI: 0.42, rimI: 0.3, keyColor: "#A9C4F2", key: [-15, 26, 6] };
@@ -21,7 +22,7 @@ export const ST = {
   shots: () => path48().shots.filter((s) => s.a < W.depart.start),
   Scene: ({ f }) => f >= FROM && f <= TO ? (
     <group>
-      <ReqRedraw /><DuskSky /><World /><HeroHouse f={f} /><Hall f={f} /><Smoke f={f} at={React.useMemo(SMOKE, [])} />
+      <ReqRedraw /><DuskSky /><World /><NearCars /><HeroHouse f={f} /><Hall f={f} /><Smoke f={f} at={React.useMemo(SMOKE, [])} />
       <Snow f={f} box={{ c: [0, 5, 4.6], s: [16, 10, 8.4] }} n={5200} size={0.045} opacity={0.8} />
       <Snow f={f} box={{ c: [2, 3.4, -17.4], s: [34, 11, 22.6] }} n={22000} size={0.042} opacity={0.85} speed={0.7} />
       <Snow f={f} box={{ c: [2.6, 2, -47], s: [40, 9, 13] }} n={4200} size={0.05} opacity={0.6} speed={0.6} />

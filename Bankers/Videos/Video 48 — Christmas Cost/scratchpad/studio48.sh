@@ -30,6 +30,7 @@ rm -rf "$OUT"
 node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir "$OUT" --public-path ./ >/dev/null
 restore
 rm -f "$OUT"/public/*.wav "$OUT"/public/*.mp3 "$OUT"/public/*.png "$OUT"/public/*.jpg; rm -rf "$OUT/public/sfx" "$OUT/public/photos" "$OUT/public/vo"; find "$OUT/public" -name "*.md" -delete; rm -f "$OUT"/*.map "$OUT"/public/ElevenLabs*
+python3 scratchpad/studioprune48.py; rm -rf "$OUT/public/fonts/gf"
 sed -i 's#<title>[^<]*</title>#<title>Christmas Cost Studio</title>#' "$OUT/index.html"
 STAMP=$(date +%s); sed -i "s#bundle\.js\"#bundle.js?v=$STAMP\"#g" "$OUT/index.html"; grep -o "bundle.js[^\"]*" "$OUT/index.html" | head -2
 du -sh "$OUT"; ls "$OUT"
