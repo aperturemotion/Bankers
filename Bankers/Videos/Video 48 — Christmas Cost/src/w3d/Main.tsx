@@ -110,6 +110,10 @@ const CUT_CHIPS = (() => {
 export const DISSOLVES = STATIONS.filter((s) => false /* V41: no cross-dissolves */).map((s) => ({ at: WIN()[s.id].start, pre: STATIONS[STATIONS.indexOf(s) - 1].id, post: s.id })).map((d) => ({
   ...d, camPre: makeCam([...shotsAll.filter((s) => s.a < d.at), OUTRO].filter((s) => s.a < d.at)), camPost: makeCam(shotsAll.filter((s) => s.a >= d.at))
 }));
+// V48: on a bright sky the vignette reads as a dark oval, so it steps back to 25 % in the daylight scenes. It changes ON the hard cut
+//   (start + 1 = the first frame of the new picture), never during a shot.
+const BRIGHT = ["interstate", "runway"];
+const vigAt = (f) => (BRIGHT.some((id) => { const w = WIN()[id], i = STATIONS.findIndex((s) => s.id === id), n = STATIONS[i + 1] && WIN()[STATIONS[i + 1].id]; return w && f > w.start && (!n || f <= n.start); }) ? 0.25 : 1);
 const dissolveAt = (f) => DISSOLVES.find((d) => f >= d.at + 1 - HALF && f < d.at + 1 + HALF);   // a cut shot at `at` lands on at + 1
 // the store's push INTO the leaflet's bright diagram cuts to the dark coin wall (measured 159 → 102 mean levels at 480 → 481)
 const CUT_FLASH = [];   // V39: none yet
@@ -188,7 +192,7 @@ const RonaldWayneWorld = ({ solo }) => {
         </AbsoluteFill>
       )}
       {/* the reference look: a strong vignette, the lower quarter pushed dark for the captions (CLAUDE.md 3-D World §B7) */}
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 70% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,8,22,0.55) 100%)" }} />
+      <AbsoluteFill style={{ opacity: vigAt(f), background: "radial-gradient(ellipse 85% 70% at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,8,22,0.55) 100%)" }} />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,8,22,0) 62%, rgba(0,8,22,0.38) 80%, rgba(0,8,22,0.62) 100%)" }} />
       {/* the annotation layer, pinned through the same camera */}
       {/* rev 4c: a story-time station's overlay sits in a Sequence shifted by S, so its Tags/Counters (useCurrentFrame) read story frames too */}
