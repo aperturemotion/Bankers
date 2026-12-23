@@ -149,8 +149,10 @@ const AudioLayers = () => (
 //   tabs disagreed and the $10,000 straps flickered (Timur, 2026-12-01). The frame is held (delayRender) until the fonts are in.
 export const RonaldWayne = (props) => {
   const [ok, setOk] = useState(false);
-  const [hold] = useState(() => delayRender("world waits for fonts"));
-  useEffect(() => { let live = true; FONTS_READY.then(() => live && setOk(true), () => live && setOk(true)); return () => { live = false; }; }, []);
+  // V48: two holds, so a stall names its cause: the fonts themselves, or the world's first mount (which the old single label also covered)
+  const [hFonts] = useState(() => delayRender("house fonts loading"));
+  const [hold] = useState(() => delayRender("world's first mount (after the fonts)"));
+  useEffect(() => { const go = () => { continueRender(hFonts); setOk(true); }; FONTS_READY.then(go, go); }, []);
   useEffect(() => { if (ok) continueRender(hold); }, [ok, hold]);
   if (!ok && props.solo !== "audio") return <AbsoluteFill style={{ background: "#001C3C" }} />;
   return <RonaldWayneWorld {...props} />;

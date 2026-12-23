@@ -367,6 +367,20 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★ 2026-12-23 — V48 CHRISTMAS COST: WHAT THIS BUILD ADDED (3-D World, Video 47's rules)
+- **The rule list of a build lives in its PLAN.md:** "Rules carried from Video 47 / 41" + "Conflicts settled". STYLE.md V47.1–V47.7 hold the ones that
+  were not written down before (Timur, 2026-12-23: "implement every rule and change from Video 47's production"; where V47 and an older rule differ, V47 wins).
+- **Fonts come from disk while rendering** (`src/bnx/fontlocal.ts`, first import of `src/index.ts`; files by `scratchpad/fontfetch.cjs` in
+  `public/fonts/gf`; the Studio still uses the network). ⚠ This did NOT cure the "world waits for fonts" stall: it came back once with local
+  files. The cause is still unknown; Main.tsx now has two holds ("house fonts loading" / "world's first mount") so the next one names itself.
+  Until then: resumable chunks in a retry loop.
+- **Render in chunks that several processes share** (`scratchpad/render48.mjs <out> <workers> 124 <scale> <range>`, own `PORT0` each), and sweep every
+  finished chunk (`scratchpad/sweep48.sh`) while the rest renders. A changed scene costs only its chunks.
+- **Set the effects by measuring, not by feel:** `scratchpad/mix48.py` prints every cue's level under the voice. The first pass had one cue 10 dB under
+  (too loud) and most 35–54 dB under (inaudible); all now 21–35 dB under.
+- **Extras from the approved cast** (`a48_people.tsx`): posed offline and baked with their maps, seen only from behind, hands relaxed or on a suitcase
+  bar, passed by handcheck. No FBX loading in the film.
+
 ## ★ 2026-12-22 — V47 EQUIFAX GLITCH FINAL, HANDED IN (Timur: "the music is too quiet make it louder … final high qualified render, and submit it with captions")
 - Bed +4.5 dB (−18.0 LUFS film, −2.8 dBFS peak); full-size CPU render, crf 16, 2,078 frames, 69.27 s; the tilted hook figure fixed (below);
   swept clean. delivered/Bankers_EquifaxGlitch_2026-12-22_v4.mp4 + .srt + CAPTION.txt on the Worker app as "Video 14 of 15" (Nikita Boyko's, due

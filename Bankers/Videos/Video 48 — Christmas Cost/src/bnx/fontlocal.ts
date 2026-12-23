@@ -1,6 +1,6 @@
 // @ts-nocheck
-// ★ V48: WHILE RENDERING, the Google fonts come from public/fonts/gf (scratchpad/fontfetch.cjs) instead of the network: one hung request held
-//   "world waits for fonts" until the 4-minute timeout. The Studio keeps the network addresses. Must be the FIRST import of src/index.ts.
+// ★ V48: WHILE RENDERING, the Google fonts come from public/fonts/gf (scratchpad/fontfetch.cjs) instead of the network.
+//   (It did NOT end the "world waits for fonts" stalls: one more came with local files; see the two holds in Main.tsx.) The Studio keeps the network addresses. Must be the FIRST import of src/index.ts.
 import { getRemotionEnvironment, staticFile } from "remotion";
 if (typeof window !== "undefined" && typeof window.FontFace !== "undefined" && getRemotionEnvironment().isRendering) {
   const Real = window.FontFace;
