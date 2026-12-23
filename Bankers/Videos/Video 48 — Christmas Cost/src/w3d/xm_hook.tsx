@@ -11,6 +11,7 @@ import { Snow } from "./req_snow";
 import { townGroup, DuskSky, Smoke } from "./a48_town";
 import { HeroHouse, BZ, FL } from "./a48_house";
 import { Hall } from "./a48_hall";
+import { cueAt } from "../bnx/SfxLayer";
 const O = [0, 0, 0], W = WIN(), FROM = W.hook.start - 8, TO = W.depart.end + 8;
 export const LIGHT = { target: [1, 0, -18], shadowBox: 24, keyI: 1.15, fillI: 0.42, rimI: 0.3, keyColor: "#A9C4F2", key: [-15, 26, 6] };
 const World = () => { const t = React.useMemo(townGroup, []); return <primitive object={t.root} />; };
@@ -30,5 +31,5 @@ export const ST = {
       <pointLight position={[-0.45, FL + 0.42, BZ + 0.55]} color="#FF8A38" intensity={2.6 + 0.35 * Math.sin(f * 0.83) * Math.sin(f * 0.31 + 1)} distance={4.5} decay={2} />
       <pointLight position={[0.25, 2.05, 1.1]} color="#FFDDB4" intensity={2.1} distance={3.6} decay={2} />
     </group>) : null,
-  sfx: () => [],
+  sfx: () => { const n = Math.round(wAt("9.1%")); return [cueAt("ov_paper_flutter", n - 7, 16, 0.14)]; },   // the card tag springing up
 };

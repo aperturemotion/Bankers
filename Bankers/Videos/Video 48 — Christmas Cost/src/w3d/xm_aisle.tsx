@@ -35,5 +35,5 @@ export const ST = {
   get from() { return TB().A.start - 8; }, get to() { return TB().C.end + 8; },      // mounted through both windows
   light: { target: [0, 0.6, -1.6], shadowBox: 4.5, keyI: 0.95, fillI: 0.75, rimI: 0.9, key: [-5, 9, 7] },
   shots: () => shotsIn("aisle"), Scene,
-  sfx: () => { const { land } = TB(); return [cueAt("thud", land[2], 6, 0.5), cueAt("thud", land[4], 6, 0.4)]; },   // the turkey, then the ham, touch down
+  sfx: () => { const { land } = TB(); return [cueAt("thud", land[2], 6, 0.5), cueAt("thud", land[4], 6, 0.65)]; },   // the turkey, then the ham, touch down
 };

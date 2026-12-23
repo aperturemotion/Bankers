@@ -42,5 +42,5 @@ export const ST = {
   id: "checkin", origin: O, from: W0().start - 8, to: W0().end + 8,
   light: { target: [0.1, 0.9, -0.6], shadowBox: 4, keyI: 1.5, fillI: 0.4, rimI: 0.7, key: [-2.6, 4.6, 4.2], keyColor: "#FFEBD2" },
   shots, Scene, // the bag belt starting; the pass sliding out of the printer; the two prices settling on the screen
-  sfx: () => { const s = W0().start, d = wAt("data", s); return [cueAt("e45_wheels", wAt("booking", s) + 4, 45, 0.09), cueAt("a45_whirr", d + 6, 40, 0.08), cueAt("f45_set", wAt("$1,000", s) + 1, 14, 0.11), cueAt("f45_set", wAt("14%", s) + 1, 14, 0.11)]; },
+  sfx: () => { const s = W0().start, d = wAt("data", s); return [cueAt("e45_wheels", wAt("booking", s) + 4, 45, 0.32), cueAt("a45_whirr", d + 6, 40, 0.25), cueAt("f45_set", wAt("$1,000", s) + 1, 14, 0.33), cueAt("f45_set", wAt("14%", s) + 1, 14, 0.33)]; },
 };

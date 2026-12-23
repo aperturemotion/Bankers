@@ -36,5 +36,5 @@ export const ST = {
   id: "runway", origin: O, from: W0().start - 8, to: W0().end + 8,
   light: { target: [6, 0, -36], shadowBox: 20, keyI: 2.1, fillI: 0.9, rimI: 0.8, key: [-16, 11, 12], keyColor: "#FFE2C2" },
   shots, Scene, // the far aeroplane; the sign's two lamps coming on
-  sfx: () => { const s = W0().start, h1 = wAt("7.94 million", s); return [cueAt("a45_rumble", s + 1, 110, 0.05), cueAt("d46_buzz", h1, 12, 0.05), cueAt("d46_buzz", wAt("down", h1), 12, 0.05)]; },
+  sfx: () => { const s = W0().start, h1 = wAt("7.94 million", s); return [cueAt("a45_rumble", s + 1, 110, 0.25), cueAt("d46_buzz", h1, 12, 0.3), cueAt("d46_buzz", wAt("down", h1), 12, 0.5)]; },
 };

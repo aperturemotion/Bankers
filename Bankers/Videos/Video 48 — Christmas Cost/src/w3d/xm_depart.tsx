@@ -4,9 +4,12 @@
 import { WIN, wAt } from "./windows";
 import { path48 } from "./a48_cam";
 import { LIGHT } from "./xm_hook";
+import { flipSpan } from "./a48_hall";
+import { cueAt } from "../bnx/SfxLayer";
 const W = WIN();
 export const ST = {
   id: "depart", origin: [0, 0, 0], from: W.depart.start - 8, to: W.depart.end + 8, light: { ...LIGHT }, lightGain: () => 0,
   shots: () => path48().shots.filter((s) => s.a >= W.depart.start),
-  Scene: () => null, sfx: () => [],
+  Scene: () => null,
+  sfx: () => { const s = flipSpan(), a = Math.round(s.a), b = Math.round(s.b); return [{ ...cueAt("b45_flaps", a, b - a + 2, 0.6), fade: 4 }]; },   // the cards falling, until "+29.7%" lies
 };

@@ -34,4 +34,4 @@ const Scene = ({ f }) => {
 };
 export const ST = { id: "scale2", origin: O, get from() { return WIN().scale2.start - 8; }, get to() { return WIN().scale2.end + 8; },
   light: { target: [-0.1, TT + 0.55, 0], shadowBox: 1.7, keyI: 2.3, keyColor: "#F2E9DC", fillI: 0.42, rimI: 1.0, key: [-1.7, 1.6, 1.9] }, shots, Scene,
-  sfx: () => { const T = s2(); return [cueAt("f45_set", T.land[1], 20, 0.12), cueAt("f45_hatch", T.jump, 24, 0.14), cueAt("thud", T.up, 24, 0.22)]; } };
+  sfx: () => { const T = s2(); return [cueAt("f45_set", T.land[1], 20, 0.3), cueAt("f45_hatch", T.jump, 24, 0.27), cueAt("thud", T.up, 24, 0.95)]; } };

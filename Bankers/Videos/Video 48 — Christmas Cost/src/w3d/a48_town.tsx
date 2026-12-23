@@ -10,7 +10,7 @@ import { rnd } from "./kit";
 import { canvasTex, mats48, built, frame, B48, rb, Lm, fir, sprigGeo, sprigMat, mesh, slab, glows, pool, garland, bow } from "./a48_kit";
 import { winRect } from "./town_parts";
 
-export const HALL = { x: 2.6, y: -1.4, z: -38, k: 0.25 };                 // the terminal group's origin (the board's face) and scale
+export const HALL = { x: 2.2, y: -1.4, z: -38, k: 0.25 };                 // the terminal group's origin (the board's face) and scale
 const cl = (x) => Math.max(0, Math.min(1, x)), sm = (x) => { const t = cl(x); return t * t * (3 - 2 * t); };
 export const gy = (x, z) => HALL.y * sm((-z - 5.2) / 11) + (Math.abs(x - axis(z)) > 2.4 * sc(z) ? 0.10 * Math.sin(x * 0.9 + z * 0.5) * sm((-z - 7) / 4) * sc(z) : 0);
 export const sc = (z) => 0.92 - 0.6 * cl((-z - 10) / 18);                 // the houses' scale down the street
@@ -32,13 +32,14 @@ const house = (m, G, W, { w = 7.2, d = 7, st = 2, seed = 1, lights = true, near 
     const cx = s * (w / 4 + ov / 2), cy = H + rise / 2 - (ov / 2) * Math.tan(a) + 0.06;
     B48(m, "shingle", [cx, cy, -d / 2], [L, 0.12, d + 2 * ov], "#C2C8D2", { r: [0, 0, -s * a] });
     for (const z of [ov + 0.02, -d - ov - 0.02]) B48(m, "paint", [cx, cy - 0.04, z], [L, 0.2, 0.05], tr, { r: [0, 0, -s * a] });
-    G.push([slab(L - 0.1, d + 2 * ov + 0.08, 0.24, seed + s, near ? 18 : 10, near ? 16 : 8, 0.5), new THREE.Matrix4().compose(new THREE.Vector3(cx + s * Math.sin(a) * 0.05, cy + 0.06, -d / 2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -s * a)), new THREE.Vector3(1, 1, 1))]);
+    B48(m, "paint", [cx, cy - 0.075, ov / 2 + 0.01], [L, 0.03, ov], "#F2F4F7", { r: [0, 0, -s * a] }); B48(m, "paint", [cx, cy - 0.075, -d - ov / 2], [L, 0.03, ov], "#F2F4F7", { r: [0, 0, -s * a] });
+    G.push([slab(L - 0.42, d + 2 * ov - 0.1, 0.24, seed + s, near ? 24 : 14, near ? 26 : 14, 0.5), new THREE.Matrix4().compose(new THREE.Vector3(cx + s * Math.sin(a) * 0.05 - s * Math.cos(a) * 0.17, cy + 0.06 + Math.sin(a) * 0.17, -d / 2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -s * a)), new THREE.Vector3(1, 1, 1))]);
   }
   B48(m, "paint", [0, H + 0.02, 0.06], [w, 0.14, 0.08], tr);
   for (const s of [-1, 1]) for (const z of [0.02, -d - 0.02]) B48(m, "paint", [s * w / 2, 0.5 + (H - 0.5) / 2, z], [0.16, H - 0.5, 0.1], tr);
   // windows: sash atlas pictures set in real casings with snowy sills (front, sides)
   const winAt = (p, ry, ww, wh, k) => {
-    m.push(p, ry); const lit = R(40 + k) < 0.78, r = winRect(Math.floor(R(60 + k) * 8), lit ? (R(80 + k) < 0.5 ? 0 : 1) : 2);
+    m.push(p, ry); const lit = R(40 + k) < 0.92, r = winRect(Math.floor(R(60 + k) * 8), lit ? (R(80 + k) < 0.5 ? 0 : 1) : 2);
     m.quad("win", [0, 0, 0.03], ww, wh, "#FFFFFF", r); for (const s of [-1, 1]) B48(m, "paint", [s * (ww / 2 + 0.06), 0, 0.04], [0.12, wh + 0.2, 0.08], tr);
     B48(m, "paint", [0, wh / 2 + 0.07, 0.05], [ww + 0.3, 0.14, 0.1], tr); B48(m, "paint", [0, -wh / 2 - 0.05, 0.08], [ww + 0.34, 0.09, 0.18], tr); B48(m, "snowS", [0, -wh / 2 + 0.03, 0.1], [ww + 0.28, 0.08, 0.16], "#FFFFFF");
     if (lit) W.push([new THREE.Vector3(0, 0, 0.3).applyMatrix4(m.M), 1]);
@@ -55,7 +56,7 @@ const house = (m, G, W, { w = 7.2, d = 7, st = 2, seed = 1, lights = true, near 
   B48(m, "paint", [0, 0.42, 0.85], [2.6, 0.14, 1.7], "#B4BCC8"); B48(m, "snowS", [0, 0.15, 1.95], [1.5, 0.2, 0.5], "#FFFFFF"); B48(m, "stone", [0, 0.2, 0.85], [2.4, 0.4, 1.6], "#8C949F");
   for (const s of [-1, 1]) { B48(m, "paint", [s * 1.15, 1.6, 1.55], [0.14, 2.3, 0.14], tr); B48(m, "paint", [s * 1.15, 1.0, 0.8], [0.06, 0.08, 1.4], tr); for (let k = 0; k < 7; k++) B48(m, "paint", [s * 1.15, 0.75, 0.2 + k * 0.2], [0.04, 0.5, 0.04], tr); }
   B48(m, "paint", [0, 2.86, 0.85], [2.8, 0.2, 1.8], tr); G.push([slab(2.9, 1.95, 0.26, seed + 9, 12, 8, 0.4), Lm([0, 2.96, 0.85])]);
-  m.add("lamp", new THREE.SphereGeometry(0.09, 10, 8), Lm([0.8, 2.15, 0.16]), "#FFE0A6"); W.push([new THREE.Vector3(0.8, 2.1, 0.3).applyMatrix4(m.M), 1.5]);
+  m.add("lamp", new THREE.SphereGeometry(0.09, 10, 8), Lm([0.8, 2.15, 0.16]), "#FFF0CC"); W.push([new THREE.Vector3(0.8, 2.1, 0.3).applyMatrix4(m.M), 2.6]);
   m.add("snowS", new THREE.TorusGeometry(0.2, 0.06, 8, 20), Lm([0, 1.95, 0.08]), "#3E6B4A"); m.sph("ball", [0, 1.76, 0.12], [0.09, 0.06, 0.05], "#B3202A", { seg: 8 });
   m.pop();
   // the chimney with its cap and snow
@@ -86,19 +87,19 @@ const carG = (suv) => (_car[suv] ??= (() => {
 })());
 const car = (m, G, W, p, ry, s, color, suv, on) => frame(m, p, ry, s, () => {   // front = +x
   const g = carG(suv); m.add("car", g.body, new THREE.Matrix4(), color); m.add("glassD", g.cab, new THREE.Matrix4(), "#2A3D58"); const cx = suv ? -0.8 : -0.42;
-  rb(m, "car", [cx, g.top + 0.01, 0], [g.L, 0.06, 1.26], color, { rad: 0.03 }); G.push([slab(g.L * 1.02, 1.3, 0.13, 3, 8, 6, 0.3), Lm([cx, g.top + 0.03, 0])]);
+  rb(m, "car", [cx, g.top + 0.01, 0], [g.L, 0.06, 1.26], color, { rad: 0.03 }); if (!on || suv) G.push([slab(g.L * 0.9, 1.16, 0.1, 3, 10, 8, 0.4), Lm([cx, g.top + 0.03, 0])]);
   if (!on) G.push([slab(1.0, 1.5, 0.1, 5, 7, 6, 0.3), Lm([1.55, suv ? 0.96 : 0.83, 0], [1, 1, 1], [0, 0, -0.16])]);
   for (const x of [0.42, suv ? -0.75 : -0.62]) for (const z of [-1, 1]) B48(m, "car", [x, suv ? 1.33 : 1.14, z * 0.735], [0.07, suv ? 0.6 : 0.46, 0.04], color, { r: [0, 0, x > 0 ? 0.55 : 0] });
   for (const x of [-1.38, 1.38]) for (const z of [-0.82, 0.82]) { m.cyl("rubber", [x, 0.33, z], 0.33, 0.2, "#17191D", { r: [Math.PI / 2, 0, 0], seg: 18 }); m.cyl("metal", [x, 0.33, z * 1.13], 0.2, 0.03, "#AEB6C2", { r: [Math.PI / 2, 0, 0], seg: 12 }); }
-  for (const z of [-0.62, 0.62]) { m.box(on ? "lamp" : "ice", [2.2, 0.66, z], [0.08, 0.14, 0.36], on ? "#FFF2D2" : "#C9D3E0"); m.box(on ? "lamp" : "ice", [-2.25, 0.82, z], [0.06, 0.16, 0.34], on ? "#FF2A1C" : "#6E1418"); if (on) { W.push([new THREE.Vector3(2.3, 0.66, z).applyMatrix4(m.M), 1.5, "#FFE9C4"]); W.push([new THREE.Vector3(-2.33, 0.82, z).applyMatrix4(m.M), 1.0, "#FF3A28"]); } }
+  for (const z of [-0.62, 0.62]) { m.box(on ? "lamp" : "ice", [2.2, 0.66, z], [0.08, 0.14, 0.36], on ? "#FFF2D2" : "#C9D3E0"); m.box(on ? "lamp" : "ice", [-2.25, 0.82, z], [0.06, 0.16, 0.34], on ? "#FF2A1C" : "#6E1418"); if (on) { W.push([new THREE.Vector3(2.3, 0.66, z).applyMatrix4(m.M), 1.5, "#FFE9C4"]); W.push([new THREE.Vector3(-2.33, 0.82, z).applyMatrix4(m.M), 2.0, "#FF2A18"]); } }
   B48(m, "rubber", [2.2, 0.42, 0], [0.1, 0.16, 1.3], "#14171C"); B48(m, "rubber", [-2.22, 0.42, 0], [0.1, 0.18, 1.4], "#14171C"); B48(m, "paint", [-2.28, 0.62, 0], [0.02, 0.13, 0.4], "#DDE3EA");
 });
 const lampPost = (m, W, Pl, p, s, ry) => frame(m, p, ry, s, () => {   // a cast-iron street lamp with an arm lantern, a fir wreath and a red bow
   m.cyl("iron", [0, 0.25, 0], 0.17, 0.5, "#2A3442", { seg: 12, rt: 0.7 }); m.cyl("iron", [0, 2.1, 0], 0.06, 3.6, "#2A3442", { seg: 10 }); m.box("iron", [0.35, 3.85, 0], [0.8, 0.06, 0.06], "#2A3442"); m.cyl("iron", [0, 3.95, 0], 0.09, 0.14, "#2A3442", { seg: 10 });
-  m.cyl("iron", [0.7, 3.76, 0], 0.2, 0.16, "#2A3442", { seg: 14, rt: 0.35 }); m.sph("lamp", [0.7, 3.58, 0], [0.15, 0.19, 0.15], "#FFE3AE", { seg: 12 }); m.sph("snowS", [0.7, 3.86, 0], [0.2, 0.07, 0.2], "#FFFFFF", { seg: 10 });
+  m.cyl("iron", [0.7, 3.76, 0], 0.2, 0.16, "#2A3442", { seg: 14, rt: 0.35 }); m.sph("lamp", [0.7, 3.58, 0], [0.115, 0.15, 0.115], "#FFF3D6", { seg: 12 }); m.sph("snowS", [0.7, 3.86, 0], [0.2, 0.07, 0.2], "#FFFFFF", { seg: 10 });
   for (let i = 0; i < 44; i++) { const a = i * 0.43, t = i % 2 ? 1 : -1, v = new THREE.Vector3(Math.cos(a) * 0.24, 2.9 + Math.sin(a) * 0.24, 0.12).applyMatrix4(m.M); const d = new THREE.Vector3(Math.cos(a) * 0.5 - Math.sin(a) * t, Math.sin(a) * 0.5 + Math.cos(a) * t, 0.5).transformDirection(m.M); LS.push([v.x, v.y, v.z, d.x, d.y, d.z, 0.24 * s, 0.5 + 0.5 * rnd(i)]); }
   bow(m, [0, 2.68, 0.2], 0.2, "#B3202A", 0, { loops: 0, tilt: [Math.PI / 2 - 0.15, 0, 0] });
-  W.push([new THREE.Vector3(0.7, 3.55, 0).applyMatrix4(m.M), 5.2, "#FFBE74"]); const g = new THREE.Vector3(0.7, 0.03, 0).applyMatrix4(m.M); Pl.push([g.x, g.y, g.z, 6.4 * s]);
+  W.push([new THREE.Vector3(0.7, 3.55, 0).applyMatrix4(m.M), 8.5, "#FFB25E"]); const g = new THREE.Vector3(0.7, 0.03, 0).applyMatrix4(m.M); Pl.push([g.x, g.y, g.z, 6.4 * s]);
 });
 
 // ── the whole outdoors, built once ────────────────────────────────────────────────────────────────────────────────────────
@@ -123,10 +124,11 @@ export const townGroup = () => {
     frame(m, [-2.7, 0, -7.1], 0.15, 1, () => { B48(m, "lap", [0, 0.95, 0], [2, 1.9, 1.5], "#7D3A34"); B48(m, "paint", [0.2, 0.85, 0.76], [0.8, 1.6, 0.05], "#D8DDE3"); for (const s of [-1, 1]) { B48(m, "shingle", [s * 0.56, 2.2, 0], [1.3, 0.08, 1.8], "#B9C0CB", { r: [0, 0, -s * 0.5] }); G2(m, G).push([slab(1.28, 1.8, 0.18, 4 + s, 12, 10, 0.4), Lm([s * 0.57, 2.25, 0], [1, 1, 1], [0, 0, -s * 0.5])]); } });
     // street lamps, parked and driving cars, a mailbox, hydrants, snow heaps along the kerbs
     for (let i = 0; i < 9; i++) { const z = -11.2 - 17 * (1 - Math.pow(1 - i / 9, 1.35)), s = sc(z); for (const sd of [-1, 1]) { const x = axis(z) + sd * 2.05 * s; lampPost(m, W, Pl, [x, gy(x, z), z], s, sd > 0 ? Math.PI : 0); } }
-    let k = 0; for (let z = -11.8; z > -27.5; z -= 2.5 * sc(z)) for (const sd of [-1, 1]) { k++; if (rnd(k * 5) < 0.3) continue; const s = sc(z), x = axis(z) + sd * 1.45 * s; car(m, G2(m, G), W, [x, HALL.y * sm((-z - 5.2) / 11) + 0.02, z], sd * Math.PI / 2 + (rnd(k) - 0.5) * 0.06, s * 0.8, CARS[k % 6], rnd(k * 7) < 0.45, false); }
+    let k = 0; for (let z = -11.8; z > -27.5; z -= 2.5 * sc(z)) for (const sd of [-1, 1]) { k++; if (rnd(k * 5) < 0.3) continue; const s = sc(z), x = axis(z) + sd * 1.45 * s; car(m, G2(m, G), W, [x, HALL.y * sm((-z - 5.2) / 11) + 0.02, z], sd * Math.PI / 2 + (rnd(k) - 0.5) * 0.06, s * 0.8, CARS[k % 6], rnd(k * 7) < 0.45, sd > 0 || k % 3 === 0); }
     for (const [z, sd, c, su] of [[-15.6, 1, 1, true], [-19.4, -1, 3, false], [-22.6, 1, 0, false], [-25.0, -1, 4, true]]) { const s = sc(z), x = axis(z) + sd * 0.52 * s; car(m, G2(m, G), W, [x, HALL.y * sm((-z - 5.2) / 11) + 0.02, z], sd * Math.PI / 2, s * 0.8, CARS[c], su, true); }
     for (const [x, sd, c, su] of [[-3.4, 0, 2, false], [6.2, 0, 5, true], [10.4, 0, 1, false], [-8.6, 0, 0, true]]) car(m, G2(m, G), W, [x, gy(x, -10.4) + 0.02, -10.4], sd, 0.86, CARS[c], su, x > 9);
     for (const [x, z, h, s] of [[-1.6, -9.6, 4.6, 1], [5.0, -8.3, 5.0, 2], [-5.6, -8.0, 5.6, 5], [8.6, -9.6, 5.6, 7], [5.4, -16.2, 3.6, 3], [-1.4, -16.4, 3.4, 4], [5.2, -19.8, 2.9, 6], [-0.4, -22.6, 2.2, 8], [-8.8, -15.6, 4.2, 9], [12.6, -14.6, 4.4, 10]]) maple(m, [x, gy(x, z) - 0.05, z], h, s);
+    for (const [x, z, h] of [[2.2, 1.7, 1.3], [-2.25, 1.5, 1.55]]) for (let i = 0; i < 46; i++) { const t = i / 46, a = t * 6.283 * 5.5, r = 0.3 * h * Math.pow(1 - t, 0.85) + 0.02, p = [x + Math.cos(a) * r, h * (0.14 + 0.82 * t), z + Math.sin(a) * r]; m.sph("lamp", p, 0.015, "#FFE6B0", { seg: 6 }); W.push([new THREE.Vector3(...p), 0.34, "#FFC574"]); }
     airport(m, G, W);
   });
   root.add(grp); root.add(mesh(sprigGeo(LS), sprigMat(1)));
@@ -135,21 +137,22 @@ export const townGroup = () => {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); root.add(mesh(g, M.snow)); }
   // the ground: snow, the ploughed street and the lane, heaped banks
   { const nx = 150, nz = 130, x0 = -46, x1 = 50, z0 = -86, z1 = 14, P = [], U = [], C = [], I = []; const X = (i) => { const u = (i / nx) * 2 - 1; return 2 + 48 * Math.sign(u) * Math.pow(Math.abs(u), 1.8); }, Z = (j) => { const v = j / nz; return 14 - 100 * Math.pow(v, 1.25); };
-    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = X(i), z = Z(j), s = sc(z), dx = Math.abs(x - axis(z)); let y = gy(x, z); if (z > -4.9 && z < -0.1 && Math.abs(x) < 4.1) y = -0.3; if (z < -11.5 && z > -28.9) { y = HALL.y * sm((-z - 5.2) / 11); if (dx > 1.75 * s && dx < 2.5 * s) y += 0.16 * s * (0.7 + 0.5 * Math.sin(z * 3 + x)); else if (dx >= 2.5 * s) y = gy(x, z); } if (z > -5 && z < 14) y += 0.05 * Math.sin(x * 1.3) * Math.cos(z * 1.1);
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = X(i), z = Z(j), s = sc(z), dx = Math.abs(x - axis(z)); let y = gy(x, z); if (z > -4.9 && z < -0.1 && Math.abs(x) < 4.1) y = -0.3; if (z < -11.5 && z > -28.9) { y = HALL.y * sm((-z - 5.2) / 11); if (dx > 1.75 * s && dx < 2.5 * s) y += 0.16 * s * (0.7 + 0.5 * Math.sin(z * 3 + x)); else if (dx >= 2.5 * s) y = gy(x, z); } if (z < -27.9 && z > -41.6 && Math.abs(x - HALL.x) < 5.2) y = HALL.y - 0.5; if (z > -5 && z < 14) y += 0.05 * Math.sin(x * 1.3) * Math.cos(z * 1.1);
       P.push(x, y, z); U.push(x, z); C.push(1, 1, 1); if (i < nx && j < nz) { const k = j * (nx + 1) + i; I.push(k, k + 1, k + nx + 1, k + 1, k + nx + 2, k + nx + 1); } }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I.reverse()); g.computeVertexNormals(); if (g.attributes.normal.getY(5) < 0) { g.setIndex(I.reverse()); g.computeVertexNormals(); } root.add(mesh(g, M.snow));
-    const strip = (pts) => { const P2 = [], U2 = [], C2 = [], I2 = []; let L = 0; pts.forEach(([ax, ay, az, bx, by, bz, w], i) => { if (i) L += Math.hypot(ax - pts[i - 1][0], az - pts[i - 1][2]) / w; P2.push(ax, ay, az, bx, by, bz); U2.push(0, L * 3.2, 3.2, L * 3.2); C2.push(1, 1, 1, 1, 1, 1); if (i) { const k = i * 2; I2.push(k - 2, k - 1, k, k - 1, k + 1, k); } }); const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.Float32BufferAttribute(P2, 3)); q.setAttribute("uv", new THREE.Float32BufferAttribute(U2, 2)); q.setAttribute("color", new THREE.Float32BufferAttribute(C2, 3)); q.setIndex(I2); q.computeVertexNormals(); if (q.attributes.normal.getY(0) < 0) { q.setIndex(I2.reverse()); q.computeVertexNormals(); } return mesh(q, M.road); };
-    const st = []; for (let z = -11.4; z >= -28.6; z -= 0.4) { const s = sc(z), y = HALL.y * sm((-z - 5.2) / 11) + 0.012; st.push([axis(z) - 1.72 * s, y, z, axis(z) + 1.72 * s, y, z, 3.44 * s]); } root.add(strip(st));
+    const strip = (pts, mt = M.road) => { const P2 = [], U2 = [], C2 = [], I2 = []; let L = 0; pts.forEach(([ax, ay, az, bx, by, bz, w], i) => { if (i) L += Math.hypot(ax - pts[i - 1][0], az - pts[i - 1][2]) / w; P2.push(ax, ay, az, bx, by, bz); U2.push(0, L * 3.2, 3.2, L * 3.2); C2.push(1, 1, 1, 1, 1, 1); if (i) { const k = i * 2; I2.push(k - 2, k - 1, k, k - 1, k + 1, k); } }); const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.Float32BufferAttribute(P2, 3)); q.setAttribute("uv", new THREE.Float32BufferAttribute(U2, 2)); q.setAttribute("color", new THREE.Float32BufferAttribute(C2, 3)); q.setIndex(I2); q.computeVertexNormals(); if (q.attributes.normal.getY(0) < 0) { q.setIndex(I2.reverse()); q.computeVertexNormals(); } return mesh(q, mt); };
+    const st = []; for (let z = -11.4; z >= -28.6; z -= 0.4) { const s = sc(z), y = HALL.y * sm((-z - 5.2) / 11) + 0.012; st.push([axis(z) - 1.72 * s, y, z, axis(z) + 1.72 * s, y, z, 3.44 * s]); } root.add(strip(st)); for (const o of [-0.92, -0.38, 0.38, 0.92]) root.add(strip(st.map((q) => { const s = q[6] / 3.44, c = (q[0] + q[3]) / 2 + (o + 0.03 * Math.sin(q[2] * 1.9 + o * 7)) * s, w = (0.1 + 0.02 * Math.sin(q[2] * 5 + o)) * s; return [c - w, q[1] + 0.008, q[2], c + w, q[1] + 0.008, q[2], 1.2 * s]; }), M.wet));
     const ln = []; for (let x = -30; x <= 34; x += 0.5) ln.push([x, gy(x, -11.4) + 0.05, -11.4, x, gy(x, -9.5) + 0.05, -9.5, 1.9]); root.add(strip(ln)); }
   // snowy firs (four shapes, instanced)
-  { const F = [0, 1, 2, 3].map((k) => fir({ h: 1, r: 0.27 + 0.05 * k, y0: 0.1, whorls: 13, per: 9, card: 0.12, seed: 20 + k, full: 0.75 })), tr = new THREE.CylinderGeometry(0.018, 0.03, 0.3, 7); const pl = [];
+  { const NEAR = 8, F = [0, 1, 2, 3, 4, 5].map((k) => k < 2 ? fir({ h: 1, r: 0.29 + 0.05 * k, y0: 0.1, whorls: 13, per: 9, card: 0.12, seed: 20 + k, full: 0.75 }) : fir({ h: 1, r: 0.25 + 0.03 * k, y0: 0.1, whorls: 11, per: 8, card: 0.165, seed: 20 + k, full: 0.55 })), tr = new THREE.CylinderGeometry(0.018, 0.03, 0.3, 7); const pl = [];
     const add = (x, z, h) => pl.push([x, z, h]);
-    for (const [x, z, h] of [[-3.9, -9.0, 4.4], [-4.9, -7.4, 5.2], [4.1, -7.6, 3.4], [6.7, -7.6, 5.4], [3.7, 2.4, 3.6], [-3.5, 1.7, 3.2], [-7.4, -11.8, 4.6], [10.6, -8.4, 5.6]]) add(x, z, h);
+    for (const [x, z, h] of [[-3.9, -9.0, 4.4], [-4.9, -7.4, 5.2], [4.1, -7.6, 3.4], [6.7, -7.6, 5.4], [2.2, 1.7, 1.3], [-2.25, 1.5, 1.55], [-7.4, -11.8, 4.6], [10.6, -8.4, 5.6]]) add(x, z, h);
     for (let i = 0; i < 190; i++) { const z = -12 - 30 * Math.pow(rnd(i * 3 + 5), 0.9), s = sc(z), a = 6.6 * s + rnd(i * 7 + 1) * 24, x = axis(z) + (rnd(i * 11) < 0.5 ? -1 : 1) * a; if (z < -28.5 && Math.abs(x - HALL.x) < 9) continue; if (z < -29 && x > 6) continue; add(x, z, (3.4 + 3.6 * rnd(i * 13)) * s * 1.05); }
     for (let i = 0; i < 150; i++) { const x = -44 + 90 * rnd(i * 17 + 2); if (Math.abs(x - 6) < 9) continue; add(x, -46 - 24 * rnd(i * 19), 3 + 3.5 * rnd(i * 23)); }
-    F.forEach((q, k) => { const L = pl.filter((_, i) => i % 4 === k), g = sprigGeo(q.list), a = new THREE.InstancedMesh(g, sprigMat(1), L.length), b = new THREE.InstancedMesh(tr, new THREE.MeshStandardMaterial({ color: "#4A3C32", roughness: 0.95 }), L.length); L.forEach(([x, z, h], i) => { const mx = Lm([x, gy(x, z) - 0.03, z], [h, h, h], [0, i * 1.7, 0]); a.setMatrixAt(i, mx); b.setMatrixAt(i, mx.clone().multiply(Lm([0, 0.15, 0]))); }); a.computeBoundingSphere(); b.computeBoundingSphere(); root.add(a, b); }); }
+    F.forEach((q, k) => { const L = pl.filter((_, i) => k < 2 ? i < NEAR && i % 2 === k : i >= NEAR && i % 4 === k - 2), g = sprigGeo(q.list, k < 2 ? 2 : 1), a = new THREE.InstancedMesh(g, sprigMat(1), L.length), b = new THREE.InstancedMesh(tr, new THREE.MeshStandardMaterial({ color: "#4A3C32", roughness: 0.95 }), L.length); L.forEach(([x, z, h], i) => { const mx = Lm([x, gy(x, z) - 0.03, z], [h, h, h], [0, i * 1.7, 0]); a.setMatrixAt(i, mx); b.setMatrixAt(i, mx.clone().multiply(Lm([0, 0.15, 0]))); }); a.computeBoundingSphere(); b.computeBoundingSphere(); root.add(a, b); }); }
   for (const [x, y, z, r] of Pl) root.add(pool([x, y + 0.045, z], r, r, "#FFB266", 0.95));
   root.add(glows(W.map(([v, s, c]) => [v.x, v.y, v.z, (s === 1 ? 1.25 : s) * 0.5 * Math.min(1, sc(v.z) + 0.1), c || "#FFB868"]), { opacity: 0.8, fog: true }));
+  root.add(glows([[HALL.x, 1.6, -47, 26, "#D98A4A"], [HALL.x - 3, 1.2, -48, 15, "#C98A5A"], [HALL.x + 5, 1.2, -48, 16, "#C98A5A"]], { opacity: 0.55 }));   // the airport lights the sky behind it
   _town = { root, smokes }; return _town;
 };
 // slabs are collected in the current frame of the mesher

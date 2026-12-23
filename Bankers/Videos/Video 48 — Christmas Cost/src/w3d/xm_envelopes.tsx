@@ -197,5 +197,5 @@ const shots = () => {
 export const ST = {
   id: "envelopes", origin: O, get from() { return WIN().envelopes.start - 8; }, get to() { return WIN().envelopes.end + 8; },
   light: { target: [0, 1.1, -0.1], shadowBox: 1.5, keyI: 2.6, keyColor: "#FFD29C", fillI: 0.42, rimI: 0.7, key: [-5, 3.4, 3.2] },
-  shots, Scene, sfx: () => [cueAt("f45_set", plateLand(), 14, 0.2), ...[0, 1, 4].map((k) => { const l = packs().filter((q) => q.k === k).pop(); return cueAt("thud", Math.ceil(l.land), 10, k === 0 ? 0.16 : 0.1); })],
+  shots, Scene, sfx: () => [cueAt("f45_set", plateLand(), 14, 0.4), ...[0, 1, 4].map((k) => { const l = packs().filter((q) => q.k === k).pop(); return cueAt("thud", Math.ceil(l.land), 10, k === 0 ? 0.65 : 0.5); })],
 };

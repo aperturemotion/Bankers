@@ -117,5 +117,5 @@ const shots = () => {
 export const ST = {
   id: "dinner", origin: O, get from() { return WIN().dinner.start - 8; }, get to() { return WIN().dinner.end + 8; },
   light: { target: [0, 0.9, -0.4], shadowBox: 1.5, keyI: 0.55, fillI: 0.3, rimI: 0.5, key: [-3, 4, 3] },
-  shots, Scene, sfx: () => [cueAt("f45_set", skPose(0).land, 14, 0.2)],
+  shots, Scene, sfx: () => [cueAt("f45_set", skPose(0).land, 14, 0.4)],
 };

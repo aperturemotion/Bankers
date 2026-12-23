@@ -23,15 +23,15 @@ export const T48 = () => {
 export const KEYS = () => {
   const t = T48(), mix = (a, b, k) => a + (b - a) * k;
   return [
-    { f: t.a, pos: [-0.28, 4.86, 4.3], target: [-0.02, 2.62, -1.4], fov: 60 },
-    { f: t.nine + 2, pos: [-0.13, 2.5, 3.1], target: [0.04, 1.47, -0.95], fov: 51 },
-    { f: t.nine + 31, pos: [0.06, 1.80, 1.85], target: [0.10, 1.37, -0.95], fov: 44 },
+    { f: t.a, pos: [-0.35, 4.62, 8.4], target: [-0.05, 2.42, -0.9], fov: 50 },
+    { f: t.nine + 2, pos: [-0.13, 2.45, 3.3], target: [0.04, 1.5, -0.95], fov: 50 },
+    { f: t.nine + 29, pos: [0.06, 1.79, 1.72], target: [0.10, 1.40, -0.95], fov: 44 },
     { f: mix(t.more, t.cut, 0.52), pos: [0.66, 1.76, -0.30], target: [1.05, 1.42, -7.5], fov: 46 },
-    { f: mix(t.more, t.the, 0.90), pos: [1.02, 1.80, -5.3], target: [2.1, 1.05, -23], fov: 46 },
-    { f: t.arent - 6, pos: [1.5, 1.72, -13.6], target: [2.5, 0.78, -38], fov: 46 },
-    { f: t.main, pos: [2.5, 0.62, -26.9], target: [2.6, 0.78, -38], fov: 45 },
-    { f: mix(t.main, t.end, 0.55), pos: [2.6, 0.30, -30.4], target: [2.6, 0.68, -38], fov: 45 },
-    { f: t.e, pos: [2.6, 0.26, -31.2], target: [2.6, 0.66, -38], fov: 45 },
+    { f: mix(t.more, t.the, 0.90), pos: [1.02, 1.80, -5.3], target: [1.9, 1.05, -23], fov: 46 },
+    { f: t.arent - 6, pos: [1.6, 1.72, -13.6], target: [2.15, 0.84, -38], fov: 46 },
+    { f: t.main, pos: [2.18, 0.62, -26.9], target: [2.2, 0.78, -38], fov: 45 },
+    { f: mix(t.main, t.end, 0.55), pos: [2.2, 0.28, -30.8], target: [2.2, 0.68, -38], fov: 45 },
+    { f: t.e, pos: [2.2, 0.25, -31.45], target: [2.2, 0.66, -38], fov: 45 },
   ];
 };
 let _c = null;

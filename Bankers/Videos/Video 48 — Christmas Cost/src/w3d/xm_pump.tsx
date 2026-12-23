@@ -18,5 +18,5 @@ export const ST = {
     { pos: w([0.28, 1.8, 3.4]), target: w([0.0, 1.6, 0.28]), fov: 40 },
   ], { a: W0.start, e: W0.end + 8, settle: { k: 1, f: LAND + 4 }, v0: 0.5 }),
   Scene: ({ f }) => <PumpSet f={f} on={f > W0.start && f <= W0.end} land={{ a: GO + 1, b: LAND + 1 }} />,
-  sfx: () => [{ s: "b45_gear", at: GO + 1, dur: LAND - GO, vol: 0.6, fadeIn: 2, fade: 3 }],
+  sfx: () => [{ s: "b45_gear", at: GO + 1, dur: LAND - GO, vol: 0.95, fadeIn: 2, fade: 3 }],
 };

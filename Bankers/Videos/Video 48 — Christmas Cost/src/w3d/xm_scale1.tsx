@@ -29,4 +29,4 @@ const Scene = ({ f }) => { const L = s1(), th = theta1(f, L); return (<Study f={
   <Falling key={i} f={f} land={L[i]} p={[x, F + y, z]} ry={ry} foot={[s[0], s[2]]} spin={[i % 2 ? 2.2 : -2.6, 1.2, i % 3 ? -1.3 : 1.6]} opt={{ vx: (i % 3 - 1) * 0.012 }}><Gift s={s} paper={p} ribbon={r} bow={bow} tag={tag} bs={s[0] < 0.07 ? 0.62 : 0.85} /></Falling>))} /></Study>); };
 export const ST = { id: "scale1", origin: O, get from() { return WIN().scale1.start - 8; }, get to() { return WIN().scale1.end + 8; },
   light: { target: [0, TT + 0.45, 0], shadowBox: 1.7, keyI: 2.3, keyColor: "#F2E9DC", fillI: 0.42, rimI: 1.0, key: [-1.5, 1.75, 2.1] }, shots, Scene,
-  sfx: () => s1().filter((_, i) => i % 2 === 1).map((at) => cueAt("f45_set", at, 18, 0.12)) };
+  sfx: () => s1().filter((_, i) => i % 2 === 1).map((at) => cueAt("f45_set", at, 18, 0.25)) };

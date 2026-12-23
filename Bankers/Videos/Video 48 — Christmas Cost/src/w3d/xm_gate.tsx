@@ -41,5 +41,5 @@ export const ST = {
   id: "gate", origin: O, from: W0().start - 8, to: W0().end + 8,
   light: { target: [0, 0, -14], shadowBox: 20, keyI: 1.7, fillI: 0.85, rimI: 0.9, key: [-14, 22, 12] },
   shots, Scene, // the parked jet's low hum behind the glass; the figure settling on the screen
-  sfx: () => [cueAt("a45_rumble", W0().start + 1, W0().end - W0().start - 2, 0.05), cueAt("f45_set", wAt("29.7%", W0().start) + 1, 14, 0.1)],
+  sfx: () => [cueAt("a45_rumble", W0().start + 1, W0().end - W0().start - 2, 0.1), cueAt("f45_set", wAt("29.7%", W0().start) + 1, 14, 0.32)],
 };

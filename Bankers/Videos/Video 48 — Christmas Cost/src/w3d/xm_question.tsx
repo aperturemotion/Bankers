@@ -24,4 +24,4 @@ const Scene = ({ f }) => (<Hall f={f} f0={W().start + 60}>
 </Hall>);
 export const ST = { id: "question", origin: O, get from() { return W().start - 8; }, get to() { return W().end + 8; },
   light: { target: [0.25, 0.8, -0.05], shadowBox: 1.5, keyI: 1.25, keyColor: "#DDE6F6", fillI: 0.34, rimI: 0.5, key: [-1.15, 1.75, 1.7] }, shots, Scene,
-  sfx: () => [cueAt("ov_paper_flutter", FL() - 6, 16, 0.12), cueAt("f45_set", DR(), 15, 0.12)] };
+  sfx: () => [cueAt("ov_paper_flutter", FL() - 6, 16, 0.12), cueAt("f45_set", DR(), 15, 0.3)] };

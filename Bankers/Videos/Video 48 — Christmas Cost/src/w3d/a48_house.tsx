@@ -7,7 +7,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { clamp01 } from "./kit";
-import { spring } from "./mx";
+import { winRect } from "./town_parts";
 import { canvasTex, rnd, mats48, built, frame, B48, rb, rbox, Lm, fir, sprigGeo, sprigMat, mesh, slab, glows, pool, garland, swag, bow, gift, papers, tagGeo, tagShape, cardBase, wordTag, txt, FIG } from "./a48_kit";
 import { paintingLake } from "./i2eq_lprint";
 import { T48 } from "./a48_cam";
@@ -24,6 +24,8 @@ const wall = (m, mat, col, x0, x1, y0, y1, z0, z1, holes) => {
   const xs = [...new Set([x0, x1, ...holes.flatMap((h) => [h.x0, h.x1])])].sort((a, b) => a - b);
   for (let i = 0; i + 1 < xs.length; i++) { const a = xs[i], b = xs[i + 1]; const cut = holes.filter((h) => h.x0 <= a + 1e-6 && h.x1 >= b - 1e-6).sort((p, q) => p.y0 - q.y0); let y = y0; for (const h of [...cut, { y0: y1, y1: y1 }]) { if (h.y0 > y + 1e-4) B48(m, mat, [(a + b) / 2, (y + h.y0) / 2, (z0 + z1) / 2], [b - a, h.y0 - y, z1 - z0], col, { uo: [(a + b) / 2, (y + h.y0) / 2] }); y = h.y1; } }
 };
+const LB = [];
+const bagTex = () => canvasTex("a48_bag", 512, 768, (c, w, h) => { const g = c.createRadialGradient(w / 2, h * 0.68, 10, w / 2, h * 0.62, h * 0.62); g.addColorStop(0, "#FFF3C4"); g.addColorStop(0.3, "#FFCB6E"); g.addColorStop(0.75, "#D98A36"); g.addColorStop(1, "#8E5524"); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(120,66,22,0.35)"; c.fillRect(0, h * 0.9, w, h * 0.1); c.fillStyle = "rgba(255,250,214,0.95)"; for (let i = 0; i < 6; i++) { c.save(); c.translate(w / 2, h * 0.34); c.rotate((i * Math.PI) / 3); c.fillRect(-7, -110, 14, 110); c.fillRect(-34, -78, 68, 12); c.restore(); } });
 const exterior = (m, G) => {
   wall(m, "lap", "#6F86A6", -4.2, 4.2, 0.3, 2.9, -0.13, -0.02, [FWIN]);
   // lap siding: tapered boards at 12.5 cm, cut round the window casing
@@ -47,18 +49,25 @@ const exterior = (m, G) => {
   // panelled shutters
   for (const s of [-1, 1]) { const x = s * (x1 + 0.38); rb(m, "paint", [x, (y0 + y1) / 2, 0.045], [0.44, y1 - y0 + 0.06, 0.035], "#1D3A5F", { rad: 0.006 }); for (let k = 0; k < 17; k++) B48(m, "paint", [x, y0 + 0.08 + k * 0.081, 0.066], [0.34, 0.06, 0.012], "#24466F", { r: [0.5, 0, 0] }); }
   // the roof: rafters' soffit, fascia, gutter, shingles, the snow on it, icicles, the coloured bulbs under the gutter
-  const S = 0.262, ez = 0.46, L = Math.hypot(2.95, 2.95 * S), a = Math.atan(S), cy = 2.86 + 1.475 * S, T0 = 0.1;
+  const S = 0.17, ez = 0.46, L = Math.hypot(2.95, 2.95 * S), a = Math.atan(S), cy = 2.86 + 1.475 * S, T0 = 0.1;
   B48(m, "paint", [0, 2.80, 0.22], [8.9, 0.04, 0.5], "#D9DEE5"); B48(m, "paint", [0, 2.84, ez + 0.01], [9.0, 0.2, 0.04], TR);
   m.cyl("paint", [0, 2.88, ez + 0.09], 0.062, 9.0, "#DDE2E8", { r: [0, 0, Math.PI / 2], seg: 12 });
-  B48(m, "shingle", [0, cy + T0 / 2, ez - 1.475], [9.0, T0, L], "#AEB5C1", { r: [a, 0, 0] }); B48(m, "shingle", [0, cy + T0 / 2, ez - 1.475 - 2.95], [9.0, T0, L], "#AEB5C1", { r: [-a, 0, 0] });
-  G.push([slab(9.1, L + 0.16, 0.17, 7, 90, 30, 0.42), Lm([0, cy + T0, ez - 1.475 + 0.06], [1, 1, 1], [a, 0, 0])]); G.push([slab(9.1, L + 0.1, 0.17, 9, 60, 16, 0.42), Lm([0, cy + T0, ez - 1.475 - 2.95], [1, 1, 1], [-a, 0, 0])]);
+  B48(m, "shingle", [0, cy + T0 / 2, ez - 1.475], [9.0, T0, L], "#E4EAF4", { r: [a, 0, 0] }); B48(m, "shingle", [0, cy + T0 / 2, ez - 1.475 - 2.95], [9.0, T0, L], "#E4EAF4", { r: [-a, 0, 0] });
+  G.push([slab(9.1, L - 0.12, 0.19, 7, 130, 40, 0.6), Lm([0, cy + T0 + 0.02, ez - 1.475 - 0.1], [1, 1, 1], [a, 0, 0])]);
+  // an attic dormer on the front slope: a lit sash, its own snowy gable
+  m.push([1.62, 2.86 + 1.0 * S + 0.1, ez - 1.0], 0); B48(m, "lap", [0, 0.24, -0.5], [0.8, 0.62, 1.2], "#7089AB"); m.quad("win", [0, 0.3, 0.115], 0.42, 0.42, "#FFFFFF", winRect(2, 0)); for (const s of [-1, 1]) { B48(m, "paint", [s * 0.235, 0.3, 0.125], [0.055, 0.53, 0.04], TR); B48(m, "paint", [s * 0.39, 0.25, 0.115], [0.06, 0.62, 0.04], TR); } for (const y of [0.055, 0.54]) B48(m, "paint", [0, y, 0.13], [0.56, 0.055, 0.06], TR);
+  { const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute([-0.4, 0.55, 0.1, 0.4, 0.55, 0.1, 0, 0.83, 0.1], 3)); tg.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 0.8, 0, 0.4, 0.3], 2)); tg.setAttribute("normal", new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); tg.setIndex([0, 1, 2]); m.add("lap", tg, new THREE.Matrix4(), "#7089AB", {}); }
+  for (const s of [-1, 1]) { const q = Math.atan2(0.28, 0.4); B48(m, "shingle", [s * 0.25, 0.69, -0.42], [0.62, 0.045, 1.3], "#E4EAF4", { r: [0, 0, -s * q] }); B48(m, "paint", [s * 0.25, 0.66, 0.245], [0.62, 0.07, 0.03], TR, { r: [0, 0, -s * q] }); const mx = m.M.clone().multiply(Lm([s * 0.235, 0.725, -0.44], [1, 1, 1], [0, 0, -s * q])); G.push([slab(0.55, 1.24, 0.09, 3 + s, 14, 20, 0.4), mx]); }
+  m.pop(); G.push([slab(9.1, L + 0.1, 0.17, 9, 60, 16, 0.42), Lm([0, cy + T0, ez - 1.475 - 2.95], [1, 1, 1], [-a, 0, 0])]);
   for (let i = 0; i < 88; i++) { const x = -4.2 + i * 0.096 + rnd(i) * 0.05, l = 0.05 + 0.2 * rnd(i * 3) ** 2; if (rnd(i * 7) < 0.25) continue; m.add("ice", new THREE.ConeGeometry(0.010 + l * 0.04, l, 6), Lm([x, 2.83 - l / 2, ez + 0.12], [1, 1, 1], [Math.PI, 0, 0]), "#DDE9F8"); }
   // the chimney over the hearth
   B48(m, "brick", [-0.62, 3.7, -4.98], [0.92, 2.5, 0.6], "#D2C6C2", { uo: [0.2, 0.1] }); for (let k = 0; k < 3; k++) B48(m, "brick", [-0.62, 4.72 + k * 0.075, -4.98], [0.98 + k * 0.05, 0.075, 0.66 + k * 0.05], "#CDBFBA", { uo: [0.3 * k, 0.4] }); B48(m, "stone", [-0.62, 4.97, -4.98], [1.14, 0.08, 0.82], "#AEB6C1"); G.push([slab(1.12, 0.8, 0.12, 4, 16, 12, 0.3), Lm([-0.62, 5.01, -4.98])]); m.cyl("rubber", [-0.62, 5.16, -4.98], 0.13, 0.3, "#6A4438", { seg: 16 });
   // the yard: a stepping path cleared through the snow, box hedges are sprigs (below)
-  for (let i = 0; i < 6; i++) B48(m, "stone", [2.9 + 0.1 * Math.sin(i), 0.06, 0.9 + i * 0.75], [1.0, 0.05, 0.55], "#A9B1BC", { ry: 0.05 * Math.sin(i * 3) });
+  // a cleared flagstone path along the front, a row of lit paper-bag lanterns (luminarias, sand in the foot, a candle inside) on each side of it
+  for (let i = 0; i < 12; i++) rb(m, "stone", [-3.3 + i * 0.6, 0.085, 1.72 + 0.03 * Math.sin(i * 2.3)], [0.53, 0.05, 0.46 + 0.05 * Math.sin(i * 4)], ["#A2ABB8", "#B2BAC5", "#949EAC"][i % 3], { rad: 0.018, ry: 0.06 * Math.sin(i * 3) });
+  for (let i = 0; i < 12; i++) for (const [z, o] of [[1.27, 0], [2.2, 0.24]]) { const x = -2.9 + i * 0.5 + o, y = 0.112; if (Math.abs(x) > 1.85) continue; m.push([x, y, z], 0.5 * Math.sin(i * 3 + z)); m.quad("p_bag", [0, 0.1, 0.055], 0.13, 0.2, "#FFFFFF", [0, 0, 1, 1]); m.quad("p_bag", [0, 0.1, -0.055], 0.13, 0.2, "#FFFFFF", [0, 0, 1, 1], { r: [0, Math.PI, 0] }); for (const s of [-1, 1]) m.quad("p_bag", [s * 0.065, 0.1, 0], 0.11, 0.2, "#EFDCC8", [0, 0, 1, 1], { r: [0, s * Math.PI / 2, 0] }); m.pop(); LB.push([x, y, z]); }
 };
-const bulbsOn = (m, W, pts, seed, r = 0.022, cols = ["#FF5140", "#FFC04E", "#4FD07C", "#5B9DFF", "#FF9A3C"], gs = 0.24) => pts.forEach(([x, y, z], i) => { const c = cols[(i + seed) % cols.length]; m.sph("lamp", [x, y, z], [r, r * 1.35, r], c, { seg: 8 }); W.push([x, y, z + 0.02, gs, c]); });
+const bulbsOn = (m, W, pts, seed, r = 0.022, cols = ["#FF5140", "#FFC04E", "#4FD07C", "#5B9DFF", "#FF9A3C"], gs = 0.24) => pts.forEach(([x, y, z], i) => { const c = cols[(i + seed) % cols.length]; m.sph("lamp", [x, y, z], [r, r * 1.35, r], c, { seg: r > 0.015 ? 16 : 8 }); W.push([x, y, z + 0.02, gs, c]); });
 
 const stockingG = (() => { let g = null; return () => { if (g) return g; const s = new THREE.Shape(); s.moveTo(-0.075, 0); s.lineTo(0.075, 0); s.lineTo(0.08, -0.2); s.quadraticCurveTo(0.085, -0.27, 0.16, -0.31); s.quadraticCurveTo(0.21, -0.36, 0.15, -0.405); s.quadraticCurveTo(0.02, -0.43, -0.055, -0.37); s.quadraticCurveTo(-0.09, -0.32, -0.075, -0.2); s.closePath(); g = new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.018, bevelSegments: 4, curveSegments: 14 }); return g; }; })();
 const interior = (m, W, S) => {
@@ -67,7 +76,7 @@ const interior = (m, W, S) => {
   wall(m, "plaster", "#D9CDB6", -X, X, FL, CE, zf - 0.03, zf, [FWIN]);
   wall(m, "plaster", "#8EA6C2", -X, X, FL, CE, BZ - 0.16, BZ, [BWIN, { x0: -1.0, x1: -0.24, y0: FL, y1: FL + 0.72 }]);
   for (const s of [-1, 1]) B48(m, "plaster", [s * (X + 0.05), (FL + CE) / 2, (zf + BZ) / 2], [0.1, CE - FL, zf - BZ], "#8EA6C2");
-  B48(m, "plaster", [0, CE + 0.02, (zf + BZ) / 2], [2 * X, 0.04, zf - BZ], "#EFEAE0"); for (const z of [-1.5, -3.1]) rb(m, "wood", [0, CE - 0.07, z], [2 * X, 0.14, 0.15], "#7A5A44", { rad: 0.012 });
+  B48(m, "plaster", [0, CE + 0.02, (zf + BZ) / 2], [2 * X, 0.04, zf - BZ], "#EFEAE0"); for (const z of [-1.5, -3.1]) rb(m, "lap", [0, CE - 0.07, z], [2 * X, 0.14, 0.15], "#8A5E42", { rad: 0.012 });
   // crown, skirting, wainscot panels on the back wall
   rb(m, "paint", [0, CE - 0.05, BZ + 0.04], [2 * X, 0.1, 0.08], CREAM); 
   for (const [a, b] of [[-X, -1.52], [0.28, X]]) { B48(m, "paint", [(a + b) / 2, FL + 0.42, BZ + 0.012], [b - a, 0.84, 0.024], CREAM); rb(m, "paint", [(a + b) / 2, FL + 0.87, BZ + 0.03], [b - a, 0.05, 0.06], CREAM); rb(m, "paint", [(a + b) / 2, FL + 0.08, BZ + 0.03], [b - a, 0.16, 0.05], CREAM); for (let x = a + 0.28; x < b - 0.1; x += 0.52) rb(m, "paint", [x, FL + 0.5, BZ + 0.03], [0.38, 0.5, 0.02], CREAM, { rad: 0.008 }); }
@@ -82,7 +91,7 @@ const interior = (m, W, S) => {
   for (const s of [-1, 1]) { m.cyl("iron", [fx + s * 0.25, FL + 0.2, BZ + 0.16], 0.014, 0.3, "#23272E", { seg: 10 }); m.sph("gold", [fx + s * 0.25, FL + 0.37, BZ + 0.16], 0.03, "#D9A94E", { seg: 14 }); } for (let i = 0; i < 6; i++) m.cyl("iron", [fx - 0.25 + i * 0.1, FL + 0.13, BZ - 0.02], 0.009, 0.34, "#23272E", { r: [Math.PI / 2, 0, 0], seg: 8 });
   for (const [x, y, z, r, l, a, b] of [[0, 0.19, -0.1, 0.062, 0.6, 0.06, 0.05], [0.02, 0.185, 0.05, 0.055, 0.56, -0.08, 0], [-0.03, 0.29, -0.03, 0.05, 0.52, 0.25, 0.1]]) { m.cyl("bark", [fx + x, FL + y, BZ + z], r, l, "#7A5B48", { r: [a, 0, Math.PI / 2 + b], seg: 14, metric: true }); for (const s of [-1, 1]) m.cyl("wood", [fx + x + s * l / 2, FL + y, BZ + z], r * 0.93, 0.006, "#D8A66E", { r: [a, 0, Math.PI / 2 + b], seg: 14 }); }
   for (let i = 0; i < 46; i++) m.ico("lamp", [fx + (rnd(i) - 0.5) * 0.5, FL + 0.085 + rnd(i * 5) * 0.03, BZ - 0.02 + (rnd(i * 3) - 0.5) * 0.3], 0.012 + 0.016 * rnd(i * 7), ["#FF5A14", "#FF8A24", "#C8320C", "#FFB040"][i % 4]);
-  rb(m, "wood", [fx, FL + 1.2, fz + 0.09], [1.86, 0.09, 0.3], "#A9764C", { rad: 0.012 }); rb(m, "wood", [fx, FL + 1.135, fz + 0.06], [1.74, 0.045, 0.22], "#9A6A44", { rad: 0.01 }); for (const s of [-1, 1]) rb(m, "wood", [fx + s * 0.68, FL + 1.03, fz + 0.055], [0.11, 0.18, 0.12], "#94643F", { rad: 0.02 });
+  rb(m, "lap", [fx, FL + 1.2, fz + 0.09], [1.86, 0.09, 0.3], "#A9764C", { rad: 0.012 }); rb(m, "lap", [fx, FL + 1.135, fz + 0.06], [1.74, 0.045, 0.22], "#9A6A44", { rad: 0.01 }); for (const s of [-1, 1]) rb(m, "lap", [fx + s * 0.68, FL + 1.03, fz + 0.055], [0.11, 0.18, 0.12], "#94643F", { rad: 0.02 });
   // on the mantel: candles in brass sticks, a clock-free row of small things; the lit garland along its edge
   for (const [x, h] of [[-0.8, 0.2], [-0.66, 0.14], [0.68, 0.14], [0.8, 0.2]]) { m.cyl("gold", [fx + x, FL + 1.255, fz + 0.1], 0.036, 0.02, "#D9A94E", { seg: 20 }); m.cyl("gold", [fx + x, FL + 1.29, fz + 0.1], 0.012, 0.06, "#D9A94E", { seg: 14 }); m.cyl("paint", [fx + x, FL + 1.32 + h / 2, fz + 0.1], 0.016, h, "#F6F0E2", { seg: 16 }); m.sph("lamp", [fx + x, FL + 1.345 + h, fz + 0.1], [0.007, 0.02, 0.007], "#FFD27A", { seg: 8 }); W.push([fx + x, FL + 1.345 + h, fz + 0.12, 0.3, "#FFB65A"]); }
   const g1 = garland([[fx - 0.95, FL + 1.12, fz + 0.27], ...swag([fx - 0.86, FL + 1.27, fz + 0.27], [fx, FL + 1.27, fz + 0.27], 0.075, 7), ...swag([fx, FL + 1.27, fz + 0.27], [fx + 0.86, FL + 1.27, fz + 0.27], 0.075, 7).slice(1), [fx + 0.95, FL + 1.12, fz + 0.27]], { size: 0.14, n: 58, thick: 0.1, seed: 4 }); S.push(...g1.list);
@@ -111,7 +120,7 @@ const interior = (m, W, S) => {
   gift(m, [GIFT.x, FL, GIFT.z], [GIFT.w, GIFT.h, GIFT.d], 0, "plaid", "#E8DCC0", { bw: 0.085, bs: 0.27, bowAt: [0, -0.06] });
   // ── the tree stand, trunk; the armchair and its lamp, a side table; curtains
   m.cyl("wood", [TREE.x, FL + 0.17, TREE.z], 0.045, 0.34, "#6E4E38", { seg: 12 }); m.cyl("rug", [TREE.x, FL + 0.03, TREE.z], 0.5, 0.05, "#A3262F", { seg: 40, rt: 0.55 }); m.cyl("rug", [TREE.x, FL + 0.012, TREE.z], 0.56, 0.02, "#F1ECE0", { seg: 40 });
-  frame(m, [2.25, FL, -2.9], -1.05, 1, () => { rb(m, "velvet", [0, 0.27, 0], [0.8, 0.3, 0.76], "#8C2D34", { rad: 0.06, seg: 5 }); rb(m, "velvet", [0, 0.47, 0.05], [0.56, 0.15, 0.62], "#99363D", { rad: 0.06, seg: 5 }); rb(m, "velvet", [0, 0.72, -0.32], [0.72, 0.78, 0.18], "#8C2D34", { rad: 0.08, seg: 5, r: [-0.14, 0, 0] }); for (const s of [-1, 1]) rb(m, "velvet", [s * 0.36, 0.46, 0.02], [0.15, 0.34, 0.74], "#8C2D34", { rad: 0.06, seg: 5 }); for (const x of [-0.32, 0.32]) for (const z of [-0.3, 0.32]) m.cyl("wood", [x, 0.06, z], 0.026, 0.12, "#6E4A30", { seg: 12 }); rb(m, "knit", [0.1, 0.62, -0.17], [0.4, 0.36, 0.1], "#E6DCC6", { rad: 0.045, seg: 5, r: [-0.2, 0, 0.1] }); });
+  frame(m, [2.25, FL, -2.9], -1.05, 1, () => { rb(m, "velvet", [0, 0.27, 0], [0.8, 0.3, 0.76], "#9C2F38", { rad: 0.06, seg: 5 }); rb(m, "velvet", [0, 0.47, 0.05], [0.56, 0.15, 0.62], "#AB3A43", { rad: 0.06, seg: 5 }); rb(m, "velvet", [0, 0.72, -0.32], [0.72, 0.78, 0.18], "#9C2F38", { rad: 0.08, seg: 5, r: [-0.14, 0, 0] }); for (const s of [-1, 1]) rb(m, "velvet", [s * 0.36, 0.46, 0.02], [0.15, 0.34, 0.74], "#9C2F38", { rad: 0.06, seg: 5 }); for (const x of [-0.32, 0.32]) for (const z of [-0.3, 0.32]) m.cyl("wood", [x, 0.06, z], 0.026, 0.12, "#6E4A30", { seg: 12 }); rb(m, "knit", [0.1, 0.62, -0.17], [0.4, 0.36, 0.1], "#E6DCC6", { rad: 0.045, seg: 5, r: [-0.2, 0, 0.1] }); });
   m.cyl("gold", [2.62, FL + 0.02, -3.9], 0.15, 0.03, "#C99A4A", { seg: 28 }); m.cyl("gold", [2.62, FL + 0.75, -3.9], 0.013, 1.46, "#C99A4A", { seg: 12 }); m.cyl("lamp", [2.62, FL + 1.55, -3.9], 0.2, 0.26, "#FFE0AE", { seg: 32, rt: 0.68, open: true }); W.push([2.62, FL + 1.5, -3.8, 1.6, "#FFB868"]);
   // front curtains, drawn to the sides, on a brass rod
   m.cyl("gold", [0, FWIN.y1 + 0.13, zf - 0.09], 0.014, 3.5, "#D0A04C", { r: [0, 0, Math.PI / 2], seg: 12 });
@@ -132,35 +141,43 @@ const tree = (m, W, S) => {
   const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.055 : 0.125; st[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } st.closePath();
   m.add("gold", new THREE.ExtrudeGeometry(st, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.012, bevelSegments: 2 }), Lm(at([0, h + 0.07, -0.005])), "#F0C35E"); W.push([...at([0, h + 0.07, 0.05]), 0.7, "#FFC66A"]);
 };
-// the big wreath on the picture window: hung by a red ribbon from a brass hook in the head
-const WR = { x: 0, y: 2.17, r: 0.135, z: 0.075 };
-const wreath = (m, W, S) => {
+// two wreaths on the sash lights at the sides of the picture window (the clear pane and the tag stay free), each on a red ribbon
+const wreath = (m, W, S) => { for (const x of [-1.2, 1.2]) wreath1(m, W, S, { x, y: 1.92, r: 0.135, z: 0.045 }); trimF(m, W, S); };
+const wreath1 = (m, W, S, WR) => {
   const { x, y, r, z } = WR; m.add("bark", new THREE.TorusGeometry(r, 0.026, 10, 48), Lm([x, y, z]), "#6A4C36");
   for (let i = 0; i < 230; i++) { const a = (i / 230) * 6.283 * 3, b = rnd(i * 3) * 6.283, rr = r + 0.032 * Math.cos(b), t = i % 2 ? 1 : -1; S.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr, z + 0.02 + 0.025 * Math.abs(Math.sin(b)), Math.cos(a) * Math.cos(b) * 0.9 - Math.sin(a) * t * 0.7, Math.sin(a) * Math.cos(b) * 0.9 + Math.cos(a) * t * 0.7, 0.55 * Math.abs(Math.sin(b)) + 0.1, 0.10 + 0.03 * rnd(i * 7), 0.5 + 0.5 * rnd(i)]); }
   for (let i = 0; i < 54; i++) { const a = Math.floor(i / 6) * 0.698 + 0.25 + (rnd(i) - 0.5) * 0.12, rr = r + (rnd(i * 3) - 0.5) * 0.06; m.sph("ball", [x + Math.cos(a) * rr, y + Math.sin(a) * rr, z + 0.075 + 0.012 * rnd(i * 5)], 0.0105, "#C01F2A", { seg: 10 }); }
   bulbsOn(m, W, Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * 6.283 + 0.1; return [x + Math.cos(a) * (r + 0.01), y + Math.sin(a) * (r + 0.01), z + 0.082]; }), 0, 0.0085, ["#FFE2A4"], 0.13);
-  for (const s of [-1, 1]) B48(m, "satin", [x + s * 0.012, (y + r + FWIN.y1 + 0.04) / 2, z + 0.035], [0.03, FWIN.y1 + 0.04 - y - r + 0.04, 0.003], "#B3202A", { r: [0.0, 0, s * 0.05] }); m.cyl("gold", [x, FWIN.y1 + 0.06, 0.1], 0.007, 0.07, "#D9A94E", { r: [Math.PI / 2, 0, 0], seg: 10 });
+  for (const s of [-1, 1]) B48(m, "satin", [x + s * 0.012, (y + r + FWIN.y1 + 0.04) / 2, z + 0.035], [0.03, FWIN.y1 + 0.04 - y - r + 0.04, 0.003], "#B3202A", { r: [0.0, 0, s * 0.05] }); m.cyl("gold", [x, FWIN.y1 + 0.06, 0.09], 0.007, 0.05, "#D9A94E", { r: [Math.PI / 2, 0, 0], seg: 10 });
   bow(m, [x, y + r + 0.015, z + 0.075], 0.09, "#B3202A", 0, { loops: 0, tilt: [Math.PI / 2 - 0.15, 0, 0] });
-  // a fir garland with bulbs over the window's head
+};
+const trimF = (m, W, S) => {   // a fir garland with bulbs over the window's head
   const g = garland([[-1.72, 1.7, 0.1], [-1.69, 2.2, 0.11], ...swag([-1.62, 2.54, 0.13], [0, 2.58, 0.13], 0.05, 8), ...swag([0, 2.58, 0.13], [1.62, 2.54, 0.13], 0.05, 8).slice(1), [1.69, 2.2, 0.11], [1.72, 1.7, 0.1]], { size: 0.15, n: 70, thick: 0.10, seed: 21 }); S.push(...g.list);
   bulbsOn(m, W, Array.from({ length: 46 }, (_, i) => { const p = g.curve.getPointAt((i + 0.5) / 46); return [p.x, p.y + 0.03 * Math.sin(i * 3), p.z + 0.085]; }), 1, 0.017, undefined, 0.24);
   for (const s of [-1, 1]) bow(m, [s * 1.66, 2.52, 0.24], 0.17, "#B3202A", 0, { loops: 0, tilt: [Math.PI / 2 - 0.15, 0, 0] });
   // the big bulbs under the gutter, on their cable
   bulbsOn(m, W, Array.from({ length: 34 }, (_, i) => [-4.3 + i * 0.26, 2.72 - 0.02 * (i % 2), 0.56]), 2, 0.03, undefined, 0.42); m.cyl("rubber", [0, 2.765, 0.56], 0.007, 8.8, "#14301F", { r: [0, 0, Math.PI / 2], seg: 6 });
 };
-// the hedge under the window: clipped yew with snow on its shoulders and a net of lights
-const hedge = (m, W, S2, G) => { for (const [x, r, k] of [[-1.55, 0.36, 1], [-0.75, 0.4, 2], [0.1, 0.37, 3], [0.92, 0.41, 4], [1.72, 0.36, 5]]) { m.sph("bark", [x, 0.3, 0.52], [r * 0.86, r * 0.7, r * 0.72], "#233A2A", { seg: 18 }); for (let i = 0; i < 210; i++) { const a = rnd(i * 3 + k) * 6.283, b = Math.acos(1 - 1.45 * rnd(i * 7 + k)), d = [Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)]; S2.push([x + d[0] * r * 0.82, 0.3 + d[1] * r * 0.66, 0.52 + d[2] * r * 0.68, d[0] + 0.4 * (rnd(i) - 0.5), d[1] + 0.3, d[2] + 0.4 * (rnd(i * 5) - 0.5), 0.13, 0.4 + 0.6 * rnd(i * 9)]); } for (let i = 0; i < 9; i++) { const a = rnd(i * 5 + k) * 6.283, q = r * 0.5 * Math.sqrt(rnd(i * 7 + k)); m.sph('snowS', [x + Math.cos(a) * q, 0.3 + r * 0.76 * Math.cos(q / r * 1.05), 0.52 + Math.sin(a) * q * 0.85], [r * (0.3 + 0.2 * rnd(i)), 0.075, r * (0.26 + 0.16 * rnd(i * 3))], '#FFFFFF', { seg: 16, metric: true }); }
-    bulbsOn(m, W, Array.from({ length: 15 }, (_, i) => { const a = 0.2 + (i / 15) * 2.75, b = 0.75 + 0.5 * (i % 3); return [x + Math.cos(a) * Math.sin(b) * r * 0.93, 0.3 + Math.cos(b) * r * 0.78, 0.52 + Math.sin(a) * Math.sin(b) * r * 0.8]; }), k, 0.014, ["#FFE0A0"], 0.2); } };
+// the window box under the sill: oak-brown boards on brackets, packed with cut fir, red berries, cones and a string of warm lights; a snow drift along the wall
+const planter = (m, W, S, G) => {
+  rb(m, "lap", [0, 0.62, 0.17], [3.0, 0.2, 0.24], "#9A6242", { rad: 0.012 }); for (const y of [0.545, 0.7]) rb(m, "paint", [0, y, 0.295], [3.04, 0.03, 0.02], TR, { rad: 0.004 }); for (const x of [-1.2, -0.4, 0.4, 1.2]) rb(m, "iron", [x, 0.47, 0.12], [0.03, 0.12, 0.2], "#2A3442", { rad: 0.004 });
+  for (let i = 0; i < 520; i++) { const x = -1.46 + 2.92 * rnd(i * 3 + 1), fr = rnd(i * 5), a = (rnd(i * 7) - 0.5) * 1.5; S.push([x, 0.69 + 0.03 * rnd(i * 11), 0.12 + 0.16 * fr, Math.sin(a), 0.35 + 0.5 * (1 - fr), 0.25 + 1.0 * fr, 0.13 + 0.07 * rnd(i * 13), 0.45 + 0.55 * rnd(i * 17)]); }
+  for (let i = 0; i < 26; i++) { const x = -1.4 + i * 0.112; for (let k = 0; k < 4; k++) m.sph("ball", [x + 0.022 * Math.cos(k * 1.7 + i), 0.79 + 0.02 * Math.sin(k * 2.3) + 0.03 * rnd(i), 0.3 + 0.03 * rnd(i * 3) + 0.012 * k], 0.012, "#C01F2A", { seg: 9 }); }
+  bulbsOn(m, W, Array.from({ length: 36 }, (_, i) => [-1.45 + i * 0.083, 0.76 + 0.05 * Math.sin(i * 1.9), 0.33 + 0.03 * Math.sin(i * 3.1)]), 0, 0.012, ["#FFE6B0"], 0.2);
+  for (const x of [-1.5, 0, 1.5]) bow(m, [x, 0.66, 0.31], 0.12, "#B3202A", 0, { loops: 0, tilt: [Math.PI / 2 - 0.15, 0, 0] });
+  for (let i = 0; i < 9; i++) G.push([slab(0.26 + 0.2 * rnd(i), 0.12, 0.035, i, 12, 6, 0.6), Lm([-1.3 + i * 0.33, 0.775, 0.2], [1, 1, 1], [0.12, 0.1 * Math.sin(i), 0])]);
+  G.push([slab(8.6, 0.95, 0.26, 12, 120, 16, 0.6), Lm([0, 0.02, 0.42])]);
+};
 
 let _h = null;
 const houseGroup = () => {
   if (_h) return _h;
-  const root = new THREE.Group(), G = [], W = [], S = [], S2 = [];
+  const root = new THREE.Group(), G = [], W = [], S = [];
   const lake = new THREE.MeshStandardMaterial({ map: paintingLake(), vertexColors: true, roughness: 0.6 });
-  root.add(built((m) => { exterior(m, G); interior(m, W, S); tree(m, W, S); wreath(m, W, S); hedge(m, W, S2, G); for (const [g, mx] of G) m.add(g.attributes.position.count > 900 ? "snow" : "snowS", g, mx, "#FFFFFF"); }, { ...papers(), p_lake: lake }));
-  root.add(mesh(sprigGeo(S), sprigMat(0)), mesh(sprigGeo(S2), sprigMat(0)));
-  root.add(glows(W, { opacity: 0.5 }));
-  root.add(pool([0, 0.075, 1.35], 5.4, 3.4, "#FFA95C", 0.42));   // the window's light on the snow
+  root.add(built((m) => { exterior(m, G); interior(m, W, S); tree(m, W, S); wreath(m, W, S); planter(m, W, S, G); for (const [g, mx] of G) m.add(g.attributes.position.count > 900 ? "snow" : "snowS", g, mx, "#FFFFFF"); }, { ...papers(), p_lake: lake, p_bag: new THREE.MeshBasicMaterial({ map: bagTex(), vertexColors: true, toneMapped: false }) }));
+  root.add(mesh(sprigGeo(S), sprigMat(0)));
+  root.add(glows([...W, ...LB.map(([x, y, z]) => [x, y + 0.1, z + 0.09, 0.8, "#FFAE50"])], { opacity: 0.5 })); for (const [x, y, z] of LB) root.add(pool([x, 0.108, z + 0.05], 0.85, 0.85, "#FFA44A", 0.75));
+  root.add(pool([0, 0.16, 1.75], 5.8, 3.6, "#FFA95C", 0.75));   // the window's light on the snow
   return (_h = root);
 };
 

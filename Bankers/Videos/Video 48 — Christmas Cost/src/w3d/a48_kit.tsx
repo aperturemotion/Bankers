@@ -23,27 +23,27 @@ export const mats48 = () => {
   const P = (n, tile, o = {}) => T(n, tile, { ...o, extra: { ...V, ...(o.extra || {}) } });
   const N = (n, tile, color, o = {}) => { const m = TN(n, tile, color, { ...o, _: "v48" }).clone(); m.vertexColors = true; return m; };
   const tm = townMats();
-  const win = tm.win.clone(); win.emissiveIntensity = 1.05;
+  const win = tm.win.clone(); win.emissiveIntensity = 1.9;
   const winFar = win;
   _m = {
-    snow: snowM(1.3, 0.75), snowS: snowM(0.6, 0.6),
-    road: P("asphalt_snow", 2.2, { color: "#B9C4D6", rough: 0.85 }),
+    snow: snowM(0.95, 1.5), snowS: snowM(0.5, 0.9),
+    road: P("asphalt_snow", 2.2, { color: "#9AA8C0", rough: 0.5, env: 1.0 }), wet: P("asphalt_02", 0.8, { color: "#6A7790", rough: 0.16, ns: 0.5, env: 1.8 }),
     siding: tm.siding, brick: P("red_brick_03", 1.1, { color: "#D9CFCB" }), brickD: P("brown_brick_02", 1.2, { color: "#CFC6C2" }),
     stone: P("concrete_floor_worn_001", 1.6, { color: "#C6CBD3" }), shingle: P("grey_roof_01", 1.4, { color: "#8D96A6" }),
     lap: N("fine_grained_wood", 0.9, "#FFFFFF", { rough: 0.62, ns: 0.9 }),
     paint: N("fine_grained_wood", 0.7, "#FFFFFF", { rough: 0.48, ns: 0.4 }),
     bark: P("bark_brown_02", 0.5, { color: "#8A7A6C" }), wood: P("wood_table_001", 0.7, { rough: 0.55, color: "#E8D8C8" }),
-    floor: P("wood_floor", 1.6, { color: "#FFDDB8", rough: 0.7 }), plaster: P("painted_plaster_wall", 1.5, { rough: 0.95, ns: 1.2 }),
-    rug: P("Carpet012", 0.7, { rough: 1, ns: 1.3 }), velvet: P("velour_velvet", 0.35, { rough: 0.9 }), linen: P("rough_linen", 0.25, { rough: 1, extra: { side: THREE.DoubleSide } }),
+    floor: P("plank_flooring_04", 1.7, { color: "#FFE2C0", rough: 0.7 }), plaster: P("painted_plaster_wall", 1.5, { rough: 0.95, ns: 1.2 }),
+    rug: P("Carpet012", 0.7, { rough: 1, ns: 1.3 }), velvet: N("velour_velvet", 0.35, "#FFFFFF", { rough: 0.9, ns: 1.2 }), linen: P("rough_linen", 0.25, { rough: 1, extra: { side: THREE.DoubleSide } }),
     metal: N("Metal009", 0.4, "#FFFFFF", { rough: 0.4, metal: 0.75, ns: 0.4 }), iron: N("Metal009", 0.4, "#FFFFFF", { rough: 0.6, metal: 0.35, ns: 0.6 }),
     gold: N("Metal009", 0.3, "#FFFFFF", { rough: 0.25, metal: 0.95, ns: 0.2, env: 1.4 }),
     satin: (() => { const m = TN("Fabric030", 0.05, "#FFFFFF", { rough: 0.42, ns: 0.18, env: 1, _: "satin" }).clone(); m.vertexColors = true; m.side = THREE.DoubleSide; return m; })(),
     knit: P("Fabric030", 0.09, { rough: 1, ns: 1.6 }),
-    marble: P("white_plaster_02", 1.8, { rough: 0.6, ns: 0.7 }), terrazzo: P("granite_tile", 3.2, { rough: 0.32, color: "#DADDE2", env: 0.9 }),
-    oak: P("grey_oak_veneer_01", 1.4, { color: "#FFD9AC", rough: 0.6 }), ceil: P("OfficeCeiling001", 2.4, { color: "#DDE4EE" }),
+    marble: P("painted_plaster_wall", 2.2, { color: "#FFFFFE", rough: 0.6, ns: 0.8 }), terrazzo: P("concrete_floor_02", 3.6, { rough: 0.42, ns: 0.5, color: "#FFF6EA", env: 0.9 }),
+    oak: P("grey_oak_veneer_01", 1.4, { color: "#E2CBB0", rough: 0.6 }), ceil: P("OfficeCeiling001", 2.4, { color: "#DDE4EE" }),
     plate: N("Metal009", 1.2, "#FFFFFF", { rough: 0.5, metal: 0.4, ns: 0.4 }),
     win: winFar,
-    car: new THREE.MeshPhysicalMaterial({ ...V, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.12 }),
+    car: new THREE.MeshPhysicalMaterial({ ...V, roughness: 0.3, metalness: 0.45, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 2.2 }),
     glassD: new THREE.MeshStandardMaterial({ ...V, roughness: 0.08, metalness: 0.4, envMapIntensity: 1.2 }),
     rubber: new THREE.MeshStandardMaterial({ ...V, roughness: 0.9 }),
     lamp: new THREE.MeshBasicMaterial({ ...V, toneMapped: false }),            // lit things (bulbs, tail lamps, light panels)
@@ -81,12 +81,12 @@ const sprigTex = (snow) => canvasTex("a48_sprig2_" + snow, 768, 1152, (c, w, h) 
 });
 const _sm = {};
 export const sprigMat = (snow = 0) => (_sm[snow] ??= (() => { const t = sprigTex(snow); return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.32, side: THREE.DoubleSide, roughness: 0.75, vertexColors: true }); })());
-const crossCard = (() => { let g = null; return () => { if (g) return g;   // two crossed quads, base at the origin, growing along +y, slightly cupped
-  const mk = (ry) => { const q = new THREE.PlaneGeometry(0.66, 1, 2, 2); q.translate(0, 0.5, 0); const p = q.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.28 * p.getX(i) * p.getX(i) * 1.6 - 0.05 * p.getY(i) * p.getY(i)); q.rotateY(ry); q.computeVertexNormals(); return q; };
-  return (g = mergeGeometries([mk(0), mk(Math.PI / 2)])); }; })();
+const crossCard = (() => { const G = {}; return (sg = 2) => { if (G[sg]) return G[sg];   // two crossed quads, base at the origin, growing along +y, slightly cupped
+  const mk = (ry) => { const q = new THREE.PlaneGeometry(0.66, 1, sg, sg); q.translate(0, 0.5, 0); const p = q.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.28 * p.getX(i) * p.getX(i) * 1.6 - 0.05 * p.getY(i) * p.getY(i)); q.rotateY(ry); q.computeVertexNormals(); return q; };
+  return (G[sg] = mergeGeometries([mk(0), mk(Math.PI / 2)])); }; })();
 /** merged sprig cards. list: [x,y,z, dx,dy,dz, size, shade 0..1, roll] */
-export const sprigGeo = (list) => {
-  const src = crossCard(), n = src.attributes.position.count, P = [], N = [], U = [], C = [], I = [];
+export const sprigGeo = (list, sg = 2) => {
+  const src = crossCard(sg), n = src.attributes.position.count, P = [], N = [], U = [], C = [], I = [];
   const q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), d = new THREE.Vector3(), nn = new THREE.Vector3();
   list.forEach((s, k) => {
     d.set(s[3], s[4], s[5]).normalize(); q.setFromUnitVectors(Y, d); q2.setFromAxisAngle(Y, s[8] ?? rnd(k * 3.3) * 6.28); q.multiply(q2);
@@ -200,14 +200,15 @@ export const slab = (w, d, th, seed = 1, nx = 24, nz = 10, bump = 0.35) => {
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     const u = i / nx, v = j / nz, eu = Math.min(u, 1 - u) * w, ev = Math.min(v, 1 - v) * d, e = Math.min(1, Math.min(eu, ev) / (th * 1.1)), f = Math.sqrt(1 - (1 - e) * (1 - e));
     const n = Math.sin(u * w * 2.1 + seed) * Math.cos(v * d * 2.7 + seed * 2) * 0.5 + Math.sin(u * w * 5.3 + seed * 3 + v * d * 3.1) * 0.25;
-    P.push((u - 0.5) * w, th * f * (1 + bump * n), (v - 0.5) * d); U.push(u * w, v * d);
+    const bz = j === 0 || j === nz, bx = i === 0 || i === nx, jz = bz ? Math.min(0.07, d * 0.02) * Math.sin(u * w * 6.1 + seed * 5) * Math.cos(u * w * 2.3 + seed) : 0, jx = bx ? Math.min(0.06, w * 0.02) * Math.sin(v * d * 5.7 + seed * 3) : 0;
+    P.push((u - 0.5) * w + jx, th * f * (1 + bump * n), (v - 0.5) * d + jz); U.push(u * w, v * d);
     if (i < nx && j < nz) { const k = j * (nx + 1) + i; I.push(k, k + nx + 1, k + 1, k + 1, k + nx + 1, k + nx + 2); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 };
 /** soft additive points: list [x,y,z,size,color] in world units, unfogged when far = true */
 export const glows = (list, { opacity = 0.8, fog = false } = {}) => {
-  const tex = canvasTex("a48_glow", 128, 128, (c, w, h) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.12, "rgba(255,255,255,0.62)"); g.addColorStop(0.42, "rgba(255,255,255,0.13)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  const tex = canvasTex("a48_glow", 128, 128, (c, w, h) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 59); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.12, "rgba(255,255,255,0.62)"); g.addColorStop(0.42, "rgba(255,255,255,0.13)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, w, h); });
   const by = {}, grp = new THREE.Group(), C = new THREE.Color();
   for (const q of list) (by[q[3].toFixed(3)] ??= []).push(q);
   for (const [s, L] of Object.entries(by)) {

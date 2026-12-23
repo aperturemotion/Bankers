@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { rnd } from "./kit";
 import { canvasTex, mats48, built, frame, B48, rb, Lm, fir, sprigGeo, sprigMat, mesh, slab, glows, garland, swag, bow, gift, papers, txt, FIG } from "./a48_kit";
 import { HALL } from "./a48_town";
-import { T48 } from "./a48_cam";
+import { T48, path48 } from "./a48_cam";
 
 const TR = "#E3E8EF", STEEL = "#8995A5";
 // ── the split-flap board ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -24,7 +24,7 @@ const atlas = () => canvasTex("a48_flaps", AC * ACOL, AC * AROW, (c, W, H) => {
   c.fillStyle = "#141A24"; c.fillRect(0, 0, W, H);
   GL.forEach((g, i) => { const x = (i % ACOL) * AC, y = Math.floor(i / ACOL) * AC; const gr = c.createLinearGradient(0, y, 0, y + AC); gr.addColorStop(0, "#1D2531"); gr.addColorStop(0.49, "#161C27"); gr.addColorStop(0.5, "#1B222E"); gr.addColorStop(1, "#121721"); c.fillStyle = gr; c.fillRect(x, y, AC, AC);
     for (let k = 0; k < 240; k++) { c.fillStyle = `rgba(190,205,230,${0.012 + 0.025 * rnd(k + i * 300)})`; c.fillRect(x + rnd(k * 3 + i) * AC, y + rnd(k * 5 + i) * AC, 2 + 26 * rnd(k * 7), 1.5); }
-    if (g === " ") return; const num = "+297%.".includes(g); c.save(); c.beginPath(); c.rect(x, y, AC, AC); c.clip(); c.translate(x + AC / 2, 0); let px = 540; c.font = `800 ${px}px ${FIG}`; const mw = g === "%" ? 470 : 350, w = c.measureText(g).width; c.scale(Math.min(1, mw / w), 1); txt(c, g, 0, y + AC / 2 + px * 0.35, px, { w: 800, color: num ? "#FFCB52" : "#F8F4E8" }); c.restore(); });
+    if (g === " ") return; const num = "+297%.".includes(g); c.save(); c.beginPath(); c.rect(x, y, AC, AC); c.clip(); c.translate(x + AC / 2, 0); let px = 540; c.font = `800 ${px}px ${FIG}`; const mw = g === "%" ? 470 : 350, w = c.measureText(g).width; c.scale(Math.min(1, mw / w), 1); txt(c, g, 0, y + AC / 2 + px * 0.35, px, { w: 800, color: num ? "#FFB732" : "#F8F4E8" }); c.restore(); });
 });
 const _qg = {};
 /** half a card: the half's own rectangle (from the axis up or down), printed with that half of glyph g; flip = drawn for the falling card's back */
@@ -77,13 +77,14 @@ let _g = null;
 const hallGroup = () => {
   if (_g) return _g;
   const root = new THREE.Group(), W = [], S = [], G = [], extra = { ...papers() };
-  for (const s of SIGNS) extra["s_" + s] = new THREE.MeshBasicMaterial({ map: signTex(s), color: "#E6EAF0", toneMapped: false, vertexColors: true }); extra.s_head = new THREE.MeshBasicMaterial({ map: headTex(), color: "#EEF1F5", toneMapped: false, vertexColors: true });
+  for (const s of SIGNS) extra["s_" + s] = new THREE.MeshBasicMaterial({ map: signTex(s), color: "#E6EAF0", toneMapped: false, vertexColors: true, fog: false }); extra.s_head = new THREE.MeshBasicMaterial({ map: headTex(), color: "#EEF1F5", toneMapped: false, vertexColors: true });
   root.add(built((m) => {
     const X = 15, H = 14, Z0 = -7, Z1 = 36;
     // floor: terrazzo bays with brass strips, entrance matting; the forecourt outside with a canopy
     B48(m, "terrazzo", [0, -0.06, (Z0 + Z1) / 2], [2 * X, 0.12, Z1 - Z0], "#D8DCE2"); for (let z = -4; z < 36; z += 4) B48(m, "gold", [0, 0.004, z], [2 * X, 0.008, 0.04], "#B99252"); for (let x = -12; x <= 12; x += 4) B48(m, "gold", [x, 0.005, 14.5], [0.04, 0.008, 43], "#B99252"); B48(m, "rug", [0, 0.012, 32.6], [9, 0.024, 5], "#3A4350");
+    B48(m, "road", [0, -0.62, 39.1], [44, 1.28, 6.2], "#FFFFFF"); B48(m, "stone", [0, -0.5, 42.3], [44, 1.14, 0.35], "#AEB6C1"); for (const s of [-1, 1]) B48(m, "snow", [s * 19.4, -0.6, 14], [8.4, 1.26, 46], "#FFFFFF"); B48(m, "snow", [0, -0.6, -12.4], [48, 1.26, 10.4], "#FFFFFF");   // the kerbed forecourt, the banked snow round the building
     // ceiling: panels between oak beams, light strips running to the board
-    B48(m, "ceil", [0, H + 0.1, (Z0 + Z1) / 2], [2 * X, 0.2, Z1 - Z0], "#C9D2DE"); for (let z = -5; z < 36; z += 4.5) { rb(m, "oak", [0, H - 0.4, z], [2 * X, 0.8, 0.42], "#C9A47C", { rad: 0.03 }); for (const x of [-7.4, -2.5, 2.5, 7.4]) { if (z < 31) m.box("lamp", [x, H - 0.05, z + 2.25], [0.5, 0.08, 3.4], "#FFE9C8"); if (z < 31) for (const s of [-1, 1]) B48(m, "metal", [x + s * 0.29, H - 0.06, z + 2.25], [0.07, 0.14, 3.5], STEEL); } }
+    B48(m, "ceil", [0, H + 0.1, (Z0 + Z1) / 2], [2 * X, 0.2, Z1 - Z0], "#C9D2DE"); for (let z = -5; z < 36; z += 4.5) { rb(m, "oak", [0, H - 0.4, z], [2 * X, 0.8, 0.42], "#C9A47C", { rad: 0.03 }); for (const x of [-7.4, -2.5, 2.5, 7.4]) { if (z < 31) m.box("lampFar", [x, H - 0.05, z + 2.25], [0.5, 0.08, 3.4], "#FFE9C8"); if (z < 31) for (const s of [-1, 1]) B48(m, "metal", [x + s * 0.29, H - 0.06, z + 2.25], [0.07, 0.14, 3.5], STEEL); } }
     // back wall: clad base, tall windows between mullions on the snowy apron; side walls likewise
     B48(m, "marble", [0, 1.6, Z0 - 0.1], [2 * X, 3.2, 0.3], "#B9C6D8"); B48(m, "oak", [0, H - 0.9, Z0 - 0.1], [2 * X, 1.8, 0.3], "#C9A47C"); for (let i = 0; i <= 10; i++) rb(m, "plate", [-X + i * 3, 7.6, Z0 - 0.1], [0.24, 9.6, 0.42], "#DDE4EC", { rad: 0.02 }); for (const y of [3.3, 6.2, 9.2, 12]) rb(m, "plate", [0, y, Z0 - 0.1], [2 * X, 0.16, 0.36], "#DDE4EC", { rad: 0.02 }); G.push([slab(2 * X, 0.4, 0.16, 3, 60, 4, 0.4), Lm([0, 3.36, Z0 - 0.42])]);
     for (const s of [-1, 1]) { B48(m, "marble", [s * X, 1.6, (Z0 + Z1) / 2], [0.3, 3.2, Z1 - Z0], "#B9C6D8"); B48(m, "oak", [s * X, H - 0.9, (Z0 + Z1) / 2], [0.3, 1.8, Z1 - Z0], "#C9A47C"); for (let z = Z0; z <= Z1; z += 3.07) rb(m, "plate", [s * X, 7.6, z], [0.4, 9.6, 0.24], "#DDE4EC", { rad: 0.02 }); for (const y of [6.2, 9.2]) B48(m, "plate", [s * X, y, (Z0 + Z1) / 2], [0.3, 0.16, Z1 - Z0], "#DDE4EC"); }
@@ -124,9 +125,15 @@ const hallGroup = () => {
   { const g = glows(W.map(([x, y, z, s, c]) => [x, y, z, s * HALL.k * 0.62, c]), { opacity: 0.5 }); root.add(g); }
   return (_g = root);
 };
+/** the lit hall seen from afar through the haze: a warm glow at its front that thins out as the camera comes near (from the path, so a pure function of f) */
+const FarGlow = ({ f }) => {
+  const o = useMemo(() => glows([[0, 8, 37.4, 5.2, "#FFB060"], [-7, 6, 37.4, 3.4, "#FFB870"], [7, 6, 37.4, 3.4, "#FFB870"], [0, 5, 37.4, 11, "#C9742E"]], { opacity: 1 }), []);
+  const z = path48().pose(f).pos[2] - (HALL.z + 37.4 * HALL.k), k = Math.max(0, Math.min(1, (z - 3) / 20)); o.children.forEach((p) => { p.material.opacity = 0.62 * k * k * (3 - 2 * k); });
+  return <primitive object={o} />;
+};
 export const Hall = ({ f }) => (
   <group position={[HALL.x, HALL.y, HALL.z]} scale={HALL.k}>
-    <primitive object={useMemo(hallGroup, [])} /><Board f={f} />
+    <primitive object={useMemo(hallGroup, [])} /><Board f={f} /><FarGlow f={f} />
     <pointLight position={[0, 11.5, 11]} color="#FFE3BE" intensity={11} distance={9} decay={2} /><pointLight position={[-2, 10.5, 27]} color="#FFDDB4" intensity={9} distance={9} decay={2} /><pointLight position={[3, 3.2, 1.2]} color="#FFD9A8" intensity={3.4} distance={6} decay={2} />
   </group>
 );
