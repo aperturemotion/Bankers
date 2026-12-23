@@ -368,6 +368,9 @@ the other accounts (100bps, offcamcelebs and more).
   happen, released on the key line).
 
 ## ★ 2026-12-23 — V48 CHRISTMAS COST: WHAT THIS BUILD ADDED (3-D World, Video 47's rules)
+- **Studio v1:** https://claude.ai/artifact/1RtokRMdSBHTDwnaHKmaBo + preview v1 (low-res, CPU), 2026-12-23. Not handed in; the full-quality render waits for Timur's word.
+- **Uploading a Studio:** `studio48.sh` keeps only the textures the film uses and lightens them (85 MB in all); upload in two calls (code, people and fonts, then the
+  textures with `base_version`). The upload tool refuses hard-linked files: attach real copies.
 - **The rule list of a build lives in its PLAN.md:** "Rules carried from Video 47 / 41" + "Conflicts settled". STYLE.md V47.1–V47.7 hold the ones that
   were not written down before (Timur, 2026-12-23: "implement every rule and change from Video 47's production"; where V47 and an older rule differ, V47 wins).
 - **Fonts come from disk while rendering** (`src/bnx/fontlocal.ts`, first import of `src/index.ts`; files by `scratchpad/fontfetch.cjs` in
