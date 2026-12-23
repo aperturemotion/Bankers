@@ -109,7 +109,7 @@ const Stocking = ({ p, k = "red", ry = 0 }) => {
     const body = new THREE.ExtrudeGeometry(s, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.026, bevelSize: 0.02, bevelOffset: -0.012, bevelSegments: 10, curveSegments: 24 }); { const q = body.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i); q.setZ(i, q.getZ(i) + 0.0035 * Math.sin(y * 46 + x * 20) + 0.0025 * Math.sin(x * 60 - y * 18)); } body.computeVertexNormals(); }
     const cuff = new THREE.CylinderGeometry(0.066, 0.07, 0.072, 96, 10, false); { const q = cuff.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(z, x), e = 1 + 0.03 * Math.cos(a * 34) - 0.1 * Math.pow(Math.abs(y) / 0.036, 6); q.setXYZ(i, x * e, y, z * e * 0.62); } cuff.computeVertexNormals(); }
     return { body: worldUV(body), cuff: worldUV(cuff) }; }, []);
-  return (<group position={p} rotation-y={ry}><mesh geometry={G.body} material={wool(k)} /><mesh geometry={G.cuff} position={[0, -0.02, 0.004]} material={wool("white")} />
+  return (<group position={p} rotation-y={ry}><mesh geometry={G.body} material={wool(k, "#B89C9C")} /><mesh geometry={G.cuff} position={[0, -0.02, 0.004]} material={wool("white")} />
     <mesh position={[-0.04, 0.035, 0.004]} rotation-y={0.5} material={wool("white")}><torusGeometry args={[0.021, 0.0042, 12, 32]} /></mesh>
     <mesh position={[-0.04, 0.053, -0.014]} rotation-x={Math.PI / 2} material={brassD()}><cylinderGeometry args={[0.0042, 0.0042, 0.055, 16]} /></mesh><mesh position={[-0.04, 0.053, 0.016]} material={brassD()}><sphereGeometry args={[0.0085, 20, 14]} /></mesh></group>);
 };
@@ -130,9 +130,9 @@ const Table = () => {
   return (<group>{Object.entries(G).map(([k, g]) => <mesh key={k} geometry={g} material={M[k]} />)}{[-0.86, 0.86].flatMap((x) => [-0.36, 0.36].map((z) => <mesh key={x + "" + z} geometry={leg} material={wood} position={[x, 0, z]} />))}{[-0.62, -0.38, 0.38, 0.62].map((x) => <mesh key={x} material={brassM()} position={[x, TT - 0.108, 0.43]}><sphereGeometry args={[0.013, 20, 14]} /></mesh>)}
     <ShadeLayer build={(s) => s.floor("rect", [0, 0.003, 0], 2.4, 1.3, 0, 0.7)} /></group>);
 };
-export const Study = ({ f, children }) => (<group>
+export const Study = ({ f, f0 = 0, children }) => (<group>
   <F48Redraw /><Room /><Logs /><Flames f={f} /><Mantel /><Table />
-  <NightGarden f={f} p={[-1.38, -0.35, -2.75]} firs={[[-1.5, -7.2, 4.6, 3], [0.9, -7.8, 5.2, 8], [2.3, -6.6, 3.6, 13], [-3.4, -8.4, 5.4, 21], [-0.35, -10.4, 5.6, 27]]} house={[2.4, 0, -14]} lamp={[-0.25, -5.4]} />
+  <NightGarden f={f} f0={f0} p={[-1.38, -0.35, -2.75]} firs={[[-1.5, -7.2, 4.6, 3], [0.9, -7.8, 5.2, 8], [2.3, -6.6, 3.6, 13], [-3.4, -8.4, 5.4, 21], [-0.35, -10.4, 5.6, 27]]} house={[2.4, 0, -14]} lamp={[-0.25, -5.4]} />
   <Glow position={[FX, 0.42, CB - 0.02]} size={1.5} color="#FF8A3C" opacity={0.3} />
   <group position={[0, TT, 0]}>{children}</group>
   <pointLight position={[FX, 0.5, CB + 0.3]} intensity={3.6} distance={5.5} decay={2} color="#FF8E44" />

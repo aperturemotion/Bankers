@@ -61,7 +61,7 @@ const House = ({ p, ry = 0, wall = "#6B7F9C" }) => {
   </group>);
 };
 /** z: the garden starts at local z = 0 and runs to −z; y 0 = its ground */
-export const NightGarden = ({ f, p = [0, 0, 0], w = 16, firs, house = [1.5, 0, -13], lamp = [-1.4, -5.2], snowN = 2600, snowBox, night = 0.3 }) => {
+export const NightGarden = ({ f, p = [0, 0, 0], w = 16, firs, house = [1.5, 0, -13], lamp = [-1.4, -5.2], snowN = 2600, snowBox, night = 0.3, f0 = 0 }) => {
   const ground = useMemo(() => { const g = new THREE.PlaneGeometry(w * 2, 30, 90, 80); g.rotateX(-Math.PI / 2); g.translate(0, 0, -15); const q = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i); q.setY(i, 0.09 * Math.sin(x * 0.9 + z * 0.4) + 0.06 * Math.sin(x * 2.1 - z * 1.3) + 0.12 * Math.exp(-Math.pow((z + 4.1) / 0.5, 2))); uv.setXY(i, x, z); } g.computeVertexNormals(); return g; }, []);
   const fence = useMemo(() => { const P = new Parts(); for (let x = -w * 0.7; x < w * 0.7; x += 0.17) { P.box("m", x, x + 0.09, 0, 0.92 + 0.02 * rnd(x * 9), -4.12, -4.09, 0.006); P.box("s", x - 0.004, x + 0.094, 0.92, 0.965, -4.13, -4.08, 0.015); } for (const y of [0.25, 0.66]) P.box("m", -w * 0.7, w * 0.7, y, y + 0.07, -4.17, -4.12); return P.build(); }, []);
   const snow = pbr("snow_02", 1.6, { color: "#BFD0EA", rough: 0.9 });
@@ -81,6 +81,6 @@ export const NightGarden = ({ f, p = [0, 0, 0], w = 16, firs, house = [1.5, 0, -
       <mesh position={[0, 2.4, 0]} material={plain("#20262E", 0.5, 0.4)} userData={{ noShadow: true }}><cylinderGeometry args={[0.1, 0.05, 0.05, 6]} /></mesh>
       <Glow position={[0, 2.54, 0]} size={1.7} color="#FFC987" opacity={0.4} />
     </group>
-    <Snow f={f} n={snowN} size={0.05} fog={0.03} opacity={0.8} box={snowBox ?? { c: [0, 2, -5.2], s: [12, 5.5, 9.5] }} />
+    <Snow f={f - f0} n={snowN} size={0.05} fog={0.03} opacity={0.8} box={snowBox ?? { c: [0, 2, -5.2], s: [12, 5.5, 9.5] }} />
   </group>);
 };

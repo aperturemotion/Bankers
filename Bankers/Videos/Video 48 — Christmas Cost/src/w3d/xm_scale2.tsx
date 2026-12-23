@@ -23,7 +23,7 @@ const shots = () => { const W = WIN().scale2, p = panAt(theta2(W.start), -1), T 
 const V = { vx: 0.05, vz: 0.045 };
 const Scene = ({ f }) => {
   const T = s2(), th = theta2(f, T), L = lid2(f, T);
-  return (<Study f={f}><Balance theta={th} flag={flag2(f, T)} left={<group position={[0, BL.floor + 0.0006, 0]}>
+  return (<Study f={f} f0={WIN().scale2.start + 80}><Balance theta={th} flag={flag2(f, T)} left={<group position={[0, BL.floor + 0.0006, 0]}>
     <Suitcase open={L.open} bulge={L.bulge}>
       <group position={[-0.09, 0.009, 0]}><Folded k="grey" h={0.036} w={0.168} d={0.215} /></group><group position={[0.09, 0.009, 0]}><Folded k="green" h={0.036} w={0.168} d={0.215} /></group><group position={[-0.09, 0.0455, -0.002]}><Folded k="cream" h={0.034} /></group>
       <Falling f={f} land={T.land[0]} p={[0.09, 0.0455, 0]} opt={V} spin={[1.6, 0.9, -1.2]}><Folded k="blue" h={0.038} /></Falling>

@@ -210,8 +210,8 @@ export const Fur = ({ g, color, len = 0.007, shells = 7, tile = 0.09, name = "cu
 };
 
 // ── a candle: a wax pillar/taper with a burning flame. p = the foot of the wax ──────────────────────────────────────────────
-const flameG = () => memo("flame", () => { const g = lathe([[0.0002, 0], [0.0034, 0.004], [0.0052, 0.010], [0.0048, 0.018], [0.0030, 0.028], [0.0012, 0.037], [0.0001, 0.043]], 24), y = g.attributes.position, col = []; for (let i = 0; i < y.count; i++) { const v = y.getY(i) / 0.043, c = new THREE.Color("#5C79C8").lerp(new THREE.Color("#FFD27A"), Math.min(1, v * 4)).lerp(new THREE.Color("#FFF3CE"), Math.max(0, 1 - Math.abs(v - 0.45) * 2.2)); col.push(c.r * 1.25, c.g * 1.05, c.b * 0.85); } g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); return g; });
-const flameM = () => { if (!cache.has("fl")) cache.set("fl", new THREE.MeshBasicMaterial({ vertexColors: true })); return cache.get("fl"); };
+const flameG = () => memo("flame", () => { const g = lathe([[0.0002, 0], [0.0034, 0.004], [0.0052, 0.010], [0.0048, 0.018], [0.0030, 0.028], [0.0012, 0.037], [0.0001, 0.043]], 24), y = g.attributes.position, col = []; for (let i = 0; i < y.count; i++) { const v = y.getY(i) / 0.043, c = new THREE.Color("#5C79C8").lerp(new THREE.Color("#FF9426"), Math.min(1, v * 4)).lerp(new THREE.Color("#FFDC7C"), Math.max(0, 1 - Math.abs(v - 0.42) * 2.4)); col.push(c.r, c.g, c.b); } g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); return g; });
+const flameM = () => { if (!cache.has("fl")) cache.set("fl", new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false })); return cache.get("fl"); };
 export const Candle = ({ p, h = 0.18, r = 0.011, f = 0, seed = 0, color = "#F3EBDD" }) => {
   const w = 1 + 0.05 * Math.sin(f / 4.1 + seed) + 0.03 * Math.sin(f / 2.3 + 2 * seed), lean = 0.05 * Math.sin(f / 7.7 + seed);
   return (

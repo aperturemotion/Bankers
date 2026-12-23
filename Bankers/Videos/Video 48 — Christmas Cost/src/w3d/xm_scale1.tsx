@@ -25,8 +25,8 @@ const shots = () => glide([
   { pos: w([0.5, 1.62, 3.0]), target: w([0.0, 1.37, 0]), fov: 52 },
   { pos: w([0.2, 1.62, 2.95]), target: w([-0.0, 1.375, 0]), fov: 51 },
 ], { a: WIN().scale1.start, e: WIN().scale1.end + 8, settle: { k: 2, f: wAt("price", WIN().scale1.start) + 16 }, v0: 0.5, ramp: [0.42, 0.58] });
-const Scene = ({ f }) => { const L = s1(), th = theta1(f, L); return (<Study f={f}><Balance theta={th} left={GIFTS.map(([x, z, y, s, p, r, bow, tag, ry], i) => (
+const Scene = ({ f }) => { const L = s1(), th = theta1(f, L); return (<Study f={f} f0={WIN().scale1.start + 80}><Balance theta={th} left={GIFTS.map(([x, z, y, s, p, r, bow, tag, ry], i) => (
   <Falling key={i} f={f} land={L[i]} p={[x, F + y, z]} ry={ry} foot={[s[0], s[2]]} spin={[i % 2 ? 2.2 : -2.6, 1.2, i % 3 ? -1.3 : 1.6]} opt={{ vx: (i % 3 - 1) * 0.012 }}><Gift s={s} paper={p} ribbon={r} bow={bow} tag={tag} bs={s[0] < 0.07 ? 0.62 : 0.85} /></Falling>))} /></Study>); };
 export const ST = { id: "scale1", origin: O, get from() { return WIN().scale1.start - 8; }, get to() { return WIN().scale1.end + 8; },
   light: { target: [0, TT + 0.45, 0], shadowBox: 1.7, keyI: 2.3, keyColor: "#F2E9DC", fillI: 0.42, rimI: 1.0, key: [-1.5, 1.75, 2.1] }, shots, Scene,
-  sfx: () => s1().filter((_, i) => i % 2 === 0).map((at) => cueAt("f45_set", at, 18, 0.12)) };
+  sfx: () => s1().filter((_, i) => i % 2 === 1).map((at) => cueAt("f45_set", at, 18, 0.12)) };

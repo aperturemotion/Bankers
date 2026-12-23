@@ -121,7 +121,7 @@ export const Balance = ({ theta, flag = 0, left }) => {
       {[-0.05, -0.155].map((x) => <mesh key={x} material={D} position={[x, (Math.sqrt(0.302 * 0.302 - x * x) + PLATE9.y) / 2, -0.008]}><cylinderGeometry args={[0.0062, 0.0062, PLATE9.y - Math.sqrt(0.302 * 0.302 - x * x), 14]} /></mesh>)}
       <mesh material={D} position={[PLATE9.x, PLATE9.y, -0.008]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.0055, 0.0055, PLATE9.w * 0.94, 20]} /></mesh>
       {[-0.4, -0.05, -0.155].map((x) => <mesh key={x} material={M} position={[x, PLATE9.y, -0.008]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.0115, 0.0115, 0.034, 28]} /></mesh>)}
-      <group position={[PLATE9.x, PLATE9.y, -0.008]} rotation-x={-(1 - flag) * 1.32}>
+      <group position={[PLATE9.x, PLATE9.y, -0.008]} rotation-x={-(1 - flag) * 1.62}>
         <mesh geometry={back} material={M} position={[0, PLATE9.h / 2 + 0.004, 0.006]} /><mesh geometry={enG} material={en} position={[0, PLATE9.h / 2 + 0.004, 0.0094]} />
       </group>
       <group rotation-z={theta}>
