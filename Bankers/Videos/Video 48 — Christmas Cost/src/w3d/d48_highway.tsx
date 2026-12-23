@@ -21,10 +21,11 @@ export const SIGN = { d: 18, o: 4.7, w: 5.0, h: 3.7, y: 5.05 };
 const FOG = "#0B2A55";
 const V = 0.17;   // metres a frame: heavy traffic, still moving
 
-const build = () => {
+export const build = () => {
   const cars = [], kinds = ["sedan", "suv", "suv", "sedan", "pickup", "van", "suv", "sedan"];
   LANES.forEach((o, l) => { let d = [9.5, 13.5, 14.2][l], n = 0; while (d < 345) { const semi = (l === 2 && n === 7) || (l === 1 && n === 13) || (l === 2 && n === 17), k = semi ? "semi" : l === 2 && n === 0 ? "sedan" : l === 1 && n === 0 ? "suv" : kinds[Math.floor(rnd(l * 91 + n * 17) * 8)]; const L = LEN[k]; cars.push({ k, o: o + 0.25 * (rnd(l + n * 5) - 0.5), d: d + L / 2, dir: 1, hi: d < 48, c: semi ? ["#1D3B66", "#D9DEE5", "#5B1A22"][l] : PAINTS[Math.floor(rnd(l * 37 + n * 7 + 3) * PAINTS.length)], snow: rnd(n * 3 + l) > 0.25 }); d += L + 4.6 + 4.2 * rnd(l * 13 + n * 3); n++; } });
   OPP.forEach((o, l) => { let d = 30 + l * 9, n = 0; while (d < 330) { const k = kinds[Math.floor(rnd(l * 71 + n * 23 + 5) * 8)]; cars.push({ k, o, d, dir: -1, hi: false, c: PAINTS[Math.floor(rnd(l * 3 + n * 11) * PAINTS.length)] }); d += 15 + 22 * rnd(l * 7 + n * 19); n++; } });
+  cars.forEach((c) => { if (!c.hi && c.d > 105) c.hi = 0; });   // far cars: a light model (never swapped)
   return cars;
 };
 const roadSnow = (o) => { let s = 0.95; for (const l of [...LANES, ...OPP]) { const q = Math.abs(o - l); if (q < 1.85) s = Math.min(s, q > 1.35 ? 0.2 + (q - 1.35) * 0.55 : Math.abs(q - 0.8) < 0.42 ? 0.08 : 0.27); } if (o > -1 && o < 2.6) s = Math.min(s, 0.3 + (o + 1) * 0.24); if (o < -12.1 && o > -17.7) s = Math.max(0.3, Math.min(s, 0.3 + Math.min(-12.1 - o, o + 17.7) * 0.4)); return s; };
@@ -73,7 +74,7 @@ const Sign = ({ k }) => {
   return (
     <group position={P.p} rotation={[0, -0.02, 0]}>
       {/* the W-section posts standing in the snow bank */}
-      {[-1.45, 1.45].map((x) => (<group key={x}><B p={[x, (y + h / 2 + foot) / 2, -0.24]} s={[0.018, y + h / 2 - foot, 0.2]} m={m.post} /><B p={[x, (y + h / 2 + foot) / 2, -0.14]} s={[0.17, y + h / 2 - foot, 0.016]} m={m.post} /><B p={[x, (y + h / 2 + foot) / 2, -0.34]} s={[0.17, y + h / 2 - foot, 0.016]} m={m.post} /></group>))}
+      {[-1.45, 1.45].map((x) => { const top = y - h / 2 + 0.05, c = (top + foot) / 2, L = top - foot; return (<group key={x}><B p={[x, c, -0.24]} s={[0.018, L, 0.2]} m={m.post} /><B p={[x, c, -0.14]} s={[0.17, L, 0.016]} m={m.post} /><B p={[x, c, -0.34]} s={[0.17, L, 0.016]} m={m.post} /></group>); })}
       {[-1.4, 0, 1.4].map((dy) => <B key={dy} p={[0, y + dy, -0.085]} s={[w - 0.3, 0.09, 0.09]} m={m.alu} />)}
       <B p={[0, y, -0.02]} s={[w, h, 0.036]} m={m.alu} />
       <mesh position={[0, y, 0.004]} material={m.green} userData={{ noShadow: true }}><planeGeometry args={[w, h]} /></mesh>

@@ -19,10 +19,15 @@ const OUT = [-5.55, -1.85, 1.85, 5.55], IN = [-15.65, -19.35, -23.05, -26.75];
 export const GAN = { d: 40, y: 7.05, w: 8.0, h: 2.86 };
 const FOG = "#8DA8CA", V = 0.13;
 
-const build = () => {
-  const cars = [], kinds = ["sedan", "suv", "suv", "sedan", "pickup", "van", "suv", "sedan"];
+export const build = () => {
+  const cars = [], kinds = ["sedan", "suv", "hatch", "wagon", "pickup", "van", "suv", "sedan"];
   const fill = (L, dir, sd) => L.forEach((o, l) => { let d = -12 + 5 * rnd(l * 3 + sd), n = 0; while (d < 372) { const semi = rnd(l * 11 + n * 29 + sd) < 0.055 && d > 58, k = semi ? "semi" : kinds[Math.floor(rnd(l * 91 + n * 17 + sd) * 8)], len = LEN[k]; cars.push({ k, o: o + 0.3 * (rnd(l + n * 5 + sd) - 0.5), d: d + len / 2, dir, hi: dir > 0 ? d < 62 : d > 36 && d < 84 && l < 2, c: semi ? ["#1D3B66", "#D9DEE5", "#5B1A22", "#23456F"][l] : PAINTS[Math.floor(rnd(l * 37 + n * 7 + 3 + sd) * PAINTS.length)], snow: rnd(n * 3 + l + sd) > 0.62 }); d += len + 3.6 + 5.2 * rnd(l * 13 + n * 3 + sd); n++; } });
-  fill(OUT, 1, 0); fill(IN, -1, 400); return cars;
+  fill(OUT, 1, 0); fill(IN, -1, 400);
+  // the cars that come close to the camera get the close-up model, their own plate and paint; every few carry a tree or a roof box
+  const near = ["#C6CDD6", "#8C1C24", "#15181D", "#1E4378", "#F0F2F4", "#3E5446", "#6A737F", "#27566F", "#B9BEC4", "#5A2530", "#D8D2C4", "#2C3036"], loads = ["tree", null, "box", null, "tree", null]; let n = 0, r = 0;
+  cars.filter((c) => c.dir > 0 && c.k !== "semi" && c.d < 50 && c.d > -4).sort((a, b) => a.d - b.d).forEach((c) => { c.hi = 2; c.c = near[(n * 5) % near.length]; c.plate = n; if (["suv", "wagon", "hatch", "van"].includes(c.k)) c.load = loads[r++ % loads.length]; if (c.load) c.snow = false; n++; });
+  cars.forEach((c) => { if (c.hi !== 2) c.hi = c.d > (c.dir > 0 ? 82 : 66) || c.d < -4 ? 0 : false; });   // far cars: a light model (never swapped)
+  return cars;
 };
 const roadSnow = (o) => { let s = 0.92; for (const l of [...OUT, ...IN]) { const q = Math.abs(o - l); if (q < 1.86) s = Math.min(s, q > 1.45 ? 0.1 + (q - 1.45) * 0.4 : 0.06); } if (o > 7.3) s = Math.min(s, 0.12 + (o - 7.3) * 0.2); if (o < -28.5) s = Math.min(s, 0.12 + (-28.5 - o) * 0.2); if (o < -7.3 && o > -13.8) s = Math.min(s, 0.16 + 0.36 * ss(1.2, 0.2, Math.abs(o + 10.55))); return s; };
 const landY = (o, d) => {
@@ -106,12 +111,12 @@ const Farm = () => {
 };
 const canvasT = () => greenTex("d48_rest", 1024, 452, (c, w, h) => { say(c, "REST AREA", w / 2, h / 2, 118, { w: 700, track: 0.02, maxW: 880 }); });
 const Traffic = ({ f }) => {
-  const cars = useMemo(build, []), mats = useMemo(() => carMats(false, snowMat(1.4)), []);
+  const cars = useMemo(build, []), mats = useMemo(() => carMats(false, snowMat(1.4), true), []);
   const P = cars.map((c) => { const p = R.pose(c.d + c.dir * V * (c.dir > 0 ? 1 : 0.8) * f, c.o, 0.004); return c.dir > 0 ? { ...p, roll: V * f } : { p: p.p, ry: p.ry + Math.PI, rx: -p.rx, roll: 0.8 * V * f }; });
   return <Fleet cars={cars} pose={(i) => P[i]} mats={mats} />;
 };
 const Woods = () => {
-  const L = useMemo(() => { const a = []; let i = 0; while (a.length < 520 && i < 9000) { i++; const right = rnd(i * 5) > 0.5, d = 30 + 390 * rnd(i * 5 + 1), q = 14 + 230 * Math.pow(rnd(i * 5 + 2), 1.2), o = right ? 11 + q : -31.6 - q, k = fbmT(o / 38 + 9, d / 38 + 9, 512, 44, 3); if (k < 0.54 || (right && Math.abs(o - 29) < 3.5) || (right && d > 165 && d < 222 && o < 66)) continue; a.push({ p: R.at(d, o, landY(o, d) - 0.3), h: 7 + 8 * rnd(i * 5 + 3), w: 0.95 + 0.3 * rnd(i) }); } return a; }, []);
+  const L = useMemo(() => { const a = []; let i = 0; while (a.length < 400 && i < 9000) { i++; const right = rnd(i * 5) > 0.5, d = 30 + 390 * rnd(i * 5 + 1), q = 14 + 230 * Math.pow(rnd(i * 5 + 2), 1.2), o = right ? 11 + q : -31.6 - q, k = fbmT(o / 38 + 9, d / 38 + 9, 512, 44, 3); if (k < 0.54 || (right && Math.abs(o - 29) < 3.5) || (right && d > 165 && d < 222 && o < 66)) continue; a.push({ p: R.at(d, o, landY(o, d) - 0.3), h: 7 + 8 * rnd(i * 5 + 3), w: 0.95 + 0.3 * rnd(i) }); } return a; }, []);
   return <Firs list={L} whorls={13} per={7} tint="#E4ECF4" cast={false} />;
 };
 export const InterstateSet = ({ f, on, a, b }) => (

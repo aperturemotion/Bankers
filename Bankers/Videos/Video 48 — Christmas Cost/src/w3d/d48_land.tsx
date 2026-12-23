@@ -84,7 +84,7 @@ export const SkyDome = ({ id, top, mid, foot, cloud, cloudA = 0.5, sun = null, s
 };
 
 // ── a snow-laden fir: a barked trunk and ~17 whorls of drooping boughs, each bough a folded card of real needle strokes under snow ─────
-const boughTex = (snow) => canvasTex("d48_bough" + snow, 1024, 1024, (c, w, h) => {
+export const boughTex = (snow) => canvasTex("d48_bough" + snow, 1024, 1024, (c, w, h) => {
   c.clearRect(0, 0, w, h); c.lineCap = "round"; const ax = (x0, y0, x1, y1, lw) => { c.strokeStyle = "#4B3B2E"; c.lineWidth = lw; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
   const twig = (x0, y0, x1, y1, L, seed) => {
     ax(x0, y0, x1, y1, L > 40 ? 9 : 5); const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / 2.4), a = Math.atan2(y1 - y0, x1 - x0);

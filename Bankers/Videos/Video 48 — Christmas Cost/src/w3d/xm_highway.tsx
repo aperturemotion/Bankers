@@ -12,7 +12,7 @@ export const ST = {
   id: "highway", origin: O, from: W0.start - 8, to: W0.end + 8,
   light: { target: [2, 0, -22], shadowBox: 30, keyPos: [-16, 32, 14], keyI: 0.75, keyColor: "#A9C6F2", fillI: 0.62, rimI: 0.5 },
   shots: () => glide([
-    { pos: w([3.2, 7.1, 1.0]), target: w([1.3, 2.5, -17]), fov: 45 },
+    { pos: w([3.2, 7.1, 1.0]), target: w([3.3, 2.85, -17]), fov: 45 },
     { pos: w([3.55, 7.35, 0.2]), target: w([3.75, 4.35, -18]), fov: 45 },
     { pos: w([3.75, 7.3, -1.2]), target: w([4.0, 4.4, -18]), fov: 45 },
   ], { a: W0.start, e: W0.end + 8, settle: { k: 1, f: LAND + 3 }, v0: 0.5 }),
