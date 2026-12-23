@@ -1354,3 +1354,17 @@ loitering.
     nothing overshoots a framing and swings back; no fast whip out of a close-up. Checked by camjerk.py (image motion, ≤ ~25 px/f²).
   - Graphics never overlap text on signs and print (the gantry's arrows sit in their own band under MASSACHUSETTS).
   - Named landmark buildings (MIT, the State House) are built as the real architecture, in detail.
+
+## ★★★ 2026-12-23 — THE VIDEO 47 RULES, IN THE LOOK SPEC (Timur, Video 48 brief: "If any rule from Video 47 isn't written down … add it to STYLE.md
+## now so it's permanent"; "If a rule from Video 47 conflicts with an older STYLE.md rule, Video 47 wins.")
+For every realistic 3-D world film (V41, V47, V48 on). Full texts: CLAUDE.md "THE DETAIL AND TEXTURE LAW", "CAMERA: ONE SMOOTH MOVE", "NO MADE-UP OBJECTS",
+"CINEMATIC 3-D WORLD". Where §§3–10 above (plain stages, simple solids, ≤ 3 objects, depth zooms, slides) differ, those win.
+**Newly written down (they were only in V47's builder brief, its log or its source):**
+- **V47.1 A figure lands 0–2 frames after its word starts and stays settled and readable for at least 1 s before any transition.** A short line gets a breath
+  after it in the voice track; the voice itself is never cut.
+- **V47.2 The caption band is kept clear:** no figure or key print below y ≈ 1350 of 1920 in a settled framing.
+- **V47.3 A station's lights exist only inside its own window,** so no scene lights its neighbour; no light changes inside a scene unless the line says so.
+- **V47.4 One sign per surface, inside its own panel:** a door, wall or rack carries one relevant sign, never a cluster of stray notices.
+- **V47.5 The camera may slow once to let a screen or sign be read; it never stops and restarts.**
+- **V47.6 Two sides of an honest part get the same light level, framing weight and calm.**
+- **V47.7 Buttons, badges and rows on a screen never touch or overlap; one idea per screen.**
