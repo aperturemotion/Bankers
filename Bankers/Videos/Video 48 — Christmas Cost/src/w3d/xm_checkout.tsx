@@ -7,4 +7,4 @@ import { cueAt } from "../bnx/SfxLayer";
 import { O, TB } from "./b48_lay";
 import { shotsIn } from "./b48_cam";
 export const ST = { id: "checkout", origin: O, from: 1e9, to: 1e9, light: { target: [0, 0, 0] }, shots: () => shotsIn("checkout"), Scene: () => null, 
-  sfx: () => { const { p91, p37 } = TB(); return [cueAt("d46_buzz", p91 - 18, 19, 0.5), cueAt("d46_buzz", p37 - 18, 19, 0.5)]; } };   // each print head's last run of paper
+  sfx: () => { const { p91, p37 } = TB(); return [cueAt("d46_buzz", p91 - 19, 19, 0.5), cueAt("d46_buzz", p37 - 19, 19, 0.5)]; } };   // each print head's last run of paper

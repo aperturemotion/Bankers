@@ -5,11 +5,19 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { useThree, useFrame } from "@react-three/fiber";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { delayRender, continueRender, staticFile } from "remotion";
 import { canvasTex, rnd } from "./kit";
 import { FIG, S, T, TN, planeG } from "./req_kit";
 import { bevelBox } from "./mx";
 import { Needles } from "./r2eq_parts";
 
+/** a baked map of this film (public/tex/e48_baked, made by scratchpad/e48_bake.py); the frame waits for it */
+const _bk = {}; const bkLoader = new THREE.TextureLoader();
+export const baked = (file, { srgb = true, wrap = false } = {}) => (_bk[file] ??= (() => { const h = delayRender("e48 baked " + file, { timeoutInMilliseconds: 230000 }); const done = () => requestAnimationFrame(() => { bkRedraw?.(); continueRender(h); });
+  const t = bkLoader.load(staticFile("tex/e48_baked/" + file), () => { t.needsUpdate = true; done(); }, undefined, () => { console.error("e48 baked FAIL " + file); done(); }); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; })());
+let bkRedraw = null;
+/** mount once in a place that uses baked maps: a late map redraws the canvas before the frame is released */
+export const BakedRedraw = () => { const advance = useThree((st) => st.advance); bkRedraw = () => { try { advance(performance.now(), true); } catch (e) {} }; return null; };
 /** the place's own fog and sky ground, only while its picture is on (the engine sets the house fog again on every frame) */
 export const PlaceFog = ({ on, color, density, bg = color }) => {
   const { scene } = useThree();
@@ -135,3 +143,4 @@ export const bankG = (l, w, h, seed = 1, sx = 14, sz = 160) => {
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), t = Math.abs(x) / (w / 2), q = Math.abs(z) / (l / 2), e = Math.pow(Math.max(0, 1 - t * t), 0.8) * (l < 60 ? Math.pow(Math.max(0, 1 - Math.pow(q, 4)), 0.7) : 1), wob = l < 60 ? 1 - 0.35 * Math.pow(q, 3) + 0.14 * Math.sin(z * 3.1 + seed) : 1; P.setY(i, h * e * (0.8 + 0.28 * n(x, z)) - 0.03 * (t > 0.99 || q > 0.99 ? 1 : 0)); P.setX(i, x * wob + 0.06 * w * n(z, x) * (1 - e * 0.5)); uv.setXY(i, x, z); }
   g.computeVertexNormals(); return g;
 };
+

@@ -4,7 +4,7 @@ import { WIN, wAt } from "./windows";
 import { clamp01 } from "./kit";
 export const O = [1000, 0, 0];
 export const BT = 0.862;                                   // the belt's top
-export const PX = 0.53, PITCH = 0.124;                     // the two receipt printers' middle, and their spacing
+export const PX = 0.53, PITCH = 0.1165;                     // the two receipt printers' middle, and their spacing
 export const PTOP = 0.982, PZ = 0.03;                      // the printers' top (paper slot) and the slot's z
 export const UNIT = 0.0246;                                // ★ ONE SCALE: metres of paper per percent, both receipts
 export const PW = 0.104;                                   // 4-inch (104 mm) receipt paper
@@ -18,7 +18,7 @@ export const TB = () => {
   return (_t = { A, C, la, lc, xmas, n13, from, nov2, p91, all, p37, land: Array.from({ length: 13 }, (_, i) => Math.round(l0 + ((l1 - l0) * i) / 12)), belt0: A.start, belt1: C.start + 0.12 * lc });
 };
 // the belt runs at one even speed from the first frame and eases to a stop as the basket reaches the scanner
-const X0 = -0.99, X1 = -0.17;
+const X0 = -0.76, X1 = -0.17;
 export const basketX = (f) => {
   const { belt0: a, belt1: b } = TB(), n = b - a, s = 26, v = (X1 - X0) / (n - s / 2), t = Math.min(f, b) - a;   // s = stopping frames
   if (t <= n - s) return X0 + v * t;
@@ -29,8 +29,8 @@ const lin = (f, a, b) => { const t = clamp01((f - a) / Math.max(1, b - a)); retu
 const HEAD = 0.0341;                                        // both print NOV 2025 / TO NOV 2026 together, at the same speed
 export const L91 = 9.1 * UNIT, L37 = 3.7 * UNIT;
 export const feeds = (f) => {
-  const { from, nov2, p91, all, p37 } = TB(), v0 = from + 0.35 * (nov2 - from), v = L91 / (p91 + 1 - v0);
-  const a = L91 * lin(f, v0, p91 + 1), h = Math.min(HEAD, v * Math.max(0, f - v0));
-  const s0 = all + 0.35 * (p37 - all), b = h + (L37 - HEAD) * lin(f, s0, p37 + 1);
+  const { from, nov2, p91, all, p37 } = TB(), v0 = from + 0.35 * (nov2 - from), v = L91 / (p91 - v0);
+  const a = L91 * lin(f, v0, p91), h = Math.min(HEAD, v * Math.max(0, f - v0));
+  const s0 = all + 0.35 * (p37 - all), b = h + (L37 - HEAD) * lin(f, s0, p37);
   return [a, b];
 };

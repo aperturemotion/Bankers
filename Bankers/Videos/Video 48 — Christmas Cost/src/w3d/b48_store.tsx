@@ -10,7 +10,7 @@ import { bevelBox } from "./mx";
 import { T, TN, S, once, inst, mtx, merge, at, lathe, fit, flake, fir, garland, Bow, bowGeo, velvet, V3 } from "./b48_kit";
 import { boxG, planeG, mergeBoxes, Blob } from "./req_kit";
 
-export const AC = -0.74;                        // the centre aisle's x
+export const AC = -0.42;                        // the centre aisle's x
 export const RUN = { z0: -2.75, z1: -16.2, half: 0.45, aisle: 1.0, h: 1.86, ys: [0.16, 0.54, 0.9, 1.24, 1.55] };
 export const RUNS = [-4.35, -1.45, 1.45, 4.35].map((k) => AC + k);   // −5.45 −2.55 0.35 3.25
 export const CEIL = 3.7;
@@ -200,8 +200,8 @@ const Room = () => {
       <mesh position={[-7.4, CEIL / 2, -6]} rotation={[0, Math.PI / 2, 0]} geometry={planeG(24, CEIL)} material={wall} />
       <mesh position={[6.6, CEIL / 2, -6]} rotation={[0, -Math.PI / 2, 0]} geometry={planeG(24, CEIL)} material={wall} />
       <mesh position={[AC, 1.05, -17.55]} geometry={boxG(9, 2.1, 0.06)} material={T("wood_floor", 1.6, { color: "#B9A48C" })} />
-      <mesh position={[AC, 2.72, -17.5]} geometry={boxG(4.2, 0.72, 0.08)} material={S("#0B2F63", 0.5, 0.2)} />
-      <mesh position={[AC, 2.72, -17.45]} geometry={new THREE.PlaneGeometry(4.1, 0.66)} material={once("deptM", () => new THREE.MeshBasicMaterial({ map: canvasTex("b48dept", 2048, 330, (c, w, h) => { c.fillStyle = "#0E3A79"; c.fillRect(0, 0, w, h); fit(c, "GIFTS", w * 0.24, h * 0.67, 200, w * 0.36, { color: "#FFFFFF", track: 0.03 }); fit(c, "GROCERY", w * 0.76, h * 0.67, 200, w * 0.42, { color: "#FFFFFF", track: 0.03 }); }) }))} />
+      <mesh position={[AC, 2.42, -17.5]} geometry={boxG(4.2, 0.72, 0.08)} material={S("#0B2F63", 0.5, 0.2)} />
+      <mesh position={[AC, 2.42, -17.45]} geometry={new THREE.PlaneGeometry(4.1, 0.66)} material={once("deptM", () => new THREE.MeshBasicMaterial({ map: canvasTex("b48dept", 2048, 330, (c, w, h) => { c.fillStyle = "#0E3A79"; c.fillRect(0, 0, w, h); fit(c, "GIFTS", w * 0.24, h * 0.67, 200, w * 0.36, { color: "#FFFFFF", track: 0.03 }); fit(c, "GROCERY", w * 0.76, h * 0.67, 200, w * 0.42, { color: "#FFFFFF", track: 0.03 }); }) }))} />
     </group>
   );
 };

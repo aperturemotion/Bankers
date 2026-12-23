@@ -6,13 +6,13 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTex, rnd, clamp01, smoother } from "./kit";
 import { B, Cyl, Blob, T, TN, S } from "./req_kit";
-import { V, Pl, Print, Tube, Bar, line, rr, planeIcon, screenMat, Garland, Poinsettia } from "./e48_kit";
+import { V, Pl, Print, Tube, Bar, line, rr, planeIcon, screenMat, Garland, Poinsettia, BakedRedraw } from "./e48_kit";
 import { Suitcase, LeatherCase } from "./e48_bag";
 import { Monitor2, Keyboard2 } from "./d2eq_parts";
 import { OfficeChair } from "./deq_parts";
 
 export const SCR = { w: 0.7, h: 0.6, c: [-0.1, 1.74, -0.3] };
-export const PASS = { c: [0.1, 1.205, -0.08] };
+export const PASS = { c: [0.05, 1.205, -0.08] };
 export const LANE = 0.98;
 
 // ── the counter screen: k 0 = the flight; 1…3 $1,000 ROUND TRIP wipes in; 4…6 +14%
@@ -33,19 +33,16 @@ const ckScreen = (k) => canvasTex("e48_ck_scr5_" + k, W, H, (c) => {
   wipe(a, 330 + dy, 1190 + dy, () => { line(c, "$1,000", W / 2, 870 + dy + 60 * (1 - a), 450, { w: 900, color: "#0B2C57", max: 2020 }); line(c, "ROUND TRIP", W / 2, 1120 + dy + 60 * (1 - a), 142, { w: 800, color: "#0B2C57", max: 1700, track: 0.05 }); });
   if (b > 0) { const y = 1255 + 90 * (1 - b); c.save(); c.globalAlpha = 1; c.beginPath(); c.rect(0, 1240, W, 600); c.clip(); c.fillStyle = "#0B3468"; rr(c, 330, y, W - 660, 540, 56); c.fill(); line(c, "+14%", W / 2, y + 270 + 175, 350, { w: 900, color: "#FFC97A", max: 1400 }); c.restore(); }
 });
-const passTex = () => canvasTex("e48_pass4", 2436, 996, (c, w, h) => {
+const passTex = () => canvasTex("e48_pass5", 2436, 996, (c, w, h) => {
   const I = "#10192A";
-  c.fillStyle = "#FBFAF6"; c.fillRect(0, 0, w, h); c.fillStyle = "#12417E"; c.fillRect(0, 0, w, 210); planeIcon(c, 130, 105, 140, Math.PI / 2, "#FFFFFF");
-  line(c, "BOARDING PASS", 250, 146, 84, { align: "left", w: 800, max: 860 }); line(c, "ECONOMY", 1730, 134, 54, { align: "right", w: 700, color: "#BFD8F7" }); line(c, "BOARDING PASS", 2120, 132, 50, { w: 800, max: 520 });
-  const fld = (l, v, x, y, cap = 78, max = 700) => { line(c, l, x, y, 30, { align: "left", w: 700, color: "#5A6880" }); line(c, v, x, y + cap + 24, cap, { align: "left", w: 800, color: I, max }); };
-  fld("FROM", "CHICAGO", 80, 300, 100, 640); planeIcon(c, 840, 370, 120, Math.PI / 2, "#2C6FC4"); fld("TO", "DENVER", 980, 300, 100, 640);
-  fld("PASSENGER", "HOLIDAY TRAVELER", 80, 540, 58); fld("FLIGHT", "DOMESTIC", 980, 540, 58);
-  fld("TRIP", "ROUND TRIP", 80, 720, 58); fld("GATE", "SEE SCREEN", 980, 720, 58);
-  c.fillStyle = "#12417E"; c.fillRect(0, 900, 1790, 96); line(c, "PLEASE BE AT THE GATE EARLY", 80, 968, 40, { align: "left", w: 700 });
-  c.strokeStyle = "#9AA5B5"; c.lineWidth = 5; c.setLineDash([16, 14]); c.beginPath(); c.moveTo(1790, 0); c.lineTo(1790, h); c.stroke(); c.setLineDash([]);
-  // the scan code: a stacked barcode
-  c.fillStyle = I; for (let r = 0; r < 26; r++) for (let q = 0; q < 58; q++) if (q < 2 || q > 55 || rnd(r * 61 + q) > 0.5) c.fillRect(1850 + q * 9, 290 + r * 12, 9, 12);
-  line(c, "CHICAGO", 1850, 720, 56, { align: "left", w: 800, color: I }); line(c, "DENVER", 1850, 820, 56, { align: "left", w: 800, color: I }); line(c, "ROUND TRIP", 1850, 930, 44, { align: "left", w: 700, color: "#12417E" });
+  c.fillStyle = "#FBFAF6"; c.fillRect(0, 0, w, h); c.fillStyle = "#12417E"; c.fillRect(0, 0, w, 220); planeIcon(c, 140, 110, 150, Math.PI / 2, "#FFFFFF"); line(c, "BOARDING PASS", 270, 158, 100, { align: "left", w: 800, max: 1450 });
+  line(c, "CHICAGO", 80, 476, 150, { align: "left", w: 800, color: I, max: 760 }); planeIcon(c, 960, 402, 150, Math.PI / 2, "#2C6FC4"); line(c, "DENVER", 1090, 476, 150, { align: "left", w: 800, color: I, max: 640 });
+  line(c, "ROUND TRIP", 80, 752, 128, { align: "left", w: 800, color: "#12417E", max: 1100 });
+  c.fillStyle = "#12417E"; c.fillRect(0, 866, 1790, 130); line(c, "HOLIDAY TRAVEL", 80, 962, 66, { align: "left", w: 700 });
+  c.strokeStyle = "#9AA5B5"; c.lineWidth = 6; c.setLineDash([18, 16]); c.beginPath(); c.moveTo(1790, 220); c.lineTo(1790, h); c.stroke(); c.setLineDash([]);
+  // the scan code: a stacked barcode, and the stub's own line
+  c.fillStyle = I; for (let r = 0; r < 26; r++) for (let q = 0; q < 50; q++) if (q < 2 || q > 47 || rnd(r * 61 + q) > 0.5) c.fillRect(1862 + q * 10, 300 + r * 16, 10, 16);
+  line(c, "DENVER", 2112, 900, 100, { w: 800, color: I, max: 500 });
 });
 const wallSign = () => canvasTex("e48_cksign2", 2048, 384, (c, w, h) => { c.fillStyle = "#0B2C57"; c.fillRect(0, 0, w, h); planeIcon(c, 330, h / 2, 230, Math.PI / 4, "#FFE9C4"); line(c, "CHECK-IN", 560, h / 2 + 88, 176, { align: "left", w: 800, color: "#FFF4DE", max: 1300 }); });
 const posterTex = () => canvasTex("e48_ckposter", 1024, 1448, (c, w, h) => {
@@ -73,17 +70,19 @@ const Printer = ({ out, m }) => {
   const t = passTex(); const pm = useMemo(() => new THREE.MeshStandardMaterial({ map: t, roughness: 0.62, emissive: "#FFFFFF", emissiveMap: t, emissiveIntensity: 0.12 }), [t]);
   const lab = canvasTex("e48_prlab", 1024, 192, (c, w, h) => { c.fillStyle = "#1A212B"; c.fillRect(0, 0, w, h); line(c, "BOARDING PASSES", w / 2, 124, 60, { w: 700, color: "#DCE8F8", max: 920 }); });
   const lm = useMemo(() => new THREE.MeshStandardMaterial({ map: lab, roughness: 0.5 }), [lab]);
-  // the tray plane leans back; the pass lies on it and slides down from the slot to the lip
+  // the tray plane leans back; the pass comes out of the slot and runs down it to the lip (only the part below the slot exists)
+  const PW = 0.36, PH = 0.147, y1 = 0.1645, q = Math.max(0.02, out);
+  const pg = useMemo(() => { const g = new THREE.PlaneGeometry(PW, PH * q), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * q); g.translate(0, y1 - (PH * q) / 2, 0); return g; }, [q]);
   return (
     <group position={[PASS.c[0], 1.112, PASS.c[2]]}>
-      <V s={[0.29, 0.05, 0.2]} p={[0, 0.026, -0.05]} m={m.dark} bev={0.012} />
+      <V s={[0.42, 0.05, 0.22]} p={[0, 0.026, -0.05]} m={m.dark} bev={0.012} />{[-0.17, 0.17].map((x) => <Cyl key={x} p={[x, 0.002, 0.03]} r0={0.012} h={0.004} m={m.black} />)}
       <group position={[0, 0.045, 0.0]} rotation={[-0.42, 0, 0]}>
-        <V s={[0.27, 0.23, 0.05]} p={[0, 0.115, -0.04]} m={m.dark} bev={0.012} />
-        <V s={[0.226, 0.098, 0.006]} p={[0, 0.056, -0.012]} m={m.alu} bev={0.002} /><V s={[0.226, 0.012, 0.022]} p={[0, 0.005, -0.002]} m={m.alu} bev={0.004} />
-        <mesh position={[0, 0.0535 + 0.094 * (1 - out), -0.0045]} material={pm}><planeGeometry args={[0.203, 0.083]} /></mesh>
-        <V s={[0.27, 0.115, 0.05]} p={[0, 0.162, 0.022]} m={m.dark} bev={0.012} /><Print w={0.2} h={0.0375} p={[0, 0.166, 0.0525]} m={lm} />
-        <V s={[0.215, 0.006, 0.008]} p={[0, 0.103, 0.043]} m={m.black} bev={0.002} />
-        <mesh position={[0.112, 0.205, 0.0476]} userData={{ noShadow: true }}><boxGeometry args={[0.01, 0.004, 0.002]} /><meshBasicMaterial color="#7FE3A0" toneMapped={false} /></mesh>
+        <V s={[0.4, 0.25, 0.05]} p={[0, 0.125, -0.04]} m={m.dark} bev={0.012} />
+        <V s={[0.384, 0.168, 0.006]} p={[0, 0.087, -0.012]} m={m.alu} bev={0.002} /><V s={[0.384, 0.014, 0.024]} p={[0, 0.008, -0.001]} m={m.alu} bev={0.004} />{[-0.189, 0.189].map((x) => <V key={x} s={[0.006, 0.15, 0.012]} p={[x, 0.09, -0.006]} m={m.alu} bev={0.002} />)}
+        <mesh position={[0, 0, -0.0045]} geometry={pg} material={pm} />
+        <V s={[0.4, 0.082, 0.05]} p={[0, 0.208, 0.022]} m={m.dark} bev={0.012} /><Print w={0.24} h={0.045} p={[-0.05, 0.209, 0.0525]} m={lm} />
+        <V s={[0.372, 0.006, 0.008]} p={[0, 0.168, 0.043]} m={m.black} bev={0.002} />
+        <mesh position={[0.165, 0.209, 0.0476]} userData={{ noShadow: true }}><boxGeometry args={[0.014, 0.005, 0.002]} /><meshBasicMaterial color="#7FE3A0" toneMapped={false} /></mesh>
       </group>
     </group>
   );
@@ -117,10 +116,11 @@ export const CheckinSet = ({ f, f0, k, out, bagZ }) => {
   const sign = wallSign(), sm = useMemo(() => new THREE.MeshStandardMaterial({ map: sign, roughness: 0.95, emissive: "#FFFFFF", emissiveMap: sign, emissiveIntensity: 0.55 }), [sign]);
   const poster = posterTex(), pm = useMemo(() => new THREE.MeshStandardMaterial({ map: poster, roughness: 0.5 }), [poster]);
   const { w, h, c } = SCR, ZW = -2.75;
-  const slats = useMemo(() => { const o = new THREE.InstancedMesh(new THREE.BoxGeometry(0.045, 3.4, 0.035), m.wood, 120), M4 = new THREE.Matrix4(); for (let i = 0; i < 120; i++) { const x = -5.4 + i * 0.09, cut = Math.abs(x + 0.13) < 0.76; /* behind the wall sign the slats stop at its lower edge (a slat seen edge-on draws through a print 5 cm in front) */ M4.makeScale(1, cut ? 2.66 / 3.4 : 1, 1).setPosition(x, cut ? 1.33 : 1.7, ZW + 0.02); o.setMatrixAt(i, M4); } o.frustumCulled = false; return o; }, []);
+  const slats = useMemo(() => { const o = new THREE.InstancedMesh(new THREE.BoxGeometry(0.045, 3.4, 0.035), m.wood, 120), M4 = new THREE.Matrix4(); for (let i = 0; i < 120; i++) { const x = -5.4 + i * 0.09, cut = Math.abs(x + 0.13) < 0.62; /* behind the wall sign the slats stop at its lower edge (a slat seen edge-on draws through a print 5 cm in front) */ M4.makeScale(1, cut ? 2.72 / 3.4 : 1, 1).setPosition(x, cut ? 1.36 : 1.7, ZW + 0.02); o.setMatrixAt(i, M4); } o.frustumCulled = false; return o; }, []);
   const bags = [["#7A2A33", 0.62], ["#2C3440", 0.7], ["#3D6B58", 0.56], ["#B07A3A", 0.6], ["#23508F", 0.68]];
   return (
     <group>
+      <BakedRedraw />
       <Pl w={14} h={12} p={[0, 0, 2]} r={[-Math.PI / 2, 0, 0]} m={m.floor} ns={false} /><Pl w={3.4} h={1.6} p={[0, 0.006, 1.25]} r={[-Math.PI / 2, 0, 0]} m={m.rug} ns={false} />
       <Pl w={14} h={12} p={[0, 3.4, 2]} r={[Math.PI / 2, 0, 0]} m={m.ceil} />
       <Pl w={14} h={3.4} p={[0, 1.7, ZW]} m={m.wdark} ns={false} /><primitive object={slats} />
@@ -128,7 +128,7 @@ export const CheckinSet = ({ f, f0, k, out, bagZ }) => {
       {/* downlights in the timber ceiling */}
       {[-2.4, -0.8, 0.8, 2.4].map((x) => [-1.9, 0.4].map((z) => <group key={x + "" + z} position={[x, 3.39, z]}><Cyl p={[0, 0, 0]} r0={0.085} h={0.03} m={m.brass} /><mesh position={[0, -0.018, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.lamp} userData={{ noShadow: true }}><circleGeometry args={[0.062, 32]} /></mesh></group>))}
       {/* the lit CHECK-IN sign on the slats, garland over it */}
-      <V s={[1.6, 0.36, 0.09]} p={[-0.13, 2.82, ZW + 0.09]} m={m.brass} bev={0.012} /><Print w={1.54} h={0.289} p={[-0.13, 2.82, ZW + 0.142]} m={sm} /><Garland x0={-1.5} x1={1.2} y={3.18} z={ZW + 0.14} n={4} sag={0.13} seed={3} />
+      <V s={[1.3, 0.28, 0.09]} p={[-0.13, 2.845, ZW + 0.09]} m={m.brass} bev={0.012} /><Print w={1.24} h={0.2325} p={[-0.13, 2.845, ZW + 0.142]} m={sm} /><Garland x0={-1.5} x1={1.2} y={3.18} z={ZW + 0.14} n={4} sag={0.13} seed={3} />
       <V s={[0.78, 1.08, 0.04]} p={[-1.35, 1.72, ZW + 0.065]} m={m.brass} bev={0.012} /><Print w={0.71} h={1.004} p={[-1.35, 1.72, ZW + 0.091]} m={pm} />
       {/* the bag belt along the wall, cases riding to the left */}
       <B s={[11, 0.4, 0.62]} p={[0, 0.2, ZW + 0.42]} m={m.steel} /><B s={[11, 0.03, 0.54]} p={[0, 0.415, ZW + 0.42]} m={m.rubber} />{[-0.29, 0.29].map((z) => <V key={z} s={[11, 0.05, 0.04]} p={[0, 0.43, ZW + 0.42 + z]} m={m.alu} bev={0.01} />)}

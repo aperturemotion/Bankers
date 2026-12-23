@@ -7,7 +7,7 @@ import React from "react";
 import * as THREE from "three";
 import { canvasTex, rnd } from "./kit";
 import { bevelBox } from "./mx";
-import { T, TN, S, once, merge, at, lathe, fit, flake, fir, garland, Bow, velvet, curveTube, CAP } from "./b48_kit";
+import { T, TN, S, once, merge, at, lathe, fit, flake, fir, garland, Bow, velvet, curveTube, CAP, FIG } from "./b48_kit";
 import { boxG, planeG, mergeBoxes, Blob } from "./req_kit";
 import { Basket } from "./b48_basket";
 import { TB, BT, PX, PITCH, PTOP, PZ, UNIT, PW, L91, L37, basketX, feeds } from "./b48_lay";
@@ -90,16 +90,18 @@ const CardReader = () => {
 
 // ── the receipts ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 const PXM = 12308, INK = "#1B2432";                         // canvas px per metre of paper: 1280 px across the 104 mm
+// one type size for both receipts: the largest px at which every string of the set fits maxW
+const same = (c, set, maxW) => { c.font = `800 1000px ${FIG}`; return (1000 * maxW) / Math.max(...set.map((t) => c.measureText(t).width)); };
 const recTex = (key, L, label, fig, long) => canvasTex("b48rec" + key, Math.round(PW * PXM), Math.round(L * PXM), (c, w, h) => {
   c.fillStyle = "#FBFBF8"; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(120,130,150,${0.015 + 0.03 * rnd(i * 3)})`; c.fillRect(rnd(i) * w, rnd(i * 5) * h, 2 + 60 * rnd(i * 7), 1.5); }
   // the shared rule: one tick per percent down both edges, counted from the printed foot, the same millimetres on both receipts
-  const u = UNIT * PXM; for (let k = 0; k * u < h; k++) for (const x of [0, w - 44]) { c.fillStyle = "#5C6B84"; c.fillRect(x, h - k * u - 4, 44, 7); }
+  const u = UNIT * PXM; for (let k = 0; k * u < h; k++) for (const x of [0, w - 32]) { c.fillStyle = "#5C6B84"; c.fillRect(x, h - k * u - 4, 32, 7); }
   const X = w / 2, W = w * 0.88;
   fit(c, "NOV 2025", X, 176, 178, W, { color: INK }); fit(c, "TO NOV 2026", X, 340, 178, W, { color: INK });
   // the total at the foot, the last thing to leave the printer
-  const fy = h - 66; const px = fit(c, fig, X, fy, 900, w * 0.93, { color: INK });
-  const ly = fy - px * CAP - 62; fit(c, label, X, ly, 214, W, { color: INK });
+  const fy = h - 66; const px = fit(c, fig, X, fy, same(c, ["+9.1%", "+3.7%"], w * 0.945), w, { color: INK });
+  const ly = fy - px * CAP - 62; fit(c, label, X, ly, same(c, ["CHRISTMAS", "ALL PRICES"], W), w, { color: INK });
   if (!long) return;
   const dash = (y) => { c.fillStyle = INK; for (let x = 90; x < w - 100; x += 46) c.fillRect(x, y, 28, 7); };
   dash(410);
@@ -116,14 +118,14 @@ const Receipt = ({ k, L, out, tex, x }) => {
   for (let i = 0; i < p.count; i++) {
     const d = L / 2 - s[i * 3 + 1], hh = out - d, h = Math.max(0, hh), u = s[i * 3] / (PW / 2);
     const curl = 0.0035 * Math.exp(-d / 0.02) * Math.min(1, out / 0.05);
-    p.setXYZ(i, s[i * 3], hh, -0.42 * h * h + curl + 0.0016 * u * u * Math.min(1, h / 0.02));
+    p.setXYZ(i, s[i * 3], Math.max(hh, -0.05), -0.42 * h * h + curl + 0.0016 * u * u * Math.min(1, h / 0.02));
   }
   p.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
   const m = once("rmat" + k, () => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, side: THREE.DoubleSide, normalMap: T("painted_plaster_wall", 1).normalMap, normalScale: new THREE.Vector2(0.06, 0.06), emissive: "#FFFFFF", emissiveMap: tex, emissiveIntensity: 0.06 }));
   return <mesh geometry={geo} material={m} position={[x, PTOP + 0.002, PZ]} frustumCulled={false} />;
 };
 const Printer = ({ x }) => {
-  const w = 0.118, h = PTOP - BT, st = steel();
+  const w = 0.111, h = PTOP - BT, st = steel();
   const teeth = once("teeth", () => { const s = new THREE.Shape(); s.moveTo(-0.054, 0); for (let i = 0; i < 54; i++) { s.lineTo(-0.054 + i * 0.002 + 0.001, 0.0022); s.lineTo(-0.054 + (i + 1) * 0.002, 0.0008); } s.lineTo(0.054, 0); return new THREE.ExtrudeGeometry(s, { depth: 0.0012, bevelEnabled: false }); });
   return (
     <group position={[x, BT, 0]}>
@@ -131,16 +133,16 @@ const Printer = ({ x }) => {
       {M(bevelBox(w, h * 0.6, 0.132, 0.006, 4), dark(), [0, h * 0.3 + 0.002, -0.012])}
       {M(bevelBox(w, h * 0.39, 0.024, 0.005, 4), dark(), [0, h * 0.8 + 0.001, PZ + 0.016])}{M(bevelBox(w, h * 0.39, 0.1, 0.006, 4), dark(), [0, h * 0.8 + 0.001, PZ - 0.056])}
       {M(boxG(w - 0.004, h * 0.3, 0.02), S("#07090C", 0.9), [0, h * 0.8 - 0.008, PZ])}
-      {M(boxG(0.112, 0.004, 0.008), st, [0, h - 0.001, PZ + 0.0095])}{M(teeth, st, [0, h + 0.001, PZ + 0.0062])}
+      {M(boxG(0.108, 0.004, 0.008), st, [0, h - 0.001, PZ + 0.0095])}{M(teeth, st, [0, h + 0.001, PZ + 0.0062])}
       {/* the lid: a smoked window onto the paper roll, the release tab, cooling slots; a pale trim line at the seam */}
-      <mesh position={[-0.014, h * 0.83, PZ + 0.0284]} geometry={once("npG", () => new THREE.PlaneGeometry(0.07, 0.018))} material={once("npM", () => new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.5, map: canvasTex("b48np", 1400, 360, (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#C3CDDA"); g.addColorStop(1, "#8E9BAD"); c.fillStyle = g; c.fillRect(0, 0, W, H); for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,255,${0.05 + 0.12 * rnd(i)})`; c.fillRect(0, rnd(i * 3) * H, W, 1); } c.strokeStyle = "#5C6B80"; c.lineWidth = 10; c.strokeRect(18, 18, W - 36, H - 36); fit(c, "RECEIPT", W / 2, 258, 220, W * 0.84, { color: "#142640", track: 0.08 }); }) }))} />
-      {M(bevelBox(0.024, 0.018, 0.005, 0.0022, 3), TN("Metal009", 0.1, "#2F74C6", { metal: 0.3, rough: 0.6 }), [0.041, h * 0.83, PZ + 0.028])}
-      <mesh position={[0.041, h * 0.83, PZ + 0.0309]} geometry={once("opG", () => new THREE.PlaneGeometry(0.02, 0.009))} material={once("opM", () => new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, map: canvasTex("b48open", 640, 288, (c, W, H) => fit(c, "OPEN", W / 2, 210, 200, W * 0.92, { color: "#FFFFFF" })) }))} />
+      <mesh position={[-0.0155, h * 0.83, PZ + 0.0284]} geometry={once("npG", () => new THREE.PlaneGeometry(0.07, 0.018))} material={once("npM", () => new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.5, map: canvasTex("b48np", 1400, 360, (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#C3CDDA"); g.addColorStop(1, "#8E9BAD"); c.fillStyle = g; c.fillRect(0, 0, W, H); for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,255,${0.05 + 0.12 * rnd(i)})`; c.fillRect(0, rnd(i * 3) * H, W, 1); } c.strokeStyle = "#5C6B80"; c.lineWidth = 10; c.strokeRect(18, 18, W - 36, H - 36); fit(c, "RECEIPT", W / 2, 258, 220, W * 0.84, { color: "#142640", track: 0.08 }); }) }))} />
+      {M(bevelBox(0.024, 0.018, 0.005, 0.0022, 3), TN("Metal009", 0.1, "#2F74C6", { metal: 0.3, rough: 0.6 }), [0.0385, h * 0.83, PZ + 0.028])}
+      <mesh position={[0.0385, h * 0.83, PZ + 0.0309]} geometry={once("opG", () => new THREE.PlaneGeometry(0.02, 0.009))} material={once("opM", () => new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, map: canvasTex("b48open", 640, 288, (c, W, H) => fit(c, "OPEN", W / 2, 210, 200, W * 0.92, { color: "#FFFFFF" })) }))} />
       {Array.from({ length: 11 }, (_, i) => <mesh key={i} geometry={boxG(0.0035, 0.009, 0.0016)} material={S("#07090C", 0.9)} position={[-0.0405 + i * 0.0081, h * 0.665, PZ + 0.0278]} />)}
       {M(boxG(w - 0.006, 0.0016, 0.002), S("#8FA0B8", 0.4, 0.6), [0, h * 0.592, 0.0538])}
       {/* the front: a seam, a status light, the FEED key, the words */}
       {M(boxG(w - 0.002, 0.0012, 0.002), S("#0A0C10", 0.9), [0, h * 0.602, 0.0535])}
-      <mesh position={[0, h * 0.35, 0.0545]} geometry={once("prf", () => new THREE.PlaneGeometry(0.108, 0.0502))} material={once("prm", () => new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, map: canvasTex("b48prt", 2048, 952, (c, W, H) => { c.fillStyle = "#39424F"; c.beginPath(); c.roundRect(110, 520, 640, 290, 60); c.fill(); fit(c, "FEED", 430, 722, 170, 560, { color: "#FFFFFF" }); [["POWER", "#6FB2FF"], ["PAPER", "#5B6675"]].forEach(([s, k], i) => { c.fillStyle = k; c.beginPath(); c.arc(980 + i * 500, 590, 42, 0, 7); c.fill(); fit(c, s, 980 + i * 500, 780, 100, 420, { color: "#B7C4D6", w: 600 }); }); }) }))} />
+      <mesh position={[0, h * 0.35, 0.0545]} geometry={once("prf", () => new THREE.PlaneGeometry(0.104, 0.0483))} material={once("prm", () => new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, map: canvasTex("b48prt", 2048, 952, (c, W, H) => { c.fillStyle = "#39424F"; c.beginPath(); c.roundRect(110, 520, 640, 290, 60); c.fill(); fit(c, "FEED", 430, 722, 170, 560, { color: "#FFFFFF" }); [["POWER", "#6FB2FF"], ["PAPER", "#5B6675"]].forEach(([s, k], i) => { c.fillStyle = k; c.beginPath(); c.arc(980 + i * 500, 590, 42, 0, 7); c.fill(); fit(c, s, 980 + i * 500, 780, 100, 420, { color: "#B7C4D6", w: 600 }); }); }) }))} />
     </group>
   );
 };

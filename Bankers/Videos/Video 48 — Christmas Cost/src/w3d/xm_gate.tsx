@@ -29,6 +29,9 @@ const Scene = ({ f }) => {
       <GateSet f={f} k={k} f0={Wn.start} />
       {on && <pointLight position={[-0.6, 3.6, -1.2]} intensity={9} distance={9} decay={2} color="#FFDDB0" />}
       {on && <pointLight position={[1.6, 3.4, -2.2]} intensity={6} distance={7} decay={2} color="#FFDDB0" />}
+      {/* the lounge's own lamps over the seats and the red case: behind the screen's plane, so they never touch its face */}
+      {on && <pointLight position={[-0.7, 1.75, -2.75]} intensity={7.5} distance={3.6} decay={2} color="#FFDDB4" />}
+      {on && <pointLight position={[0.95, 1.7, -2.55]} intensity={6.5} distance={3.4} decay={2} color="#FFDDB4" />}
       {on && <pointLight position={[-7, 4, -18]} intensity={160} distance={40} decay={2} color="#FFE6BE" />}
       {on && <pointLight position={[7, 5, -13]} intensity={90} distance={30} decay={2} color="#DCE9FF" />}
     </group>

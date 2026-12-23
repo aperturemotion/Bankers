@@ -19,8 +19,8 @@ const shots = () => {
   return glide([
     { pos: w([1.42, 1.12, 1.62]), target: w([LANE - 0.0, 0.62, -0.4]), fov: 40 },
     { pos: w([0.72, 1.5, 1.32]), target: w([0.3, 1.13, -0.2]), fov: 40 },
-    { pos: w([-0.03, 1.62, 1.98]), target: w([-0.09, 1.5, SCR.c[2]]), fov: 40 },
-    { pos: w([-0.07, 1.61, 1.84]), target: w([-0.098, 1.51, SCR.c[2]]), fov: 40 },
+    { pos: w([-0.05, 1.47, 2.09]), target: w([-0.092, 1.405, SCR.c[2]]), fov: 40 },
+    { pos: w([-0.07, 1.45, 2.02]), target: w([-0.098, 1.395, SCR.c[2]]), fov: 40 },
   ], { a: A, e: E, settle: { k: 2, f: hit + 6 }, v0: 0.6, ramp: [0.3, 0.45] });
 };
 const Scene = ({ f }) => {
