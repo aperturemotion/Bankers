@@ -1,4 +1,4 @@
-# V48 PLAN — ChristmasCost (1080×1920/30, ≈ 70 s, stand-in timing until the take)
+# V48 PLAN — ChristmasCost (1080×1920/30, 70.3 s, voice take B final 2026-12-23)
 Category: CULTURE BRIDGE / CALENDAR. Same family as the Powerball reel. Post by Dec 24–25, 2026.
 Style: Video 47 (primary) + Video 41, realistic textured 3-D world. Builder brief: scratchpad/BUILD48.md. Facts: FACTCHECK.md.
 

@@ -83,3 +83,7 @@ D road's centre line → E runway centre line; E runway lights → F hall lamp. 
   +10, +25, every landing, the settled framing, end−1. Ask of each: is every thing named at a glance, textured like V47, complete to every edge, nothing floating or cut off?
 - Never render the film, publish, commit, push, use Higgsfield/ElevenLabs or any paid or posting service. Web access only to fetch CC0 textures. No questions: decide and list decisions.
 - Aim to report in about 2 hours. Report, tight: files changed; per station the beats (word → what happens), figure cap heights, first/last framing for the hand-over; sound cues; camsmooth result; proving still paths; textures used; anything unfinished or that you are not happy with.
+
+## 2026-12-23, later: THE VOICE TAKE IS IN (final timing)
+`take.ts` in every mirror is now the real take: TOTAL 2109 f (70.3 s). Run `node scratchpad/winlist.mjs`. Shortest windows: dinner 2.0 s, highway 2.0 s, pump 2.1 s,
+shop 2.2 s, depart 2.5 s. Longest: interstate 7.2 s, checkin 6.9 s. "9.1%" in the hook is at frame 24, "main" at 142, "up." (scale2) at 1234.
