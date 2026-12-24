@@ -11,6 +11,7 @@ import { billTex } from "./money";
 import { WIN, wAt } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
 import { glide } from "./cameq_glide";
+import { Canister, FlourWork, LidDown, Lumps, MixBowl, Ginger, Cutters, Tap } from "./c48r_kitchen";
 import { C48Redraw, T, TN, TP, S, PH, GL, BRASS, STEEL, rb, boxes, cyl, lathe, tube, at, merge, mat4, M, Inst, Garland, Bauble, Blob, wicker, say, grainPx, snowM, Env, Spot } from "./c48_kit";
 
 const O = [2000, 0, 800], IT = 0.92, W0 = (p) => [p[0] + O[0], p[1] + O[1], p[2] + O[2]];
@@ -98,7 +99,7 @@ const Basket = () => {
 const skyT = () => canvasTex("c48_ksky", 2048, 1024, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#5F8FCB"); g.addColorStop(0.3, "#9CBDE2"); g.addColorStop(0.5, "#DCE3EA"); g.addColorStop(0.62, "#FFE6BF"); g.addColorStop(1, "#FFEFD8"); c.fillStyle = g; c.fillRect(0, 0, w, h);
   for (let i = 0; i < 60; i++) { const x = rnd(i * 3) * w, y = 120 + 430 * rnd(i * 5), W = 120 + 380 * rnd(i * 7), q = c.createRadialGradient(0, 0, 0, 0, 0, W); q.addColorStop(0, `rgba(255,${190 + 40 * rnd(i)},${150 + 60 * rnd(i * 2)},0.22)`); q.addColorStop(1, "rgba(255,200,160,0)"); c.save(); c.translate(x, y); c.scale(1, 0.12); c.fillStyle = q; c.fillRect(-W, -W, 2 * W, 2 * W); c.restore(); }
   const ridge = (y0, a, col, s, k) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 7) c.lineTo(x, y0 + a * Math.sin(x / 260 + s) + a * 0.4 * Math.sin(x / 90 + s * 2) - (Math.round(x / 7) % 2 ? k * (0.5 + 0.5 * rnd(x + s)) : 0)); c.lineTo(w, h); c.fill(); }; ridge(618, 12, "#B99AA6", 1, 0); ridge(640, 7, "#5A6C94", 3, 22); ridge(664, 5, "#F2D9C4", 6, 0); });
-const ZB = -2.0;
+const ZB = -2.0, UP = 0.26, ZT = -1.878;   // the wall; the window's two uprights at ±UP (three equal lights); the tap's own line, in front of the sill
 /** the shelves' load on both sides of the window: plates stood against the tiles, stacked bowls, mugs on hooks, copper pans on a brass rail */
 const Dresser = ({ jg, jm, pl }) => {
   const g = useMemo(() => {
@@ -116,7 +117,7 @@ const Dresser = ({ jg, jm, pl }) => {
     <M g={g.mug} m={red} p={[s * 1.12, Y1, z0 + 0.045]} r={[0, s > 0 ? 0.4 : 2.6, 0]} /><M g={g.mug} m={white} p={[s * 1.36, Y1, z0 + 0.045]} r={[0, 0.5, 0]} />
     <M g={jg} m={jm[s > 0 ? 5 : 4]} p={[s * 1.02, Y2, z0]} /><M g={jg} m={jm[s > 0 ? 3 : 2]} p={[s * 1.19, Y2, z0]} />{[0, 1, 2, 3].map((i) => <M key={"c" + i} g={g.bowl} m={i % 2 ? white : blue} p={[s * 1.42, Y2 + i * 0.021, z0]} />)}
     <M g={cyl(0.006, 0.006, 0.70, 16)} m={BRASS()} p={[s * 1.25, 1.205, ZB + 0.05]} r={[0, 0, Math.PI / 2]} />{[0.915, 1.585].map((x) => <M key={x} g={rb(0.014, 0.014, 0.05, 0.003)} m={BRASS()} p={[s * x, 1.205, ZB + 0.025]} />)}
-    {[1.01, 1.17, 1.33, 1.49].map((x, i) => <group key={x} position={[s * x, 1.187, ZB + 0.052]}><M g={g.hook} m={BRASS()} /><group position={[0, -0.156 - 0.009, -0.026]} scale={[0.8, 0.8, 0.8]}><M g={g.pan} m={cop} /><M g={g.hd} m={BRASS()} /></group></group>)}
+    {[1.22, 1.37, 1.52].map((x, i) => <group key={x} position={[s * x, 1.187, ZB + 0.052]}><M g={g.hook} m={BRASS()} /><group position={[0, -0.156 - 0.009, -0.026]} scale={[0.8, 0.8, 0.8]}><M g={g.pan} m={cop} /><M g={g.hd} m={BRASS()} /></group></group>)}
   </group>)}</group>;
 };
 let _cop = null; const memoCop = () => (_cop ??= TN("rough_linen", 0.3, "#C46F3E", { rough: 0.32, metal: 0.95, ns: 0.08, env: 1.6, extra: { side: THREE.DoubleSide } }));
@@ -128,7 +129,7 @@ const Garden = () => {
     const gab = new THREE.Shape(); gab.moveTo(-0.66, 0); gab.lineTo(0, 0.46); gab.lineTo(0.66, 0); gab.closePath(); const gable = new THREE.ExtrudeGeometry(gab, { depth: 0.03, bevelEnabled: false }).translate(sx, 1.7, sz - 0.015), roof = (t, w, y) => merge([-1, 1].map((k) => at(rb(w, t, 1.2, t * 0.4), [sx + k * 0.355, 1.925 + y, sz - 0.42], [0, 0, -k * 0.609])));
     // bare trees: a trunk that forks four times, tapering; snow lies along the upper side of the thicker limbs
     const tree = (X, Z, H, seed) => { const wood = [], sn = []; let n = seed * 50; const grow = (p, d, L, r, lv) => { const q = [p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L], b = [p[0] + d[0] * L * 0.5 + 0.05 * L * (rnd(n++) - 0.5), p[1] + d[1] * L * 0.5, p[2] + d[2] * L * 0.5]; wood.push(tubeT(p, b, q, r, r * 0.66, lv > 2 ? 5 : 8)); if (lv > 0 && lv < 4 && Math.abs(d[1]) < 0.86) sn.push(tubeT([p[0], p[1] + r * 0.8, p[2]], [b[0], b[1] + r * 0.72, b[2]], [q[0], q[1] + r * 0.55, q[2]], r * 0.62, r * 0.4, 5)); if (lv >= 5) return; const m = lv < 1 ? 4 : lv < 4 ? 3 : 2; for (let i = 0; i < m; i++) { const a = (i / m) * 6.283 + 6 * rnd(n++), sp = 0.42 + 0.42 * rnd(n++), v = [d[0] + sp * Math.cos(a), d[1] + 0.14, d[2] + sp * Math.sin(a)], l = Math.hypot(...v); grow(q, v.map((t) => t / l), L * (0.62 + 0.18 * rnd(n++)), r * 0.62, lv + 1); } }; grow([X, 0.58, Z], [0.03, 0.998, 0], H, H * 0.075, 0); return { wood: merge(wood), sn: merge(sn) }; };
-    const fx = 0.23, fz = -4.3;
+    const fx = 0.16, fz = -4.3;
     return { fence: boxes(fence, 0.004), cap: boxes(cap, 0.013), shed: merge([boxes(shed, 0.003), gable.toNonIndexed ? gable : gable]), door: boxes(door, 0.003), trim: boxes(trim, 0.003), pane: boxes(pane), roof: roof(0.03, 0.86, 0), rsnow: roof(0.075, 0.87, 0.055), t1: tree(-1.25, -6.6, 0.8, 1), t2: tree(2.3, -7.4, 1.1, 2),
       feed: boxes([[fx, 0.98, fz, 0.035, 0.78, 0.035], [fx, 1.375, fz, 0.26, 0.018, 0.2], [fx, 1.392, fz + 0.095, 0.26, 0.022, 0.012], [fx - 0.105, 1.46, fz, 0.014, 0.16, 0.014], [fx + 0.105, 1.46, fz, 0.014, 0.16, 0.014]], 0.002), froof: merge([-1, 1].map((k) => at(rb(0.185, 0.014, 0.25, 0.004), [fx + k * 0.08, 1.575, fz], [0, 0, -k * 0.6]))), fsnow: merge([-1, 1].map((k) => at(rb(0.175, 0.03, 0.24, 0.013), [fx + k * 0.076, 1.598, fz], [0, 0, -k * 0.6]))), seed: at(rb(0.2, 0.02, 0.15, 0.009), [fx, 1.392, fz]) };
   }, []);
@@ -140,11 +141,11 @@ const Garden = () => {
 const tubeT = (a, b, c, r0, r1, seg) => { const g = tube([a, b, c], 1, 5, seg), p = g.attributes.position, cu = new THREE.CatmullRomCurve3([a, b, c].map((v) => new THREE.Vector3(...v))), n = seg + 1; const q = new THREE.Vector3(), rows = p.count / n; for (let i = 0; i < p.count; i++) { const t = Math.floor(i / n) / (rows - 1); cu.getPointAt(Math.min(1, t), q); const k = r0 + (r1 - r0) * t; p.setXYZ(i, q.x + (p.getX(i) - q.x) * k, q.y + (p.getY(i) - q.y) * k, q.z + (p.getZ(i) - q.z) * k); } return g; };
 const Room = () => {
   const g = useMemo(() => {
-    const x0 = -0.72, x1 = 0.72, y0 = 1.1, y1 = 2.2, z = ZB + 0.03, fr = []; for (const [x, w] of [[x0, 0.055], [0, 0.03], [x1, 0.055]]) fr.push([x, (y0 + y1) / 2, z, w, y1 - y0, 0.06]); for (const [y, h] of [[y0, 0.06], [1.80, 0.03], [y1, 0.06]]) fr.push([0, y, z, 1.44, h, 0.056]);
-    fr.push([0, y0 - 0.045, z + 0.06, 1.66, 0.034, 0.18]); for (const s of [-1, 1]) fr.push([s * 0.785, 1.67, z, 0.09, 1.2, 0.05]);
+    const x0 = -0.72, x1 = 0.72, y0 = 1.1, y1 = 2.2, z = ZB + 0.03, fr = []; for (const [x, w] of [[x0, 0.055], [-UP, 0.03], [UP, 0.03], [x1, 0.055]]) fr.push([x, (y0 + y1) / 2, z, w, y1 - y0, 0.06]); for (const [y, h] of [[y0, 0.06], [1.80, 0.03], [y1, 0.06]]) fr.push([0, y, z, 1.44, h, 0.056]);
+    fr.push([0, y0 - 0.045, ZB + 0.050, 1.66, 0.034, 0.10]); for (const s of [-1, 1]) fr.push([s * 0.785, 1.67, z, 0.09, 1.2, 0.05]);
     const cab = [], pan = [], kn = []; for (let i = -5; i <= 5; i++) { const x = i * 0.46; cab.push([x, 0.49, -1.415, 0.445, 0.74, 0.022]); pan.push([x, 0.47, -1.402, 0.30, 0.54, 0.012]); kn.push(mat4([x + (i % 2 ? 0.17 : -0.17), 0.74, -1.386])); } cab.push([0, 0.385, -1.71, 5.2, 0.71, 0.56], [0, 0.485, -1.44, 5.2, 0.80, 0.016]);
     const sh = []; for (const s of [-1, 1]) for (const y of [1.25, 1.62]) { sh.push([s * 1.46, y, ZB + 0.12, 1.2, 0.03, 0.22]); for (const q of [-0.45, 0.45]) sh.push([s * 1.46 + q, y - 0.06, ZB + 0.06, 0.02, 0.1, 0.1]); }
-    return { frame: boxes(fr, 0.004), cab: boxes(cab, 0.003), pan: boxes(pan, 0.002), kn, sh: boxes(sh, 0.003), top: boxes([[-1.45, 0.905, -1.69, 2.3, 0.035, 0.64], [1.45, 0.905, -1.69, 2.3, 0.035, 0.64], [0, 0.905, -1.42, 0.62, 0.035, 0.1], [0, 0.905, -1.96, 0.62, 0.035, 0.1]], 0.004), sink: boxes([[0, 0.76, -1.69, 0.6, 0.01, 0.44], [0, 0.84, -1.9, 0.6, 0.17, 0.01], [-0.3, 0.84, -1.69, 0.01, 0.17, 0.44], [0.3, 0.84, -1.69, 0.01, 0.17, 0.44]]),
+    return { frame: boxes(fr, 0.004), cab: boxes(cab, 0.003), pan: boxes(pan, 0.002), kn, sh: boxes(sh, 0.003), top: boxes([[-1.45, 0.905, -1.69, 2.3, 0.035, 0.64], [1.45, 0.905, -1.69, 2.3, 0.035, 0.64], [0, 0.905, -1.42, 0.62, 0.035, 0.1], [0, 0.905, -1.9275, 0.62, 0.035, 0.165]], 0.004), sink: boxes([[0, 0.76, -1.6575, 0.6, 0.01, 0.375], [0, 0.84, -1.843, 0.6, 0.17, 0.01], [-0.3, 0.84, -1.6575, 0.01, 0.17, 0.375], [0.3, 0.84, -1.6575, 0.01, 0.17, 0.375]]),
       wall: boxes([[-1.71, 1.35, ZB - 0.05, 1.9, 2.7, 0.1], [1.71, 1.35, ZB - 0.05, 1.9, 2.7, 0.1], [0, 0.54, ZB - 0.05, 1.56, 1.08, 0.1], [0, 2.48, ZB - 0.05, 1.56, 0.5, 0.1]]), side: boxes([[-2.7, 1.35, 0.2, 0.1, 2.7, 4.5], [2.7, 1.35, 0.2, 0.1, 2.7, 4.5]]), floor: boxes([[0, -0.02, 0.2, 5.4, 0.04, 4.5]]) };
   }, []);
   const jar = useMemo(() => lathe([[0, 0], [0.055, 0], [0.06, 0.006], [0.06, 0.13], [0.052, 0.145], [0.0545, 0.147], [0.0545, 0.166], [0.012, 0.172], [0.014, 0.186], [0, 0.192]], 48), []), pl = useMemo(() => lathe([[0, 0], [0.06, 0], [0.12, 0.014], [0.123, 0.017], [0.06, 0.005], [0, 0.005]], 60), []);
@@ -156,27 +157,23 @@ const Room = () => {
     <M g={g.wall} m={T("long_white_tiles", 0.62, { color: "#EFF1F2", rough: 0.55, ns: 1, rot: Math.PI / 2, env: 0.8 })} ns receiveShadow /><M g={g.side} m={TN("painted_plaster_wall", 1.2, "#9DB4D4", { rough: 1 })} ns /><M g={g.floor} m={T("herringbone_parquet", 1.4, { color: "#C29A70" })} ns receiveShadow />
     <M g={g.frame} m={paint} ns receiveShadow /><M g={g.cab} m={blue} ns receiveShadow /><M g={g.pan} m={blue} ns receiveShadow /><M g={g.sh} m={T("walnut_veneer", 0.7, { color: "#A97E58" })} /><M g={g.top} m={T("marble016", 1.1, { color: "#F2F1EE", rough: 0.6 })} ns receiveShadow /><M g={g.sink} m={white} ns />
     <Inst g={useMemo(() => new THREE.SphereGeometry(0.014, 20, 14), [])} m={BRASS()} list={g.kn} />
-    <M g={useMemo(() => merge([tube([[0, 0.92, -1.93], [0, 1.16, -1.93], [0, 1.25, -1.9], [0, 1.27, -1.83], [0, 1.24, -1.77], [0, 1.17, -1.76]], 0.0115, 60, 14), at(cyl(0.024, 0.027, 0.03, 32), [0, 0.937, -1.93]), ...[-1, 1].flatMap((k) => [at(cyl(0.016, 0.02, 0.05, 28), [k * 0.11, 0.947, -1.93]), at(cyl(0.006, 0.006, 0.075, 16), [k * 0.11, 0.978, -1.93], [0, 0, Math.PI / 2])])]), [])} m={BRASS()} />
-    {[["-1", -0.83, 0], ["-1", -0.68, 1], ["1", 0.70, 2], ["1", 0.85, 3]].map(([k, x, i]) => <M key={x} g={jg} m={jm[i]} p={[x, 0.9235, -1.82]} />)}
+    <Tap p={[0, 0.9228, ZT]} /><M g={useMemo(() => merge([cyl(0.030, 0.030, 0.004, 36), at(cyl(0.012, 0.012, 0.007, 20), [0, 0.002, 0])]), [])} m={BRASS()} p={[0, 0.768, -1.66]} />
+    <Canister p={[-0.965, 0.9228, -1.80]} ry={0.40} word="FLOUR" open /><Canister p={[-0.799, 0.9228, -1.815]} ry={0.37} word="SUGAR" />
+    <FlourWork p={[-0.930, 0.9228, -1.585]} ry={-0.32} /><Lumps p={[-0.768, 0.9228, -1.665]} /><LidDown p={[-1.098, 0.9228, -1.665]} ry={0.5} />
+    <MixBowl p={[0.530, 0.9228, -1.815]} /><Ginger p={[0.488, 0.9228, -1.535]} ry={0.04} /><Cutters p={[0.384, 0.9228, -1.712]} ry={0.3} />
     <Dresser jg={jg} jm={jm} pl={pl} />
-    <Garland pts={[[-0.78, 1.095, ZB + 0.12], [-0.35, 1.11, ZB + 0.13], [0, 1.105, ZB + 0.12], [0.35, 1.11, ZB + 0.13], [0.78, 1.095, ZB + 0.12]]} r={0.045} n={3600} lights={14} berries={16} seed={51} />
+    <Garland pts={[[-0.80, 1.098, ZB + 0.066], [-0.60, 1.104, ZB + 0.068], [-0.34, 1.100, ZB + 0.066], [-0.10, 1.098, ZB + 0.066]]} r={0.036} n={1900} lights={8} berries={9} seed={51} /><Garland pts={[[0.10, 1.098, ZB + 0.066], [0.34, 1.100, ZB + 0.066], [0.60, 1.104, ZB + 0.068], [0.80, 1.098, ZB + 0.066]]} r={0.036} n={1900} lights={8} berries={9} seed={57} />
     <Bauble p={[0, 1.94, ZB + 0.09]} r={0.036} color="#A81522" /><M g={cyl(0.0012, 0.0012, 0.19, 6)} m={S("#E9D9A6", 0.6)} p={[0, 2.08, ZB + 0.09]} />
     <mesh position={[0, 2.6, -14]} userData={{ noShadow: true }}><planeGeometry args={[13, 6.5]} /><meshBasicMaterial map={skyT()} fog={false} /></mesh>
     <M g={useMemo(() => boxes([[0, 0.55, -7, 14, 0.1, 9.6]]), [])} m={snowM(1.6, "#F3EDEA")} ns receiveShadow /><Garden />
   </group>;
 };
-const cookieT = () => canvasTex("c48_ginger", 512, 512, (c, w, h) => { c.fillStyle = "#A8642E"; c.fillRect(0, 0, w, h); for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "80,40,12" : "214,150,84"},${0.25 * rnd(i * 3)})`; c.fillRect(rnd(i * 5) * w, rnd(i * 7) * h, 3, 3); } });
 const Island = () => {
   const g = useMemo(() => { const drawers = [], pan = [], kn = []; for (let i = -2; i <= 2; i++) { drawers.push([i * 0.44, 0.76, 0.512, 0.42, 0.18, 0.022], [i * 0.44, 0.36, 0.512, 0.42, 0.56, 0.022]); pan.push([i * 0.44, 0.36, 0.526, 0.28, 0.42, 0.01]); kn.push(mat4([i * 0.44, 0.76, 0.535])); }
-    const star = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * 0.6283, r = i % 2 ? 0.017 : 0.034; i ? star.lineTo(r * Math.cos(a), r * Math.sin(a)) : star.moveTo(r * Math.cos(a), r * Math.sin(a)); } star.closePath(); const o = { depth: 0.005, bevelEnabled: true, bevelSize: 0.0025, bevelThickness: 0.002, bevelSegments: 3 };
-    const ck = new THREE.ExtrudeGeometry(star, o).rotateX(-Math.PI / 2), ice = tube(Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * 0.6283, r = i % 2 ? 0.0135 : 0.027; return [r * Math.cos(a), 0.0078, r * Math.sin(a)]; }), 0.0013, 120, 6, true);
-    return { top: boxes([[0, IT - 0.0225, 0.02, 2.5, 0.045, 1.1]], 0.007), body: boxes([[0, 0.47, 0, 2.3, 0.8, 1.0], [0, 0.04, 0, 2.2, 0.08, 0.92]], 0.003), dr: boxes(drawers, 0.003), pan: boxes(pan, 0.002), kn, ck, ice, plate: lathe([[0, 0], [0.07, 0], [0.118, 0.013], [0.121, 0.016], [0.07, 0.005], [0, 0.005]], 64) }; }, []);
-  const blue = TN("white_oak_veneer", 0.6, "#2C4E80", { rough: 0.5, ns: 0.3, env: 0.6 }), cm = useMemo(() => new THREE.MeshStandardMaterial({ map: cookieT(), roughness: 0.85 }), []);
-  const ck = [[-0.05, 0.02, 0.2], [0.045, 0.035, 1], [0, -0.05, 2.1], [0.006, 0.012, 0.7]];
+    return { top: boxes([[0, IT - 0.0225, 0.02, 2.5, 0.045, 1.1]], 0.007), body: boxes([[0, 0.47, 0, 2.3, 0.8, 1.0], [0, 0.04, 0, 2.2, 0.08, 0.92]], 0.003), dr: boxes(drawers, 0.003), pan: boxes(pan, 0.002), kn }; }, []);
+  const blue = TN("white_oak_veneer", 0.6, "#2C4E80", { rough: 0.5, ns: 0.3, env: 0.6 });
   return <group>
     <M g={g.top} m={T("white_oak_veneer", 0.9, { color: "#D8A870", rough: 0.8, ns: 0.9 })} /><M g={g.body} m={blue} /><M g={g.dr} m={blue} /><M g={g.pan} m={blue} /><Inst g={useMemo(() => new THREE.SphereGeometry(0.013, 20, 14), [])} m={BRASS()} list={g.kn} />
-    <group position={[-0.46, IT, -0.27]}><M g={g.plate} m={PH("#F7F5EF", { roughness: 0.18, clearcoat: 1, side: THREE.DoubleSide })} />{ck.map(([x, z, r], i) => <group key={i} position={[x, i === 3 ? 0.0185 : 0.0078, z]} rotation={[0, r, 0]}><M g={g.ck} m={cm} /><M g={g.ice} m={S("#FBF7F0", 0.6)} /></group>)}<Blob p={[0, 0.0008, 0]} w={0.3} k={0.5} /></group>
-    <Garland pts={[[0.36, IT + 0.014, -0.3], [0.47, IT + 0.018, -0.24], [0.6, IT + 0.014, -0.27]]} r={0.04} n={900} lights={0} berries={7} seed={61} /><Bauble p={[0.44, IT + 0.026, -0.13]} r={0.026} color="#1F4E8C" />
   </group>;
 };
 const Scene = ({ f }) => {

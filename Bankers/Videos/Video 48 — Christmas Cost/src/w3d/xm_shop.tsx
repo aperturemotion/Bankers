@@ -10,14 +10,16 @@ import { WIN, wAt } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
 import { glide } from "./cameq_glide";
 import { C48Redraw, T, TN, S, GL, BRASS, rb, boxes, cyl, tube, M, Garland, Gift, Bauble, say, grainPx, sm, snowM, Env, Spot } from "./c48_kit";
-import { Bear, Track, Train, Bust, RingCone, RingBox, Nutcracker, Drum, Block, DollHouse, ToyBox } from "./c48_toys";
+import { Track, Bust, RingCone, RingBox } from "./c48_toys";
+import { Teddy, DrumStand, House, Carton, LBlock, Train2 } from "./c48r_toys";
+import { Nut } from "./c48r_nut";
 import { Snow } from "./c48_snow";
 
 const O = [2000, 0, 0], W0 = (p) => [p[0] + O[0], p[1] + O[1], p[2] + O[2]];
 export const TAG = { w: 0.34, h: 0.37, c: [0, 1.55, -0.12] };
 const P0 = 1.10;                      // the display platform
 const t43 = () => wAt("4.3%.", WIN().shop.start);
-const NAVY = "#0B1F3A";
+const NAVY = "#0B1F3A", SOLD = [-0.377, 0.330], SZ = -0.855;   // the two guards' places: x left, x right, depth
 /** the big swing tag, print side s (0 back, 1 front) */
 const tagTex = (s) => canvasTex("c48_tag" + s, 2048, 2228, (c, w, h) => {
   c.fillStyle = "#F5F0E4"; c.fillRect(0, 0, w, h); grainPx(c, w, h, 3 + s, 9000, 0.05);
@@ -77,29 +79,30 @@ const Front = () => {
   </group>;
 };
 let _w = null; const roomG = () => (_w ??= boxes([[0, 1.35, -2.2, 3.6, 2.75, 0.04], [-1.8, 1.35, -1.15, 0.04, 2.75, 2.1], [1.8, 1.35, -1.15, 0.04, 2.75, 2.1], [0, 2.7, -1.15, 3.6, 0.04, 2.1], [0, 0, -1.15, 3.6, 0.04, 2.1]]));
+// ★ rev 1: every thing in the window has its own clear place round the tag. The two soldiers stand on drums left and right of it like its guards; the bear sits
+//   before the left drum, the necklace bust before the right one; the dolls' house stands inside the railway, under the tag; the cartons fill the shelf above it.
+const SH = [0.55, 0.98, 1.40, 1.82, 2.27], SX = [-1.75, -0.585, 0.585, 1.75];
 const Inside = ({ f }) => {
   const G = useMemo(() => {
-    const sh = []; for (const y of [0.55, 0.98, 1.41, 1.84, 2.27]) sh.push([0, y, -1.99, 3.5, 0.026, 0.34]); for (const x of [-1.75, -0.6, 0.6, 1.75]) sh.push([x, 1.35, -1.99, 0.03, 2.7, 0.34]);
-    return { shelves: boxes(sh, 0.003), plat: boxes([[0, P0 - 0.02, -0.52, 2.1, 0.04, 0.92], [0, P0 + 0.09, -1.14, 2.1, 0.18, 0.34]], 0.004), cloth: rb(2.1, 0.008, 0.9, 0.003), cloth2: rb(2.1, 0.008, 0.33, 0.003) };
+    const sh = []; for (const y of SH) sh.push([0, y, -1.99, 3.5, 0.026, 0.34], [0, y - 0.004, -1.816, 3.5, 0.036, 0.012]); for (const x of SX) sh.push([x, 1.35, -1.99, 0.03, 2.7, 0.34]);
+    return { shelves: boxes(sh, 0.003), plat: boxes([[0, P0 - 0.02, -0.52, 2.1, 0.04, 0.92], [0, P0 + 0.09, -1.14, 2.1, 0.18, 0.34], [0, P0 + 0.172, -0.966, 2.1, 0.018, 0.012]], 0.004), cloth: rb(2.1, 0.008, 0.9, 0.003), cloth2: rb(2.1, 0.008, 0.33, 0.003) };
   }, []);
-  const boxesL = useMemo(() => { const L = []; let k = 0; for (const y of [0.563, 0.993, 1.423, 1.853]) for (const [a, b] of [[-1.7, -0.64], [-0.56, 0.56], [0.64, 1.7]]) { let x = a; while (x < b - 0.12) { const w = 0.16 + 0.12 * rnd(k * 3.1), h = 0.15 + 0.2 * rnd(k * 5.3), d = 0.14; if (x + w > b) break; if (rnd(k * 7.7) < 0.82) L.push({ p: [x + w / 2, y, -1.9 + 0.02 * rnd(k)], w: +w.toFixed(3), h: +h.toFixed(3), d, i: (k * 3 + Math.floor(k / 8)) % 8 }); x += w + 0.015 + 0.03 * rnd(k * 2.2); k++; } } return L; }, []);
   const felt = TN("rough_linen", 0.25, "#E9EDF4", { rough: 1, ns: 0.9, env: 0.5 });
-  const s = 0.18 + 0.0085 * (f - WIN().shop.start);
+  const s = 0.18 + 0.0085 * (f - WIN().shop.start), Y = P0 + 0.008, top = SH[3] + 0.014, mid = SH[2] + 0.014;
   return <group>
     <M g={roomG()} m={TN("floral_jacquard", 0.7, "#2A4A80", { rough: 1 })} ns /><M g={G.shelves} m={T("walnut_veneer", 0.9, { color: "#9A7350", rough: 0.7 })} />
     <M g={G.plat} m={T("walnut_veneer", 0.9, { color: "#8D6544", rough: 0.6 })} /><M g={G.cloth} m={felt} p={[0, P0 + 0.004, -0.52]} /><M g={G.cloth2} m={felt} p={[0, P0 + 0.184, -1.14]} />
-    {boxesL.map((b, i) => <ToyBox key={i} {...b} />)}
-    <group position={[0, P0 + 0.008, 0]}>
-      <group position={[0, 0, -0.55]}><Track hx={0.33} R={0.185} /><Train s={s} hx={0.33} R={0.185} /></group>
-      <Bear p={[-0.32, 0, -0.56]} ry={0.24} s={1.02} /><Bust p={[0.325, 0, -0.55]} ry={-0.28} s={1.12} />
-      <RingCone p={[0.215, 0, -0.235]} /><RingCone p={[0.262, 0, -0.262]} h={0.06} stone="#B3182C" /><RingBox p={[0.12, 0, -0.225]} ry={-0.2} /><RingBox p={[-0.02, 0, -0.24]} ry={0.12} stone="#1D57C8" />
-      <Block p={[-0.262, 0, -0.232]} ry={0.25} ch="A" col="#A81E28" /><Block p={[-0.2, 0, -0.245]} ry={-0.15} ch="B" /><Block p={[-0.232, 0.055, -0.24]} ry={0.08} ch="C" col="#24523A" />
-      <Bauble p={[-0.12, 0.022, -0.21]} r={0.022} color="#1F4E8C" /><Gift p={[0.66, 0, -0.5]} s={[0.16, 0.13, 0.14]} kind="stars" ribbon="#E9D9A6" ry={-0.3} /><Gift p={[-0.68, 0, -0.45]} s={[0.15, 0.17, 0.14]} kind="stripe" ry={0.3} /><Bear p={[0.88, 0, -0.55]} ry={-0.3} color="#E8D6BB" bow="#1F4E8C" /><Drum p={[-0.9, 0, -0.42]} />
+    <Carton p={[-0.262, top, -1.89]} w={0.29} h={0.143} id="TRAINS" ry={0.03} /><Carton p={[0.155, top, -1.89]} w={0.29} h={0.136} id="BEARS" ry={-0.04} /><Carton p={[0.822, top, -1.89]} w={0.235} h={0.146} id="BLOCKS" ry={-0.03} /><Carton p={[-1.0, top, -1.89]} w={0.26} h={0.155} id="PUZZLE" ry={0.05} />
+    <Carton p={[0.845, mid, -1.89]} w={0.21} h={0.29} id="KITE" ry={-0.05} /><Carton p={[-0.138, mid, -1.89]} w={0.215} h={0.30} id="TOP" ry={0.04} /><Carton p={[-1.0, mid, -1.89]} w={0.23} h={0.28} id="PUZZLE" ry={0.05} />
+    <group position={[0, Y, 0]}>
+      <group position={[0, 0, -0.55]}><Track hx={0.33} R={0.185} /><Train2 s={s} hx={0.33} R={0.185} /></group>
+      <Teddy p={[-0.325, 0, -0.56]} ry={0.2} s={0.88} /><Bust p={[0.275, 0, -0.55]} ry={-0.22} s={0.92} /><House p={[0.0, 0, -0.548]} ry={0.03} />
+      <LBlock p={[-0.150, 0, -0.243]} ry={0.22} f="A" col="#B3202C" side="star" top="tree" /><LBlock p={[-0.094, 0, -0.232]} ry={-0.10} f="B" col="#1F4E8C" side="heart" top="star" /><LBlock p={[-0.038, 0, -0.240]} ry={0.14} f="C" col="#24523A" side="tree" top="heart" />
+      <RingBox p={[0.045, 0, -0.245]} ry={0.1} stone="#1D57C8" /><RingBox p={[0.125, 0, -0.238]} ry={-0.14} /><RingCone p={[0.192, 0, -0.245]} /><RingCone p={[0.236, 0, -0.262]} h={0.06} stone="#B3182C" />
+      <DrumStand p={[SOLD[0], 0, SZ]} h={0.2} foot={0.085} shell="#B01C26" hoop="#17315F" /><DrumStand p={[SOLD[1], 0, SZ]} h={0.2} foot={0.085} shell="#EFE3CC" hoop="#8E1721" />
+      <Nut p={[SOLD[0], 0.2865, SZ]} ry={0.14} look="red" /><Nut p={[SOLD[1], 0.2865, SZ]} ry={-0.10} look="blue" />
     </group>
-    <group position={[0, P0 + 0.188, -1.12]}>
-      <Nutcracker p={[-0.34, 0, 0]} ry={0.15} s={1.05} /><Nutcracker p={[-0.52, 0, -0.03]} ry={0.2} s={0.95} coat="#1F4E8C" /><DollHouse p={[0.36, 0, 0]} ry={-0.2} s={1.15} /><Drum p={[0, 0, 0]} r={0.085} h={0.12} sticks={false} />
-      <Gift p={[0, 0.123, 0]} s={[0.12, 0.09, 0.11]} kind="trees" /><Gift p={[-0.76, 0, 0]} s={[0.22, 0.2, 0.18]} kind="dots" ribbon="#F2EDE0" /><Gift p={[0.72, 0, 0]} s={[0.2, 0.26, 0.18]} kind="snow" ribbon="#F2EDE0" />
-    </group>
+    <group position={[0, P0 + 0.188, -1.14]}><Gift p={[-0.168, 0, 0]} s={[0.138, 0.125, 0.14]} kind="dots" ribbon="#F2EDE0" ry={0.1} /><Gift p={[-0.168, 0.129, 0]} s={[0.092, 0.07, 0.092]} kind="snow" ribbon="#F2EDE0" ry={-0.2} /><Gift p={[0.606, 0, 0]} s={[0.138, 0.18, 0.14]} kind="trees" ry={-0.1} /><Gift p={[-0.76, 0, 0]} s={[0.2, 0.2, 0.18]} kind="stars" ribbon="#E9D9A6" ry={0.1} /></group>
     <M g={cyl(0.009, 0.009, 2.06, 20)} m={BRASS()} p={[0, 1.947, -0.12]} r={[0, 0, Math.PI / 2]} />
     <Garland pts={[[-1.0, 1.95, -0.12], [-0.68, 1.905, -0.11], [-0.34, 1.95, -0.12], [0, 1.925, -0.13], [0.34, 1.95, -0.12], [0.68, 1.905, -0.11], [1.0, 1.95, -0.12]]} r={0.048} n={6200} lights={26} berries={16} baubles={6} ballR={0.021} seed={4} />
     {[-0.9, 0, 0.9].map((x) => <M key={x} g={cyl(0.034, 0.034, 0.03, 28)} m={GL("#FFE2B4", 1.7)} p={[x, 2.665, -0.75]} />)}

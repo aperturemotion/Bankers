@@ -1,21 +1,25 @@
 // @ts-nocheck
 // ★ V48 builder F — THE FRONT HALL at night: a navy panelled door with nine panes (the snowy street and a lamp outside), painted wainscot, plaster, oak boards and
 //   a runner; a walnut console with a lower shelf, a lit table lamp, a framed coast painting, a fir garland. On it: an airline ticket jacket (FLYING), car keys on a
-//   leather tray with a tag (DRIVING), a mug of cocoa (HOME); on the shelf a pair of plaid slippers. The back wall's face is z = HW.
+//   leather tray with a tag (DRIVING), a mug of cocoa (HOME); on the shelf a pair of tartan slippers between a willow basket and a child's winter boots
+//   (revision 1: f48r_ticket, f48r_mug, f48r_slip, f48r_shelf). The back wall's face is z = HW.
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTex, rnd, Glow } from "./kit";
 import { BODY } from "./fonts3d";
 import { Parts, worldUV } from "./ceq_kit";
 import { ShadeLayer } from "./b_shade41";
-import { Needles } from "./r2eq_parts";
 import { paintingCoast } from "./i2eq_lprint";
 import { pbr, grain, plain, tileTex, F48Redraw } from "./f48_pbr";
 import { brassM, brassD } from "./f48_balance";
 import { NightGarden } from "./f48_out";
+import { Slipper } from "./f48r_slip";
+import { Ticket } from "./f48r_ticket";
+import { CocoaMug } from "./f48r_mug";
+import { Basket, Boots } from "./f48r_shelf";
 
 export const HW = -0.35, CT = 0.84, SH = 0.33;                               // wall face, console top, shelf top
-export const LAMP = [-0.13, CT, -0.17], TICKET = [0.128, CT, -0.062], KEYS = [0.425, CT, -0.085], MUG = [0.27, CT, -0.232], DOORX = -1.02;
+export const LAMP = [-0.13, CT, -0.17], TICKET = [0.135, CT, -0.056], KEYS = [0.425, CT, -0.085], MUG = [0.27, CT, -0.232], DOORX = -1.02;
 const lathe = (pts, seg = 72) => { const g = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.4, p.getY(i)); return g; };
 const Room = () => {
   const G = useMemo(() => {
@@ -30,9 +34,9 @@ const Room = () => {
     const gx0 = L + st, gx1 = R - st, gy0 = 1.05, gy1 = dh - 0.12, cw = (gx1 - gx0) / 3, ch = (gy1 - gy0) / 3; for (const i of [1, 2]) P.box("door", gx0 + i * cw - 0.012, gx0 + i * cw + 0.012, gy0, gy1, f0 + 0.006, f1 - 0.004, 0.004); for (const j of [1, 2]) for (const i of [0, 1, 2]) P.box("door", gx0 + i * cw + (i ? 0.0125 : 0), gx0 + (i + 1) * cw - (i < 2 ? 0.0125 : 0), gy0 + j * ch - 0.012, gy0 + j * ch + 0.012, f0 + 0.007, f1 - 0.005, 0.004);
     P.box("brass", R - 0.095, R - 0.03, 0.93, 1.17, f1, f1 + 0.007, 0.003); for (const y of [0.25, 1.05, 1.85]) P.cyl("brass", L - 0.004, y - 0.05, y + 0.05, f1 + 0.006, 0.008, 0.008, 20); P.box("wood", dx - dw, dx + dw, 0, 0.016, z - 0.14, z + 0.03, 0.004);
     // the console: a thick top with a moulded edge, an apron with two drawers, tapered legs, the shelf
-    const a = -0.34, b = 0.94, zb = HW + 0.022, zf = 0.055; P.box("wood", a - 0.03, b + 0.03, CT - 0.03, CT, zb, zf + 0.025, 0.007); P.box("dk", a - 0.012, b + 0.012, CT - 0.041, CT - 0.03, zb, zf + 0.01, 0.004); P.box("wood", a + 0.01, b - 0.01, CT - 0.165, CT - 0.041, zb, zf - 0.008, 0.003);
-    for (const [p, q] of [[a + 0.06, 0.285], [0.315, b - 0.06]]) { P.box("dk", p, q, CT - 0.152, CT - 0.054, zf - 0.008, zf + 0.004, 0.004); } for (const x of [a + 0.022, b - 0.022]) for (const zz of [zb + 0.022, zf - 0.02]) { P.box("wood", x - 0.022, x + 0.022, 0.0, CT - 0.041, zz - 0.022, zz + 0.022, 0.004); }
-    P.box("wood", a, b, SH - 0.026, SH, zb, zf - 0.004, 0.005);
+    const a = -0.34, b = 0.94, zb = HW + 0.022, zf = 0.055; P.box("wood", a - 0.03, b + 0.03, CT - 0.03, CT, zb, zf + 0.025, 0.007); P.box("dk", a - 0.012, b + 0.012, CT - 0.041, CT - 0.03, zb, zf + 0.01, 0.004); P.box("wood", a + 0.01, b - 0.01, CT - 0.138, CT - 0.041, zb, zf - 0.008, 0.003);
+    for (const [p, q] of [[a + 0.06, 0.285], [0.315, b - 0.06]]) { P.box("dk", p, q, CT - 0.128, CT - 0.052, zf - 0.008, zf + 0.004, 0.004); } for (const x of [a + 0.022, b - 0.022]) for (const zz of [zb + 0.022, zf - 0.02]) { P.box("wood", x - 0.022, x + 0.022, 0.0, CT - 0.041, zz - 0.022, zz + 0.022, 0.004); }
+    P.box("wood", a - 0.006, b + 0.006, SH - 0.026, SH, zb, zf + 0.022, 0.005);
     // the painting's frame over the console
     const X = 0.36, Y = 1.8, fr = (m, ow, oh, iw, ih, z0, z1, r) => { P.box(m, X - ow, X + ow, Y + ih, Y + oh, z0, z1, r); P.box(m, X - ow, X + ow, Y - oh, Y - ih, z0, z1, r); P.box(m, X - ow, X - iw, Y - ih, Y + ih, z0, z1, r); P.box(m, X + iw, X + ow, Y - ih, Y + ih, z0, z1, r); }; const w = HW + 0.002; fr("dk", 0.3, 0.365, 0.262, 0.327, w, w + 0.034, 0.009); fr("brass", 0.265, 0.33, 0.253, 0.318, w, w + 0.028, 0.003); fr("linen", 0.256, 0.321, 0.222, 0.287, w, w + 0.02, 0.003); P.box("linen", X - 0.24, X + 0.24, Y - 0.3, Y + 0.3, w, w + 0.012);
     return P.build();
@@ -49,7 +53,7 @@ const Room = () => {
     <mesh position={[DOORX, 1.5, HW - 0.052]} material={glass} renderOrder={6} userData={{ noShadow: true }}><planeGeometry args={[0.68, 0.92]} /></mesh>
     <mesh position={[0.36, 1.8, HW + 0.0165]} material={pic}><planeGeometry args={[0.45, 0.58]} /></mesh>
     <group position={[DOORX + 0.385, 1.0, HW - 0.022]}><mesh rotation-x={Math.PI / 2} position={[0, 0, 0.02]} material={brassM()}><cylinderGeometry args={[0.009, 0.012, 0.04, 24]} /></mesh><mesh position={[0, 0, 0.056]} scale={[1, 1, 0.8]} material={brassM()}><sphereGeometry args={[0.029, 36, 24]} /></mesh><mesh rotation-x={Math.PI / 2} position={[0, 0.115, 0.006]} material={brassM()}><cylinderGeometry args={[0.017, 0.019, 0.012, 32]} /></mesh></group>
-    {[-0.02, 0.6].map((x) => <mesh key={x} material={brassM()} position={[x, CT - 0.103, 0.068]}><sphereGeometry args={[0.012, 24, 16]} /></mesh>)}
+    {[-0.02, 0.6].map((x) => <mesh key={x} material={brassM()} position={[x, CT - 0.09, 0.068]}><sphereGeometry args={[0.012, 24, 16]} /></mesh>)}
     <ShadeLayer build={(s) => { s.edge([0, 0.002, HW + 0.02], [1, 0, 0], [0, 0, 1], 5, 0.35, 0.6); s.floor("rect", [0.3, 0.013, -0.13], 1.5, 0.7, 0, 0.6); s.edge([0.3, CT + 0.0012, HW + 0.024], [1, 0, 0], [0, 0, 1], 1.3, 0.09, 0.4); s.edge([0.3, SH + 0.0012, HW + 0.024], [1, 0, 0], [0, 0, 1], 1.26, 0.2, 0.6);
       s.floor("blob", [LAMP[0], CT + 0.0014, LAMP[2]], 0.24, 0.24, 0, 0.6); s.floor("blob", [MUG[0] + 0.006, CT + 0.0014, MUG[2] + 0.004], 0.155, 0.155, 0, 0.65); s.floor("rect", [KEYS[0] + 0.003, CT + 0.0014, KEYS[2] + 0.004], 0.255, 0.205, -0.1, 0.6); }} />
   </group>);
@@ -64,12 +68,7 @@ const Lamp = () => {
     <mesh position={[0, 0.375, 0]} userData={{ noShadow: true }}><sphereGeometry args={[0.028, 24, 16]} /><meshBasicMaterial color="#FFE3B0" toneMapped={false} /></mesh></group>);
 };
 const T_ = (c, s, x, y, px, wt, col, al = "center", tr = 0) => { c.font = `${wt} ${px}px ${BODY}`; c.fillStyle = col; c.textAlign = al; c.textBaseline = "alphabetic"; if ("letterSpacing" in c) c.letterSpacing = `${tr}px`; c.fillText(s, x, y); if ("letterSpacing" in c) c.letterSpacing = "0px"; };
-const plane = (c, x, y, k, col, r = 0) => { c.save(); c.translate(x, y); c.rotate(r); c.scale(k, k); c.fillStyle = col; c.beginPath(); c.moveTo(100, 0); c.bezierCurveTo(98, -10, 82, -12, 66, -12); c.lineTo(28, -12); c.lineTo(-18, -78); c.lineTo(-38, -78); c.lineTo(-14, -12); c.lineTo(-62, -10); c.lineTo(-82, -36); c.lineTo(-98, -36); c.lineTo(-86, 0); c.lineTo(-98, 36); c.lineTo(-82, 36); c.lineTo(-62, 10); c.lineTo(-14, 12); c.lineTo(-38, 78); c.lineTo(-18, 78); c.lineTo(28, 12); c.lineTo(66, 12); c.bezierCurveTo(82, 12, 98, 10, 100, 0); c.fill(); c.restore(); };
-const jacketTex = () => canvasTex("f48_jacket", 2048, 920, (c, w, h) => { c.fillStyle = "#133463"; c.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "0,0,0" : "150,190,240"},0.06)`; c.fillRect(rnd(i * 3) * w, rnd(i * 7) * h, 7, 2); } c.fillStyle = "#E9EFF8"; c.fillRect(0, 92, w, 12); c.fillRect(0, h - 104, w, 12); T_(c, "AIR TICKET", 110, 214, 92, 700, "#B3CEEF", "left", 12); plane(c, w - 230, 190, 1.0, "#E9EFF8", -0.35); T_(c, "FLYING", w / 2, 735, 540, 800, "#FFFFFF", "center", 2); });
-const passTex = () => canvasTex("f48_pass", 2048, 860, (c, w, h) => { c.fillStyle = "#F3F1EA"; c.fillRect(0, 0, w, h); c.fillStyle = "#1F5FB8"; c.fillRect(0, 0, w, 150); T_(c, "BOARDING PASS", 70, 108, 92, 800, "#FFFFFF", "left", 8); T_(c, "BOARDING PASS", w - 70, 108, 92, 800, "#FFFFFF", "right", 8); let x = w - 330; for (let i = 0; i < 40; i++) { const q = 3 + 9 * rnd(i * 3); c.fillStyle = "#14213A"; c.fillRect(x, 210, q, h - 300); x += q + 3 + 6 * rnd(i * 5); if (x > w - 60) break; } T_(c, "PASSENGER", 80, 290, 64, 600, "#5A6A84", "left"); T_(c, "HOLIDAY TRAVELER", 80, 390, 92, 800, "#14213A", "left"); T_(c, "GATE", 80, 560, 64, 600, "#5A6A84", "left"); T_(c, "SEE SCREEN", 80, 660, 92, 800, "#14213A", "left"); });
 const top6 = (tex, edge, r = 0.8) => { const e = plain(edge, 0.85); return [e, e, new THREE.MeshStandardMaterial({ map: tex, roughness: r }), e, e, e]; };
-/** the ticket: its jacket face up, a boarding pass standing out of it at the back edge and right end. Origin = the tabletop under its centre */
-export const Ticket = () => { const j = useMemo(() => top6(jacketTex(), "#1B3A68", 0.55), []), p = useMemo(() => top6(passTex(), "#E9E7DF"), []); return (<group><mesh position={[0, 0.0008, 0]} material={plain("#1B3A68", 0.7)}><boxGeometry args={[0.232, 0.0012, 0.104]} /></mesh><mesh position={[0.012, 0.002, -0.0195]} material={p}><boxGeometry args={[0.226, 0.0007, 0.095]} /></mesh><mesh position={[0, 0.0034, 0]} material={j}><boxGeometry args={[0.232, 0.0012, 0.104]} /></mesh></group>); };
 const drvTex = () => canvasTex("f48_drv", 2048, 800, (c, w, h) => { c.fillStyle = "#8A4F2B"; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(${rnd(i) < 0.55 ? "50,22,8" : "230,170,120"},0.13)`; c.beginPath(); c.arc(rnd(i * 3) * w, rnd(i * 7) * h, 2 + 6 * rnd(i * 5), 0, 7); c.fill(); } c.strokeStyle = "#E8C79A"; c.lineWidth = 11; c.setLineDash([38, 22]); c.strokeRect(58, 58, w - 116, h - 116); c.setLineDash([]); T_(c, "DRIVING", w / 2 + 5, 522, 372, 800, "#2A1206", "center", 6); T_(c, "DRIVING", w / 2, 515, 372, 800, "#FFF0D8", "center", 6); });
 /** the tray (always there) and the bunch of car keys (thrown into it) */
 export const Tray = () => { const G = useMemo(() => { const P = new Parts(); P.box("m", -0.108, 0.108, 0, 0.005, -0.082, 0.082, 0.002); for (const s of [-1, 1]) { P.box("m", -0.11, 0.11, 0, 0.021, s * 0.082 - 0.004, s * 0.082 + 0.004, 0.0035); P.box("m", s * 0.107 - 0.004, s * 0.107 + 0.004, 0, 0.021, -0.082, 0.082, 0.0035); } return P.build(); }, []); return (<group><mesh geometry={G.m} material={pbr("brown_leather", 0.14, { color: "#7C97C4", gain: 1.2, rough: 0.8, env: 0.5 })} />{[-1, 1].flatMap((a) => [-1, 1].map((b) => <mesh key={a + "" + b} position={[a * 0.1065, 0.022, b * 0.0815]} scale={[1, 0.5, 1]} material={brassM()}><sphereGeometry args={[0.0052, 20, 14]} /></mesh>))}</group>); };
@@ -83,44 +82,23 @@ export const Keys = () => {
     {key([-0.03, -0.026], 1.05, 0.0006)}{key([-0.012, -0.034], 0.35, 0.0052)}
     <group position={[0.052, 0, -0.036]} rotation-y={-0.75}><mesh geometry={G.fg} material={blk} />{[[-0.013, "L"], [0.0, "U"], [0.013, "T"]].map(([z, t]) => <mesh key={t} position={[0, 0.0143, z]} scale={[1, 0.25, 0.7]} material={plain("#3A424E", 0.5)}><sphereGeometry args={[0.0074, 24, 14]} /></mesh>)}</group></group>);
 };
-const homeTex = () => canvasTex("f48_home", 2048, 700, (c, w, h) => { c.fillStyle = "#A81F2C"; c.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(${rnd(i) < 0.5 ? "60,0,6" : "255,170,160"},0.06)`; c.fillRect(rnd(i * 3) * w, rnd(i * 7) * h, 5, 3); } c.fillStyle = "#F6EEDF"; c.fillRect(0, 62, w, 14); c.fillRect(0, h - 76, w, 14); for (let x = 32; x < w; x += 64) for (const y of [112, h - 112]) { c.beginPath(); c.moveTo(x - 20, y + 16); c.lineTo(x, y - 18); c.lineTo(x + 20, y + 16); c.fill(); } T_(c, "HOME", w / 2, 436, 236, 800, "#FFF8EA", "center", 4); });
-const steamFS = `varying vec2 vUv; uniform float uT; float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){ float y=vUv.y; float a=0.; for(int k=0;k<3;k++){ float fk=float(k); float cx=.5+(fk-1.)*.12+(n(vec2(y*2.6-uT*.55,fk*9.))-.5)*.55*y; float w=.05+.1*y; a+=exp(-pow((vUv.x-cx)/w,2.))*(.45+.8*n(vec2(vUv.x*4.+fk*3.,y*4.-uT*1.1))); } a*=smoothstep(0.,.14,y)*pow(1.-y,1.3); gl_FragColor=vec4(vec3(.78,.86,1.)*a*.09,1.); }`;
-export const CocoaMug = ({ f }) => {
-  const G = useMemo(() => { const skin = new THREE.CylinderGeometry(0.0468, 0.0447, 0.092, 96, 1, true); skin.rotateY(Math.PI); skin.translate(0, 0.052, 0); const h = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.044, 0.082, 0], [0.066, 0.084, 0], [0.079, 0.066, 0], [0.074, 0.04, 0], [0.043, 0.024, 0]].map((p) => new THREE.Vector3(...p))), 48, 0.0062, 16); return { skin, h, in: lathe([[0.0001, 0], [0.037, 0], [0.041, 0.003], [0.0441, 0.0062], [0.0463, 0.098], [0.0452, 0.1015], [0.0425, 0.0995], [0.041, 0.09], [0.039, 0.012], [0.0001, 0.009]], 96) }; }, []);
-  const m = useMemo(() => new THREE.MeshPhysicalMaterial({ map: homeTex(), roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.1, envMapIntensity: 0.6 }), []), st = useMemo(() => new THREE.ShaderMaterial({ vertexShader: "varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: steamFS, uniforms: { uT: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), []); st.uniforms.uT.value = f / 30;
-  const red = plain("#A81F2C", 0.32), cream = plain("#F3EAD9", 0.35), mallow = grain("painted_plaster_wall", 0.05, { color: "#FFF7EC", rough: 0.9, ns: 0.4 });
-  return (<group rotation-y={-0.12}><mesh geometry={G.in} material={cream} /><mesh geometry={G.skin} material={m} /><mesh geometry={G.h} material={red} />
-    <mesh position={[0, 0.0885, 0]} rotation-x={-Math.PI / 2} material={plain("#4A2716", 0.35)}><circleGeometry args={[0.0412, 64]} /></mesh>
-    {[[-0.014, 0.01, 0.2], [0.012, 0.016, 1.1], [0.004, -0.014, 2.0], [-0.02, -0.012, 0.7], [0.024, -0.004, 1.6]].map(([x, z, r], i) => <mesh key={i} position={[x, 0.092 + 0.0015 * (i % 2), z]} rotation={[0.12 * (i % 3 - 1), r, 0.1]} material={mallow}><cylinderGeometry args={[0.0076, 0.0076, 0.0105, 24]} /></mesh>)}
-    <mesh position={[0, 0.185, 0.006]} material={st} renderOrder={7} userData={{ noShadow: true }}><planeGeometry args={[0.11, 0.18]} /></mesh></group>);
-};
-const Slipper = ({ s }) => {
-  const G = useMemo(() => {
-    const hw = (z) => { const t = (z + 0.13) / 0.265; return t <= 0 || t >= 1 ? 0 : 0.047 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.92)), 0.42) * (0.86 + 0.2 * t); };   // half width heel (−z) → toe (+z)
-    const off = (z) => s * 0.008 * Math.pow((z + 0.13) / 0.265, 2), out = (k, e) => { const P = []; for (let i = 0; i <= 48; i++) { const z = -0.13 - e + (0.265 + 2 * e) * i / 48; P.push([hw((z) / (1 + e * 7)) * k + off(z), z]); } const Q = []; for (let i = 48; i >= 0; i--) { const z = -0.13 - e + (0.265 + 2 * e) * i / 48; Q.push([-hw((z) / (1 + e * 7)) * k + off(z), z]); } return new THREE.Shape([...P, ...Q.slice(1, -1)].map(([x, z]) => new THREE.Vector2(x, -z))); };
-    const ex = (sh, y0, y1, b) => { const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.0005, y1 - y0 - 2 * b), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 4 }); g.rotateX(-Math.PI / 2); g.translate(0, y0 + b, 0); return worldUV(g); };
-    const nu = 40, nv = 36, pos = [], uv = [], idx = [], z0 = -0.005, z1 = 0.1335; for (let j = 0; j <= nv; j++) { const v = j / nv, z = z0 + (z1 - z0) * (1 - Math.pow(1 - v, 1.6)), w = hw(z) + 0.0045, h = 0.058 * Math.pow(1 - v, 0.42) * (1 - 0.18 * v) + 0.004; for (let i = 0; i <= nu; i++) { const a = Math.PI * i / nu; pos.push(-Math.cos(a) * w + off(z), 0.013 + Math.pow(Math.sin(a), 0.8) * h, z); uv.push(i / nu * 0.16, z); } } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-    const up = new THREE.BufferGeometry(); up.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); up.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); up.setIndex(idx); up.computeVertexNormals();
-    const rim = []; for (let i = 0; i <= 24; i++) { const a = Math.PI * i / 24; rim.push(new THREE.Vector3(-Math.cos(a) * (hw(z0) + 0.005) + off(z0), 0.018 + Math.pow(Math.sin(a), 0.8) * 0.06, z0)); } for (let i = 1; i < 24; i++) { const a = Math.PI * i / 24, z = z0 - 0.125 * Math.sin(a) * 0.98; rim.push(new THREE.Vector3(Math.cos(a) * 0 + (i < 12 ? 1 : -1) * hw(z) * 1.02 + off(z), 0.021 + 0.004 * Math.sin(a), z)); }
-    const fur = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim, true, "centripetal"), 180, 0.0105, 16, true); { const p = fur.attributes.position, n = fur.attributes.normal; for (let i = 0; i < p.count; i++) { const k = 0.0032 * (rnd(Math.round(p.getX(i) * 3e4) + Math.round(p.getZ(i) * 7e4)) - 0.3); p.setXYZ(i, p.getX(i) + n.getX(i) * k, p.getY(i) + n.getY(i) * k, p.getZ(i) + n.getZ(i) * k); } fur.computeVertexNormals(); worldUV(fur); }
-    return { sole: ex(out(0.98, -0.0035), 0, 0.013, 0.003), bed: ex(out(0.93, -0.003), 0.012, 0.02, 0.0035), up, fur };
-  }, []);
-  const plaid = useMemo(() => { const m = grain("Fabric030", 0.07, { color: "#FFFFFF", rough: 1, ns: 1.2, env: 0.2 }).clone(); m.side = THREE.DoubleSide; m.map = tileTex("slipplaid", 512, 0.055, (c, N) => { c.fillStyle = "#1D3E74"; c.fillRect(0, 0, N, N); for (const v of [0, 1]) { const d = (a, w, k) => { c.fillStyle = k; v ? c.fillRect(a, 0, w, N) : c.fillRect(0, a, N, w); }; d(40, 150, "rgba(10,20,44,0.6)"); d(108, 14, "rgba(226,60,66,0.95)"); d(330, 22, "rgba(240,232,214,0.85)"); d(372, 22, "rgba(240,232,214,0.85)"); } for (let i = 0; i < N; i += 6) { c.fillStyle = "rgba(255,255,255,0.05)"; c.fillRect(0, i, N, 2); c.fillStyle = "rgba(0,0,0,0.10)"; c.fillRect(i, 0, 2, N); } }); return m; }, []);
-  const wool = pbr("Carpet012", 0.09, { color: "#FFFFFF", gain: 1.5, rough: 1, ns: 2, env: 0.2 }), woolP = grain("Carpet012", 0.07, { color: "#EFE4D0", rough: 1, ns: 2.2, env: 0.2 });
-  return <group><mesh geometry={G.sole} material={grain("brown_leather", 0.1, { color: "#3A2A20", rough: 0.9 })} /><mesh geometry={G.bed} material={woolP} /><mesh geometry={G.up} material={plaid} /><mesh geometry={G.fur} material={woolP} /></group>;
-};
 const Garland = () => {
-  const { pts, leds, red } = useMemo(() => { const pts = [], leds = [], red = [], at = (u) => { const x = -0.33 + 1.26 * u; return [x, CT - 0.034 - 0.045 * Math.abs(Math.sin(u * Math.PI * 3)), 0.098]; }; for (let i = 0; i < 250; i++) { const [x, y, z] = at(i / 249), a = rnd(i * 7) * 6.283; pts.push([x, y + Math.sin(a) * 0.008, z + Math.abs(Math.cos(a)) * 0.008, (i % 2 ? 1 : -1) * 1, Math.sin(a) * 0.7, Math.abs(Math.cos(a)) * 0.6]); } for (let i = 0; i < 34; i++) { const [x, y, z] = at((i + 0.5) / 34); leds.push([x, y + 0.018 * (rnd(i) - 0.5), z + 0.024]); } for (let i = 0; i < 26; i++) { const [x, y, z] = at((i + 0.2) / 26); red.push([x, y - 0.006 + 0.02 * (rnd(i * 5) - 0.5), z + 0.021]); } return { pts, leds, red }; }, []);
+  const { pts, leds, red } = useMemo(() => { const pts = [], leds = [], red = [], at = (u) => { const x = -0.33 + 1.26 * u; return [x, CT - 0.024 - 0.014 * Math.abs(Math.sin(u * Math.PI * 3)), 0.098]; }; for (let i = 0; i < 250; i++) { const [x, y, z] = at(i / 249), a = rnd(i * 7) * 6.283; pts.push([x, y + Math.sin(a) * 0.008, z + Math.abs(Math.cos(a)) * 0.008, (i % 2 ? 1 : -1) * 1, Math.sin(a) * 0.42 + 0.06, Math.abs(Math.cos(a)) * 0.6]); } for (let i = 0; i < 34; i++) { const [x, y, z] = at((i + 0.5) / 34); leds.push([x, y + 0.018 * (rnd(i) - 0.5), z + 0.024]); } for (let i = 0; i < 26; i++) { const [x, y, z] = at((i + 0.2) / 26); red.push([x, y - 0.006 + 0.02 * (rnd(i * 5) - 0.5), z + 0.021]); } return { pts, leds, red }; }, []);
   const inst = (L, r, m) => { const o = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 14, 10), m, L.length); L.forEach((p, i) => o.setMatrixAt(i, new THREE.Matrix4().makeTranslation(...p))); o.userData.noShadow = true; return o; };
   const a = useMemo(() => inst(leds, 0.0032, new THREE.MeshBasicMaterial({ color: "#FFDD98", toneMapped: false })), []), b = useMemo(() => inst(red, 0.0052, new THREE.MeshStandardMaterial({ color: "#A81722", roughness: 0.25 })), []);
-  return <><Needles pts={pts} per={11} seed={9} len={0.72} /><primitive object={a} /><primitive object={b} /></>;
+  // the fir: many fine needles in two rows down every twig, dark inside, lighter at the tips
+  const fir = useMemo(() => { const g = new THREE.ConeGeometry(0.00085, 1, 4, 1); g.scale(1, 1, 0.55); g.translate(0, 0.5, 0); const per = 26, o = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.62, envMapIntensity: 0.4 }), pts.length * per), c = new THREE.Color(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), K = ["#17311F", "#234A2E", "#2F6040", "#3F7550"]; let k = 0;
+    pts.forEach(([x, y, z, dx, dy, dz], i) => { const d = new THREE.Vector3(dx, dy, dz).normalize(), s = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0.1, 0.3, 1)).normalize(), t = new THREE.Vector3().crossVectors(d, s); for (let j = 0; j < per; j++) { const u = j / per, a = (j % 2 ? 1 : -1) * (0.55 + 0.5 * rnd(i * 7 + j)), w = (rnd(i * 11 + j * 3) - 0.5) * 1.5, n = d.clone().multiplyScalar(0.72).addScaledVector(s, a).addScaledVector(t, w * 0.6).normalize(); q.setFromUnitVectors(Y, n); o.setMatrixAt(k, new THREE.Matrix4().compose(new THREE.Vector3(x + d.x * u * 0.046, y + d.y * u * 0.046, z + d.z * u * 0.046), q, new THREE.Vector3(1, 0.013 + 0.009 * rnd(i * 3 + j * 5), 1))); c.set(K[Math.min(3, Math.floor(u * 2.4 + rnd(i * 5 + j) * 1.8))]); o.setColorAt(k, c); k++; } });
+    o.frustumCulled = false; return o; }, []);
+  return <><primitive object={fir} /><primitive object={a} /><primitive object={b} /></>;
 };
 export const Hall = ({ f, f0 = 0, children }) => (<group>
   <F48Redraw /><Room /><Lamp /><Garland />
   <group position={KEYS} rotation-y={0.1}><Tray /></group><group position={MUG}><CocoaMug f={f} /></group>
-  <group position={[0.235, SH + 0.0006, -0.085]} rotation-y={-0.1}><Slipper s={1} /></group><group position={[0.36, SH + 0.0006, -0.095]} rotation-y={0.14}><Slipper s={-1} /></group>
-  <ShadeLayer build={(s) => { s.floor("rect", [0.238, SH + 0.0013, -0.08], 0.16, 0.34, -0.1, 0.75); s.floor("rect", [0.363, SH + 0.0013, -0.09], 0.16, 0.34, 0.14, 0.75); }} />
+  {/* the lower shelf: the slippers in the middle, the basket and the child's boots either side of them */}
+  <group position={[0.243, SH + 0.0006, -0.066]} rotation-y={-0.09}><Slipper side={-1} k="red" /></group><group position={[0.36, SH + 0.0006, -0.074]} rotation-y={0.15}><Slipper side={1} k="red" /></group>
+  <group position={[0.06, SH + 0.0006, -0.052]} rotation-y={0.12}><Basket /></group><group position={[0.529, SH + 0.0006, -0.034]} rotation-y={-0.06}><Boots /></group>
+  <ShadeLayer build={(s) => { const y = SH + 0.0013; s.floor("rect", [0.246, y, -0.062], 0.165, 0.36, -0.09, 0.8); s.floor("rect", [0.363, y, -0.07], 0.165, 0.36, 0.15, 0.8); s.floor("rect", [0.061, y, -0.056], 0.27, 0.29, 0.12, 0.8); s.floor("rect", [0.49, y, -0.036], 0.12, 0.27, -0.18, 0.8); s.floor("rect", [0.582, y, -0.046], 0.12, 0.27, 0.14, 0.8); }} />
   <NightGarden f={f} f0={f0} p={[DOORX, -0.35, HW - 0.35]} firs={[[-2.2, -7.2, 4.6, 3], [-5.6, -6.6, 4.4, 8], [-1.0, -8.6, 5.2, 13], [-7.6, -8.4, 5.4, 21]]} house={[-12.6, 0, -19]} lamp={[-3.5, -5.3]} night={0.66} snowBox={{ c: [-2.4, 2, -4.4], s: [11, 5.5, 8] }} />
   <pointLight position={[LAMP[0], CT + 0.36, LAMP[2]]} intensity={0.75} distance={3.4} decay={2} color="#FFC07A" />
   <pointLight position={[LAMP[0] + 0.12, CT + 0.27, LAMP[2] + 0.2]} intensity={0.22} distance={2} decay={2} color="#FFC58A" />
@@ -128,3 +106,4 @@ export const Hall = ({ f, f0 = 0, children }) => (<group>
   <Glow position={[LAMP[0], CT + 0.4, LAMP[2] - 0.165]} size={0.9} color="#FFB45E" opacity={0.28} />
   {children}
 </group>);
+export { Ticket };

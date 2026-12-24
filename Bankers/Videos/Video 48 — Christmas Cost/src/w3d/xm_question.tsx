@@ -14,12 +14,12 @@ const w = (p) => [p[0] + O[0], p[1], p[2] + O[2]];
 const W = () => WIN().question, FL = () => wAt("flying", W().start), DR = () => wAt("driving", W().start), HO = () => wAt("home", W().start);
 const shots = () => glide([
   { pos: w([0.5, 1.5, 1.75]), target: w([-0.36, 1.27, -0.25]), fov: 43 },
-  { pos: w([0.3, 1.74, 0.82]), target: w([0.225, 0.86, -0.13]), fov: 41 },
-  { pos: w([0.3, 1.84, 1.02]), target: w([0.268, 0.585, -0.1]), fov: 41 },
-  { pos: w([0.285, 1.79, 0.97]), target: w([0.27, 0.6, -0.105]), fov: 41 },
+  { pos: w([0.288, 1.74, 0.82]), target: w([0.212, 0.86, -0.13]), fov: 41 },
+  { pos: w([0.3, 1.84, 1.02]), target: w([0.27, 0.515, -0.1]), fov: 41 },
+  { pos: w([0.285, 1.79, 0.97]), target: w([0.272, 0.53, -0.105]), fov: 41 },
 ], { a: W().start, e: W().end + 8, settle: { k: 2, f: HO() + 12 }, v0: 0.5, ramp: [0.35, 0.65] });
 const Scene = ({ f }) => (<Hall f={f} f0={W().start + 60}>
-  <Falling f={f} land={FL()} p={[TICKET[0], TICKET[1] + 0.0008, TICKET[2]]} ry={0.1} foot={[0.232, 0.104]} spin={[0.9, 0.7, -0.6]} opt={{ vx: 0.012, vz: 0.05, vy: 0.07 }}><Ticket /></Falling>
+  <Falling f={f} land={FL()} p={[TICKET[0], TICKET[1] + 0.0008, TICKET[2]]} ry={0.1} foot={[0.3, 0.138]} spin={[0.9, 0.7, -0.6]} opt={{ vx: 0.012, vz: 0.05, vy: 0.07 }}><Ticket /></Falling>
   <Falling f={f} land={DR()} p={[KEYS[0], KEYS[1] + 0.0056, KEYS[2]]} ry={0.1} spin={[2.6, 2.2, 1.4]} opt={{ vx: 0.02, vz: 0.05 }}><Keys /></Falling>
 </Hall>);
 export const ST = { id: "question", origin: O, get from() { return W().start - 8; }, get to() { return W().end + 8; },

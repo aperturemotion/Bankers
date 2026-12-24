@@ -1,17 +1,20 @@
 // @ts-nocheck
 // ★ V48 builder F — SCALE2 (the study's only return, seen from the other side, the fire behind): "So when one big part of the holiday jumps, it drags the whole number up."
 //   Cut in on the suitcase's card tag TRAVEL (the envelope's rectangle); one glide draws back. Knitwear and a gift are thrown in on "one", "big", "part",
-//   "holiday"; on "jumps," the lid drops on the heap and bulges, it can't shut; on "drags" the beam tips hard and the needle swings over; on "up." the pan
-//   grounds on the plinth and the needle trips the plate upright: +9.1%.
+//   "holiday" while the lid starts over; just after "jumps," it meets the heap, presses it down and shuts with one small rebound, the pan dips under it, the two
+//   latches flip over, a scarf's end hangs out (f48r_lid.ts); on "drags" the beam tips hard and the needle swings over; on "up." the pan grounds on the plinth
+//   and the needle trips the plate upright: +9.1%.
 import React from "react";
 import { WIN } from "./windows";
 import { cueAt } from "../bnx/SfxLayer";
 import { glide } from "./cameq_glide";
 import { Study, TT } from "./f48_study";
 import { Balance, BL, panAt } from "./f48_balance";
-import { Gift, Falling } from "./f48_gifts";
-import { Suitcase, Folded, TAG } from "./f48_suitcase";
-import { O_STUDY as O, s2, theta2, flag2, lid2 } from "./f48_balst";
+import { Falling } from "./f48_gifts";
+import { Parcel } from "./f48r_geo";
+import { Suitcase, Folded, TAG, heapAt } from "./f48_suitcase";
+import { O_STUDY as O, s2, theta2, flag2 } from "./f48_balst";
+import { closing, lidAt, latchAt, scarfSwing, theta2r } from "./f48r_lid";
 
 const w = (p) => [p[0] + O[0], p[1], p[2] + O[2]];
 const shots = () => { const W = WIN().scale2, p = panAt(theta2(W.start), -1), T = [p[0] + TAG[0], TT + p[1] + BL.floor + TAG[1], TAG[2]]; return glide([
@@ -22,16 +25,19 @@ const shots = () => { const W = WIN().scale2, p = panAt(theta2(W.start), -1), T 
 ], { a: W.start, e: W.end + 8, settle: { k: 2, f: s2().up + 2 }, v0: 0.5, ramp: [0.3, 0.6] }); };
 const V = { vx: 0.05, vz: 0.045 };
 const Scene = ({ f }) => {
-  const T = s2(), th = theta2(f, T), L = lid2(f, T);
+  const T = s2(), th = theta2r(f, T), a = lidAt(f, T), H = heapAt(a), wide = 1 + 0.06 * (1 - H.k);
   return (<Study f={f} f0={WIN().scale2.start + 80}><Balance theta={th} flag={flag2(f, T)} left={<group position={[0, BL.floor + 0.0006, 0]}>
-    <Suitcase open={L.open} bulge={L.bulge}>
-      <group position={[-0.09, 0.009, 0]}><Folded k="grey" h={0.036} w={0.168} d={0.215} /></group><group position={[0.09, 0.009, 0]}><Folded k="green" h={0.036} w={0.168} d={0.215} /></group><group position={[-0.09, 0.0455, -0.002]}><Folded k="cream" h={0.034} /></group>
-      <Falling f={f} land={T.land[0]} p={[0.09, 0.0455, 0]} opt={V} spin={[1.6, 0.9, -1.2]}><Folded k="blue" h={0.038} /></Falling>
-      <Falling f={f} land={T.land[1]} p={[-0.088, 0.08, 0.002]} opt={V} spin={[-1.5, 0.8, 1.2]} ry={0.05}><Folded k="red" h={0.04} /></Falling>
-      <Falling f={f} land={T.land[2]} p={[0.086, 0.0838, 0.004]} opt={V} spin={[1.7, -0.7, 0.9]} ry={-0.06}><Folded k="cream" h={0.04} /></Falling>
-      <Falling f={f} land={T.land[3]} p={[-0.0, 0.1215, -0.012]} opt={V} spin={[2.2, 1.0, -1.4]} ry={0.1}><Gift s={[0.15, 0.036, 0.105]} paper="stripe" ribbon="#1F4F3A" bow={false} /></Falling>
+    <Suitcase lid={a} latch={[latchAt(f, T, 0), latchAt(f, T, 1)]} scarf={scarfSwing(f, T)}>
+      {/* the knitwear gives way under the lid as one soft heap; the gift rides down on it, leaning with the lid */}
+      <group position={[0, 0.009, 0]} scale={[wide, H.k, wide]}>
+        <group position={[-0.09, 0, 0]}><Folded k="grey" h={0.036} w={0.168} d={0.215} /></group><group position={[0.09, 0, 0]}><Folded k="green" h={0.036} w={0.168} d={0.215} /></group><group position={[-0.09, 0.0365, -0.002]}><Folded k="cream" h={0.034} /></group>
+        <Falling f={f} land={T.land[0]} p={[0.09, 0.0365, 0]} opt={V} spin={[1.6, 0.9, -1.2]}><Folded k="blue" h={0.038} /></Falling>
+        <Falling f={f} land={T.land[1]} p={[-0.088, 0.071, 0.002]} opt={V} spin={[-1.5, 0.8, 1.2]} ry={0.05}><Folded k="red" h={0.04} /></Falling>
+        <Falling f={f} land={T.land[2]} p={[0.086, 0.0748, 0.004]} opt={V} spin={[1.7, -0.7, 0.9]} ry={-0.06}><Folded k="cream" h={0.04} /></Falling>
+      </group>
+      <group position={[0, H.top, -0.012]} rotation-x={-H.tilt}><Falling f={f} land={T.land[3]} p={[0, -0.036, 0]} opt={V} spin={[2.2, 1.0, -1.4]} ry={0.1}><Parcel s={[0.15, 0.036, 0.105]} paper="stripe" ribbon="#1F4F3A" /></Falling></group>
     </Suitcase></group>} /></Study>);
 };
 export const ST = { id: "scale2", origin: O, get from() { return WIN().scale2.start - 8; }, get to() { return WIN().scale2.end + 8; },
   light: { target: [-0.1, TT + 0.55, 0], shadowBox: 1.7, keyI: 2.3, keyColor: "#F2E9DC", fillI: 0.42, rimI: 1.0, key: [-1.7, 1.6, 1.9] }, shots, Scene,
-  sfx: () => { const T = s2(); return [cueAt("f45_set", T.land[1], 20, 0.3), cueAt("f45_hatch", T.jump, 24, 0.27), cueAt("thud", T.up, 24, 0.95)]; } };
+  sfx: () => { const T = s2(), C = closing(T); return [cueAt("f45_set", T.land[1], 20, 0.3), cueAt("f45_hatch", C.seat, 24, 0.27), cueAt("thud", T.up, 24, 0.95)]; } };
