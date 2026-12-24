@@ -371,6 +371,10 @@ the other accounts (100bps, offcamcelebs and more).
 - **A hook needs anticipation and must be eye-catching, not only pretty.** He called the snowy-house hook "really good looking … but there's no
   anticipation". Of five pitched ideas he picked **the falling gift tower**: a thing that is visibly about to fall from frame 0, the figure on it, the
   answer sticking out from under it, released on the key line. (V41's dominoes are the same idea.)
+- **★ The gift tower was refused too (Timur, 2026-12-24, on preview v2):** "we need to fully change the hook scene again, please give me ideas, it should
+  be really really eyecatching and should have more anticipation". A pretty room with something swaying is not enough. A hook needs an unusual view at
+  frame 0, strong movement or danger already under way, and a question the viewer must stay to see answered. Pitched and not to be repeated: snowy house,
+  gift tower, racing lights, advent door, shaking present, snow globe.
 - **Nothing overlaps wrongly at the camera's angle:** a sign never sits behind a board, a counter's boxes never sit behind a bar, a crane never crosses
   the window frame behind it. Check it in the moving shot, not in one still: move the prop, never just the camera.
 - **Every object in the shot gets detail, also the background ones** (tea boxes, chairs, flour and sugar, flowers, tickets, the shelf by the shoes): printed
