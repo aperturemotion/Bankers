@@ -380,6 +380,10 @@ the other accounts (100bps, offcamcelebs and more).
   picture first, then bend that picture; keep the bend small and smooth, almost none over text, or letters look torn; (2) a burst of bubbles must start UNDER
   the falling ice or the plates hide it; (3) warm light on snow reads as brown earth under water: wash it off as it sinks; (4) plan the camera on paper
   (`scratchpad/i48_frame.py`: speed per frame + where the figure sits), straight lines between keys and one smoothing, never an ease per key.
+  **Suspense needs steps the eye can count:** the ice gives three times on spoken words (`GIVES()` in `i48_lay.ts`), each drop larger than the last, each with
+  its own bubbles, splinters and crack sound, and then it goes. One long slow sag reads as a still picture.
+  **A hard cut out of a shot with its own fog, light or environment:** that shot must hand them back ON the cut frame (`on={f <= cut}`, not `cut + 1`), or the
+  first frame of the next shot is dark for 1/30 s. Always look at the first frame after every cut by eye; `flash.py` only says "cut" there.
 - **Nothing overlaps wrongly at the camera's angle:** a sign never sits behind a board, a counter's boxes never sit behind a bar, a crane never crosses
   the window frame behind it. Check it in the moving shot, not in one still: move the prop, never just the camera.
 - **Every object in the shot gets detail, also the background ones** (tea boxes, chairs, flour and sugar, flowers, tickets, the shelf by the shoes): printed
