@@ -241,11 +241,13 @@ export const Blob = ({ p, w, d = w, k = 0.45, ry = 0 }) => { const m = useMemo((
 export const sm = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
 // the station's own environment level (three's scene.environmentIntensity), handed back when the camera is elsewhere or the station unmounts
 const HOUSE_ENV = 0.55;
+// one owner at a time: a station that is mounted early but far away never touches the level of the one on screen (V48: the shop jumped 10 % brighter at its end)
+const ENV_OWNER = { o: null };
 export const Env = ({ k }) => {
   const ref = React.useRef(null), v = useMemo(() => new THREE.Vector3(), []);
-  useFrame(({ scene, camera }) => { const g = ref.current; if (!g) return; g.getWorldPosition(v); if (v.distanceTo(camera.position) > 100) { if (scene.environmentIntensity === k) scene.environmentIntensity = HOUSE_ENV; return; } scene.environmentIntensity = k; }, -2);
+  useFrame(({ scene, camera }) => { const g = ref.current; if (!g) return; g.getWorldPosition(v); if (v.distanceTo(camera.position) > 100) { if (ENV_OWNER.o === ref) { ENV_OWNER.o = null; scene.environmentIntensity = HOUSE_ENV; } return; } ENV_OWNER.o = ref; scene.environmentIntensity = k; }, -2);
   const { scene } = useThree();
-  React.useEffect(() => () => { if (scene.environmentIntensity === k) scene.environmentIntensity = HOUSE_ENV; }, []);
+  React.useEffect(() => () => { if (ENV_OWNER.o === ref) { ENV_OWNER.o = null; scene.environmentIntensity = HOUSE_ENV; } }, []);
   return <group ref={ref} />;
 };
 /** a spot with its own target; cast = soft shadow map */
