@@ -367,6 +367,14 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★ 2026-12-24 — V48 CHRISTMAS COST FINAL, HANDED IN (Timur: "Render and hand in")
+- delivered/Bankers_ChristmasCost_2026-12-24_v5.mp4 + .srt + CAPTION.txt on the Worker app as "Video 15 of 15" (ae29cfe5, Nikita Boyko's, due
+  2026-12-24), waiting for review. Song: Artemas instrumental, his pick from seven.
+- **Render time to tell him:** a full-size 70 s 3-D film on the free CPU takes about 45 min (render48.mjs, 3 workers, 1.5–5.9 s/frame), plus 10 min of checks.
+  A GPU saves about 20 min and costs 10–15 credits; offered with its price, he chose the free one.
+- **Checking a final against the approved preview:** `scratchpad/finalcmp48.py <preview> <chunk dir>` runs per finished chunk during the render. Judge the signed
+  colour shift per tile and one-frame jumps, not the plain difference: that only finds sharpness and captions one pixel higher.
+
 ## ★ 2026-12-24 — V48 CHRISTMAS COST, TIMUR'S NOTES ON PREVIEW v1 (standing rules for every 3-D film)
 - **A hook needs anticipation and must be eye-catching, not only pretty.** He called the snowy-house hook "really good looking … but there's no
   anticipation". Of five pitched ideas he picked **the falling gift tower**: a thing that is visibly about to fall from frame 0, the figure on it, the
