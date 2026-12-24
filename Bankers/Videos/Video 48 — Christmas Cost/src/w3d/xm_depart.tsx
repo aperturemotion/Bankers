@@ -5,7 +5,7 @@ import { WIN, wAt } from "./windows";
 import { shotsAll } from "./xm_hook";
 import { LIGHT } from "./xm_hook";
 import { flipSpan } from "./a48_hall";
-import { T } from "./h48_lay";
+import { T } from "./i48_lay";
 import { cueAt } from "../bnx/SfxLayer";
 const W = WIN();
 export const ST = {
