@@ -25,10 +25,10 @@ const shots = () => { const W = WIN().scale2, p = panAt(theta2(W.start), -1), T 
 // rev 1 (Timur's suitcase note, seen in motion): the lob at true speed crossed this close frame in two frames and read as popping in. Now each piece drops from rest
 // above the frame, `n` frames long, from the lens side in under the stirrup, flattens out as it comes down and lands; the wool gives and comes back, the gift sinks a little.
 const give = (t) => (t <= 0 ? 0 : (t / 2.6) * Math.exp(1 - t / 2.6));
-const Packed = ({ f, land, n, h, p, from = [0.012, 0.36], spin, ry = 0, soft = true, children }) => {
+const Packed = ({ f, land, n, h, p, from = [0.012, 0.36], rim = 0.12, spin, ry = 0, soft = true, children }) => {
   const u = land - f; if (u > n) return null;
-  const q = Math.max(0, u) / n, r = Math.pow(q, 1.35), g = give(-u);
-  return (<group position={[p[0] + from[0] * q, p[1] + h * q * (2 - q) - (soft ? 0 : 0.0035 * g), p[2] + from[1] * q]} rotation={[spin[0] * r, ry + spin[1] * r, spin[2] * r]}
+  const q = Math.max(0, u) / n, r = Math.pow(q, 1.35), g = give(-u), z = Math.pow(Math.max(0, q - rim) / (1 - rim), rim ? 1.25 : 1);   // rim: the last part of the fall is straight down, inside the case's walls
+  return (<group position={[p[0] + from[0] * q, p[1] + h * q * (2 - q) - (soft ? 0 : 0.0035 * g), p[2] + from[1] * z]} rotation={[spin[0] * r, ry + spin[1] * r, spin[2] * r]}
     scale={soft ? [1 + 0.035 * g, 1 - 0.15 * g, 1 + 0.035 * g] : 1}>{children}</group>);
 };
 const Scene = ({ f }) => {
@@ -38,11 +38,11 @@ const Scene = ({ f }) => {
       {/* the knitwear gives way under the lid as one soft heap; the gift rides down on it, leaning with the lid */}
       <group position={[0, 0.009, 0]} scale={[wide, H.k, wide]}>
         <group position={[-0.09, 0, 0]}><Folded k="grey" h={0.036} w={0.168} d={0.215} /></group><group position={[0.09, 0, 0]}><Folded k="green" h={0.036} w={0.168} d={0.215} /></group><group position={[-0.09, 0.0365, -0.002]}><Folded k="cream" h={0.034} /></group>
-        <Packed f={f} land={T.land[0]} n={12} h={0.22} p={[0.09, 0.0365, 0]} spin={[0.5, 0.25, -0.35]}><Folded k="blue" h={0.038} /></Packed>
+        <Packed f={f} land={T.land[0]} n={12} h={0.22} rim={0.24} p={[0.09, 0.0365, 0]} spin={[0.5, 0.25, -0.35]}><Folded k="blue" h={0.038} /></Packed>
         <Packed f={f} land={T.land[1]} n={14} h={0.26} p={[-0.088, 0.071, 0.002]} spin={[0.45, -0.3, 0.4]} ry={0.05}><Folded k="red" h={0.04} /></Packed>
         <Packed f={f} land={T.land[2]} n={15} h={0.32} p={[0.086, 0.0748, 0.004]} spin={[0.5, 0.3, -0.38]} ry={-0.06}><Folded k="cream" h={0.04} /></Packed>
       </group>
-      <group position={[0, H.top, -0.012]} rotation-x={-H.tilt}><Packed f={f} land={T.land[3]} n={17} h={0.42} p={[0, -0.036, 0]} spin={[0.6, 0.5, -0.45]} ry={0.1} soft={false}><Parcel s={[0.15, 0.036, 0.105]} paper="stripe" ribbon="#1F4F3A" /></Packed></group>
+      <group position={[0, H.top, -0.012]} rotation-x={-H.tilt}><Packed f={f} land={T.land[3]} n={17} h={0.42} rim={0} p={[0, -0.036, 0]} spin={[0.6, 0.5, -0.45]} ry={0.1} soft={false}><Parcel s={[0.15, 0.036, 0.105]} paper="stripe" ribbon="#1F4F3A" /></Packed></group>
     </Suitcase></group>} /></Study>);
 };
 export const ST = { id: "scale2", origin: O, get from() { return WIN().scale2.start - 8; }, get to() { return WIN().scale2.end + 8; },

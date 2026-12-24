@@ -6,20 +6,20 @@ Style: Video 47 (primary) + Video 41, realistic textured 3-D world. Builder brie
 |---|---|---|
 | hook | ★ rev 1 (Timur's pick, 2026-12-24) THE FALLING GIFT TOWER: a tower of presents sways in a warm living room, tag CHRISTMAS +9.1%, a plane ticket pinched under it; it crashes past the lens on "The gifts aren't", only the ticket is left → cut on "main" to the departures board AIRFARE +29.7% | A |
 | depart | the crash and the ticket in the air (hook's room, to the cut on "main") → airport departures hall, board flips to AIRFARE +29.7% | A |
-| aisle | grocery-and-gift aisle, basket fills with 13 items, 13 CATEGORIES | B |
-| checkout | register, two receipts on one scale, CHRISTMAS +9.1% / ALL PRICES +3.7% | B |
-| shop | toy and jewelry shop window, snow outside, GIFTS +4.3% | C |
-| dinner | family dinner table being set, card FOOD +3% | C |
+| aisle | grocery-and-gift aisle, basket fills with 13 items, 13 CATEGORIES; rev 1 (2026-12-24): new fir with baubles up to the star, GIFTS & GROCERY sign under the aisle sign | B |
+| checkout | register, two receipts on one scale, CHRISTMAS +9.1% / ALL PRICES +3.7%; rev 1: board moved clear of the lane screen and scanner, tea display, detailed receipt printers; receipts unchanged | B |
+| shop | toy and jewelry shop window, snow outside, GIFTS +4.3%; rev 1: rebuilt nutcracker soldiers on drums, bear, dolls' house, train | C |
+| dinner | family dinner table being set, card FOOD +3%; rev 1: woven linen napkin, carved snowflake chairs, detailed dishes, no greenery on the table | C |
 | highway | snowy highway at night, red tail lights, road sign TRAVEL +21% | D |
 | gate | airport gate, plane at the jet bridge in snow, gate screen AIRFARE +29.7% | E |
 | pump | gas station canopy at night, pump display GAS +22.2% | D |
 | scale1 | wood-panelled study by the fire, antique brass balance: small gifts barely move it | F |
-| envelopes | kitchen island, wicker basket, cash envelopes stacked to the real BLS weights | C |
-| scale2 | the scale again (its only return): the packed suitcase swells, the beam tips, needle to +9.1% | F |
-| checkin | check-in counter, boarding pass, screen $1,000 ROUND TRIP / +14%, AAA BOOKINGS | E |
-| interstate | snowy interstate by day, sign 121 MILLION TRAVELERS | D |
+| envelopes | kitchen island, wicker basket, cash envelopes stacked to the real BLS weights; rev 1: enamel FLOUR and SUGAR tins, tap in the middle pane clear of the window frame | C |
+| scale2 | the scale again (its only return): the packed suitcase swells, the beam tips, needle to +9.1%; rev 1: lid falls by weight, meets the clothes, latches; clothes and gift drop softly | F |
+| checkin | check-in counter, boarding pass, screen $1,000 ROUND TRIP / +14%, AAA BOOKINGS; rev 1: layered poinsettia, raised-map AAA board with a plane flying the route | E |
+| interstate | snowy interstate by day, sign 121 MILLION TRAVELERS; rev 1: green sign and far lorries steady | D |
 | runway | quiet runway at dawn, sign 7.94M FLYERS / DOWN FROM 8.1M | E |
-| question | front hall at night: plane ticket, car keys, slippers and cocoa; BANKER$ close | F |
+| question | front hall at night: plane ticket, car keys, slippers and cocoa; BANKER$ close; rev 1: detailed ticket, cocoa in a knitted cosy, basket with mittens, boots, tartan slippers | F |
 
 Hand-overs: window → roofs → hall (one move); hall board → shelf-edge label; basket → register belt; receipt paper → price tag; tag → place card;
 candle flames → tail lights; road → jet-bridge glass; plane fuel hose → pump hose; pump glow → fireplace; pan → basket; envelope → suitcase tag;

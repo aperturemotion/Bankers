@@ -383,6 +383,8 @@ the other accounts (100bps, offcamcelebs and more).
 - **Small and far things flicker when two faces nearly touch** (the green road sign, the far lorry's doors): ≥ 30 mm apart beyond 50 m; look at consecutive
   full-size frames of every sign and vehicle, the automatic sweep missed both.
 - **Closing, folding and falling move like the real thing** (his suitcase note): weight, hinge, catch, settle.
+- **A thing falling close to the lens at true speed pops in** (2 frames in the picture). Slow it until it is seen for ≥ 5 frames, start it outside the frame,
+  bring it in over the rim (never through a wall), let soft things give and come back. Judge every drop on consecutive frames of the MP4, not on stills.
 - **How a fall is made:** solve it once offline with a rigid-body engine (`scratchpad/h48_fall.mjs`, Rapier, installed outside the project), bake one pose per
   frame (`h48_fall.ts`); it starts from the sway's own pose AND speed; check overlaps and the lens distance with `scratchpad/h48_col.sh`.
 
