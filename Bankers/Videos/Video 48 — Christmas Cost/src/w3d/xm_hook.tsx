@@ -46,5 +46,6 @@ export const ST = {
       <group visible={f <= CUT + 1} position={ROOM}><Lamps f={f} /><Lake f={f} below={<><Foam f={f} /><Chips f={f} /><Bubbles f={f} /><Specks f={f} /></>}><Things f={f} /></Lake></group>
       <group visible={f >= CUT - 1}><Hall f={f} /></group>
     </group>) : null,
-  sfx: () => [],
+  // the crack runs from frame 0 and reaches the tag on "9.1%"; the plate bends; it breaks and the water takes everything (cut off at the board)
+  sfx: () => { const { R, cut } = T(); return [{ ...cueAt("i48_crack", 0, R, 1), fade: 5 }, { ...cueAt("i48_groan", 58, 50, 1), fade: 6 }, { ...cueAt("i48_break", R, cut - R + 3, 1), fade: 6 }]; },
 };
