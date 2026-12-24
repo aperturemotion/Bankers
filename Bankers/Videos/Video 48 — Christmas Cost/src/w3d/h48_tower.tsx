@@ -21,7 +21,9 @@ const P2 = {
   goldred: (c, w, h) => { c.fillStyle = "#D9B566"; c.fillRect(0, 0, w, h); for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const x = ((i + (j % 2) / 2) * 170.7 + 60) % w, y = j * 170.7 + 85; c.fillStyle = (i + j) % 2 ? "#B3202A" : "#FBEFCB"; c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 23 : 54; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.fill(); } },
 };
 let _p2 = null;
-const papersH = () => (_p2 ??= { ...papers(), ...Object.fromEntries(Object.entries(P2).map(([k, fn]) => { const t = canvasTex("h48_paper_" + k, 1024, 1024, fn); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); const g = k === "goldred"; return ["p_" + k, new THREE.MeshPhysicalMaterial({ map: t, vertexColors: true, roughness: g ? 0.3 : 0.44, metalness: g ? 0.45 : 0, clearcoat: 0.4, clearcoatRoughness: 0.32, normalMap: PBR("painted_plaster_wall", 0.9, { color: "#FFFFFD" }).normalMap, normalScale: new THREE.Vector2(0.4, 0.4) })]; })) });
+// matt wrapping paper: with the kit's gloss a tipping box flared pale for a few frames (seen on the test clip, 109–117)
+const matt = (o) => Object.fromEntries(Object.entries(o).map(([k, m]) => { const c = m.clone(); const g = k === "p_gold" || k === "p_goldred"; c.roughness = g ? 0.5 : 0.82; c.clearcoat = 0; c.specularIntensity = g ? 0.8 : 0.3; c.envMapIntensity = g ? 0.9 : 0.55; return [k, c]; }));
+const papersH = () => (_p2 ??= matt({ ...papers(), ...Object.fromEntries(Object.entries(P2).map(([k, fn]) => { const t = canvasTex("h48_paper_" + k, 1024, 1024, fn); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); const g = k === "goldred"; return ["p_" + k, new THREE.MeshPhysicalMaterial({ map: t, vertexColors: true, roughness: g ? 0.3 : 0.44, metalness: g ? 0.45 : 0, clearcoat: 0.4, clearcoatRoughness: 0.32, normalMap: PBR("painted_plaster_wall", 0.9, { color: "#FFFFFD" }).normalMap, normalScale: new THREE.Vector2(0.4, 0.4) })]; })) }));
 
 // a wrapped present centred on the origin: paper with folded ends, a taped seam, satin ribbon with stitched edges, a bow on its front or top
 const wrap = (m, b, i) => {

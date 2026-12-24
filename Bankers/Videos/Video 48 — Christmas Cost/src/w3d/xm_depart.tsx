@@ -5,11 +5,12 @@ import { WIN, wAt } from "./windows";
 import { shotsAll } from "./xm_hook";
 import { LIGHT } from "./xm_hook";
 import { flipSpan } from "./a48_hall";
+import { T } from "./h48_lay";
 import { cueAt } from "../bnx/SfxLayer";
 const W = WIN();
 export const ST = {
   id: "depart", origin: [0, 0, 0], from: W.depart.start - 8, to: W.depart.end + 8, light: { ...LIGHT }, lightGain: () => 0,
   shots: () => shotsAll().filter((s) => s.a >= W.depart.start),
   Scene: () => null,
-  sfx: () => { const s = flipSpan(), a = Math.round(s.a), b = Math.round(s.b); return [{ ...cueAt("b45_flaps", a, b - a + 2, 0.6), fade: 4 }]; },   // the cards falling, until "+29.7%" lies
+  sfx: () => { const s = flipSpan(), a = Math.max(Math.round(s.a), T().cut + 1), b = Math.round(s.b); return [{ ...cueAt("b45_flaps", a, b - a + 2, 0.6), fade: 4 }]; },   // the cards falling, from the cut (the board is not on screen before it) until "+29.7%" lies
 };

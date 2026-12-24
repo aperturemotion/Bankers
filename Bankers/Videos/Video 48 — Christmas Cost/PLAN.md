@@ -4,8 +4,8 @@ Style: Video 47 (primary) + Video 41, realistic textured 3-D world. Builder brie
 
 | window | place / hero object | builder |
 |---|---|---|
-| hook | snowy town at dusk → living-room window, tree, fire, tag CHRISTMAS +9.1%; the other presents carry small tags; airport glow far off | A |
-| depart | out through the window, over the roofs → airport departures hall, board flips to AIRFARE +29.7% | A |
+| hook | ★ rev 1 (Timur's pick, 2026-12-24) THE FALLING GIFT TOWER: a tower of presents sways in a warm living room, tag CHRISTMAS +9.1%, a plane ticket pinched under it; it crashes past the lens on "The gifts aren't", only the ticket is left → cut on "main" to the departures board AIRFARE +29.7% | A |
+| depart | the crash and the ticket in the air (hook's room, to the cut on "main") → airport departures hall, board flips to AIRFARE +29.7% | A |
 | aisle | grocery-and-gift aisle, basket fills with 13 items, 13 CATEGORIES | B |
 | checkout | register, two receipts on one scale, CHRISTMAS +9.1% / ALL PRICES +3.7% | B |
 | shop | toy and jewelry shop window, snow outside, GIFTS +4.3% | C |

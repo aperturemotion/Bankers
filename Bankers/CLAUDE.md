@@ -367,6 +367,25 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★ 2026-12-24 — V48 CHRISTMAS COST, TIMUR'S NOTES ON PREVIEW v1 (standing rules for every 3-D film)
+- **A hook needs anticipation and must be eye-catching, not only pretty.** He called the snowy-house hook "really good looking … but there's no
+  anticipation". Of five pitched ideas he picked **the falling gift tower**: a thing that is visibly about to fall from frame 0, the figure on it, the
+  answer sticking out from under it, released on the key line. (V41's dominoes are the same idea.)
+- **Nothing overlaps wrongly at the camera's angle:** a sign never sits behind a board, a counter's boxes never sit behind a bar, a crane never crosses
+  the window frame behind it. Check it in the moving shot, not in one still: move the prop, never just the camera.
+- **Every object in the shot gets detail, also the background ones** (tea boxes, chairs, flour and sugar, flowers, tickets, the shelf by the shoes): printed
+  labels, seams, stitching, wear, an interesting design of its own. "Weird" from him usually means a wrong shape: necks, slippers and plates of food must
+  read as the real thing at first sight.
+- **Food and napkins are textured and realistic,** each dish its own; no stray green lines or grass-like sprigs coming out of them.
+- **A Christmas tree carries its baubles all the way up,** not only at the bottom, and is made in the film's own realistic style.
+- **The light never changes at the end of a scene.** Cause of the 18 s jump: the next scene mounts 8 frames early and reset the shared room light. `Env` in
+  `c48_kit.tsx` now has ONE owner; `scratchpad/jump.py`-style brightness check at every scene change.
+- **Small and far things flicker when two faces nearly touch** (the green road sign, the far lorry's doors): ≥ 30 mm apart beyond 50 m; look at consecutive
+  full-size frames of every sign and vehicle, the automatic sweep missed both.
+- **Closing, folding and falling move like the real thing** (his suitcase note): weight, hinge, catch, settle.
+- **How a fall is made:** solve it once offline with a rigid-body engine (`scratchpad/h48_fall.mjs`, Rapier, installed outside the project), bake one pose per
+  frame (`h48_fall.ts`); it starts from the sway's own pose AND speed; check overlaps and the lens distance with `scratchpad/h48_col.sh`.
+
 ## ★ 2026-12-23 — V48 CHRISTMAS COST: WHAT THIS BUILD ADDED (3-D World, Video 47's rules)
 - **Studio v1:** https://claude.ai/artifact/1RtokRMdSBHTDwnaHKmaBo + preview v1 (low-res, CPU), 2026-12-23. Not handed in; the full-quality render waits for Timur's word.
 - **Uploading a Studio:** `studio48.sh` keeps only the textures the film uses and lightens them (85 MB in all); upload in two calls (code, people and fonts, then the

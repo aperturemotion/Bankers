@@ -3,3 +3,4 @@
 - [BLS, Consumer Price Index, November 2026](https://www.bls.gov/news.release/cpi.htm), Dec 10, 2026 (+ [Table 2](https://www.bls.gov/news.release/cpi.t02.htm)): 3.7 all items, 29.7 airline fares, 22.2 gasoline, relative importance.
 - [AAA, "Nearly 121.5 Million Americans Expected to Travel for Year-End Holidays"](https://newsroom.aaa.com/2026/12/aaa-year-end-holiday-travel-forecast-2/), Dec 9, 2026: 121.46M, 121.52M, 7.94M, 8.1M, $1,000, 14%.
 - Textures: Poly Haven / ambientCG (CC0), lists in public/tex/SOURCES_*.md (new for V48: SOURCES_B48, C48, D48, E48; e48_baked is our own work). People: Microsoft Rocketbox (MIT). Song: bed_radiohead847.mp3 (commercial track, Timur's call on rights).
+- Hook sounds (rev 1), Epidemic Sound, for this film only: "Wood, Friction, Heavy, Creaks, Furniture"; "Cardboard Boxes, Pile, Movement 03"; "Cardboard Box, Drop Onto Pile Of Others 02"; "Cardboard Box, Empty, Drop On Floor" (mixed by scratchpad/h48_sfx.py).
