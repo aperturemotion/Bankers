@@ -80,6 +80,8 @@ const sprayGeo = () => once("spray", () => {
   }
   return merge(L);
 });
+/** a lit warm bulb: white-gold heart, amber rim (a matcap: its light never changes with the room). One material for every string light in the store */
+export const bulbGlow = () => once("bulbGlow", () => new THREE.MeshMatcapMaterial({ color: "#FFFFFF", toneMapped: false, matcap: canvasTex("b48r_c7", 256, 256, (c, w) => { const q = c.createRadialGradient(w * 0.5, w * 0.5, 0, w * 0.5, w * 0.5, w * 0.5); q.addColorStop(0, "#FFF7DC"); q.addColorStop(0.4, "#FFE29A"); q.addColorStop(0.72, "#FFB341"); q.addColorStop(1, "#C8640E"); c.fillStyle = "#C8640E"; c.fillRect(0, 0, w, w); c.fillStyle = q; c.fillRect(0, 0, w, w); }) }));
 const GREENS = ["#24482E", "#2F5A3A", "#3A6B43", "#1D3B27", "#456F4C"];
 /** garland along curves: curves = [[ [x,y,z] … ] …]; R = body radius; dens = sprays per metre */
 export const garland = (key, curves, { R = 0.055, dens = 95, s = 1.25, bulbEvery = 0.16, bulbR = 0.009 } = {}) => once("gar|" + key, () => {
@@ -103,7 +105,7 @@ export const garland = (key, curves, { R = 0.055, dens = 95, s = 1.25, bulbEvery
   const grp = new THREE.Group();
   grp.add(inst("g" + key, sprayGeo(), once("needleM", () => new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.72, side: THREE.DoubleSide })), M, C));
   grp.add(new THREE.Mesh(merge(core), S("#2A2A1C", 0.95)));
-  if (BU.length) grp.add(inst("gb" + key, once("bulbG", () => new THREE.SphereGeometry(0.009, 12, 8)), once("bulbM", () => new THREE.MeshStandardMaterial({ color: "#FFB968", emissive: "#FF8414", emissiveIntensity: 0.7, roughness: 0.12, envMapIntensity: 1.3 })), BU));
+  if (BU.length) grp.add(inst("gb" + key, once("bulbG", () => new THREE.SphereGeometry(0.009, 12, 8)), bulbGlow(), BU));
   return grp;
 });
 /** a velvet bow, ≈ 0.2 m across at s = 1, facing +z */

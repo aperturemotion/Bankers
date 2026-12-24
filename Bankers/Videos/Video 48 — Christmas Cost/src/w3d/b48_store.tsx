@@ -9,6 +9,8 @@ import { canvasTex, rnd, clamp01, smoother } from "./kit";
 import { bevelBox } from "./mx";
 import { T, TN, S, once, inst, mtx, merge, at, lathe, fit, flake, fir, garland, Bow, bowGeo, velvet, V3 } from "./b48_kit";
 import { boxG, planeG, mergeBoxes, Blob } from "./req_kit";
+import { Tree } from "./b48r_tree";
+import { TeaShelf, cartons } from "./b48r_tea";
 
 export const AC = -0.42;                        // the centre aisle's x
 export const RUN = { z0: -2.75, z1: -16.2, half: 0.45, aisle: 1.0, h: 1.86, ys: [0.16, 0.54, 0.9, 1.24, 1.55] };
@@ -97,7 +99,7 @@ const boxPk = () => once("boxPk", () => {
   return g;
 });
 const canGeo = () => once("canGeo", () => { const b = new THREE.CylinderGeometry(0.5, 0.5, 0.93, 20, 1, true); b.translate(0, 0.5, 0); return b; });
-const canTop = () => once("canTop", () => merge([at(new THREE.CylinderGeometry(0.47, 0.47, 0.99, 20), [0, 0.5, 0]), at(new THREE.TorusGeometry(0.485, 0.02, 4, 18), [0, 0.985, 0], [Math.PI / 2, 0, 0]), at(new THREE.TorusGeometry(0.485, 0.02, 4, 18), [0, 0.02, 0], [Math.PI / 2, 0, 0])]));
+const canTop = () => once("canTop", () => merge([at(new THREE.CylinderGeometry(0.47, 0.47, 0.99, 20), [0, 0.5, 0]), at(new THREE.TorusGeometry(0.485, 0.02, 3, 18), [0, 0.985, 0], [Math.PI / 2, 0, 0])]));
 const bottleGeo = () => once("botGeo", () => lathe([[0, 0], [0.46, 0], [0.5, 0.02], [0.5, 0.56], [0.44, 0.65], [0.2, 0.78], [0.17, 0.92], [0.2, 0.925], [0.2, 0.95], [0, 0.955]], 24));
 const botLab = () => once("botLab", () => { const g = new THREE.CylinderGeometry(0.507, 0.507, 0.34, 24, 1, true); g.translate(0, 0.32, 0); return g; });
 const botCap = () => once("botCap", () => { const g = new THREE.CylinderGeometry(0.21, 0.21, 0.1, 16); g.translate(0, 0.955, 0); return g; });
@@ -106,8 +108,9 @@ const buildGoods = () => once("goods", () => {
   const by = G.map(() => []), tags = [[], [], []];
   const cats = [[2, 3, 4, 5, 7, 1], [16, 17, 18, 19, 20], [21, 22, 23, 0, 6], [8, 9, 1, 15, 0], [10, 11, 12, 13, 14]];
   // place(u along the shelf, y, depth from the shelf's front edge inward, yaw jitter) → matrix
-  const fill = (len, place, seed, dense) => {
+  const fill = (len, place, seed, dense, upTo = 9) => {
     RUN.ys.forEach((y0, s) => {
+      if (s >= upTo) return;
       const room = (RUN.ys[s + 1] ?? RUN.h + 0.12) - y0 - 0.05, dy = y0 + 0.017; let u = 0.03, k = 0;
       while (u < len - 0.12 && k < 400) {
         const sd = seed * 131 + s * 17 + k * 7; k++;
@@ -134,12 +137,13 @@ const buildGoods = () => once("goods", () => {
       if (!((r === 1 && sd > 0) || ((r === 2 || r === 3) && sd < 0))) continue;      // the other faces never come into this camera
       fill(L, (u, y, d, j) => mtx([cx + sd * (RUN.half - d), y, RUN.z0 - 0.5 - u], [0, (sd * Math.PI) / 2 + j, 0]), r * 2 + (sd > 0 ? 1 : 0) + 1, r === 1 || r === 2);
     }
-    if (r) fill(0.92, (u, y, d, j) => mtx([cx - 0.46 + u, y, RUN.z0 - d], [0, j, 0]), 40 + r, true);   // the end cap, facing +z
+    if (r) fill(0.92, (u, y, d, j) => mtx([cx - 0.46 + u, y, RUN.z0 - d], [0, j, 0]), 40 + r, true, r === 2 ? 0 : 9);   // the end cap, facing +z (the right-hand one is the tea display, b48r_tea)
   });
   const grp = new THREE.Group();
   G.forEach((g, i) => {
     if (!by[i].length) return;
     const ms = by[i].map(([m, w, h, d]) => m.clone().multiply(mtx([0, 0, 0], [0, 0, 0], [w, h, d])));
+    if (g[0] === "tea") { grp.add(cartons("shelf", "green", [0.14, 0.09, 0.07], by[i].map((q) => q[0]), true)); return; }
     if (g[1] === "box") { grp.add(inst("pk" + g[0], boxPk(), new THREE.MeshStandardMaterial({ map: pkgTex(g), roughness: 0.5, normalMap: T("painted_plaster_wall", 1).normalMap, normalScale: new THREE.Vector2(0.12, 0.12) }), ms)); return; }
     // a cylinder's u = 0.5 faces −z: turn the middle name to the shelf's front (+z), a few degrees off as shoppers leave them
     const mr = ms.map((m, q) => m.clone().multiply(mtx([0, 0, 0], [0, Math.PI + (rnd(q) - 0.5) * 0.4, 0])));
@@ -200,33 +204,22 @@ const Room = () => {
       <mesh position={[-7.4, CEIL / 2, -6]} rotation={[0, Math.PI / 2, 0]} geometry={planeG(24, CEIL)} material={wall} />
       <mesh position={[6.6, CEIL / 2, -6]} rotation={[0, -Math.PI / 2, 0]} geometry={planeG(24, CEIL)} material={wall} />
       <mesh position={[AC, 1.05, -17.55]} geometry={boxG(9, 2.1, 0.06)} material={T("wood_floor", 1.6, { color: "#B9A48C" })} />
-      <mesh position={[AC, 2.42, -17.5]} geometry={boxG(4.2, 0.72, 0.08)} material={S("#0B2F63", 0.5, 0.2)} />
-      <mesh position={[AC, 2.42, -17.45]} geometry={new THREE.PlaneGeometry(4.1, 0.66)} material={once("deptM", () => new THREE.MeshBasicMaterial({ map: canvasTex("b48dept", 2048, 330, (c, w, h) => { c.fillStyle = "#0E3A79"; c.fillRect(0, 0, w, h); fit(c, "GIFTS", w * 0.24, h * 0.67, 200, w * 0.36, { color: "#FFFFFF", track: 0.03 }); fit(c, "GROCERY", w * 0.76, h * 0.67, 200, w * 0.42, { color: "#FFFFFF", track: 0.03 }); }) }))} />
     </group>
   );
 };
 
-// ── the tree at the aisle's end ─────────────────────────────────────────────────────────────────────────────────────────────
-const GRN = ["#2A5236", "#356344", "#1F3F2A", "#42714E"];
-const treeObj = () => once("tree", () => {
-  const H = 2.75, M = [], C = [], O = [[], [], []], B = [], z = V3(0, 0, 1);
-  const sp = (() => { const L = []; for (let i = 0; i < 12; i++) { const a = i * 2.4, g = new THREE.ConeGeometry(0.007, 0.13, 3, 1, true); g.rotateX(Math.PI / 2); g.translate(0, 0, 0.065); L.push(at(g, [0, 0, i * 0.016], [Math.sin(a) * 0.7, Math.cos(a) * 0.7, 0])); } return merge(L); })();
-  for (let i = 0; i < 3000; i++) {
-    const t = Math.pow(rnd(i), 0.62), tier = 0.75 + 0.25 * (1 - ((t * 9) % 1)), a = i * 2.39996, R = (0.04 + 0.95 * t) * tier, r = R * (0.62 + 0.38 * rnd(i * 3)), y = 0.35 + (1 - t) * (H - 0.45);
-    const d = V3(Math.cos(a), -0.32 + 0.3 * (1 - t), Math.sin(a)).normalize();
-    M.push(new THREE.Matrix4().compose(V3(Math.cos(a) * r, y, Math.sin(a) * r), new THREE.Quaternion().setFromUnitVectors(z, d), V3(1, 1, 1).multiplyScalar(0.8 + 0.5 * rnd(i * 7)))); C.push(GRN[i % 4]);
-  }
-  for (let i = 0; i < 150; i++) { const t = Math.pow(rnd(i * 5 + 1), 0.6), a = i * 2.39996 + 0.4, R = 0.06 + 0.98 * t, y = 0.33 + (1 - t) * (H - 0.45); (i % 2 ? B : O[(i >> 1) % 3]).push(mtx([Math.cos(a) * R, y, Math.sin(a) * R], [0, 0, 0], i % 2 ? 0.5 : 0.9 + 0.5 * rnd(i))); }
-  const g = new THREE.Group(), ball = new THREE.SphereGeometry(0.045, 16, 12);
-  g.add(inst("trN", sp, new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide }), M, C));
-  ["#B9252F", "#D9B25A", "#3F7CC8"].forEach((c, i) => g.add(inst("trO" + i, ball, new THREE.MeshStandardMaterial({ color: c, roughness: 0.18, metalness: 0.55, envMapIntensity: 1.2 }), O[i])));
-  g.add(inst("trB", ball, new THREE.MeshStandardMaterial({ color: "#7A4A18", emissive: "#FFB050", emissiveIntensity: 1.8 }), B));
-  const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 + Math.PI / 2, R = i % 2 ? 0.07 : 0.16; i ? st.lineTo(Math.cos(a) * R, Math.sin(a) * R) : st.moveTo(Math.cos(a) * R, Math.sin(a) * R); }
-  const star = new THREE.Mesh(new THREE.ExtrudeGeometry(st, { depth: 0.03, bevelSize: 0.01, bevelThickness: 0.015, bevelSegments: 2 }), new THREE.MeshStandardMaterial({ color: "#E9C15F", emissive: "#C98A2A", emissiveIntensity: 0.7, metalness: 0.6, roughness: 0.3 })); star.position.set(0, H + 0.04, -0.02); g.add(star);
-  g.add(new THREE.Mesh(merge([at(new THREE.CylinderGeometry(0.06, 0.08, 0.5, 14), [0, 0.3, 0]), at(new THREE.ConeGeometry(0.55, H - 0.5, 16), [0, 0.35 + (H - 0.5) / 2, 0])]), S("#152A1D", 0.95)));
-  g.add(new THREE.Mesh(at(new THREE.CylinderGeometry(0.3, 0.24, 0.26, 28), [0, 0.13, 0]), T("wood_table_001", 0.5)));
-  return g;
-});
+// ── the department sign (rev 1): the aisle sign's lower board, hung from it on two short chains: the tree's star stays under it, so both are whole ──
+const DEPT = { x: AC, y: 1.8075, z: -5.86, w: 1.29, h: 0.185 };
+const DeptSign = () => {
+  const { x, y, z, w, h } = DEPT;
+  return (
+    <group position={[x, y, z]}>
+      <mesh geometry={bevelBox(w, h, 0.045, 0.01, 3)} material={TN("Metal009", 0.8, "#C9A24E", { metal: 0.85, rough: 0.5, env: 1 })} position={[0, 0, -0.03]} />
+      <mesh geometry={once("deptG", () => new THREE.PlaneGeometry(w - 0.024, h - 0.024))} material={once("deptM", () => new THREE.MeshBasicMaterial({ color: "#EEF2F8", map: canvasTex("b48r_dept", 4096, Math.round((4096 * (h - 0.024)) / (w - 0.024)), (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0E3F86"); g.addColorStop(1, "#08295A"); c.fillStyle = g; c.fillRect(0, 0, W, H); fit(c, "GIFTS & GROCERY", W / 2, H * 0.71, H * 0.66, W * 0.9, { color: "#FFFFFF", track: 0.015 }); }) }))} position={[0, 0, 0.006]} />
+      {[-0.52, 0.52].map((q) => <primitive key={q} object={once("deptC" + q, () => inst("deptC" + q, once("link", () => new THREE.TorusGeometry(0.0105, 0.0032, 8, 18)), S("#C9D2DC", 0.3, 0.9), Array.from({ length: 4 }, (_, i) => mtx([q, h / 2 + 0.006 + i * 0.0145, -0.03], [0, (i % 2) * 1.5708, 0], [0.8, 1, 1]))))} />)}
+    </group>
+  );
+};
 
 // ── the hanging digital aisle sign: a dark steel housing on two wire ropes; its picture rolls up from CHRISTMAS BASKET to 13 CATEGORIES ─
 const signTex = () => canvasTex("b48sign", 2048, 1820, (c, W, H) => {
@@ -265,7 +258,7 @@ const Garlands = () => {
     }
     return { C, hooks };
   });
-  const tops = once("garT", () => [RUNS[1], RUNS[2]].flatMap((cx) => { const sd = cx < AC ? 1 : -1, L = []; for (let z = RUN.z0 - 0.5; z > -13; z -= 1.22) L.push([[cx + sd * 0.1, RUN.h + 0.07, z], [cx + sd * 0.2, RUN.h + 0.04, z - 0.6], [cx + sd * 0.1, RUN.h + 0.07, z - 1.2]]); return L; }).concat(RUNS.slice(1).map((cx) => [[cx - 0.47, RUN.h + 0.07, RUN.z0 - 0.4], [cx, RUN.h + 0.04, RUN.z0 - 0.36], [cx + 0.47, RUN.h + 0.07, RUN.z0 - 0.4]])));
+  const tops = once("garT", () => [RUNS[1], RUNS[2]].flatMap((cx) => { const sd = cx < AC ? 1 : -1, L = []; for (let z = RUN.z0 - 0.5; z > -13; z -= 1.22) L.push([[cx + sd * 0.1, RUN.h + 0.07, z], [cx + sd * 0.2, RUN.h + 0.04, z - 0.6], [cx + sd * 0.1, RUN.h + 0.07, z - 1.2]]); return L; }).concat([RUNS[1], RUNS[3]].map((cx) => [[cx - 0.47, RUN.h + 0.07, RUN.z0 - 0.4], [cx, RUN.h + 0.04, RUN.z0 - 0.36], [cx + 0.47, RUN.h + 0.07, RUN.z0 - 0.4]])));
   return (
     <group>
       <primitive object={garland("swag", C, { R: 0.09, dens: 60, s: 1.3, bulbEvery: 0.22, bulbR: 0.02 })} />
@@ -280,7 +273,9 @@ export const Store = ({ f, on13 }) => (
     <Room />
     <primitive object={gondolas()} />
     <primitive object={buildGoods()} />
-    <group position={[AC, 0, -15.4]}><primitive object={treeObj()} /></group>
+    <Tree p={[AC, 0, -7]} />
+    <DeptSign />
+    <TeaShelf x0={RUNS[2] - 0.45} w={0.9} z0={RUN.z0} ys={[1.24, 1.55]} low={[0.16, 0.54, 0.9]} />
     <Garlands />
     <AisleSign f={f} on={on13} />
     {RUNS.map((x) => <Blob key={x} p={[x, 0.006, RUN.z0 - 0.1]} w={1.5} d={1.3} k={0.5} />)}

@@ -10,9 +10,10 @@ import { bevelBox } from "./mx";
 import { T, TN, S, once, merge, at, lathe, fit, flake, fir, garland, Bow, velvet, curveTube, CAP, FIG } from "./b48_kit";
 import { boxG, planeG, mergeBoxes, Blob } from "./req_kit";
 import { Basket } from "./b48_basket";
+import { Upstand, Printer, PrinterDress } from "./b48r_counter";
 import { TB, BT, PX, PITCH, PTOP, PZ, UNIT, PW, L91, L37, basketX, feeds } from "./b48_lay";
 
-const X0 = -2.6, X1 = 2.0, BX0 = -2.4, BX1 = 0.17;        // counter ends, belt ends
+const X0 = -2.6, X1 = 2.0, BX0 = -2.4, BX1 = 0.096;       // counter ends, belt ends (rev 1: the belt stops at the scanner bed, not under it)
 const steel = (o = {}) => TN("Metal009", 0.35, "#C2CBD6", { metal: 0.95, rough: 0.55, env: 1.1, ns: 0.6, ...o });
 const dark = () => TN("brown_leather", 0.09, "#262B34", { rough: 0.75, ns: 0.45 });       // textured ABS plastic
 const M = (g, m, p, r, s) => <mesh geometry={g} material={m} position={p} rotation={r} scale={s} />;
@@ -56,25 +57,33 @@ const Counter = () => {
     </group>
   );
 };
-const Scanner = () => {
-  const x = 0.2, gl = once("sgl", () => new THREE.MeshPhysicalMaterial({ color: "#0A0D12", roughness: 0.06, clearcoat: 1, envMapIntensity: 1.6 })), red = once("slas", () => new THREE.MeshStandardMaterial({ color: "#3A0508", emissive: "#FF2418", emissiveIntensity: 1.6 }));
+const Scanner = () => {        // rev 1: bed, tower and screen stand clear to the left of the upstand (WALL.x0) and of the basket's stopping place, in every frame
+  const x = 0.205, gl = once("sgl", () => new THREE.MeshPhysicalMaterial({ color: "#0A0D12", roughness: 0.06, clearcoat: 1, envMapIntensity: 1.6 })), red = once("slas", () => new THREE.MeshStandardMaterial({ color: "#3A0508", emissive: "#FF2418", emissiveIntensity: 1.6 }));
+  const sy = BT + 0.337, sx = 0.196, screw = once("scrw", () => { const g = new THREE.CylinderGeometry(0.0034, 0.0036, 0.0016, 20); return g; }), blk = S("#0A0C10", 0.9);
   return (
     <group>
-      {M(bevelBox(0.216, 0.012, 0.4, 0.004, 3), steel(), [x, BT + 0.004, 0.02])}{M(boxG(0.14, 0.003, 0.15), gl, [x, BT + 0.0115, 0.04])}
-      {[0, 1, 2].map((i) => <mesh key={i} geometry={boxG(0.12, 0.0008, 0.0014)} material={red} position={[x, BT + 0.0142, 0.04]} rotation={[0, (i * Math.PI) / 3 + 0.2, 0]} />)}
-      {M(bevelBox(0.216, 0.19, 0.07, 0.012, 4), steel(), [x, BT + 0.1, -0.235])}{M(bevelBox(0.16, 0.12, 0.006, 0.004, 3), gl, [x, BT + 0.108, -0.198])}
-      {[0, 1].map((i) => <mesh key={i} geometry={boxG(0.13, 0.0014, 0.0008)} material={red} position={[x, BT + 0.108, -0.1935]} rotation={[0, 0, i ? 0.5 : -0.5]} />)}
-      {/* the customer's screen on its post */}
-      {M(once("post", () => new THREE.CylinderGeometry(0.014, 0.014, 0.36, 24)), steel(), [x - 0.02, BT + 0.17, -0.33])}
-      <group position={[x - 0.02, BT + 0.42, -0.31]} rotation={[-0.08, 0, 0]}>
-        {M(bevelBox(0.31, 0.2, 0.024, 0.008, 4), dark())}
-        <mesh position={[0, 0, 0.0135]} geometry={once("csG", () => new THREE.PlaneGeometry(0.288, 0.176))} material={once("csM", () => new THREE.MeshBasicMaterial({ map: canvasTex("b48cust", 2048, 1252, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0E3A79"); g.addColorStop(1, "#0A2752"); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = "#005DC8"; c.fillRect(0, 0, w, 210); fit(c, "WELCOME", 90, 150, 130, 900, { color: "#FFFFFF", align: "left" }); fit(c, "LANE OPEN", w - 90, 142, 96, 700, { color: "#CFE0FA", align: "right" }); flake(c, 260, 720, 170, "#B3CEEF"); fit(c, "HAPPY", 520, 680, 270, 1360, { color: "#FFFFFF", align: "left" }); fit(c, "HOLIDAYS", 520, 960, 270, 1360, { color: "#FFFFFF", align: "left" }); fit(c, "PLEASE PLACE ITEMS ON THE BELT", w / 2, 1160, 90, w * 0.88, { color: "#B3CEEF", w: 600 }); }), color: "#D5DCE6" }))} />
+      {/* the bed: a steel plate with a rolled edge, four screws, the glass set into a dark gasket */}
+      {M(bevelBox(0.19, 0.012, 0.4, 0.004, 3), steel(), [x, BT + 0.004, 0.02])}{M(bevelBox(0.142, 0.0024, 0.162, 0.001, 2), S("#171B22", 0.7), [x, BT + 0.0105, 0.04])}{M(boxG(0.13, 0.003, 0.15), gl, [x, BT + 0.0116, 0.04])}
+      {[0, 1, 2].map((i) => <mesh key={i} geometry={boxG(0.11, 0.0008, 0.0014)} material={red} position={[x, BT + 0.0142, 0.04]} rotation={[0, (i * Math.PI) / 3 + 0.2, 0]} />)}
+      {[-1, 1].flatMap((a) => [-0.15, 0.19].map((z) => <group key={a + "" + z} position={[x + a * 0.082, BT + 0.0106, z]}>{M(screw, steel())}{M(boxG(0.0052, 0.0006, 0.0011), blk, [0, 0.0009, 0], [0, a + z * 9, 0])}</group>))}
+      {/* the tower: a folded steel hood round the upright window, a seam, screws and a green ready lamp */}
+      {M(bevelBox(0.19, 0.192, 0.07, 0.012, 5), steel(), [x, BT + 0.101, -0.235])}{M(bevelBox(0.156, 0.132, 0.004, 0.0018, 3), S("#171B22", 0.7), [x, BT + 0.108, -0.1995])}{M(bevelBox(0.142, 0.118, 0.006, 0.004, 3), gl, [x, BT + 0.108, -0.1985])}
+      {[0, 1].map((i) => <mesh key={i} geometry={boxG(0.115, 0.0016, 0.0008)} material={red} position={[x, BT + 0.108, -0.1945]} rotation={[0, 0, i ? 0.5 : -0.5]} />)}
+      {M(boxG(0.186, 0.0014, 0.0014), S("#2A3038", 0.6), [x, BT + 0.028, -0.2])}
+      {[-1, 1].map((a) => <group key={a} position={[x + a * 0.082, BT + 0.182, -0.1995]} rotation={[Math.PI / 2, 0, 0]}>{M(screw, steel())}{M(boxG(0.0052, 0.0006, 0.0011), blk, [0, 0.0009, 0], [0, a, 0])}</group>)}
+      {M(once("tlamp", () => new THREE.SphereGeometry(0.0032, 18, 12)), once("tlampM", () => new THREE.MeshStandardMaterial({ color: "#0B2016", emissive: "#4BE08A", emissiveIntensity: 1.6 })), [x, BT + 0.182, -0.1995])}
+      {/* the customer's screen on its post, whole above the tower */}
+      {M(once("post", () => new THREE.CylinderGeometry(0.013, 0.013, 0.3, 28)), steel(), [sx, BT + 0.15, -0.32])}{M(once("postF", () => lathe([[0, 0], [0.034, 0], [0.034, 0.004], [0.018, 0.009], [0.014, 0.018], [0, 0.018]], 32)), steel(), [sx, BT, -0.32])}
+      <group position={[sx, sy, -0.3]} rotation={[-0.06, 0, 0]}>
+        {M(bevelBox(0.29, 0.186, 0.022, 0.009, 5), dark())}{M(bevelBox(0.09, 0.07, 0.022, 0.006, 3), dark(), [0, -0.02, -0.018])}
+        <mesh position={[0, 0.002, 0.0125]} geometry={once("csG", () => new THREE.PlaneGeometry(0.269, 0.1644))} material={once("csM", () => new THREE.MeshBasicMaterial({ map: canvasTex("b48cust", 2048, 1252, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#0E3A79"); g.addColorStop(1, "#0A2752"); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = "#005DC8"; c.fillRect(0, 0, w, 210); fit(c, "WELCOME", 90, 150, 130, 900, { color: "#FFFFFF", align: "left" }); fit(c, "LANE OPEN", w - 90, 142, 96, 700, { color: "#CFE0FA", align: "right" }); flake(c, 260, 720, 170, "#B3CEEF"); fit(c, "HAPPY", 520, 680, 270, 1360, { color: "#FFFFFF", align: "left" }); fit(c, "HOLIDAYS", 520, 960, 270, 1360, { color: "#FFFFFF", align: "left" }); fit(c, "PLEASE PLACE ITEMS ON THE BELT", w / 2, 1160, 90, w * 0.88, { color: "#B3CEEF", w: 600 }); }), color: "#D5DCE6" }))} />
+        {M(once("scam", () => new THREE.SphereGeometry(0.0019, 14, 10)), blk, [0, 0.0877, 0.0108])}
       </group>
     </group>
   );
 };
 const CardReader = () => {
-  const x = 0.35, pad = once("padT", () => canvasTex("b48pad", 1024, 1500, (c, w, h) => {
+  const x = 0.361, pad = once("padT", () => canvasTex("b48pad", 1024, 1500, (c, w, h) => {
     c.fillStyle = "#1C2129"; c.fillRect(0, 0, w, h); c.fillStyle = "#DCE9F8"; c.beginPath(); c.roundRect(80, 90, w - 160, 480, 26); c.fill();
     fit(c, "INSERT", w / 2, 300, 200, 760, { color: "#0E3A79" }); fit(c, "OR TAP CARD", w / 2, 460, 120, 760, { color: "#0E3A79" });
     const K = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "CANCEL", "0", "ENTER"];
@@ -124,42 +133,13 @@ const Receipt = ({ k, L, out, tex, x }) => {
   const m = once("rmat" + k, () => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, side: THREE.DoubleSide, normalMap: T("painted_plaster_wall", 1).normalMap, normalScale: new THREE.Vector2(0.06, 0.06), emissive: "#FFFFFF", emissiveMap: tex, emissiveIntensity: 0.06 }));
   return <mesh geometry={geo} material={m} position={[x, PTOP + 0.002, PZ]} frustumCulled={false} />;
 };
-const Printer = ({ x }) => {
-  const w = 0.111, h = PTOP - BT, st = steel();
-  const teeth = once("teeth", () => { const s = new THREE.Shape(); s.moveTo(-0.054, 0); for (let i = 0; i < 54; i++) { s.lineTo(-0.054 + i * 0.002 + 0.001, 0.0022); s.lineTo(-0.054 + (i + 1) * 0.002, 0.0008); } s.lineTo(0.054, 0); return new THREE.ExtrudeGeometry(s, { depth: 0.0012, bevelEnabled: false }); });
-  return (
-    <group position={[x, BT, 0]}>
-      {/* the base, and the lid in two halves with the paper slot between them */}
-      {M(bevelBox(w, h * 0.6, 0.132, 0.006, 4), dark(), [0, h * 0.3 + 0.002, -0.012])}
-      {M(bevelBox(w, h * 0.39, 0.024, 0.005, 4), dark(), [0, h * 0.8 + 0.001, PZ + 0.016])}{M(bevelBox(w, h * 0.39, 0.1, 0.006, 4), dark(), [0, h * 0.8 + 0.001, PZ - 0.056])}
-      {M(boxG(w - 0.004, h * 0.3, 0.02), S("#07090C", 0.9), [0, h * 0.8 - 0.008, PZ])}
-      {M(boxG(0.108, 0.004, 0.008), st, [0, h - 0.001, PZ + 0.0095])}{M(teeth, st, [0, h + 0.001, PZ + 0.0062])}
-      {/* the lid: a smoked window onto the paper roll, the release tab, cooling slots; a pale trim line at the seam */}
-      <mesh position={[-0.0155, h * 0.83, PZ + 0.0284]} geometry={once("npG", () => new THREE.PlaneGeometry(0.07, 0.018))} material={once("npM", () => new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.5, map: canvasTex("b48np", 1400, 360, (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#C3CDDA"); g.addColorStop(1, "#8E9BAD"); c.fillStyle = g; c.fillRect(0, 0, W, H); for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,255,${0.05 + 0.12 * rnd(i)})`; c.fillRect(0, rnd(i * 3) * H, W, 1); } c.strokeStyle = "#5C6B80"; c.lineWidth = 10; c.strokeRect(18, 18, W - 36, H - 36); fit(c, "RECEIPT", W / 2, 258, 220, W * 0.84, { color: "#142640", track: 0.08 }); }) }))} />
-      {M(bevelBox(0.024, 0.018, 0.005, 0.0022, 3), TN("Metal009", 0.1, "#2F74C6", { metal: 0.3, rough: 0.6 }), [0.0385, h * 0.83, PZ + 0.028])}
-      <mesh position={[0.0385, h * 0.83, PZ + 0.0309]} geometry={once("opG", () => new THREE.PlaneGeometry(0.02, 0.009))} material={once("opM", () => new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, map: canvasTex("b48open", 640, 288, (c, W, H) => fit(c, "OPEN", W / 2, 210, 200, W * 0.92, { color: "#FFFFFF" })) }))} />
-      {Array.from({ length: 11 }, (_, i) => <mesh key={i} geometry={boxG(0.0035, 0.009, 0.0016)} material={S("#07090C", 0.9)} position={[-0.0405 + i * 0.0081, h * 0.665, PZ + 0.0278]} />)}
-      {M(boxG(w - 0.006, 0.0016, 0.002), S("#8FA0B8", 0.4, 0.6), [0, h * 0.592, 0.0538])}
-      {/* the front: a seam, a status light, the FEED key, the words */}
-      {M(boxG(w - 0.002, 0.0012, 0.002), S("#0A0C10", 0.9), [0, h * 0.602, 0.0535])}
-      <mesh position={[0, h * 0.35, 0.0545]} geometry={once("prf", () => new THREE.PlaneGeometry(0.104, 0.0483))} material={once("prm", () => new THREE.MeshStandardMaterial({ roughness: 0.5, transparent: true, map: canvasTex("b48prt", 2048, 952, (c, W, H) => { c.fillStyle = "#39424F"; c.beginPath(); c.roundRect(110, 520, 640, 290, 60); c.fill(); fit(c, "FEED", 430, 722, 170, 560, { color: "#FFFFFF" }); [["POWER", "#6FB2FF"], ["PAPER", "#5B6675"]].forEach(([s, k], i) => { c.fillStyle = k; c.beginPath(); c.arc(980 + i * 500, 590, 42, 0, 7); c.fill(); fit(c, s, 980 + i * 500, 780, 100, 420, { color: "#B7C4D6", w: 600 }); }); }) }))} />
-    </group>
-  );
-};
-const Printers = ({ f }) => {
-  const [a, b] = feeds(f), z = -0.17, pt = 1.315;
+const Printers = ({ f }) => {                              // rev 1: everything round the receipts comes from b48r_counter; the receipts are as they were
+  const [a, b] = feeds(f);
   return (
     <group>
-      {/* the upstand behind the printers: blue painted boards with an oak cap, a garland along it */}
-      {M(boxG(0.8, pt - BT, 0.022), T("white_planks_clean", 0.42, { color: "#2B62AE", rough: 0.95, ns: 1.3 }), [PX + 0.02, (pt + BT) / 2, z])}
-      {M(bevelBox(0.84, 0.02, 0.05, 0.005, 3), T("wood_floor", 0.5, { color: "#E3C79E" }), [PX + 0.02, pt + 0.01, z + 0.004])}
-      <primitive object={garland("ups", [[[PX - 0.36, pt + 0.012, z + 0.045], [PX - 0.2, pt - 0.022, z + 0.05], [PX, pt - 0.05, z + 0.052], [PX + 0.2, pt - 0.022, z + 0.05], [PX + 0.4, pt + 0.012, z + 0.045]]], { R: 0.03, dens: 850, s: 0.85, bulbEvery: 0.05, bulbR: 0.0044 })} />
-      {/* a small wreath on a velvet ribbon from the cap */}
-      <primitive object={garland("wreath", [Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2 - 0.4; return [0.262 + Math.cos(a) * 0.062, 1.12 + Math.sin(a) * 0.062, z + 0.036]; })], { R: 0.024, dens: 1100, s: 0.95, bulbEvery: 0.05, bulbR: 0.004 })} />
-      {M(boxG(0.016, pt - 1.18, 0.0015), velvet(), [0.262, (pt + 1.18) / 2, z + 0.0135])}
-      <Bow p={[0.262, 1.055, z + 0.066]} s={0.5} />
+      <Upstand /><PrinterDress />
       <Printer x={PX - PITCH / 2} /><Printer x={PX + PITCH / 2} />
-      <Blob p={[PX, BT - 0.0015, 0.0]} w={0.4} d={0.26} k={0.6} />
+      <Blob p={[PX, BT + 0.0012, 0.0]} w={0.36} d={0.22} k={0.6} />
       <Receipt k="a" L={L91} out={a} x={PX - PITCH / 2} tex={recTex("a", L91, "CHRISTMAS", "+9.1%", true)} />
       <Receipt k="b" L={L37} out={b} x={PX + PITCH / 2} tex={recTex("b", L37, "ALL PRICES", "+3.7%", false)} />
     </group>
