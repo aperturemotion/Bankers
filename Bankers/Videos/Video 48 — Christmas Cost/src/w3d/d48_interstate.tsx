@@ -2,6 +2,7 @@
 // ★ V48 builder D — THE DAY INTERSTATE (nothing of the night highway): a dead-straight eight-lane road between snow fields and rolling hills
 //   under a pale winter sky, packed both ways, a concrete barrier down the middle, a steel truss gantry over the outbound lanes with its
 //   electronic message board: HOLIDAY TRAFFIC until the word, then 121 MILLION / TRAVELERS. A farm, a power line, a REST AREA sign.
+//   Revision 1 (builder E): the far trucks and the depth order of the far cars are in e48r_truck.tsx; the sign's print is its board's own face.
 //   Local: d metres ahead = −z; o = metres right of the outbound carriageway's centre (its middle lane line).
 import React, { useMemo } from "react";
 import * as THREE from "three";
@@ -11,6 +12,7 @@ import { T, TN, B, Cyl, D48Redraw, boxG, cylG } from "./d48_pbr";
 import { Air, mixMat, gridGeo, Ground, SkyDome, Firs, Pools, inst, M4, merge, roadKit, fbmT, snowMat, paintMat, lift } from "./d48_land";
 import { Fleet, carMats, carGeo, PAINTS, LEN } from "./d48_car";
 import { greenTex, say, ledOff, ledOn, LedFace } from "./d48_sign";
+import { Trucks, layerMats } from "./e48r_truck";
 
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const IC = (d) => ({ x: -46 * ss(110, 430, d), y: 33 * Math.pow(ss(75, 430, d), 1.1) });
@@ -90,33 +92,35 @@ const Gantry = ({ a, b }) => {
 const Farm = () => {
   const m = useMemo(() => ({ wall: T("white_planks_clean", 2.2, { color: "#7F2F2B" }), trim: T("white_planks_clean", 1.5, { color: "#E8ECF0" }), stone: T("concrete_block_wall", 1.6, { color: "#A9AFB6" }), snow: snowMat(2.4), silo: TN("box_profile_metal_sheet", 1.6, "#B4BECA", { metal: 0.3, rough: 0.6 }), wood: T("bark_brown_02", 1, { color: "#8A7F74" }), dark: TN("Metal009", 0.8, "#2A3038", { rough: 0.7 }) }), []);
   const G = useMemo(() => { const gable = (w, h, hr, L) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(w * 0.3, h + hr * 0.62); s.lineTo(0, h + hr); s.lineTo(-w * 0.3, h + hr * 0.62); s.lineTo(-w / 2, h); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: L, bevelEnabled: false }); }; const wires = [], P = []; for (let d = -10; d < 400; d += 44) P.push(d);
-    for (let i = 0; i + 1 < P.length; i++) for (const x of [-1.0, 0, 1.0]) { const pa = R.at(P[i], 29 + x, landY(29, P[i]) + 9.45), pb = R.at(P[i + 1], 29 + x, landY(29, P[i + 1]) + 9.45), pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push(new THREE.Vector3(pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t - 1.1 * 4 * t * (1 - t), pa[2] + (pb[2] - pa[2]) * t)); } wires.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.022, 5)); }
+    for (let i = 0; i + 1 < P.length; i++) for (const x of [-1.0, 0, 1.0]) { const pa = R.at(P[i], 29 + x, landY(29, P[i]) + 9.45), pb = R.at(P[i + 1], 29 + x, landY(29, P[i + 1]) + 9.45), pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push(new THREE.Vector3(pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t - 1.1 * 4 * t * (1 - t), pa[2] + (pb[2] - pa[2]) * t)); } wires.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, Math.max(0.022, 0.00024 * (P[i] + 45)), 5)); }
     return { barn: gable(11, 5, 4.6, 17), P, wires: merge(wires) }; }, []);
-  const roof = [[5.5, 5, 3.3, 7.85], [3.3, 7.85, 0, 9.6]], fd = 205, fo = 40, fy = landY(fo, fd) - 0.6, F = R.at(fd, fo, fy);
-  const rs = R.at(70, 14.6, landY(14.6, 70) - 0.2);
-  const rt = useMemo(() => new THREE.MeshStandardMaterial({ map: canvasT(), roughness: 0.45 }), []);
+  const roof = [[5.5, 5, 3.3, 7.85], [3.3, 7.85, 0, 9.6]], fd = 222, fo = 48 /* its nearest wall 4 m behind the power line, so no wire runs into it */, fy = Math.min(landY(34, 210), landY(39, 207), landY(44, 205)) - 0.25 /* sits by the ground at its front */, F = R.at(fd, fo, fy);
+  // REST AREA: the print is the board's own face (nothing laid on it, so nothing to flicker), 27 m past the gantry, seen whole UNDER its truss
+  const rs = R.at(67, 13.2, 0), rl = useMemo(() => { const w = 3.4, h = 2.1, r = 0.16, q = new THREE.Shape(); q.absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2); q.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI); q.absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, 1.5 * Math.PI); q.absarc(w / 2 - r, -h / 2 + r, r, 1.5 * Math.PI, 2 * Math.PI); const g = new THREE.ExtrudeGeometry(q, { depth: 0.06, bevelEnabled: false, curveSegments: 10 }), uv = g.attributes.uv, P = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, P.getX(i) / w + 0.5, P.getY(i) / h + 0.5); return g; }, []);
+  const rt = useMemo(() => new THREE.MeshStandardMaterial({ map: canvasT(), roughness: 0.5 }), []);
   return (
     <group>
       <group position={F} rotation={[0, -0.35, 0]}>
-        <mesh geometry={G.barn} material={m.wall} /><B p={[0, 0.3, 8.5]} s={[11.2, 0.8, 17.2]} m={m.stone} />
+        <mesh geometry={G.barn} material={m.wall} /><B p={[0, -0.9, 8.5]} s={[11.2, 3.2, 17.2]} m={m.stone} />
         {roof.map(([x0, y0, x1, y1], i) => [1, -1].map((s) => { const L = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0); return <mesh key={i + "" + s} position={[(s * (x0 + x1)) / 2, (y0 + y1) / 2 + 0.16, 8.5]} rotation={[0, 0, s * (a - Math.PI)]} geometry={bevelBox(L + 0.3, 0.26, 18, 0.08)} material={m.snow} />; }))}
         <B p={[0, 2.1, 17.1]} s={[4.4, 4.2, 0.3]} m={m.trim} /><B p={[0, 2.1, 17.3]} s={[3.8, 3.7, 0.3]} m={m.wall} /><B p={[0, 2.1, 17.5]} s={[0.24, 3.8, 0.3]} m={m.trim} />{[1, -1].map((q) => <B key={q} p={[q * 0.95, 2.1, 17.5]} s={[0.2, 4.0, 0.3]} r={[0, 0, q * 0.42]} m={m.trim} />)}<B p={[0, 6.7, 17.1]} s={[1.6, 1.8, 0.3]} m={m.trim} /><B p={[0, 6.7, 17.3]} s={[1.2, 1.4, 0.3]} m={m.dark} />
-        <Cyl p={[-9, 6, 5]} r0={2.5} h={13} m={m.silo} /><mesh position={[-9, 12.4, 5]} material={m.snow}><sphereGeometry args={[2.56, 40, 20, 0, 6.3, 0, 1.57]} /></mesh>
+        <Cyl p={[-9, 5, 5]} r0={2.5} h={15} m={m.silo} /><mesh position={[-9, 12.4, 5]} material={m.snow}><sphereGeometry args={[2.56, 40, 20, 0, 6.3, 0, 1.57]} /></mesh>
       </group>
       {G.P.map((d) => { const p = R.at(d, 29, landY(29, d)); return <group key={d} position={p}><Cyl p={[0, 4.7, 0]} r0={0.17} r1={0.12} h={10.4} m={m.wood} seg={16} /><B p={[0, 9.15, 0]} s={[2.4, 0.14, 0.12]} m={m.wood} />{[-1, 0, 1].map((x) => <Cyl key={x} p={[x, 9.33, 0]} r0={0.05} h={0.2} m={m.dark} seg={12} />)}</group>; })}
       <mesh geometry={G.wires} material={m.dark} frustumCulled={false} userData={{ noShadow: true }} />
-      <group position={rs}>{[-1.0, 1.0].map((x) => <B key={x} p={[x, 2.0, -0.08]} s={[0.12, 4.6, 0.1]} m={m.silo} />)}<B p={[0, 3.6, 0]} s={[3.4, 1.5, 0.05]} m={m.silo} /><mesh position={[0, 3.6, 0.031]} material={rt}><planeGeometry args={[3.4, 1.5]} /></mesh></group>
+      <group position={rs}><mesh position={[0, 2.05, 0]} geometry={rl} material={[rt, m.silo]} />{[-1.05, 1.05].map((x) => <B key={x} p={[x, 1.4, -0.32]} s={[0.16, 3.2, 0.16]} m={m.wood} />)}{[1.35, 2.75].map((y) => <B key={y} p={[0, y, -0.14]} s={[2.9, 0.12, 0.12]} m={m.silo} />)}</group>
     </group>
   );
 };
-const canvasT = () => greenTex("d48_rest", 1024, 452, (c, w, h) => { say(c, "REST AREA", w / 2, h / 2, 118, { w: 700, track: 0.02, maxW: 880 }); });
+const canvasT = () => greenTex("e48r_rest", 1024, 632, (c, w, h) => { c.strokeStyle = "#F4F8F5"; c.lineWidth = 20; c.beginPath(); c.roundRect(26, 26, w - 52, h - 52, 40); c.stroke(); say(c, "REST", w / 2, h * 0.31, 192, { w: 800, track: 0.03 }); say(c, "AREA", w / 2, h * 0.7, 192, { w: 800, track: 0.03 }); });
 const Traffic = ({ f }) => {
-  const cars = useMemo(build, []), mats = useMemo(() => carMats(false, snowMat(1.4), true), []);
-  const P = cars.map((c) => { const p = R.pose(c.d + c.dir * V * (c.dir > 0 ? 1 : 0.8) * f, c.o, 0.004); return c.dir > 0 ? { ...p, roll: V * f } : { p: p.p, ry: p.ry + Math.PI, rx: -p.rx, roll: 0.8 * V * f }; });
-  return <Fleet cars={cars} pose={(i) => P[i]} mats={mats} />;
+  const [cars, trucks] = useMemo(() => { const a = build(); return [a.filter((c) => c.k !== "semi"), a.filter((c) => c.k === "semi")]; }, []), snow = useMemo(() => snowMat(1.4), []), mats = useMemo(() => layerMats(carMats(false, snow, true)), []);
+  const at = (c) => { const p = R.pose(c.d + c.dir * V * (c.dir > 0 ? 1 : 0.8) * f, c.o, 0.004); return c.dir > 0 ? { ...p, roll: V * f } : { p: p.p, ry: p.ry + Math.PI, rx: -p.rx, roll: 0.8 * V * f }; };
+  const P = cars.map(at), Q = trucks.map(at);
+  return <group><Fleet cars={cars} pose={(i) => P[i]} mats={mats} /><Trucks trucks={trucks} pose={(i) => Q[i]} snow={snow} env={mats.paint.envMap} /></group>;
 };
 const Woods = () => {
-  const L = useMemo(() => { const a = []; let i = 0; while (a.length < 400 && i < 9000) { i++; const right = rnd(i * 5) > 0.5, d = 30 + 390 * rnd(i * 5 + 1), q = 14 + 230 * Math.pow(rnd(i * 5 + 2), 1.2), o = right ? 11 + q : -31.6 - q, k = fbmT(o / 38 + 9, d / 38 + 9, 512, 44, 3); if (k < 0.54 || (right && Math.abs(o - 29) < 3.5) || (right && d > 165 && d < 222 && o < 66)) continue; a.push({ p: R.at(d, o, landY(o, d) - 0.3), h: 7 + 8 * rnd(i * 5 + 3), w: 0.95 + 0.3 * rnd(i) }); } return a; }, []);
+  const L = useMemo(() => { const a = []; let i = 0; while (a.length < 400 && i < 9000) { i++; const right = rnd(i * 5) > 0.5, d = 30 + 390 * rnd(i * 5 + 1), q = 14 + 230 * Math.pow(rnd(i * 5 + 2), 1.2), o = right ? 11 + q : -31.6 - q, k = fbmT(o / 38 + 9, d / 38 + 9, 512, 44, 3); if (k < 0.54 || (right && Math.abs(o - 29) < 3.5) || (right && d > 165 && d < 236 && o < 70)) continue; a.push({ p: R.at(d, o, landY(o, d) - 0.3), h: 7 + 8 * rnd(i * 5 + 3), w: 0.95 + 0.3 * rnd(i) }); } return a; }, []);
   return <Firs list={L} whorls={13} per={7} tint="#E4ECF4" cast={false} />;
 };
 export const InterstateSet = ({ f, on, a, b }) => (

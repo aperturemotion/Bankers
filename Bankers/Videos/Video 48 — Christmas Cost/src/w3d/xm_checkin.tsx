@@ -9,7 +9,7 @@ import { glide } from "./cameq_glide";
 import { cueAt } from "../bnx/SfxLayer";
 import { smoother, clamp01 } from "./kit";
 import { PlaceFog } from "./e48_kit";
-import { CheckinSet, SCR, LANE, CK_STEPS } from "./e48_checkin";
+import { CheckinSet, SCR, LANE } from "./e48_checkin";
 
 const O = [4000, 0, 400];
 const w = (p) => [p[0] + O[0], p[1] + O[1], p[2] + O[2]];
@@ -25,13 +25,15 @@ const shots = () => {
 };
 const Scene = ({ f }) => {
   const Wn = W0(), on = f >= Wn.start - 8 && f <= Wn.end + 8, p1 = wAt("$1,000", Wn.start), p2 = wAt("14%", Wn.start);
-  const k = f < p1 ? 0 : f < p2 ? Math.min(3, f - p1 + 1) : Math.min(CK_STEPS, 3 + f - p2 + 1);
+  // each price comes up on its word in three frames; the model plane leaves on "domestic", passes both pins and rests at the top of its rail two frames before the price
+  const q1 = clamp01((f - p1 + 1) / 3), q2 = clamp01((f - p2 + 1) / 3), a0 = wAt("domestic", Wn.start), u = clamp01((f - a0) / (p1 - 2 - a0)), r = 0.12;
+  const fly = u < r ? (u * u) / (2 * r * (1 - r)) : u > 1 - r ? 1 - ((1 - u) * (1 - u)) / (2 * r * (1 - r)) : (u - r / 2) / (1 - r);
   const d0 = wAt("data", Wn.start), d1 = wAt("round-trip", Wn.start), out = smoother(clamp01((f - d0) / (d1 - d0)));
   const b0 = wAt("booking", Wn.start), bagZ = -0.4 - 1.05 * smoother(clamp01((f - b0) / 110));
   return (
     <group>
       <PlaceFog on={f > Wn.start && f <= Wn.end} color="#1D2F4C" density={0.03} />
-      <CheckinSet f={f} f0={Wn.start} k={k} out={out} bagZ={bagZ} />
+      <CheckinSet f={f} f0={Wn.start} fly={fly} q1={q1} q2={q2} out={out} bagZ={bagZ} />
       {on && <pointLight position={[-0.8, 3.0, 0.9]} intensity={8} distance={7} decay={2} color="#FFD3A0" />}
       {on && <pointLight position={[1.5, 2.9, 0.6]} intensity={7} distance={7} decay={2} color="#FFD3A0" />}
       {on && <pointLight position={[0, 2.9, -1.5]} intensity={6} distance={6} decay={2} color="#FFC98C" />}

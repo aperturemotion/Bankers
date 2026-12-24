@@ -1,38 +1,25 @@
 // @ts-nocheck
 // ★ V48 builder E — THE CHECK-IN COUNTER of a small timber-lined terminal: a walnut slat desk with a stone top, the bag scale and its belt running to
-//   the hatch in the wall, the tagged suitcase on it, the boarding-pass printer whose pass slides down onto its tray, the counter screen on its pole,
-//   the agent's side, the bag belt behind with cases passing, garland, poinsettia, queue posts. Desk front at z = 0, floor y = 0, camera looks −z.
+//   the hatch in the wall, the tagged suitcase on it, the boarding-pass printer whose pass slides down onto its tray, the bookings display on its brass posts (e48r_display),
+//   the agent's side, the bag belt behind with cases passing, garland, poinsettia (e48r_flower), queue posts. Desk front at z = 0, floor y = 0, camera looks −z.
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTex, rnd, clamp01, smoother } from "./kit";
 import { B, Cyl, Blob, T, TN, S } from "./req_kit";
-import { V, Pl, Print, Tube, Bar, line, rr, planeIcon, screenMat, Garland, Poinsettia, BakedRedraw } from "./e48_kit";
+import { V, Pl, Print, Tube, Bar, line, planeIcon, screenMat, Garland, BakedRedraw } from "./e48_kit";
+import { RedrawR } from "./e48r_kit";
+import { PoinsettiaR } from "./e48r_flower";
+import { BookingsDisplay } from "./e48r_display";
 import { Suitcase, LeatherCase } from "./e48_bag";
 import { Monitor2, Keyboard2 } from "./d2eq_parts";
 import { OfficeChair } from "./deq_parts";
 
 export const SCR = { w: 0.7, h: 0.6, c: [-0.1, 1.74, -0.3] };
+/** the display: the middle of its visible map */
+export const DISP = [-0.1, 1.696, -0.342];
 export const PASS = { c: [0.05, 1.205, -0.08] };
 export const LANE = 0.98;
 
-// ── the counter screen: k 0 = the flight; 1…3 $1,000 ROUND TRIP wipes in; 4…6 +14%
-export const CK_STEPS = 6;
-const W = 2240, H = 1920;
-const ckScreen = (k) => canvasTex("e48_ck_scr5_" + k, W, H, (c) => {
-  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#F3F7FC"); g.addColorStop(1, "#DCE7F5"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.fillStyle = "#0B3468"; c.fillRect(0, 0, W, 290); planeIcon(c, 190, 145, 170, Math.PI / 2, "#FFC97A"); line(c, "AAA BOOKINGS", 330, 192, 122, { align: "left", w: 800, max: 1780 });
-  const wipe = (q, y0, y1, fn) => { if (q <= 0) return; c.save(); c.beginPath(); c.rect(0, y1 - (y1 - y0) * q, W, (y1 - y0) * q); c.clip(); fn(); c.restore(); };
-  const a = clamp01(k / 3), b = clamp01((k - 3) / 3);
-  if (a < 1) { // the there-and-back route, waiting for the price
-    c.save(); c.beginPath(); c.rect(0, 290, W, 1060 * (1 - a) + 40); c.clip();
-    c.strokeStyle = "#2C6FC4"; c.lineWidth = 16; c.setLineDash([44, 30]); c.beginPath(); c.moveTo(420, 860); c.quadraticCurveTo(W / 2, 420, W - 420, 860); c.stroke(); c.beginPath(); c.moveTo(W - 420, 940); c.quadraticCurveTo(W / 2, 1380, 420, 940); c.stroke(); c.setLineDash([]);
-    c.fillStyle = "#0B3468"; [420, W - 420].forEach((x) => { c.beginPath(); c.arc(x, 900, 54, 0, 7); c.fill(); });
-    planeIcon(c, W / 2, 640, 220, Math.PI / 2, "#0B3468"); planeIcon(c, W / 2, 1160, 220, -Math.PI / 2, "#0B3468"); c.restore();
-  }
-  const dy = 290 * (1 - b * b * (3 - 2 * b));
-  wipe(a, 330 + dy, 1190 + dy, () => { line(c, "$1,000", W / 2, 870 + dy + 60 * (1 - a), 450, { w: 900, color: "#0B2C57", max: 2020 }); line(c, "ROUND TRIP", W / 2, 1120 + dy + 60 * (1 - a), 142, { w: 800, color: "#0B2C57", max: 1700, track: 0.05 }); });
-  if (b > 0) { const y = 1255 + 90 * (1 - b); c.save(); c.globalAlpha = 1; c.beginPath(); c.rect(0, 1240, W, 600); c.clip(); c.fillStyle = "#0B3468"; rr(c, 330, y, W - 660, 540, 56); c.fill(); line(c, "+14%", W / 2, y + 270 + 175, 350, { w: 900, color: "#FFC97A", max: 1400 }); c.restore(); }
-});
 const passTex = () => canvasTex("e48_pass5", 2436, 996, (c, w, h) => {
   const I = "#10192A";
   c.fillStyle = "#FBFAF6"; c.fillRect(0, 0, w, h); c.fillStyle = "#12417E"; c.fillRect(0, 0, w, 220); planeIcon(c, 140, 110, 150, Math.PI / 2, "#FFFFFF"); line(c, "BOARDING PASS", 270, 158, 100, { align: "left", w: 800, max: 1450 });
@@ -96,8 +83,8 @@ const Lane = ({ m, bagZ }) => {
       {[-0.375, 0.375].map((x) => <V key={x} s={[0.05, 0.07, 2.5]} p={[x, 0.305, -1.12]} m={m.alu} bev={0.012} />)}
       <B s={[0.7, 0.03, 0.98]} p={[0, 0.295, -0.4]} m={m.rubber} /><B s={[0.68, 0.03, 1.4]} p={[0, 0.295, -1.62]} m={m.rubber} /><Cyl p={[0, 0.292, 0.1]} r0={0.016} h={0.69} rot={[0, 0, Math.PI / 2]} m={m.alu} /><Cyl p={[0, 0.294, -0.905]} r0={0.014} h={0.69} rot={[0, 0, Math.PI / 2]} m={m.alu} />
       <V s={[0.78, 0.05, 0.03]} p={[0, 0.24, 0.142]} m={m.yellow} bev={0.01} />
-      {/* the scale's display on its post */}
-      <Cyl p={[0.46, 0.5, 0.02]} r0={0.02} h={1.0} m={m.alu} /><V s={[0.2, 0.12, 0.035]} p={[0.46, 1.03, 0.02]} r={[-0.25, 0, 0]} m={m.dark} bev={0.01} /><Print w={0.17} h={0.085} p={[0.46, 1.0345, 0.0385]} r={[-0.25, 0, 0]} m={om} />
+      {/* the scale's display on its post, far enough right never to be cut by the picture's edge */}
+      <Cyl p={[0.6, 0.5, 0.02]} r0={0.02} h={1.0} m={m.alu} /><V s={[0.2, 0.12, 0.035]} p={[0.6, 1.03, 0.02]} r={[-0.25, 0, 0]} m={m.dark} bev={0.01} /><Print w={0.17} h={0.085} p={[0.6, 1.0345, 0.0385]} r={[-0.25, 0, 0]} m={om} />
       <group position={[0, 0.311, bagZ]} rotation={[0, 0.1, 0]}><LeatherCase /></group>
       <Blob p={[0, 0.3135, bagZ]} w={0.92} d={0.44} k={0.75} />
     </group>
@@ -105,22 +92,21 @@ const Lane = ({ m, bagZ }) => {
 };
 const Post = ({ p, m }) => <group position={p}><Cyl p={[0, 0.02, 0]} r0={0.16} r1={0.17} h={0.04} m={m.brass} /><Cyl p={[0, 0.5, 0]} r0={0.028} h={0.94} m={m.brass} /><Cyl p={[0, 0.94, 0]} r0={0.04} h={0.1} m={m.dark} /><mesh position={[0, 1.0, 0]} geometry={useMemo(() => new THREE.SphereGeometry(0.036, 24, 16), [])} material={m.brass} /></group>;
 
-export const CheckinSet = ({ f, f0, k, out, bagZ }) => {
+export const CheckinSet = ({ f, f0, fly, q1, q2, out, bagZ }) => {
   const m = useMemo(() => ({
     wood: T("walnut_veneer", 0.9, { color: "#A08E80", rough: 0.62 }), wdark: T("american_walnut_veneer", 1, { color: "#4A3A30", rough: 0.8 }), panel: T("smoked_walnut_veneer", 1.4, { color: "#8E6C52", rough: 0.7 }), stone: T("Marble012", 0.7, { color: "#E9E4DA", rough: 0.42 }),
     brass: TN("Metal009", 0.3, "#C2994F", { rough: 0.3, metal: 0.9, ns: 0.3 }), alu: TN("Metal009", 0.3, "#AEB7C2", { rough: 0.32, metal: 0.9 }), steel: TN("Metal009", 0.6, "#8C96A3", { rough: 0.4, metal: 0.85 }), dark: TN("Metal009", 0.4, "#1B2129", { rough: 0.52, metal: 0.4 }), black: S("#07080B", 0.5),
     rubber: TN("Fabric030", 0.09, "#1D2025", { rough: 0.88, ns: 1.3 }), yellow: TN("Metal009", 0.4, "#D9A92C", { rough: 0.5, metal: 0.1 }), floor: T("marble_01", 1.8, { color: "#CDBFAF", rough: 0.55 }), ceil: T("plank_flooring_04", 1.6, { color: "#C99C78" }), plaster: T("painted_plaster_wall", 1.6, { color: "#CDBBA4" }),
     belt: TN("Fabric030", 0.05, "#1B4A86", { rough: 0.8 }), rug: T("Carpet012", 0.7, { color: "#8FA6D0" }), lamp: new THREE.MeshBasicMaterial({ color: "#FFE9C6", toneMapped: false }), strip: TN("Fabric030", 0.2, "#23272D", { rough: 0.7 }),
   }), []);
-  const mats = useMemo(() => [...Array(CK_STEPS + 1)].map((_, i) => { const q = screenMat(ckScreen(i), 0.8); return q; }), []);
   const sign = wallSign(), sm = useMemo(() => new THREE.MeshStandardMaterial({ map: sign, roughness: 0.95, emissive: "#FFFFFF", emissiveMap: sign, emissiveIntensity: 0.55 }), [sign]);
   const poster = posterTex(), pm = useMemo(() => new THREE.MeshStandardMaterial({ map: poster, roughness: 0.5 }), [poster]);
-  const { w, h, c } = SCR, ZW = -2.75;
+  const ZW = -2.75;
   const slats = useMemo(() => { const o = new THREE.InstancedMesh(new THREE.BoxGeometry(0.045, 3.4, 0.035), m.wood, 120), M4 = new THREE.Matrix4(); for (let i = 0; i < 120; i++) { const x = -5.4 + i * 0.09, cut = Math.abs(x + 0.13) < 0.62; /* behind the wall sign the slats stop at its lower edge (a slat seen edge-on draws through a print 5 cm in front) */ M4.makeScale(1, cut ? 2.72 / 3.4 : 1, 1).setPosition(x, cut ? 1.36 : 1.7, ZW + 0.02); o.setMatrixAt(i, M4); } o.frustumCulled = false; return o; }, []);
   const bags = [["#7A2A33", 0.62], ["#2C3440", 0.7], ["#3D6B58", 0.56], ["#B07A3A", 0.6], ["#23508F", 0.68]];
   return (
     <group>
-      <BakedRedraw />
+      <BakedRedraw /><RedrawR />
       <Pl w={14} h={12} p={[0, 0, 2]} r={[-Math.PI / 2, 0, 0]} m={m.floor} ns={false} /><Pl w={3.4} h={1.6} p={[0, 0.006, 1.25]} r={[-Math.PI / 2, 0, 0]} m={m.rug} ns={false} />
       <Pl w={14} h={12} p={[0, 3.4, 2]} r={[Math.PI / 2, 0, 0]} m={m.ceil} />
       <Pl w={14} h={3.4} p={[0, 1.7, ZW]} m={m.wdark} ns={false} /><primitive object={slats} />
@@ -136,13 +122,11 @@ export const CheckinSet = ({ f, f0, k, out, bagZ }) => {
       {/* the hatch at the lane's end with its rubber strips */}
       <Desk x0={-1.05} x1={0.5} m={m} /><Desk x0={-4.1} x1={-2.4} m={m} garland={false} /><Desk x0={1.62} x1={3.3} m={m} garland={false} />
       <Lane m={m} bagZ={bagZ} />
-      {/* the counter screen on its pole */}
-      <Cyl p={[c[0], 1.118, c[2] - 0.06]} r0={0.085} h={0.016} m={m.alu} /><Cyl p={[c[0], 1.4, c[2] - 0.06]} r0={0.02} h={0.58} m={m.alu} />
-      <V s={[w + 0.045, h + 0.045, 0.034]} p={[c[0], c[1], c[2] - 0.022]} m={m.dark} bev={0.012} />{[[w + 0.045, 0.0225, 0, h / 2 + 0.01125], [w + 0.045, 0.0225, 0, -h / 2 - 0.01125], [0.0225, h, -w / 2 - 0.01125, 0], [0.0225, h, w / 2 + 0.01125, 0]].map(([a, b, x, y], i) => <V key={i} s={[a, b, 0.014]} p={[c[0] + x, c[1] + y, c[2] + 0.002]} m={m.black} bev={0.004} />)}
-      <Print w={w} h={h} p={c} m={mats[k]} />
+      {/* the bookings display on its two posts */}
+      <BookingsDisplay p={DISP} floor={1.11} fly={fly} q1={q1} q2={q2} />
       <Printer out={out} m={m} />
       {/* on the desk: a poinsettia, the agent's monitor (its back), a keyboard, a stack of tags; the agent's chair behind */}
-      <Poinsettia p={[-0.5, 1.112, -0.13]} s={0.92} seed={5} />
+      <PoinsettiaR p={[-0.366, 1.111, -0.13]} s={0.97} />
       <group position={[-3.2, 1.11, -0.4]}><Monitor2 ry={Math.PI} w={0.5} h={0.3} screen={m.black} /></group><group position={[2.4, 1.11, -0.4]}><Monitor2 ry={Math.PI} w={0.5} h={0.3} screen={m.black} /></group>
       <Keyboard2 p={[-0.8, 1.11, -0.5]} ry={Math.PI} /><OfficeChair p={[-0.35, 0, -1.25]} ry={0.4} />
       {/* the queue: brass posts and navy tapes */}
