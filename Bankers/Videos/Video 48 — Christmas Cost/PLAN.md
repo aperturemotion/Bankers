@@ -51,7 +51,7 @@ Continuity and engine
 20. Falling and tipping things obey real physics and rest on the surface; every visible landing is heard on its frame.
 21. A counter that hasn't started shows no number; a badge over print lands in ≤ 3 f; only one dial per film.
 Sound
-22. Voice ≈ −21 LUFS, song 4.2–4.4 LU under, effects 18–26 dB under the voice peak, film ≈ −19.7 LUFS, peak < −2.5 dBFS. No ping, click or tick. Voice never cut.
+22. Voice ≈ −21 LUFS, song (Artemas instrumental, bed_artemas48.wav, drop on frame 184) 4.2–4.4 LU under, effects 18–26 dB under the voice peak, film ≈ −19.7 LUFS, peak < −2.5 dBFS. No ping, click or tick. Voice never cut.
 Process
 23. Fact-check and corrections to Timur before the take; Studio link with a preview; every render swept on the MP4 (flash, popscan, tabflicker, seamstep, fresh stills); no GPU without his yes on the price; hand-in only on his word, on the right piece.
 

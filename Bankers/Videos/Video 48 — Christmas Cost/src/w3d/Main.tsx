@@ -51,13 +51,16 @@ export const CLOSE_AT = VO_END + 12;          // the close begins after the last
 // ★ FINAL (Timur, 2026-12-22: "i think the music is too quiet make it louder, right now you can barely hear it"): the same bed +4.5 dB
 //   (bed_radiohead847_loud.mp3, −20.9 LUFS over the film vs the voice's −20.4; peak −4.0 dBFS). Was "bed_radiohead847.mp3" (−25.4 LUFS).
 // ★ V48: V47's song at the USUAL level (CLAUDE.md 2026-12-22 seventh note: 4.2–4.4 LU under the voice; the louder V47 bed was for that film only)
-const BED_FILE = "bed_radiohead847.mp3";
+// ★ V48 rev 4 (Timur, 2026-12-24: "we need to change the song" → "Use song 1, Artemas"): Video 42/43's song, Artemas "i like the way you kiss me"
+//   (Instrumental), cut for this film by scratchpad/bed48.py: its drop on the first store frame (184), its own dead stop at 55 s filled, faded at the end.
+//   -10.7 LUFS in the file → 0.186 = the Radiohead bed's level as heard (−25.3 LUFS while he speaks, 4 LU under the voice).
+const BED_FILE = "bed_artemas48.wav";
 // rev 3b (Timur, 2026-12-01: "the song starts on the second … make it start right away from the very start"): the file opens with ~5.5 s of a
 // sparse riff broken by near-silent gaps (55 % of its 0.1 s windows under −40 dB); the full arrangement starts at 5.55 s. Start there (frame
 // 166 = 5.533 s) so the song is fully in from frame 0. Loudness over the film is the same from either point (−10.6 LUFS), so BED_VOL stays.
 const BED_START = 0;   // was 3370 for 711   // V47: 112.333 s, so the 711 drop (117.375 s = 3521) lands on the kicker "Equifax agreed" (frame 151)
 // (V45 was 3403: the drop on its hook's December cut on "Six", frame 118.)
-const BED_VOL = 1;
+const BED_VOL = 0.186;
 // rev 4c: every station but the hook is authored in STORY time (real − S): its shots move by +S
 const real = (s) => (sh) => (s.id === HOOK_ID ? sh : { ...sh, a: sh.a + S, b: sh.b + S });
 // V47 integration: a station's shots never start at or after the NEXT station's window start (some builders emit per-frame shots

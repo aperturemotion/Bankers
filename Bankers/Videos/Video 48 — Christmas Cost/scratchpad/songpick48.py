@@ -13,7 +13,7 @@ lufs = lambda x, hp="": float(re.findall(r"I:\s+(-?[\d.]+) LUFS", ff(x, hp + "eb
 mix = rd("out/v4chunks/audio.wav"); n = len(mix); pad = lambda a: np.vstack([a, np.zeros((max(0, n - len(a)), 2), np.float32)])[:n]
 def fit(x, y, a=SR * 28, L=SR * 8):
     p, q = x[a:a + L, 0], y[a:a + L, 0]; c = np.fft.irfft(np.fft.rfft(p, 2 * L) * np.conj(np.fft.rfft(q, 2 * L))); k = int(np.argmax(np.abs(c))); return np.roll(y, k if k < L else k - 2 * L, 0)
-vo = fit(mix, pad(rd("public/vo_trimmed.mp3"))); old = fit(mix - vo, pad(rd("public/bed_radiohead847.mp3"))); rest = mix - old; talk = slice(0, int(66.7 * SR)); T0 = lufs(old[talk]); HV = lufs(vo[talk], "highpass=f=200,")
+vo = fit(mix, pad(rd("public/vo_trimmed.mp3"))); old = fit(mix - vo, pad(rd("../Video 47 — Equifax Glitch/public/bed_radiohead847.mp3"))); rest = mix - old; talk = slice(0, int(66.7 * SR)); T0 = lufs(old[talk]); HV = lufs(vo[talk], "highpass=f=200,")
 print(f"now: song {T0:.1f} LUFS, above 200 Hz {HV - lufs(old[talk], 'highpass=f=200,'):.1f} LU under the voice")
 SONGS = [("artemas", 6.47 - CUT, 0), ("711", 117.39 - CUT, 0), ("likeme", 12.86 - CUT, 0), ("yeat", 13.36 - CUT, 0), ("devil", 5.55, 0), ("km_SugarPlumDarkMix", 54.6, 1), ("km_ChristmasRap", 0, 0)]
 def one(s):
