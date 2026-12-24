@@ -208,18 +208,7 @@ const Room = () => {
   );
 };
 
-// ── the department sign (rev 1): the aisle sign's lower board, hung from it on two short chains: the tree's star stays under it, so both are whole ──
-const DEPT = { x: AC, y: 1.8075, z: -5.86, w: 1.29, h: 0.185 };
-const DeptSign = () => {
-  const { x, y, z, w, h } = DEPT;
-  return (
-    <group position={[x, y, z]}>
-      <mesh geometry={bevelBox(w, h, 0.045, 0.01, 3)} material={TN("Metal009", 0.8, "#C9A24E", { metal: 0.85, rough: 0.5, env: 1 })} position={[0, 0, -0.03]} />
-      <mesh geometry={once("deptG", () => new THREE.PlaneGeometry(w - 0.024, h - 0.024))} material={once("deptM", () => new THREE.MeshBasicMaterial({ color: "#EEF2F8", map: canvasTex("b48r_dept", 4096, Math.round((4096 * (h - 0.024)) / (w - 0.024)), (c, W, H) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0E3F86"); g.addColorStop(1, "#08295A"); c.fillStyle = g; c.fillRect(0, 0, W, H); fit(c, "GIFTS & GROCERY", W / 2, H * 0.71, H * 0.66, W * 0.9, { color: "#FFFFFF", track: 0.015 }); }) }))} position={[0, 0, 0.006]} />
-      {[-0.52, 0.52].map((q) => <primitive key={q} object={once("deptC" + q, () => inst("deptC" + q, once("link", () => new THREE.TorusGeometry(0.0105, 0.0032, 8, 18)), S("#C9D2DC", 0.3, 0.9), Array.from({ length: 4 }, (_, i) => mtx([q, h / 2 + 0.006 + i * 0.0145, -0.03], [0, (i % 2) * 1.5708, 0], [0.8, 1, 1]))))} />)}
-    </group>
-  );
-};
+// (the small GIFTS & GROCERY sign is gone, rev 1: in the pan it squeezed onto the lane screen and was cut by the till's board)
 
 // ── the hanging digital aisle sign: a dark steel housing on two wire ropes; its picture rolls up from CHRISTMAS BASKET to 13 CATEGORIES ─
 const signTex = () => canvasTex("b48sign", 2048, 1820, (c, W, H) => {
@@ -274,7 +263,6 @@ export const Store = ({ f, on13 }) => (
     <primitive object={gondolas()} />
     <primitive object={buildGoods()} />
     <Tree p={[AC, 0, -7]} />
-    <DeptSign />
     <TeaShelf x0={RUNS[2] - 0.45} w={0.9} z0={RUN.z0} ys={[1.24, 1.55]} low={[0.16, 0.54, 0.9]} />
     <Garlands />
     <AisleSign f={f} on={on13} />
