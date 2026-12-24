@@ -276,7 +276,8 @@ the other accounts (100bps, offcamcelebs and more).
   artifact and republish the SAME one after every change. **Never render unless Timur says "render".** Check the MP4's own frames
   before handing over (Video 35's first render had a see-through cash column only the MP4 frames showed).
 - **Song rule:** the previous film's song unless Timur names one; a new song is matched AS HEARD to the bed it replaces. Song by
-  video through Video 42: the Bankers Song Shelf https://claude.ai/artifact/KiEAxwjT2zAsHDgg5MWD5d (v4 2026-12-06: Video 42 now plays the
+  video through Video 48: the Bankers Song Shelf https://claude.ai/artifact/KiEAxwjT2zAsHDgg5MWD5d (2026-12-24: Videos 43–48 added, SICKO
+  MODE playable from m/sicko.mp3, small updates go through edit_version; v4 2026-12-06: Video 42 now plays the
   Artemas "i like the way you kiss me" instrumental, Timur's pick in rev 21, I.25; v3: Videos 35–42 added, and five regular songs that sound
   like the editorial references' beds, I.24).
 - **Studio artifacts:** V16 https://claude.ai/artifact/J8X1HPKDaP1sEMVr28z5Fi · V17 https://claude.ai/artifact/HhmXZXtaj79ptDtBVSetTi ·
