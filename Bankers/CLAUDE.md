@@ -384,6 +384,12 @@ the other accounts (100bps, offcamcelebs and more).
   its own bubbles, splinters and crack sound, and then it goes. One long slow sag reads as a still picture.
   **A hard cut out of a shot with its own fog, light or environment:** that shot must hand them back ON the cut frame (`on={f <= cut}`, not `cut + 1`), or the
   first frame of the next shot is dark for 1/30 s. Always look at the first frame after every cut by eye; `flash.py` only says "cut" there.
+- **★ The hook stays ONE scene until its thought is finished (Timur, 2026-12-24, on preview v3):** "you can actually continue the hook scene … just make more
+  accent on the gift, like drowning under the ice, and just fully delete the airfare plus 29.7% scene that just doesn't go in". So: (1) never cut away from a
+  strong hook to a new place for half a sentence; (2) no object or figure from a later scene in the hook (the FLIGHT suitcase, the airport board): the picture
+  shows the word being said, here THE GIFTS; (3) one hero object takes the accent: the biggest, the only one in its colour, with its own light, alone in the
+  middle, nothing across it, clear of the caption. How the hero stays clear: in the solver it pushes the ice and is not pushed (dominance), a soft current
+  carries slabs out of the line of sight, and `scratchpad/i48_view.sh` prints how much of it is covered, where it sits and the camera's speed, before any still.
 - **Nothing overlaps wrongly at the camera's angle:** a sign never sits behind a board, a counter's boxes never sit behind a bar, a crane never crosses
   the window frame behind it. Check it in the moving shot, not in one still: move the prop, never just the camera.
 - **Every object in the shot gets detail, also the background ones** (tea boxes, chairs, flour and sugar, flowers, tickets, the shelf by the shoes): printed

@@ -1,31 +1,26 @@
 // @ts-nocheck
-// ★ V48 `hook` + the world of `depart` — rev 2, Timur's pick of 2026-12-24: THE CRACKING ICE. Under a frozen lake at night, looking up: glowing presents stand on the ice
-//   and it is already cracking on frame 0. The first crack races to a gift tag frozen in the ice, CHRISTMAS / +9.1%, and gets there on "9.1%"; the ice bows and
-//   groans under the weight; on "The gifts aren't" it breaks and everything plunges in. The presents float back up; one heavy suitcase with a FLIGHT tag sinks
-//   straight past the lens. Cut on "main" to the departures board: AIRFARE / +29.7%.
-//   The lake lies at ROOM, far from the hall; this station draws both (its window is held to depart's end + 8), `depart` brings the hall's half of the path.
+// ★ V48 `hook` — rev 3 (Timur, 2026-12-24: "continue the hook scene … more accent on the gift, like drowning under the ice"): THE CRACKING ICE. Under a frozen lake at
+//   night, looking up: glowing presents stand on the ice and it is already cracking on frame 0. The first crack races to a gift tag frozen in the ice, CHRISTMAS / +9.1%,
+//   and gets there on "9.1%"; the ice gives three times; just before "The gifts aren't the main reason" it breaks, the big red present goes through and drowns before the
+//   lens, ribbons streaming, the others sinking round it. The scene runs until the store (the airport board is gone).
 import React from "react";
 import * as THREE from "three";
 import { WIN } from "./windows";
-import { path48 } from "./a48_cam";
 import { camI } from "./i48_cam";
 import { T } from "./i48_lay";
 import { drift } from "./cp_cam";
 import { ReqRedraw } from "./req_kit";
-import { DuskSky } from "./a48_town";
-import { Hall } from "./a48_hall";
 import { Lake, lakeTex } from "./i48_lake";
 import { Things, Bubbles, Chips, Foam, Specks } from "./i48_gifts";
 import { cueAt } from "../bnx/SfxLayer";
-const O = [0, 0, 0], W = WIN(), FROM = W.hook.start - 8, TO = W.depart.end + 8;
+const O = [0, 0, 0], W = WIN(), FROM = W.hook.start - 8, TO = W.hook.end + 8;
 export const ROOM = [70, 0, 60];
-const CUT = T().cut;                                                             // the lake's last frame; the board is drawn from CUT + 1
+const CUT = T().cut;                                                             // the lake's last frame; the store is drawn from CUT + 1
 export const LIGHT = { target: [1, 0, -18], shadowBox: 24, keyI: 1.15, fillI: 0.42, rimI: 0.3, keyColor: "#A9C4F2", key: [-15, 26, 6] };
-/** all of the camera, frame by frame: the lake to CUT, then the hall */
+/** all of the camera, frame by frame */
 export const shotsAll = () => {
   const one = (f, q, cut) => { const d = drift(f); return { a: f === W.hook.start ? f : f - 1, b: f, ...(cut ? { cut: true } : {}), pos: [0, 1, 2].map((i) => q.pos[i] - d[i]), target: q.target, fov: q.fov, raw: true }; }, o = [];
   for (let f = W.hook.start; f <= CUT; f++) { const q = camI(f); o.push(one(f, { pos: q.pos.map((x, i) => x + ROOM[i]), target: q.target.map((x, i) => x + ROOM[i]), fov: q.fov }, f === W.hook.start)); }
-  for (let f = CUT + 1; f <= TO; f++) o.push(one(f, path48().pose(f), f === CUT + 1));
   return o;
 };
 // moonlight falling through the broken hole, broken up by the waves: the light net that moves over everything under water; it opens with the ice
@@ -38,14 +33,13 @@ const Lamps = ({ f }) => <>
   <directionalLight position={[-0.6, 3, 1.2]} color="#9CC0FF" intensity={0.22} />
 </>;
 export const ST = {
-  id: "hook", origin: O, from: FROM, to: TO, light: LIGHT, lightGain: (f) => (f > CUT ? 2 : 0.12),
-  shots: () => shotsAll().filter((s) => s.a < W.depart.start),
+  id: "hook", origin: O, from: FROM, to: TO, light: LIGHT, lightGain: () => 0.12,
+  shots: shotsAll,
   Scene: ({ f }) => f >= FROM && f <= TO ? (
     <group>
-      <ReqRedraw /><group visible={f > CUT}><DuskSky /></group>
+      <ReqRedraw />
       <group visible={f <= CUT} position={ROOM}><Lamps f={f} /><Lake f={f} below={<><Foam f={f} /><Chips f={f} /><Bubbles f={f} /><Specks f={f} /></>}><Things f={f} /></Lake></group>
-      <group visible={f >= CUT - 1}><Hall f={f} /></group>
     </group>) : null,
-  // the crack runs from frame 0 and reaches the tag on "9.1%"; the plate bends; it breaks and the water takes everything (cut off at the board)
+  // the crack runs from frame 0 and reaches the tag on "9.1%"; the plate bends; it breaks and the water takes everything (to the store)
   sfx: () => { const { R, cut } = T(); return [{ ...cueAt("i48_crack", 0, R, 1), fade: 5 }, { ...cueAt("i48_groan", 58, 50, 1), fade: 6 }, { ...cueAt("i48_break", R, cut - R + 3, 1), fade: 6 }]; },
 };

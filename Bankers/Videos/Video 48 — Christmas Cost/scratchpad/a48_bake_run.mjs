@@ -1,7 +1,0 @@
-import fs from "fs"; import { createRequire } from "module"; import path from "path";
-const R="/dev/shm/m48/A"; const req=createRequire(fs.realpathSync(R+"/node_modules")+"/x.js"); const es=req("esbuild");
-globalThis.ProgressEvent=class{};
-globalThis.window=globalThis; globalThis.self=globalThis; globalThis.document={createElementNS:()=>{const l={};return{addEventListener:(n,f)=>{l[n]=f},removeEventListener(){},set src(v){setTimeout(()=>l.load&&l.load.call(this,{}),0)},get src(){return ""},width:1,height:1}}};
-globalThis.Request=class{constructor(u){this.url=u}}; globalThis.fetch=async(r)=>{const u=typeof r==="string"?r:r.url;return new Response(fs.readFileSync(u),{status:200})};
-await es.build({entryPoints:[R+"/scratchpad/a48_bake.ts"],bundle:true,format:"esm",platform:"node",outfile:R+"/out/bake_b.mjs",external:["fs"],nodePaths:[R+"/node_modules"],logLevel:"error"});
-const m=await import(R+"/out/bake_b.mjs"); fs.mkdirSync(R+"/public/a48_people",{recursive:true}); await m.run(R+"/public/people/models/", R+"/public/a48_people");

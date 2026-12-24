@@ -1,10 +1,12 @@
 // @ts-nocheck
-// ★ V48 hook "the cracking ice" — the diver's camera (lake units): one unbroken arc: it drifts and closes in while the crack runs and the ice groans, then tips down
-//   with everything that falls in (under 30 px a frame). e = how steeply it looks up (degrees), yaw to the right, one smooth curve.
+// ★ V48 hook "the cracking ice" — the diver's camera (lake units): one unbroken arc: it drifts and closes in while the crack runs and the ice groans, then goes
+//   down with the big present (under 30 px a frame). e = how steeply it looks up (degrees), yaw to the right, one smooth curve.
 import { T } from "./i48_lay";
 const K = () => { const { R, cut } = T(); return [
   // f, x, y, z, e, yaw, fov: straight lines between these, rounded by the smoothing below, so it never stops at a key
-  [-40, -0.17, -1.65, 0.98, 43.8, 4.0, 53.4], [0, -0.16, -1.64, 1.0, 45.6, 3.5, 52.6], [48, -0.12, -1.60, 0.99, 48.2, 2.8, 51], [R - 8, 0.05, -1.54, 0.97, 50.2, -2.6, 49.6], [R + 6, 0.08, -1.57, 1.02, 45.8, -3.4, 50.2], [cut + 2, 0.07, -1.76, 1.36, 20, -2.4, 52.5], [cut + 40, 0.07, -1.96, 1.66, -5, -1.4, 55] ]; };
+  [-40, -0.17, -1.65, 0.98, 43.8, 4.0, 53.4], [0, -0.16, -1.64, 1.0, 45.6, 3.5, 52.6], [48, -0.12, -1.60, 0.99, 48.2, 2.8, 51], [R - 8, 0.05, -1.54, 0.97, 50.2, -2.6, 49.6],
+  // rev 3: it backs off as the big present comes through, then goes down with it: looking up at it, level with it, down after it
+  [R + 8, 0.09, -1.61, 1.12, 45, -3.0, 50.2], [R + 40, 0.12, -1.85, 1.80, 22, -1.0, 52], [R + 60, 0.12, -2.03, 2.05, 10, 0.2, 52], [cut, 0.11, -2.18, 2.22, 1, 1.4, 51.5], [cut + 40, 0.10, -2.45, 2.36, -15, 3.0, 51] ]; };
 let _c = null;
 const table = () => {
   if (_c) return _c; const k = K(), A = -40, N = T().cut + 80, raw = [];

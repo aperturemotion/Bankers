@@ -1,10 +1,10 @@
 // @ts-nocheck
-// ★ V48 HOOK "THE CRACKING ICE" (Timur picked it 2026-12-24) — the one clock and layout: the broken plate of lake ice, when each crack gets where, the presents and
-//   the suitcase standing on it, how the ice sags before it goes. Pure maths (no three.js), shared by the pictures (i48_lake / i48_gifts), the camera and the
+// ★ V48 HOOK "THE CRACKING ICE" (Timur picked it 2026-12-24) — the one clock and layout: the broken plate of lake ice, when each crack gets where, the presents
+//   standing on it, how the ice sags before it goes. Pure maths (no three.js), shared by the pictures (i48_lake / i48_gifts), the camera and the
 //   offline physics (scratchpad/i48_sim.mjs → i48_fall.ts).
 //   Lake units: metres, the UNDERSIDE of the ice is y = 0, its top y = HT; the camera is in the water below (y < 0) and looks up and along −z. The tag is at the origin.
 import { WIN, wAt } from "./windows";
-export const T = () => { const h = WIN().hook, d = WIN().depart; return { a: h.start, nine: Math.round(wAt("9.1%")), more: Math.round(wAt("more")), year: Math.round(wAt("year")), R: Math.round(wAt("The", d.start)) - 8, cut: Math.round(wAt("main", d.start)) - 1, the: wAt("the", d.start), end: d.end }; };
+export const T = () => { const h = WIN().hook, year = Math.round(wAt("year")); return { a: h.start, nine: Math.round(wAt("9.1%")), more: Math.round(wAt("more")), year, R: Math.round(wAt("The", year)) - 8, main: Math.round(wAt("main", year)), cut: h.end, end: h.end }; };   // cut = the lake's last frame (the store is drawn from the next one)
 export const HT = 0.24, LEVEL = 0.19;                                           // ice thickness; the water's own surface inside the holes
 export const TAG = { w: 0.66, h: 0.66 / 1.608, y: 0.105, tilt: 0.10 };           // frozen flat in the ice, leaning a little to the camera
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -22,8 +22,10 @@ export const GIFTS = [
   { w: 0.42, h: 0.38, d: 0.40, x: 0.62, z: -2.22, yaw: -0.2, paper: "winter", rib: "#D9DEE6", bow: "top" },
   { w: 0.28, h: 0.24, d: 0.26, x: -0.84, z: -0.36, yaw: -0.35, paper: "dots", rib: "#1F5A3E", bow: "top" },
   { w: 0.26, h: 0.28, d: 0.26, x: 0.83, z: -0.34, yaw: 0.4, paper: "pines", rib: "#A81F2A", bow: "top" },
+  { w: 0.46, h: 0.40, d: 0.44, x: 0.12, z: 0.47, yaw: 0.32, paper: "hero", rib: "#C9821C", bow: "top", hero: true },
 ];
-export const CASE = { w: 0.42, h: 0.60, d: 0.25, x: 0.10, z: 0.41, yaw: 0.05, foot: 0.062 };   // foot = the wheels under the shell
+/** ★ rev 3 (Timur: "more accent on the gift, like drowning under the ice"): the big present stands alone over the tag, goes through first and sinks before the lens */
+export const HERO = GIFTS.length - 1;
 export const HEAP = [0, -1.25];                                                 // the middle of the presents
 
 // ── the plate: a Voronoi net with rough edges ───────────────────────────────────────────────────────────────────────────────

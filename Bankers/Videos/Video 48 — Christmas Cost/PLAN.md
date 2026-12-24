@@ -4,8 +4,7 @@ Style: Video 47 (primary) + Video 41, realistic textured 3-D world. Builder brie
 
 | window | place / hero object | builder |
 |---|---|---|
-| hook | ★ rev 2 (Timur's pick, 2026-12-24) THE CRACKING ICE: under a frozen lake at night, looking up; glowing presents stand on the ice and it is already cracking; the crack reaches a tag frozen in the ice, CHRISTMAS +9.1%, on "9.1%"; the ice bends and groans, breaks at frame 104 for "The gifts aren't"; the presents float back up, one heavy suitcase with a FLIGHT tag sinks past the lens → cut on "main" to the departures board AIRFARE +29.7% | A |
-| depart | the last of the lake (to the cut on "main", frame 141) → airport departures hall, board flips to AIRFARE +29.7% | A |
+| hook | ★ rev 3 (Timur, 2026-12-24) THE CRACKING ICE, now the whole first two sentences (frames 0–183): under a frozen lake at night, looking up; glowing presents stand on the ice and it is already cracking; the crack reaches a tag frozen in the ice, CHRISTMAS +9.1%, on "9.1%"; the ice gives three times and breaks at frame 104; the big red present with the gold bow goes through first and drowns before the lens, bow turning to us, ribbons and bubbles streaming up to the hole, the other presents sinking round it → hard cut to the store on "Finder". The suitcase with the FLIGHT tag and the airport board AIRFARE +29.7% are gone (the figure is still told at the gate, second 22) | A |
 | aisle | grocery-and-gift aisle, basket fills with 13 items, 13 CATEGORIES; rev 1 (2026-12-24): new fir with baubles up to the star, no small department sign (the pan pushed it onto the lane screen) | B |
 | checkout | register, two receipts on one scale, CHRISTMAS +9.1% / ALL PRICES +3.7%; rev 1: board moved clear of the lane screen and scanner, tea display, detailed receipt printers; receipts unchanged | B |
 | shop | toy and jewelry shop window, snow outside, GIFTS +4.3%; rev 1: rebuilt nutcracker soldiers on drums, bear, dolls' house, train | C |
@@ -21,7 +20,7 @@ Style: Video 47 (primary) + Video 41, realistic textured 3-D world. Builder brie
 | runway | quiet runway at dawn, sign 7.94M FLYERS / DOWN FROM 8.1M | E |
 | question | front hall at night: plane ticket, car keys, slippers and cocoa; BANKER$ close; rev 1: detailed ticket, cocoa in a knitted cosy, basket with mittens, boots, tartan slippers | F |
 
-Hand-overs: window → roofs → hall (one move); hall board → shelf-edge label; basket → register belt; receipt paper → price tag; tag → place card;
+Hand-overs: drowning present → basket (hard cut, one hero object low in the picture to the next); basket → register belt; receipt paper → price tag; tag → place card;
 candle flames → tail lights; road → jet-bridge glass; plane fuel hose → pump hose; pump glow → fireplace; pan → basket; envelope → suitcase tag;
 suitcase tag → bag at check-in; boarding pass → road sign; road → runway line; runway lights → hall lamp.
 
@@ -65,6 +64,5 @@ Process
 - Buffett-reel "·" separators → none on screen.
 
 ## Inside the brief
-- "Whip" through the window vs. V47's 30 px/f: one eased move, as fast as stays smooth, with a held breath after the line so the board reads ≥ 1 s.
 - Scale for all three teach sentences (≈ 15 s in one place) vs. "no scene over 7 s" / "place at most twice": the scale opens and closes the teach; the middle line is the spending scene.
 - Honest part "≤ 7 s": the approved words need ≈ 12 s, so each side gets its own scene of about equal length, near 7 s or less.

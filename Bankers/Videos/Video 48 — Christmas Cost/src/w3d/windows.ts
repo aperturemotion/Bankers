@@ -12,9 +12,8 @@ export const wEndAt = (w, after = 0) => { const q = nrm(w); const x = WORDS.find
 const S = (w, after = 0) => wAt(w, after) - 4;   // the new picture lands just before its sentence's first word (CLAUDE.md 3-D World §B2)
 export const WIN = () => {
   const starts = {
-    // ★ V48 ChristmasCost (2026-12-23): sixteen windows, none over 7 s of picture (the question carries the BANKER$ close). Builder in brackets.
-    hook: 0,                               // A  "Christmas costs 9.1% more than a year earlier."  snowy town at dusk → living-room window, CHRISTMAS +9.1% tag
-    depart: S("the", 60),                  // A  "The gifts aren't the main reason."  out of the window, over the roofs → airport departures hall, board +29.7% AIRFARE
+    // ★ V48 ChristmasCost (2026-12-23): fifteen windows, none over 7 s of picture (the question carries the BANKER$ close). Builder in brackets.
+    hook: 0,                               // A  "Christmas costs 9.1% more than a year earlier. The gifts aren't the main reason."  the cracking ice, then the present drowns (rev 3: the airport board is gone)
     aisle: S("finder"),                    // B  "Finder built a Christmas basket from 13 categories in the government's price data."  store aisle, basket fills
     checkout: S("from", wAt("data.")),     // B  "From November to November, it rose 9.1%, while overall inflation was 3.7%."  two receipts on one scale
     shop: S("gifts", wAt("inflation")),    // C  "Gifts rose 4.3%."  toy and jewelry shop window, snow

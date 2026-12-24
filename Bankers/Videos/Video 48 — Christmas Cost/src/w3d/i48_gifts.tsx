@@ -1,44 +1,49 @@
 // @ts-nocheck
-// ★ V48 HOOK "THE CRACKING ICE" — what stands on the ice and falls in: ten wrapped presents, each wound with a string of fairy lights and glowing, the gift tag frozen
-//   in its own block of ice (CHRISTMAS / +9.1%), the one heavy suitcase with a FLIGHT tag; the air that goes down with them. Poses: i48_lay (sag) → i48_fall (break).
+// ★ V48 HOOK "THE CRACKING ICE" — what stands on the ice and drowns: ten wrapped presents, each wound with a string of fairy lights and glowing, the gift tag frozen
+//   in its own block of ice (CHRISTMAS / +9.1%), and the big red present (rev 3) that goes through first and sinks before the lens with its ribbons streaming; the air
+//   that goes down with them. Poses: i48_lay (sag) → i48_fall (break).
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTex, rnd, built, rb, bow, papers, Lm, tagGeo, tagShape, glows, txt, FIG } from "./a48_kit";
 import { T as PBR } from "./req_kit";
-import { tagTex } from "./a48_house";
-import { Suitcase } from "./e48_bag";
-import { GIFTS, CASE, TAG, HT, LEVEL, T, PLATE, GIVES, sagAt } from "./i48_lay";
+import { tagTex } from "./i48_tag";
+import { GIFTS, HERO, TAG, HT, LEVEL, T, PLATE, GIVES, sagAt } from "./i48_lay";
 import { FALL_R, ORDER } from "./i48_fall";
 import { bakedPose, cellPose, U } from "./i48_lake";
 
 // ── the papers ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const holly = (c, x, y, s, a) => { c.save(); c.translate(x, y); c.rotate(a); for (const q of [-1, 1]) { c.save(); c.scale(q, 1); c.rotate(-0.35); c.fillStyle = "#1F5A3A"; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * 0.28, -s * 0.12, s * 0.34, -s * 0.36); c.quadraticCurveTo(s * 0.62, -s * 0.12, s * 0.7, -s * 0.3); c.quadraticCurveTo(s * 0.92, -s * 0.06, s * 1.12, 0); c.quadraticCurveTo(s * 0.92, s * 0.06, s * 0.7, s * 0.3); c.quadraticCurveTo(s * 0.62, s * 0.12, s * 0.34, s * 0.36); c.quadraticCurveTo(s * 0.28, s * 0.12, 0, 0); c.fill(); c.strokeStyle = "#8FBE9C"; c.lineWidth = s * 0.035; c.beginPath(); c.moveTo(s * 0.08, 0); c.lineTo(s, 0); c.stroke(); c.restore(); } for (const [i, j] of [[-0.12, 0.06], [0.12, 0.06], [0, -0.12]]) { c.fillStyle = "#B81F2A"; c.beginPath(); c.arc(i * s, j * s, s * 0.13, 0, 7); c.fill(); } c.restore(); };
 const cane = (c, x, y, s, a) => { c.save(); c.translate(x, y); c.rotate(a); const p = () => { c.beginPath(); c.moveTo(0, s); c.lineTo(0, -s * 0.35); c.arc(s * 0.34, -s * 0.35, s * 0.34, Math.PI, 0); c.lineTo(s * 0.68, -s * 0.12); }; c.lineCap = "round"; c.strokeStyle = "#F7F1E8"; c.lineWidth = s * 0.27; p(); c.stroke(); c.strokeStyle = "#7E1019"; c.lineCap = "butt"; c.setLineDash([s * 0.13, s * 0.19]); p(); c.stroke(); c.restore(); };
+const crystal = (c, x, y, r, col) => { c.strokeStyle = col; c.lineCap = "round"; for (let i = 0; i < 6; i++) { c.save(); c.translate(x, y); c.rotate((i * Math.PI) / 3); c.lineWidth = r * 0.075; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -r); for (const [u, l] of [[0.40, 0.34], [0.62, 0.30], [0.82, 0.17]]) for (const s of [-1, 1]) { c.moveTo(0, -r * u); c.lineTo(s * r * l * 0.80, -r * (u + l * 0.62)); } c.stroke(); c.restore(); } c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 0.11, 0, 7); c.fill(); };
 const P2 = {
+  hero: (c, w, h) => { c.fillStyle = "#B3121F"; c.fillRect(0, 0, w, h); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const big = (i + j) % 2 === 0, x = i * 256 + 128, y = j * 256 + 128; crystal(c, x, y, big ? 108 : 60, big ? "#F3D58F" : "#F7E9C8"); } c.fillStyle = "#F3D58F"; for (let i = 0; i < 90; i++) { c.beginPath(); c.arc(rnd(i * 3 + 1) * w, rnd(i * 7 + 2) * h, 3 + 3.5 * rnd(i + 5), 0, 7); c.fill(); } },
   winter: (c, w, h) => { c.fillStyle = "#1B4C93"; c.fillRect(0, 0, w, h); const tr = (x, y, r) => { c.fillStyle = "#EEF3FA"; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(x, y - r + k * r * 0.38); c.lineTo(x - r * (0.26 + 0.12 * k), y - r * 0.42 + k * r * 0.44); c.lineTo(x + r * (0.26 + 0.12 * k), y - r * 0.42 + k * r * 0.44); c.fill(); } }; for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) tr(((i + (j % 2) / 2) * 204.8 + 70) % w, j * 341 + 180, 92); c.fillStyle = "#EEF3FA"; for (let i = 0; i < 150; i++) { c.beginPath(); c.arc(rnd(i * 3) * w, rnd(i * 7) * h, 3 + 5 * rnd(i), 0, 7); c.fill(); } },
   holly: (c, w, h) => { c.fillStyle = "#F3ECDC"; c.fillRect(0, 0, w, h); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) holly(c, ((i + (j % 2) / 2) * 256 + 90) % w, j * 256 + 130, 88, (i * 2 + j) * 0.7); },
   candy: (c, w, h) => { c.fillStyle = "#B9232E"; c.fillRect(0, 0, w, h); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) cane(c, ((i + (j % 2) / 2) * 256 + 80) % w, j * 256 + 118, 72, i % 2 ? 0.35 : -0.35); },
   goldred: (c, w, h) => { c.fillStyle = "#D9B566"; c.fillRect(0, 0, w, h); for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const x = ((i + (j % 2) / 2) * 170.7 + 60) % w, y = j * 170.7 + 85; c.fillStyle = (i + j) % 2 ? "#B3202A" : "#FBEFCB"; c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 23 : 54; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.fill(); } },
 };
 // the glow: every paper lit from inside like a lantern (its own print, warm)
-let _pp = null; const GLOW = 1.5, DIM = { p_holly: 0.62, p_dots: 0.7, p_stripe: 0.7, p_stars: 1.25, p_plaid: 1.35, p_winter: 1.2, p_pines: 1.1 };
+let _pp = null; const GLOW = 1.5, DIM = { p_holly: 0.62, p_dots: 0.7, p_stripe: 0.7, p_stars: 1.25, p_plaid: 1.35, p_winter: 1.2, p_pines: 1.1, p_hero: 0.80 };
 // a lantern is brightest where the paper is nearest its lamp and falls off to the edges
 const LANTERN = (s) => { s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vLP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLP = position;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vLP;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 0.10 + 1.25 * exp(-dot(vLP, vLP) * 17.0);"); };
 const papersI = () => (_pp ??= (() => { const all = { ...papers() }; for (const [k, fn] of Object.entries(P2)) { const t = canvasTex("i48_paper_" + k, 1024, 1024, fn); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); all["p_" + k] = new THREE.MeshStandardMaterial({ map: t, vertexColors: true, normalMap: PBR("painted_plaster_wall", 0.9, { color: "#FFFFFD" }).normalMap }); }
   return Object.fromEntries(Object.entries(all).map(([k, m]) => { const c = new THREE.MeshStandardMaterial({ map: m.map, vertexColors: true, normalMap: m.normalMap, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.6, metalness: 0, emissive: "#FFC68C", emissiveMap: m.map, emissiveIntensity: GLOW * (DIM[k] ?? 1) }); c.onBeforeCompile = LANTERN; return [k, c]; })); })());
 let _sat = null; const satinGlow = () => (_sat ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide, emissive: "#5A3A22", emissiveIntensity: 0.35 }));
 
+let _sg = null; const satinGold = () => (_sg ??= new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.36, sheen: 0.25, sheenColor: new THREE.Color("#FFC860"), sheenRoughness: 0.4, side: THREE.DoubleSide, emissive: "#B8690A", emissiveIntensity: 0.34 }));
 const wrap = (m, b, i) => {
   const { w, h, d } = b, bw = Math.min(0.062, 0.03 + 0.045 * w), edge = new THREE.Color(b.rib).multiplyScalar(0.72).getStyle();
   rb(m, "p_" + b.paper, [0, 0, 0], [w, h, d], "#FFFFFF", { rad: 0.009, seg: 3, uo: [rnd(i * 9) * 0.5, rnd(i * 7) * 0.5] });
   for (const s of [-1, 1]) { const X = s * (w / 2 + 0.0006); for (const q of [-1, 1]) { const g = new THREE.BufferGeometry(), a = [X, q * h * 0.48, -d * 0.48], e = [X, q * h * 0.48, d * 0.48], t = [X + s * 0.006, q * h * 0.02, 0]; const V = s * q > 0 ? [a, e, t] : [e, a, t]; g.setAttribute("position", new THREE.Float32BufferAttribute(V.flat(), 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(V.flatMap((v) => [v[2], v[1]]), 2)); g.computeVertexNormals(); m.add("p_" + b.paper, g, new THREE.Matrix4(), q > 0 ? "#FFFFFF" : "#E4DAC6", {}); } }
   rb(m, "satinG", [0, 0, 0], [bw, h + 0.010, d + 0.010], b.rib, { rad: 0.003 }); for (const s of [-1, 1]) rb(m, "satinG", [s * bw * 0.44, 0, 0], [0.004, h + 0.016, d + 0.016], edge, { rad: 0.001 });
   rb(m, "satinG", [0, 0, 0], [w + 0.014, h + 0.014, bw], b.rib, { rad: 0.003 });
-  bow(m, [0, h / 2 + 0.006, 0], Math.min(0.17, 0.48 * Math.min(w, d)), b.rib, 0.5);
+  if (b.hero) for (const s of [-1, 1]) rb(m, "satinG", [0, 0, s * bw * 0.44], [w + 0.020, h + 0.020, 0.004], edge, { rad: 0.001 });
+  bow(m, [0, h / 2 + 0.008, 0], b.hero ? 0.225 : Math.min(0.17, 0.48 * Math.min(w, d)), b.rib, 0.5, { tails: !b.hero });
 };
 // the string of fairy lights: once round low, once round high, up the corners between
 const stringPts = (b, i) => { const { w, h, d } = b, P = [], N = 30, turns = 2.35; for (let k = 0; k <= N; k++) { const u = k / N, a = (u * turns + rnd(i * 3)) * Math.PI * 2, y = -h * 0.42 + h * 0.84 * u + 0.018 * Math.sin(k * 1.7 + i); const cx = Math.cos(a), cz = Math.sin(a), s = 1 / Math.max(Math.abs(cx) / (w / 2 + 0.014), Math.abs(cz) / (d / 2 + 0.014)); P.push([cx * s, y, cz * s]); } return P; };
 const giftGroup = (b, i) => {
+  if (b.hero) { const g = built((m) => wrap(m, b, i), { ...papersI(), satinG: satinGold() }); g.add(glows([[0, 0, 0, 1.25, "#FF8A2C"]], { opacity: 0.38 })); return g; }
   const P = stringPts(b, i), bulbs = P.filter((_, k) => k % 2 === 0);
   const g = built((m) => { wrap(m, b, i); const curve = new THREE.CatmullRomCurve3(P.map((p) => new THREE.Vector3(...p)), false, "centripetal"); m.add("rubber", new THREE.TubeGeometry(curve, 160, 0.0032, 6), new THREE.Matrix4(), "#123A28", {}); for (const p of bulbs) m.sph("bulb", p, [0.0095, 0.0125, 0.0095], "#FFFFFF", { seg: 12 }); }, { ...papersI(), satinG: satinGlow(), bulb: BULB() });
   g.add(glows(bulbs.map((p) => [p[0] * 1.03, p[1], p[2] * 1.03, 0.13, "#FFB45E"]), { opacity: 0.75 }));
@@ -50,8 +55,6 @@ let _b = null; const BULB = () => (_b ??= new THREE.MeshBasicMaterial({ color: n
 const NI = ORDER.length, AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1), ONE = new THREE.Vector3(1, 1, 1);
 const stand = (f, x, z, k, yaw, hy) => { const s = sagAt(x, z, k, f), q = new THREE.Quaternion().setFromAxisAngle(AX, s.rx).multiply(new THREE.Quaternion().setFromAxisAngle(AZ, s.rz)).multiply(new THREE.Quaternion().setFromAxisAngle(AY, yaw)), up = new THREE.Vector3(0, hy, 0).applyQuaternion(q); return new THREE.Matrix4().compose(new THREE.Vector3(x + up.x, HT + s.y + up.y + 0.001, z + up.z), q, ONE); };
 export const giftPose = (f, i) => { const g = GIFTS[i]; return f >= FALL_R ? bakedPose(f, NI + i) : stand(f, g.x, g.z, 500 + i, g.yaw, g.h / 2); };
-const CH = (CASE.h + CASE.foot) / 2;
-export const casePose = (f) => (f >= FALL_R ? bakedPose(f, NI + GIFTS.length) : stand(f, CASE.x, CASE.z, 600, CASE.yaw, CH));
 
 // ── the tag in its block of ice ─────────────────────────────────────────────────────────────────────────────────────────────
 const Tag = ({ f }) => {
@@ -63,30 +66,31 @@ const Tag = ({ f }) => {
   return <group matrixAutoUpdate={false} matrix={cellPose(f, 0)}><group position={[0, TAG.y - HT / 2, 0]} rotation={[Math.PI / 2 - TAG.tilt, 0, 0]}><mesh geometry={G.g} material={G.edge} /><mesh geometry={G.sg} material={G.face} /><mesh geometry={G.loop} material={G.red} /><mesh geometry={G.loop2} material={G.red} /></group></group>;
 };
 
-// ── the suitcase's flight tag: hangs down its front, streams up as it sinks ─────────────────────────────────────────────────
-const FW = 0.20, FL = 0.37;
-const flightTex = () => canvasTex("i48_flight", 1104, 2048, (c, w, h) => {
-  c.save(); c.translate(w, h); c.rotate(Math.PI);   // it is read while it streams UP from the handle, so the print stands on the strap's end
-  c.fillStyle = "#F7F5EE"; c.fillRect(0, 0, w, h); c.fillStyle = "#0F4C97"; c.fillRect(0, 0, w, h * 0.50); c.fillStyle = "#E3B44E"; c.fillRect(0, h * 0.50, w, 26);
-  c.save(); c.translate(w * 0.52, h * 0.255); c.rotate(-0.62); const s = 400; c.fillStyle = "#FFFFFF"; c.beginPath(); c.ellipse(0, 0, s, s * 0.13, 0, 0, 7); c.fill(); for (const q of [-1, 1]) { c.beginPath(); c.moveTo(s * 0.26, 0); c.lineTo(-s * 0.26, q * s * 0.86); c.lineTo(-s * 0.48, q * s * 0.86); c.lineTo(-s * 0.16, 0); c.fill(); c.beginPath(); c.moveTo(-s * 0.66, 0); c.lineTo(-s * 0.92, q * s * 0.38); c.lineTo(-s * 1.06, q * s * 0.38); c.lineTo(-s * 0.88, 0); c.fill(); } c.restore();
-  let px = 460; c.font = `800 ${px}px ${FIG}`; px = Math.min(px, (px * (w - 130)) / c.measureText("FLIGHT").width); txt(c, "FLIGHT", w / 2, h * 0.665, px, { w: 800, color: "#0F2F63" });
-  c.fillStyle = "#10192A"; for (let x = 90, i = 0; x < w - 100; i++) { const q = 8 + Math.floor(rnd(i * 3 + 1) * 4) * 9; c.fillRect(x, h * 0.725, Math.min(q, w - 100 - x), h * 0.17); x += q + 9 + Math.floor(rnd(i * 7) * 3) * 8; }
-  c.restore(); c.fillStyle = "#0B1F3A"; c.beginPath(); c.arc(w / 2, 74, 34, 0, 7); c.fill();
-});
-const Flight = ({ f }) => {
-  const G = useMemo(() => { const g = new THREE.PlaneGeometry(FW, FL, 6, 26); g.translate(0, -FL / 2, 0); g.userData.p0 = g.attributes.position.array.slice(); const t = flightTex(); t.anisotropy = 8; return { g, m: new THREE.MeshStandardMaterial({ map: t, roughness: 0.55, side: THREE.DoubleSide, emissive: "#FFFFFF", emissiveMap: t, emissiveIntensity: 0.22 }), loop: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [0.012, 0.035, 0.0], [0, 0.06, 0], [-0.012, 0.035, 0], [0, 0, 0]].map((p) => new THREE.Vector3(...p))), 30, 0.0045, 7), lm: new THREE.MeshStandardMaterial({ color: "#F2F1EC", roughness: 0.6 }) }; }, []);
-  const { R } = T(), e = Math.max(0, Math.min(1, (f - R - 3) / 17)), up = e * e * (3 - 2 * e), P = G.g.attributes.position, p0 = G.g.userData.p0;
-  for (let i = 0; i < P.count; i++) { const y = p0[i * 3 + 1], v = -y / FL; P.setZ(i, 0.016 * Math.sin(v * 2.4) + up * 0.030 * Math.sin(v * 5.2 - f * 0.34) * v); } P.needsUpdate = true; G.g.computeVertexNormals();
-  // hinge at the handle, in front of the case: 0 = hanging down, π = straight up; it swings out through the front (towards the lens), so the print has to be on both sides → the plane turns about its own length on the way
-  const a = up * 2.86; return <group position={[0.03, CASE.foot + CASE.h + 0.040, 0.012]}><mesh geometry={G.loop} material={G.lm} rotation={[-a, 0, 0]} position={[0, 0, 0]} /><group rotation={[-a, 0, 0]} position={[0, 0, (1 - up) * (CASE.d / 2 + 0.02)]}><group rotation={[0, 0, 0]}><mesh geometry={G.g} material={G.m} rotation={[0, up * Math.PI, 0]} scale={[1, 1, 1]} /></group></group></group>;
+// ── the big present's ribbon ends: draped over its sides while it stands, streaming up behind it as it drowns ───────────────
+const RN = 44, RL = [0.92, 0.74, 0.84, 0.62], RA = [0.45, 2.15, 3.65, 5.3];
+const Ribbons = ({ f }) => {
+  const G = useMemo(() => { const ms = satinGold().clone(); ms.vertexColors = false; ms.color.set(GIFTS[HERO].rib); return RL.map(() => { const g = new THREE.BufferGeometry(), ix = []; g.setAttribute("position", new THREE.BufferAttribute(new Float32Array((RN + 1) * 9), 3)); for (let i = 0; i < RN; i++) for (let v = 0; v < 2; v++) { const a = i * 3 + v; ix.push(a, a + 3, a + 1, a + 1, a + 3, a + 4); } g.setIndex(ix); const m = new THREE.Mesh(g, ms); m.frustumCulled = false; return m; }); }, []);
+  const b = GIFTS[HERO], M = giftPose(f, HERO), t = Math.max(0, f - FALL_R), A = new THREE.Vector3(0, b.h / 2 + 0.035, 0).applyMatrix4(M), q = new THREE.Quaternion().setFromRotationMatrix(M);
+  G.forEach((m, k) => { const L = RL[k], ds = L / RN, a = RA[k], out = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), P = m.geometry.attributes.position, p = A.clone(), side = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
+    const run = 0.5 / Math.max(Math.abs(Math.cos(a)) / b.w, Math.abs(Math.sin(a)) / b.d) + 0.03, down = run + b.h;   // from the bow to the box's edge, then down its side to the ice
+    for (let i = 0; i <= RN; i++) { const s = i * ds, u = i / RN, e = Math.max(0, Math.min(1, (t - 2 - 7 * (1 - u)) / 15)), g = e * e * (3 - 2 * e);
+      const o1 = Math.max(0, Math.min(1, (s - run) / 0.05)), o2 = Math.max(0, Math.min(1, (s - down) / 0.06)), rest = out.clone().multiplyScalar(1 - o1 + o2).add(new THREE.Vector3(0, -(o1 - o2) + 0.35 * (1 - o1) * Math.cos((s / run) * Math.PI), 0)).applyQuaternion(q);
+      const w = 0.25 + 1.05 * u, ph = f * 0.17 - s * 9.5 + k * 1.9, up = new THREE.Vector3(out.x * 0.55 * (1 - u) + 0.62 * w * Math.sin(ph) * Math.cos(k * 2.3), 1, out.z * 0.55 * (1 - u) + 0.62 * w * Math.sin(ph + 0.6) * Math.sin(k * 2.3 + 0.5));
+      const dir = rest.multiplyScalar(1 - g).add(out.clone().multiplyScalar(1.1 * g * (1 - g))).add(up.normalize().multiplyScalar(g)).normalize();
+      const tw = g * (0.9 * Math.sin(ph * 0.5 + k) + 0.5 * u), wd = side.clone().applyQuaternion(q).multiplyScalar(1 - g).add(new THREE.Vector3(Math.cos(tw + k * 0.4), 0, Math.sin(tw + k * 0.4) * 0.7).multiplyScalar(g)); wd.addScaledVector(dir, -wd.dot(dir)).normalize();
+      const hw = 0.026, nk = i === RN ? 0.030 : 0;   // the end is cut to a swallow tail
+      P.setXYZ(i * 3, p.x + wd.x * hw, p.y + wd.y * hw, p.z + wd.z * hw); P.setXYZ(i * 3 + 1, p.x - dir.x * nk, p.y - dir.y * nk, p.z - dir.z * nk); P.setXYZ(i * 3 + 2, p.x - wd.x * hw, p.y - wd.y * hw, p.z - wd.z * hw); p.addScaledVector(dir, ds); }
+    P.needsUpdate = true; m.geometry.computeVertexNormals(); });
+  return <>{G.map((m, i) => <primitive key={i} object={m} />)}</>;
 };
-const Case = ({ f }) => <group matrixAutoUpdate={false} matrix={casePose(f)}><group position={[0, -CH, 0]}><Suitcase color="#F79A16" h={CASE.h} w={CASE.w} d={CASE.d} tag={false} /><Flight f={f} /></group></group>;
+// the big present carries its own light down: the moon from upper left, a warm rim from behind, so it stays the brightest thing in the water
+const HeroLight = ({ f }) => { const { R } = T(), e = Math.max(0, Math.min(1, (f - R - 2) / 20)), k = e * e * (3 - 2 * e), p = new THREE.Vector3().applyMatrix4(giftPose(f, HERO)); return <><pointLight position={[p.x - 0.55, p.y + 0.55, p.z + 0.95]} color="#E9EEFF" intensity={1.45 * k} distance={2.6} decay={2} /><pointLight position={[p.x + 0.75, p.y + 0.35, p.z - 0.55]} color="#FFC27A" intensity={1.2 * k} distance={2.0} decay={2} /></>; };
 
-export const Things = ({ f }) => { const gs = useMemo(() => GIFTS.map((b, i) => giftGroup(b, i)), []); return <group>{gs.map((g, i) => <group key={i} matrixAutoUpdate={false} matrix={giftPose(f, i)}><primitive object={g} /></group>)}<Tag f={f} /><Case f={f} /></group>; };
+export const Things = ({ f }) => { const gs = useMemo(() => GIFTS.map((b, i) => giftGroup(b, i)), []); return <group>{gs.map((g, i) => <group key={i} matrixAutoUpdate={false} matrix={giftPose(f, i)}><primitive object={g} /></group>)}<Ribbons f={f} /><HeroLight f={f} /><Tag f={f} /></group>; };
 
 // ── the air that goes down with them: bubbles (round, bright-rimmed) and the white water of each plunge ─────────────────────
-const bodies = () => [...GIFTS.map((g, i) => ({ pose: (f) => giftPose(f, i), s: [g.w, g.h, g.d], k: 1, warm: 1 })), { pose: casePose, s: [CASE.w, CASE.h, CASE.d], k: 9, warm: 0 }, ...ORDER.map((id, i) => ({ pose: (f) => bakedPose(f, i), s: [0.3, HT, 0.3], k: 0.35, warm: 0 }))];
-const spawn = (N, seed, span) => { const B = bodies(), W = B.reduce((a, b) => a + b.k, 0), o = []; for (let i = 0; i < N * 3 && o.length < N; i++) { let u = rnd(i * 3 + seed) * W, b = 0; while ((u -= B[b].k) > 0 && b < B.length - 1) b++; const f0 = FALL_R + 1 + Math.floor(Math.pow(rnd(i * 5 + seed), 1.25) * span), M0 = B[b].pose(f0), M1 = B[b].pose(f0 + 1); const q = [0, 1, 2].map((j) => (rnd(i * 11 + j * 7 + seed) - 0.5) * B[b].s[j] * 1.3), p = new THREE.Vector3(...q).applyMatrix4(M0), v = new THREE.Vector3(...q).applyMatrix4(M1).sub(p).multiplyScalar(30); if (p.y > LEVEL - 0.03) continue; o.push({ f0, p, v, w: B[b].warm, e: rnd(i * 17 + seed), h: rnd(i * 19 + seed) }); } return o; };
+const bodies = () => [...GIFTS.map((g, i) => ({ pose: (f) => giftPose(f, i), s: [g.w, g.h, g.d], k: g.hero ? 8 : 1, warm: 1 })), ...ORDER.map((id, i) => ({ pose: (f) => bakedPose(f, i), s: [0.3, HT, 0.3], k: 0.35, warm: 0 }))];
+const spawn = (N, seed, span, B = bodies(), pw = 1.25) => { const W = B.reduce((a, b) => a + b.k, 0), o = []; for (let i = 0; i < N * 3 && o.length < N; i++) { let u = rnd(i * 3 + seed) * W, b = 0; while ((u -= B[b].k) > 0 && b < B.length - 1) b++; const f0 = FALL_R + 1 + Math.floor(Math.pow(rnd(i * 5 + seed), pw) * span), M0 = B[b].pose(f0), M1 = B[b].pose(f0 + 1); const q = [0, 1, 2].map((j) => (rnd(i * 11 + j * 7 + seed) - 0.5) * B[b].s[j] * 1.3), p = new THREE.Vector3(...q).applyMatrix4(M0), v = new THREE.Vector3(...q).applyMatrix4(M1).sub(p).multiplyScalar(30); if (p.y > LEVEL - 0.03) continue; o.push({ f0, p, v, w: B[b].warm, e: rnd(i * 17 + seed), h: rnd(i * 19 + seed) }); } return o; };
 // the break itself: air torn down through every crack as the plate goes, a curtain of bubbles that shoots under and then climbs back
 const burst = (N, seed, F0 = FALL_R, pw = 1) => { const P = PLATE(), L = P.live.map((i) => P.cells[i]).flatMap((c) => c.E.flatMap((e) => e.pts)); return Array.from({ length: N }, (_, i) => { const p = L[Math.floor(rnd(i * 7 + seed) * L.length)], near = Math.exp(-Math.hypot(p[0], p[1] - 0.1) / 1.1), a = rnd(i * 11 + seed) * 6.283, q = 0.07 * Math.sqrt(rnd(i * 13 + seed)); return { f0: F0 + Math.floor((pw < 1 ? 4 : 9) * Math.pow(rnd(i * 17 + seed), 1.4) + 3 * (1 - near)), p: new THREE.Vector3(p[0] + Math.cos(a) * q, sagAt(p[0], p[1], i, F0 + (pw < 1 ? 6 : 0)).y - 0.05 - 0.07 * rnd(i * 19 + seed), p[1] + Math.sin(a) * q), v: new THREE.Vector3(Math.cos(a) * 0.9 * rnd(i * 23 + seed), -(2.2 + 7.5 * Math.pow(rnd(i * 29 + seed), 1.5)) * (0.55 + 0.6 * near) * pw, Math.sin(a) * 0.9 * rnd(i * 31 + seed)), w: 0.75 * Math.exp(-Math.hypot(p[0], p[1] + 1.25) / 0.6), e: rnd(i * 37 + seed), h: rnd(i * 41 + seed) }; }); };
 const bubM = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U, vertexShader: `attribute float aW; varying float vA; varying vec3 vN; varying vec3 vE; varying float vD; void main(){ vA = aW; vec4 m = viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0); vN = normalize(mat3(viewMatrix * modelMatrix * instanceMatrix) * normal); vE = normalize(-m.xyz); vD = -m.z; gl_Position = projectionMatrix * m; }`,
@@ -94,9 +98,9 @@ const bubM = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: fal
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });
-const NB = 2600;
+const NB = 2600, NH = 620;   // NH: the air that keeps leaking out of the big present all the way down
 export const Bubbles = ({ f }) => {
-  const D = useMemo(() => [...GIVES().flatMap((g, i) => burst([170, 260, 380][i], 61 + 97 * i, g + 1, [0.22, 0.28, 0.36][i])), ...burst(1900, 501), ...spawn(NB, 3, 30)], []), o = useMemo(() => { const g = new THREE.IcosahedronGeometry(1, 3); g.setAttribute("aW", new THREE.InstancedBufferAttribute(new Float32Array(D.map((d) => d.w)), 1)); const m = new THREE.InstancedMesh(g, bubM(), D.length); m.frustumCulled = false; m.userData.noShadow = true; m.renderOrder = 8; return m; }, []);
+  const D = useMemo(() => [...GIVES().flatMap((g, i) => burst([170, 260, 380][i], 61 + 97 * i, g + 1, [0.22, 0.28, 0.36][i])), ...burst(1900, 501), ...spawn(NB, 3, 30), ...spawn(NH, 11, T().cut - FALL_R - 12, [bodies()[HERO]], 0.85)], []), o = useMemo(() => { const g = new THREE.IcosahedronGeometry(1, 3); g.setAttribute("aW", new THREE.InstancedBufferAttribute(new Float32Array(D.map((d) => d.w)), 1)); const m = new THREE.InstancedMesh(g, bubM(), D.length); m.frustumCulled = false; m.userData.noShadow = true; m.renderOrder = 8; return m; }, []);
   const M = new THREE.Matrix4(); D.forEach((d, i) => { const t = (f - d.f0) / 30; if (t <= 0) { o.setMatrixAt(i, M.makeScale(0, 0, 0)); return; } const r = 0.0026 + 0.0225 * Math.pow(d.e, 3.6), tau = 0.20 + 0.10 * d.h, k = tau * (1 - Math.exp(-t / tau)), rise = (0.30 + 9 * r) * (t - k * 0.6); const y = d.p.y + d.v.y * 0.75 * k + rise; const s = r * Math.min(1, t * 9) * (y > LEVEL - 0.02 ? 0 : 1), wob = 0.016 * Math.sin(t * 11 + d.h * 40); o.setMatrixAt(i, M.makeScale(s * 1.12, s * (0.86 + 0.08 * Math.sin(t * 17 + d.e * 30)), s * 1.12).setPosition(d.p.x + d.v.x * 0.75 * k + wob + 0.20 * (d.h - 0.5) * t, y, d.p.z + d.v.z * 0.75 * k + 0.016 * Math.cos(t * 9 + d.h * 30) + 0.20 * (d.e - 0.5) * t)); }); o.instanceMatrix.needsUpdate = true; return <primitive object={o} />;
 };
 // splinters of ice thrown out of the cracks as it goes: they shoot down, slow, turn and drift back up

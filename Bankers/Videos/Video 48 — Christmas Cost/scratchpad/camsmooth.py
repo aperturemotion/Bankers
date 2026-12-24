@@ -18,6 +18,7 @@ for f in range(N - 1):
     a, za = proj(k0, pts); b, zb = proj(k1, pts); ok = (za > 0.05) & (zb > 0.05)
     if ok.sum() >= 5:
         m = b[ok] - a[ok]; V[f] = np.median(np.linalg.norm(m, axis=1)); D[f] = np.median(m, axis=0)
+    else: V[f] = 9999   # the next frame's camera looks somewhere else entirely: a hard cut
 cutset = set(c for c in cuts if c > 0) | set(f + 1 for f in range(N - 1) if V[f] > 300)   # a camera jump of > 300 px/f is a cut
 bad = 0
 shots = []; s = A
