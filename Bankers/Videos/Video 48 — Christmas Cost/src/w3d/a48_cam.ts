@@ -22,7 +22,7 @@ export const T48 = () => {
 };
 export const KEYS = () => {
   const t = T48(), mix = (a, b, k) => a + (b - a) * k;
-  // ★ rev 1 (2026-12-24): the hook plays in the room (h48_*); this path is now only the hall, from the cut on "main" to depart's end + 8
+  // ★ rev 1 (2026-12-24): the hook plays elsewhere (rev 2: under the ice, i48_*); this path is now only the hall, from the cut on "main" to depart's end + 8
   return [
     { f: t.cutB, pos: [2.16, 0.48, -29.7], target: [2.2, 0.80, -38], fov: 45 },
     { f: t.cutB + 22, pos: [2.19, 0.32, -31.0], target: [2.2, 0.70, -38], fov: 45 },

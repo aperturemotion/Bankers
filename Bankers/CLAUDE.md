@@ -375,6 +375,11 @@ the other accounts (100bps, offcamcelebs and more).
   be really really eyecatching and should have more anticipation". A pretty room with something swaying is not enough. A hook needs an unusual view at
   frame 0, strong movement or danger already under way, and a question the viewer must stay to see answered. Pitched and not to be repeated: snowy house,
   gift tower, racing lights, advent door, shaking present, snow globe.
+- **★ His pick for rev 2: THE CRACKING ICE** (`xm_hook.tsx` + `i48_*`): the view is from under a frozen lake, the crack is already running on frame 0, the
+  figure is frozen in its path, the ice bows, and on the key line it breaks. What the build taught: (1) see-through ice = draw what is behind it into a
+  picture first, then bend that picture; keep the bend small and smooth, almost none over text, or letters look torn; (2) a burst of bubbles must start UNDER
+  the falling ice or the plates hide it; (3) warm light on snow reads as brown earth under water: wash it off as it sinks; (4) plan the camera on paper
+  (`scratchpad/i48_frame.py`: speed per frame + where the figure sits), straight lines between keys and one smoothing, never an ease per key.
 - **Nothing overlaps wrongly at the camera's angle:** a sign never sits behind a board, a counter's boxes never sit behind a bar, a crane never crosses
   the window frame behind it. Check it in the moving shot, not in one still: move the prop, never just the camera.
 - **Every object in the shot gets detail, also the background ones** (tea boxes, chairs, flour and sugar, flowers, tickets, the shelf by the shoes): printed
@@ -389,8 +394,8 @@ the other accounts (100bps, offcamcelebs and more).
 - **Closing, folding and falling move like the real thing** (his suitcase note): weight, hinge, catch, settle.
 - **A thing falling close to the lens at true speed pops in** (2 frames in the picture). Slow it until it is seen for ≥ 5 frames, start it outside the frame,
   bring it in over the rim (never through a wall), let soft things give and come back. Judge every drop on consecutive frames of the MP4, not on stills.
-- **How a fall is made:** solve it once offline with a rigid-body engine (`scratchpad/h48_fall.mjs`, Rapier, installed outside the project), bake one pose per
-  frame (`h48_fall.ts`); it starts from the sway's own pose AND speed; check overlaps and the lens distance with `scratchpad/h48_col.sh`.
+- **How a fall is made:** solve it once offline with a rigid-body engine (`scratchpad/i48_sim.mjs`, Rapier, installed outside the project; water = lift and drag
+  per body), bake one pose per frame (`i48_fall.ts`, run `scratchpad/i48_bake.sh` after any layout change); it starts from the last pose AND speed before the fall.
 
 ## ★ 2026-12-23 — V48 CHRISTMAS COST: WHAT THIS BUILD ADDED (3-D World, Video 47's rules)
 - **Studio v1:** https://claude.ai/artifact/1RtokRMdSBHTDwnaHKmaBo + preview v1 (low-res, CPU), 2026-12-23. Not handed in; the full-quality render waits for Timur's word.

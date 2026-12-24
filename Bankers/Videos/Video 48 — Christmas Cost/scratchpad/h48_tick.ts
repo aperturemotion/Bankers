@@ -1,5 +1,0 @@
-// where the ticket and the tag sit on the screen (0 top … 1 bottom); the caption's line is 0.765–0.80
-import { ticketAt, TICKET, tagTrack, TAG, T, stand } from "../src/w3d/h48_lay"; import { camH } from "../src/w3d/h48_cam";
-const pr = (f, p) => { const c = camH(f), s = (a, b) => a.map((x, i) => x - b[i]), n = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); }, X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], d = (a, b) => a.reduce((q, x, i) => q + x * b[i], 0);
-  const F = n(s(c.target, c.pos)), R = n(X(F, [0, 1, 0])), U = X(R, F), v = s(p, c.pos), z = d(v, F), k = 0.5 / Math.tan((c.fov * Math.PI) / 360); return [0.5 + (d(v, R) / z) * k * 16 / 9, 0.5 - (d(v, U) / z) * k]; };
-const o = []; for (let f = 40; f <= T().cut; f += 4) { const [x, y, z, rx, ry, rz] = ticketAt(f), h = TICKET.h / 2; const a = pr(f, [x, y + h * Math.cos(rx), z]), b = pr(f, [x, y - h * Math.cos(rx), z]); o.push(`${f}:${a[1].toFixed(3)}-${b[1].toFixed(3)}`); } console.log(o.join("  "));
