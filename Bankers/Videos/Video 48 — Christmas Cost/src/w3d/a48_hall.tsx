@@ -38,8 +38,8 @@ const half = (w, g, top) => (_qg[[w, g, top]] ??= (() => {
 const STEP = 3;
 const programme = () => { const t = T48();
   const mk = (from, to, L0, dl, n) => [...to].map((ch, i) => { const land = L0 + i * dl, seq = [from[i] ?? " "]; for (let k = 1; k < n; k++) seq.push("KMTSNBCGLYD"[Math.floor(rnd(i * 17 + k * 5 + to.length) * 11)]); seq.push(ch); return { land, seq }; });
-  const b = mk("      ", "+29.7%", t.main - 3, 0.8, 5); b[3].seq = b[3].seq.map((x, k) => (k === b[3].seq.length - 1 ? "." : " "));
-  return [...mk("HOLIDAY", "AIRFARE", t.main - 11, 0.8, 4).map((c, i) => ({ ...c, ...R1[i] })), ...b.map((c, i) => ({ ...c, ...R2[i] }))]; };
+  const b = mk("      ", "+29.7%", t.main + 4, 0.8, 5); b[3].seq = b[3].seq.map((x, k) => (k === b[3].seq.length - 1 ? "." : " "));
+  return [...mk("HOLIDAY", "AIRFARE", t.main - 1, 0.8, 4).map((c, i) => ({ ...c, ...R1[i] })), ...b.map((c, i) => ({ ...c, ...R2[i] }))]; };
 export const flipSpan = () => { const P = programme(); return { a: Math.min(...P.map((c) => c.land - (c.seq.length - 1) * STEP)), b: Math.max(...P.map((c) => c.land)) }; };
 const Board = ({ f }) => {
   const P = useMemo(programme, []);

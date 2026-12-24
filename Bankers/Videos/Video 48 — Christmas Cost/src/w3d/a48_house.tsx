@@ -20,7 +20,7 @@ export const TAG = { w: 0.76, h: 0.47, y: FL + GIFT.h + 0.012, z: -0.80, lean: 0
 const CREAM = "#ECEAE3", TR = "#E9ECEF";
 
 // a wall in the xy plane between x0..x1, y0..y1 with rectangular holes, as boxes
-const wall = (m, mat, col, x0, x1, y0, y1, z0, z1, holes) => {
+export const wall = (m, mat, col, x0, x1, y0, y1, z0, z1, holes) => {
   const xs = [...new Set([x0, x1, ...holes.flatMap((h) => [h.x0, h.x1])])].sort((a, b) => a - b);
   for (let i = 0; i + 1 < xs.length; i++) { const a = xs[i], b = xs[i + 1]; const cut = holes.filter((h) => h.x0 <= a + 1e-6 && h.x1 >= b - 1e-6).sort((p, q) => p.y0 - q.y0); let y = y0; for (const h of [...cut, { y0: y1, y1: y1 }]) { if (h.y0 > y + 1e-4) B48(m, mat, [(a + b) / 2, (y + h.y0) / 2, (z0 + z1) / 2], [b - a, h.y0 - y, z1 - z0], col, { uo: [(a + b) / 2, (y + h.y0) / 2] }); y = h.y1; } }
 };
@@ -67,9 +67,9 @@ const exterior = (m, G) => {
   for (let i = 0; i < 12; i++) rb(m, "stone", [-3.3 + i * 0.6, 0.085, 1.72 + 0.03 * Math.sin(i * 2.3)], [0.53, 0.05, 0.46 + 0.05 * Math.sin(i * 4)], ["#A2ABB8", "#B2BAC5", "#949EAC"][i % 3], { rad: 0.018, ry: 0.06 * Math.sin(i * 3) });
   for (let i = 0; i < 12; i++) for (const [z, o] of [[1.27, 0], [2.2, 0.24]]) { const x = -2.9 + i * 0.5 + o, y = 0.112; if (Math.abs(x) > 1.85) continue; m.push([x, y, z], 0.5 * Math.sin(i * 3 + z)); m.quad("p_bag", [0, 0.1, 0.055], 0.13, 0.2, "#FFFFFF", [0, 0, 1, 1]); m.quad("p_bag", [0, 0.1, -0.055], 0.13, 0.2, "#FFFFFF", [0, 0, 1, 1], { r: [0, Math.PI, 0] }); for (const s of [-1, 1]) m.quad("p_bag", [s * 0.065, 0.1, 0], 0.11, 0.2, "#EFDCC8", [0, 0, 1, 1], { r: [0, s * Math.PI / 2, 0] }); m.pop(); LB.push([x, y, z]); }
 };
-const bulbsOn = (m, W, pts, seed, r = 0.022, cols = ["#FF5140", "#FFC04E", "#4FD07C", "#5B9DFF", "#FF9A3C"], gs = 0.24) => pts.forEach(([x, y, z], i) => { const c = cols[(i + seed) % cols.length]; m.sph("lamp", [x, y, z], [r, r * 1.35, r], c, { seg: r > 0.015 ? 16 : 8 }); W.push([x, y, z + 0.02, gs, c]); });
+export const bulbsOn = (m, W, pts, seed, r = 0.022, cols = ["#FF5140", "#FFC04E", "#4FD07C", "#5B9DFF", "#FF9A3C"], gs = 0.24) => pts.forEach(([x, y, z], i) => { const c = cols[(i + seed) % cols.length]; m.sph("lamp", [x, y, z], [r, r * 1.35, r], c, { seg: r > 0.015 ? 16 : 8 }); W.push([x, y, z + 0.02, gs, c]); });
 
-const stockingG = (() => { let g = null; return () => { if (g) return g; const s = new THREE.Shape(); s.moveTo(-0.075, 0); s.lineTo(0.075, 0); s.lineTo(0.08, -0.2); s.quadraticCurveTo(0.085, -0.27, 0.16, -0.31); s.quadraticCurveTo(0.21, -0.36, 0.15, -0.405); s.quadraticCurveTo(0.02, -0.43, -0.055, -0.37); s.quadraticCurveTo(-0.09, -0.32, -0.075, -0.2); s.closePath(); g = new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.018, bevelSegments: 4, curveSegments: 14 }); return g; }; })();
+export const stockingG = (() => { let g = null; return () => { if (g) return g; const s = new THREE.Shape(); s.moveTo(-0.075, 0); s.lineTo(0.075, 0); s.lineTo(0.08, -0.2); s.quadraticCurveTo(0.085, -0.27, 0.16, -0.31); s.quadraticCurveTo(0.21, -0.36, 0.15, -0.405); s.quadraticCurveTo(0.02, -0.43, -0.055, -0.37); s.quadraticCurveTo(-0.09, -0.32, -0.075, -0.2); s.closePath(); g = new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.018, bevelSegments: 4, curveSegments: 14 }); return g; }; })();
 const interior = (m, W, S) => {
   const zf = -0.14, X = 2.95;
   B48(m, "floor", [0, FL - 0.03, (zf + BZ) / 2], [2 * X, 0.06, zf - BZ], "#FFF3E2"); B48(m, "stone", [0, 0.2, (zf + BZ) / 2], [2 * X, 0.4, zf - BZ], "#8C949F");
@@ -127,7 +127,7 @@ const interior = (m, W, S) => {
   for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(0.34, 1.95, 60, 6), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getY(i); p.setX(i, u * (1 - 0.2 * Math.exp(-((v + 0.25) ** 2) * 9))); p.setZ(i, 0.032 * Math.sin(u * 115) * (0.7 + 0.3 * (0.5 - v / 1.95))); } g.computeVertexNormals(); m.add("linen", g, Lm([s * 1.62, FL + 1.12, zf - 0.09]), "#EADFC8", { metric: true }); }
 };
 export const TREE = { x: -1.26, z: -1.85 };
-const tree = (m, W, S) => {
+export const tree = (m, W, S) => {
   const h = 2.12, F = fir({ h, r: 0.74, y0: 0.32, whorls: 22, per: 15, card: 0.19, seed: 5, full: 1.05 }), at = (p) => [p[0] + TREE.x, p[1] + FL + 0.02, p[2] + TREE.z];
   for (const s of F.list) S.push([...at(s), ...s.slice(3)]);
   const tips = F.tips.filter((_, i) => i % 2 === 0), C = ["#B3202A", "#D7A545", "#2F5FA8", "#C9D3DF", "#B3202A", "#E3C27A"];
@@ -182,7 +182,7 @@ const houseGroup = () => {
 };
 
 // ── the fire: three crossed flame sheets, a pure function of f ────────────────────────────────────────────────────────────
-const Fire = ({ f }) => {
+export const Fire = ({ f }) => {
   const m = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 } },
     vertexShader: "varying vec2 v; varying float s; void main(){ v=uv; s=position.z; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
     fragmentShader: `uniform float t; varying vec2 v; varying float s; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
@@ -194,7 +194,7 @@ const Fire = ({ f }) => {
 };
 // ── the big card tag ────────────────────────────────────────────────────────────────────────────────────────────────────
 const TW = 3072, TH = Math.round((3072 * TAG.h) / TAG.w);
-const tagTex = () => canvasTex("a48_bigtag", TW, TH, (c, w, h) => {
+export const tagTex = () => canvasTex("a48_bigtag", TW, TH, (c, w, h) => {
   cardBase(c, w, h, 7); const k = h * 0.24, i = 62;
   c.strokeStyle = "#B8893A"; c.lineWidth = 16; c.beginPath(); c.moveTo(i, h - i); c.lineTo(w - i, h - i); c.lineTo(w - i, k + i * 0.45); c.lineTo(w - k - i * 0.45, i); c.lineTo(k + i * 0.45, i); c.lineTo(i, k + i * 0.45); c.closePath(); c.stroke();
   c.lineWidth = 5; const j = 98; c.beginPath(); c.moveTo(j, h - j); c.lineTo(w - j, h - j); c.lineTo(w - j, k + j * 0.45); c.lineTo(w - k - j * 0.45, j); c.lineTo(k + j * 0.45, j); c.lineTo(j, k + j * 0.45); c.closePath(); c.stroke();

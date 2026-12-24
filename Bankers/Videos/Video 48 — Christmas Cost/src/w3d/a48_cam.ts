@@ -18,19 +18,14 @@ const crAt = (V, T, u) => {
 };
 export const T48 = () => {
   const h = WIN().hook, d = WIN().depart;
-  return { a: h.start, cut: d.start, e: d.end + 8, nine: wAt("9.1%"), more: wAt("more"), year: wAt("year"), the: wAt("the", d.start), gifts: wAt("gifts", d.start), arent: wAt("aren't", d.start), main: wAt("main", d.start), end: d.end };
+  return { a: h.start, cut: d.start, e: d.end + 8, nine: wAt("9.1%"), more: wAt("more"), year: wAt("year"), the: wAt("the", d.start), gifts: wAt("gifts", d.start), arent: wAt("aren't", d.start), main: wAt("main", d.start), cutB: Math.round(wAt("main", d.start)), end: d.end };
 };
 export const KEYS = () => {
   const t = T48(), mix = (a, b, k) => a + (b - a) * k;
+  // ★ rev 1 (2026-12-24): the hook plays in the room (h48_*); this path is now only the hall, from the cut on "main" to depart's end + 8
   return [
-    { f: t.a, pos: [-0.35, 4.62, 8.4], target: [-0.05, 2.42, -0.9], fov: 50 },
-    { f: t.nine + 2, pos: [-0.13, 2.45, 3.3], target: [0.04, 1.5, -0.95], fov: 50 },
-    { f: t.nine + 29, pos: [0.06, 1.79, 1.72], target: [0.10, 1.40, -0.95], fov: 44 },
-    { f: mix(t.more, t.cut, 0.52), pos: [0.66, 1.76, -0.30], target: [1.05, 1.42, -7.5], fov: 46 },
-    { f: mix(t.more, t.the, 0.90), pos: [1.02, 1.80, -5.3], target: [1.9, 1.05, -23], fov: 46 },
-    { f: t.arent - 6, pos: [1.6, 1.72, -13.6], target: [2.15, 0.84, -38], fov: 46 },
-    { f: t.main, pos: [2.18, 0.62, -26.9], target: [2.2, 0.78, -38], fov: 45 },
-    { f: mix(t.main, t.end, 0.55), pos: [2.2, 0.28, -30.8], target: [2.2, 0.68, -38], fov: 45 },
+    { f: t.cutB, pos: [2.16, 0.48, -29.7], target: [2.2, 0.80, -38], fov: 45 },
+    { f: t.cutB + 22, pos: [2.19, 0.32, -31.0], target: [2.2, 0.70, -38], fov: 45 },
     { f: t.e, pos: [2.2, 0.25, -31.45], target: [2.2, 0.66, -38], fov: 45 },
   ];
 };

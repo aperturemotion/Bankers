@@ -1,0 +1,3 @@
+#!/bin/bash
+# lay → fall → wireframes: scratchpad/h48_go.sh out.png frames…
+npx esbuild scratchpad/h48_fall_entry.ts --bundle --platform=node --format=cjs --outfile=out/h48_lay.cjs --log-level=error && node out/h48_lay.cjs > out/h48_lay.json && node scratchpad/h48_fall.mjs /dev/shm/phys/node_modules && python3 scratchpad/h48_wire.py "$@"
