@@ -6,7 +6,7 @@ Style: Video 47 (primary) + Video 41, realistic textured 3-D world. Builder brie
 |---|---|---|
 | hook | ★ rev 1 (Timur's pick, 2026-12-24) THE FALLING GIFT TOWER: a tower of presents sways in a warm living room, tag CHRISTMAS +9.1%, a plane ticket pinched under it; it crashes past the lens on "The gifts aren't", only the ticket is left → cut on "main" to the departures board AIRFARE +29.7% | A |
 | depart | the crash and the ticket in the air (hook's room, to the cut on "main") → airport departures hall, board flips to AIRFARE +29.7% | A |
-| aisle | grocery-and-gift aisle, basket fills with 13 items, 13 CATEGORIES; rev 1 (2026-12-24): new fir with baubles up to the star, GIFTS & GROCERY sign under the aisle sign | B |
+| aisle | grocery-and-gift aisle, basket fills with 13 items, 13 CATEGORIES; rev 1 (2026-12-24): new fir with baubles up to the star, no small department sign (the pan pushed it onto the lane screen) | B |
 | checkout | register, two receipts on one scale, CHRISTMAS +9.1% / ALL PRICES +3.7%; rev 1: board moved clear of the lane screen and scanner, tea display, detailed receipt printers; receipts unchanged | B |
 | shop | toy and jewelry shop window, snow outside, GIFTS +4.3%; rev 1: rebuilt nutcracker soldiers on drums, bear, dolls' house, train | C |
 | dinner | family dinner table being set, card FOOD +3%; rev 1: woven linen napkin, carved snowflake chairs, detailed dishes, no greenery on the table | C |
