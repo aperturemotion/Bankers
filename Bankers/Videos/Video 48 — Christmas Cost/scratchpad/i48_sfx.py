@@ -18,8 +18,9 @@ h=hit(cr,0.5); at=lambda x,h,f,pre: (x[max(0,h-int(pre*SR)):], f-pre*30)
 o=np.zeros(int(106*F))
 put(o,cr[h+int(.25*SR):h+int(1.35*SR)],0,1.1,0.004,.3)                     # already cracking on frame 0
 x,f=at(cr,h,24,.12); put(o,x[:int(1.5*SR)],f,1.0,0.02,.5)                   # it reaches the tag on "9.1%"
-put(o,cr[h+int(2.2*SR):h+int(3.6*SR)],52,.8,0.05,.4)
-x,f=at(cr,h,84,.1); put(o,pitch(x[:int(1.2*SR)],1.12),f,.7,0.02,.4)        # the last jump before it goes
+x,f=at(cr,h,45,.05); put(o,pitch(x[:int(.7*SR)],1.18),f,.45,0.01,.35)      # the three gives, each heavier than the last
+x,f=at(cr,h,66,.06); put(o,pitch(x[:int(.8*SR)],1.06),f,.65,0.01,.35)
+x,f=at(cr,h,85,.06); put(o,pitch(x[:int(.9*SR)],.92),f,.9,0.01,.4)
 wr("i48_crack",o,-24)
 o=np.zeros(int(50*F)); put(o,gr[int(.2*SR):int(2.3*SR)],0,1.0,0.5,.12); wr("i48_groan",o,-24)
 o=np.zeros(int(42*F)); h2=hit(ib,0.3); x,f=at(ib,h2,1,.03); put(o,x[:int(1.4*SR)],f,1.0,0.003,.7)

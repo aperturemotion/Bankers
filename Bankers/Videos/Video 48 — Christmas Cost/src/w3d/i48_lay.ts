@@ -64,8 +64,11 @@ export const PLATE = () => {
 };
 
 // ── before it goes: the plate bows under the weight, every piece a stiff tile ───────────────────────────────────────────────
-const bowl = (x, z) => { const a = Math.exp(-((x * x) / 0.55 + ((z - 0.32) * (z - 0.32)) / 0.42)), b = Math.exp(-((x * x) / 1.1 + ((z + 1.1) * (z + 1.1)) / 1.3)); return 0.075 * a + 0.045 * b; };
-export const press = (f) => { const { more, R } = T(), u = Math.max(0, Math.min(1, (f - more + 4) / (R - more + 4))); return Math.pow(u, 2.1) * 1.0 + 0.02 * u * Math.sin(u * 26); };   // 0 → 1, a slow start, faster and faster, with small gives
+const bowl = (x, z) => { const a = Math.exp(-((x * x) / 0.55 + ((z - 0.32) * (z - 0.32)) / 0.42)), b = Math.exp(-((x * x) / 1.1 + ((z + 1.1) * (z + 1.1)) / 1.3)); return 0.105 * a + 0.058 * b; };
+/** the plate gives three times before it goes, on "costs … more … year" (GIVES), each a short drop that settles; then it runs away. 0 → 1 */
+export const GIVES = () => { const { more, year } = T(); return [44, more, year - 2]; };
+const give = (t) => { if (t <= 0) return 0; const u = Math.min(1, t / 4), v = Math.max(0, Math.min(1, (t - 3) / 7)); return u * u * (3 - 2 * u) + 0.13 * Math.sin(Math.PI * v) * (1 - v); };
+export const press = (f) => { const { R } = T(), G = GIVES(), u = Math.max(0, Math.min(1, (f - G[0]) / (R - G[0]))), w = Math.max(0, Math.min(1, (f - (R - 11)) / 11)); return 0.09 * give(f - G[0]) + 0.16 * give(f - G[1]) + 0.21 * give(f - G[2]) + 0.14 * Math.pow(u, 1.5) + 0.40 * w * w; };
 const grad = (x, z) => { const e = 0.03; return [(bowl(x + e, z) - bowl(x - e, z)) / (2 * e), (bowl(x, z + e) - bowl(x, z - e)) / (2 * e)]; };
 /** a tile's drop and tilt (about x and z) at frame f */
 export const sagAt = (x, z, k, f) => { const s = press(f), g = grad(x, z); return { y: -s * bowl(x, z), rx: -s * g[1] * 0.9 + s * 0.02 * (rnd(k * 7 + 1) - 0.5), rz: s * g[0] * 0.9 + s * 0.02 * (rnd(k * 7 + 2) - 0.5) }; };

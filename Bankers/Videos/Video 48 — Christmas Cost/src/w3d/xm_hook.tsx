@@ -43,7 +43,7 @@ export const ST = {
   Scene: ({ f }) => f >= FROM && f <= TO ? (
     <group>
       <ReqRedraw /><group visible={f > CUT}><DuskSky /></group>
-      <group visible={f <= CUT + 1} position={ROOM}><Lamps f={f} /><Lake f={f} below={<><Foam f={f} /><Chips f={f} /><Bubbles f={f} /><Specks f={f} /></>}><Things f={f} /></Lake></group>
+      <group visible={f <= CUT} position={ROOM}><Lamps f={f} /><Lake f={f} below={<><Foam f={f} /><Chips f={f} /><Bubbles f={f} /><Specks f={f} /></>}><Things f={f} /></Lake></group>
       <group visible={f >= CUT - 1}><Hall f={f} /></group>
     </group>) : null,
   // the crack runs from frame 0 and reaches the tag on "9.1%"; the plate bends; it breaks and the water takes everything (cut off at the board)

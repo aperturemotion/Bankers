@@ -171,7 +171,7 @@ export const Lake = ({ f, children, below: Below }) => {
   const above = React.useRef(null), below = React.useRef(null), sky = useMemo(skyM, []), deep = useMemo(deepM, []), wat = useMemo(waterM, []), dome = useMemo(() => new THREE.SphereGeometry(60, 48, 32), []), wg = useMemo(() => new THREE.PlaneGeometry(REG.x1 - REG.x0 + 2, REG.z1 - REG.z0 + 2), []);
   const { R } = T(), e = Math.max(0, Math.min(1, (f - R + 2) / 22)); U.uF.value = f; U.uOpen.value = e * e * (3 - 2 * e);
   return (<group>
-    <Redraw /><LakePass on={f <= T().cut + 1} above={above} below={below} />
+    <Redraw /><LakePass on={f <= T().cut} above={above} below={below} />
     <group ref={above}>
       <mesh geometry={dome} material={sky} renderOrder={-10} userData={{ noShadow: true }} />
       <Placed make={snowTop} mat={snowM} f={f} order={1} /><Placed make={sheets} mat={sheetM} f={f} order={2} /><Discs f={f} />
