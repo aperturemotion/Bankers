@@ -390,8 +390,8 @@ the other accounts (100bps, offcamcelebs and more).
 
 ## ★ 2026-12-23 — V48 CHRISTMAS COST: WHAT THIS BUILD ADDED (3-D World, Video 47's rules)
 - **Studio v1:** https://claude.ai/artifact/1RtokRMdSBHTDwnaHKmaBo + preview v1 (low-res, CPU), 2026-12-23. Not handed in; the full-quality render waits for Timur's word.
-- **Studio rev 1 (same link) + preview v2** (low-res, CPU), 2026-12-24: every note on v1 built. Not handed in, no full-quality render. Open: the hook's +9.1% sign still hangs in
-  front of the tower; Timur cancelled moving it to the TOP of the tower, so ask, never move it there.
+- **Studio rev 1 (same link) + preview v2** (low-res, CPU), 2026-12-24: every note on v1 built. Not handed in, no full-quality render. The hook's +9.1% sign stays
+  in front of the tower as built (Timur, 2026-12-24: "Leave sign as it is"): do not move it.
 - **Uploading a Studio:** `studio48.sh` keeps only the textures the film uses and lightens them (85 MB in all); upload in two calls (code, people and fonts, then the
   textures with `base_version`). The upload tool refuses hard-linked files: attach real copies.
 - **The rule list of a build lives in its PLAN.md:** "Rules carried from Video 47 / 41" + "Conflicts settled". STYLE.md V47.1–V47.7 hold the ones that
