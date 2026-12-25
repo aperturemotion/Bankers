@@ -9,7 +9,9 @@ import { imgStep } from "./cameq_glide";
 import { C49Redraw, Air, Spot, sm } from "./c49_kit";
 import { canvasTex } from "./kit";
 import { DustMotes, Shaft } from "./mx";
-import { Hall, Bills, KH, GREEN } from "./c49_hall";
+import { Hall, KH, GREEN } from "./h50_hall";
+import { Bills } from "./h50_bills";
+import { useH50, Key } from "./h50_kit";
 import { BILLS } from "./c49_bills";
 
 const O = [2000, 0, 400], W0 = WIN().corridor, A = W0.start, E = W0.end, THEN = wAt("Then", A);
@@ -36,12 +38,15 @@ const shots = () => {
 };
 const bloomT = () => canvasTex("c49_bloom", 512, 512, (c, W) => { const g = c.createRadialGradient(256, 256, 0, 256, 256, 256); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.16, "rgba(255,255,255,0.62)"); g.addColorStop(0.42, "rgba(255,255,255,0.2)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, W, W); });
 const Scene = ({ f }) => {
-  const t = ((f - THEN) * 98) / (E - THEN), fill = sm((f - (E - 15)) / 14);
+  const A5 = useH50(), t = ((f - THEN) * 98) / (E - THEN), fill = sm((f - (E - 15)) / 14);
   return (
     <group>
       <C49Redraw /><Air on={f > A && f <= E} density={0.05} color="#071F1E" env={0.2} />
-      <Hall /><Bills t={t} />
-      <Spot p={[-1.1, 2.55, 2.3]} to={[0.05, 1.05, 0]} i={33} color="#CFF3E4" angle={0.62} pen={0.9} dist={8} cast />
+      {A5 && <><Hall A={A5} /><Bills A={A5} t={t} /></>}
+      <Key p={[-1.1, 2.55, 2.3]} to={[0.05, 0.85, 0.1]} i={30} color="#CFF3E4" angle={0.60} pen={0.9} dist={8} />
+      {/* a raking light from high on the left, close to the door's wall: it draws the carving */}
+      <Spot p={[-0.72, 2.45, 0.62]} to={[0.08, 0.55, 0]} i={5.5} color="#FFD9A4" angle={0.55} pen={1} dist={4} />
+      <Spot p={[-0.35, 2.3, -1.2]} to={[-1.05, 0.5, -2.5]} i={8} color="#DDF3EA" angle={0.62} pen={1} dist={5} />
       <Spot p={[-0.9, 2.5, 2.2]} to={[0.05, 0, 0.75]} i={24} color="#E6FBEF" angle={0.5} pen={1} dist={6} />
       <pointLight position={[-1.25, 1.95, -5.9]} color="#FFB766" intensity={4.2} distance={6} decay={2} />
       {/* the keyhole's light: a halo on the brass, a thin beam with dust in it, and at the end the light that takes the picture */}

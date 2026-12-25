@@ -10,7 +10,8 @@ import { WIN, wAt } from "./windows";
 import { glide } from "./cameq_glide";
 import { Air, envRoom, mats, built, bx, rbox, bar, tube, inst, halos, glowT, Lm, T, TN, D48Redraw, txt, FIG, canvasTex, rnd, lerp, clamp01, sm, poseAt, camMatrix, usePeople, person } from "./d49_kit";
 import { Performer } from "./d49_people";
-import { City } from "./d49_city";
+import { City, cityMats } from "./h50_city";
+import { TowerCrew } from "./h50_people";
 
 const O = [3000, 0, 0], W0 = WIN().stage, S0 = W0.start, E0 = W0.end, L = E0 - S0;
 const HIT = wAt("$650 million", S0);                       // the sticks close here
@@ -100,10 +101,10 @@ const Mini = () => {
   const o = useMemo(() => {
     const c = new City(), g = built((m) => {
       let i = 0; ROWS.forEach((z, r) => COLS.forEach((x, k) => { i++; const near = Math.abs(x) < 1, s = i * 3 + r, kd = near ? ["brick", "deco", "conc", "brick", "glass", "deco", "brick", "conc"][(r + (x > 0 ? 3 : 0)) % 8] : ["brick", "glass", "conc", "brick", "deco"][(i * 7 + r) % 5]; const base = { brick: 24, deco: 46, conc: 34, glass: 48 }[kd], h = base * (0.72 + 0.5 * rnd(s * 1.7)) * (r === 0 ? 0.62 : r === 1 ? 0.8 : 1) * (near ? 1 : 1.08);
-        c.add(m, { x: x / K, z: z / K, w: 20 + 1.6 * rnd(s), d: 23 + 2 * rnd(s * 3), h, kind: kd, seed: s, mini: true, faces: x < 0 ? "zX" : "zx", lit: 0.3 }); }));
+        c.add(m, { x: x / K, z: z / K, w: 20 + 1.6 * rnd(s), d: 23 + 2 * rnd(s * 3), h, kind: kd, seed: s, mini: true, near: r < 4 && Math.abs(x) < 2, faces: x < 0 ? "zX" : "zx", lit: 0.3 }); }));
       // street lamps and trees along the avenue
       for (let r = 0; r < ROWS.length; r++) for (const sg of [-1, 1]) for (const dz of [-0.32, 0.02, 0.34]) { const x = (sg * 0.565) / K, z = (ROWS[r] + dz) / K; if (dz === 0.02) { m.cyl("iron", [x, 4, z], 0.12, 8, "#2C3440", { seg: 6 }); bar(m, "iron", [x, 8, z], [x - sg * 2.2, 8.5, z], 0.09, "#2C3440", 5); m.box("lamp", [x - sg * 2.3, 8.42, z], [1.0, 0.16, 0.45], "#FFE3B0", {}); } else { m.cyl("ply", [x, 1.6, z], 0.18, 3.2, "#7A5E48", { seg: 6 }); for (let q = 0; q < 7; q++) m.ico("rubber", [x + (rnd(r * 9 + q + dz) - 0.5) * 1.9, 4.2 + 1.7 * rnd(q * 5 + r), z + (rnd(q * 3 + r) - 0.5) * 1.9], 0.95 + 0.4 * rnd(q), ["#3E6B3A", "#4C7C43", "#315A33"][q % 3], { r: [q, q * 2, 0] }); } }
-    }), city = c.windows(1.1); g.add(city); g.scale.setScalar(K); g.position.y = TB + 0.004;
+    }, cityMats()), city = c.windows(1.1); g.add(city); g.scale.setScalar(K); g.position.y = TB + 0.004;
     // cars: 1:30, in both lanes
     const list = [], cols = []; for (let i = 0; i < 46; i++) { const lane = [-0.36, -0.12, 0.12, 0.36, -1.39, 1.39][i % 6], z = 1.0 - (i / 46) * 9.1 + (rnd(i) - 0.5) * 0.08; if (Math.abs(lane) < 0.3 && z > -0.45 && z < 0.55) continue; list.push(Lm([lane + (Math.abs(lane) > 1 ? 0.03 * (i % 2 ? 1 : -1) : 0), TB + 0.006, z], [K, K, K], [0, lane > 0 ? Math.PI : 0, 0])); cols.push(["#C9CDD3", "#23282F", "#B0342E", "#2E5F9E", "#E8E4DA", "#D9A62E", "#5E6872"][i % 7]); }
     const a = inst(carG(), new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 1, metalness: 0.2 }), list, cols), t = carT(), b = inst(t.children[0].geometry, mats.glass, list), wg = built((m) => { for (const x of [-0.85, 0.85]) for (const z of [-1.4, 1.4]) m.add("rubber", new THREE.CylinderGeometry(0.34, 0.34, 0.24, 12), Lm([x, 0.34, z], [1, 1, 1], [0, 0, Math.PI / 2]), "#15171A", {}); for (const x of [-0.65, 0.65]) { m.box("lamp", [x, 0.78, 2.32], [0.36, 0.16, 0.04], "#FFF3D2", {}); m.box("lamp", [x, 0.8, -2.32], [0.36, 0.14, 0.04], "#E0302A", {}); } }), w = wg.children.map((q) => inst(q.geometry, q.material, list));
@@ -153,7 +154,7 @@ const Floor = () => {
 const Crew = () => {
   const B = usePeople();
   const o = useMemo(() => { if (!B) return null; const blk = { top: "#2A3648", legs: "#30363F" }; const g = new THREE.Group(), put = (k, x, z, ry, s, dye, y = 0) => { const p = person(B, k, dye); p.position.set(x, y + 0.004, z); p.rotation.y = Math.PI + ry; p.scale.setScalar(s); g.add(p); const e = B[k].meta[0].head, hs = built((m) => { m.add("rubber", new THREE.TorusGeometry(0.098, 0.009, 6, 20, Math.PI), Lm([e[0], e[1] + 0.075, e[2] + 0.0], [1, 1.15, 1]), "#0F1115", {}); for (const sx of [-1, 1]) m.sph("rubber", [e[0] + sx * 0.095, e[1] + 0.07, e[2]], [0.022, 0.042, 0.036], "#14161B", { seg: 12 }); }); p.add(hs); };
-    put("crewA", -4.25, -11.25, -0.45, 1.02, blk, PLAT); put("crewB", -3.1, -11.05, -0.3, 1.0, { top: "#3E4A5C", legs: "#2B3038" }, PLAT); put("crewB", -1.6, -10.6, 0.05, 1.0, { top: "#33414F", legs: "#24282F" }); put("crewC", 2.35, -10.3, 0.22, 1.01, { top: "#33302E", legs: "#384150" }); put("crewA", 3.0, -11.0, 0.1, 0.98, { top: "#4A5566", legs: "#2A2E36" }); return g; }, [B]);
+    put("crewB", -1.6, -10.6, 0.05, 1.0, { top: "#33414F", legs: "#24282F" }); put("crewC", 2.35, -10.3, 0.22, 1.01, { top: "#33302E", legs: "#384150" }); put("crewA", 3.0, -11.0, 0.1, 0.98, { top: "#4A5566", legs: "#2A2E36" }); return g; }, [B]);
   return o && <primitive object={o} />;
 };
 
@@ -209,7 +210,7 @@ export const ST = {
   Scene: ({ f }) => { const p = flight(f); return (
     <group>
       <D48Redraw /><Air id="stage" f={f} from={S0} to={E0} fog="#1C4A34" density={0.009} sky="#0C1218" envI={0.55} envScene={env} />
-      <Cyc /><Grid /><Floor /><Mini /><Crew />{FANS.map((q, i) => <Fan key={i} p={q} ry={q[3]} f={f} />)}
+      <Cyc /><Grid /><Floor /><Mini /><Crew /><TowerCrew f={f - S0} y={PLAT} />{FANS.map((q, i) => <Fan key={i} p={q} ry={q[3]} f={f} />)}
       <Performer t={p.t} at={[p.x, p.y, 0]} yaw={p.yaw} roll={p.roll} tops={[[-0.4, 13.95, -0.4], [0.4, 13.95, -0.4]]} />
       <Shafts /><Dust f={f} /><Pages f={f} /><Slate f={f} />
     </group>); },

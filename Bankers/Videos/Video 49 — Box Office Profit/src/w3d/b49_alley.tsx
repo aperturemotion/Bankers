@@ -1,30 +1,34 @@
 // @ts-nocheck
-// ★ V49 builder B — THE SHOPPING STREET: two rows of old three-storey shop houses, the cinema that closes the street, its signs, shop fronts, vending
+// ★ V49 builder B, dressed by builder C (rev 2: carved boards, tiled roofs, lamps, clock, cable runs, the cinema doorway: c50_shop.tsx) — THE SHOPPING STREET: two rows of old three-storey shop houses, the cinema that closes the street, its signs, shop fronts, vending
 //   machines, bicycles, a power pole with its wires, the dusk sky. Local metres; the street runs along −z; house fronts at x = ±HW.
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { canvasTex, rnd } from "./kit";
 import { FIG, T, TN, S, PH, M, Inst, rb, boxes, cyl, lathe, tube, merge, at, mat4, say } from "./c48_kit";
-import { BM, GLOW, memo, boxTex, BladeBox, NeonBlade, neonM, Lantern, Noren, glyph } from "./b49_signs";
-import { HW, DOOR } from "./b49_lay";
+import { BM, GLOW, memo, boxTex, BladeBox, NeonBlade, neonM, Lantern, Noren, glyph, letters } from "./b49_signs";
+import { HW, DOOR, AT } from "./b49_lay";
+import { Model, Screws, beadN, rept, ENVT, shine, rbx, raised, once } from "./c50_kit";
+import { CarvedBoard, TileRoof, Lamps, Clock, Runs, Sticker, DoorDress } from "./c50_shop";
 
 const lin = (hex, k) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
 // ── the blade signs [x, y, z, w, h, word, opts, glow colour] ──────────────────────────────────────────────────────────────────────
 const BL = [
   [-1.50, 4.05, -3.1, 0.62, 2.3, "ラーメン", { bg: "#FFD23C", fg: "#B5121B", rim: "#B5121B", seed: 2 }, "#FFC53A"],
-  [-1.42, 4.75, -5.9, 0.74, 2.2, "薬局", { bg: "#F4FFF6", fg: "#0C8A46", rim: "#0C8A46", seed: 3 }, "#BFF5D0"],
-  [-1.46, 3.55, -8.1, 0.62, 1.5, "書店", { bg: "#2A56C8", fg: "#FFFFFF", rim: "#DDE8FF", seed: 4 }, "#4E7BFF"],
+  [-1.42, 4.75, -5.62, 0.74, 2.2, "薬局", { bg: "#F4FFF6", fg: "#0C8A46", rim: "#0C8A46", seed: 3 }, "#BFF5D0"],
+  [-1.46, 3.55, -7.45, 0.62, 1.5, "書店", { bg: "#2A56C8", fg: "#FFFFFF", rim: "#DDE8FF", seed: 4 }, "#4E7BFF"],
   [-1.44, 5.5, -11.6, 0.8, 3.2, "喫茶", { bg: "#5A2C12", fg: "#FFE2A8", rim: "#FFC873", top: "#FFC873", seed: 5 }, "#FFA94E"],
-  [-1.46, 4.3, -14.8, 0.75, 2.4, "焼肉", { bg: "#C8161D", fg: "#FFF3D6", rim: "#FFE08A", seed: 6 }, "#FF3A30"],
-  [1.46, 4.15, -3.9, 0.66, 1.75, "時計", { bg: "#FFF8E8", fg: "#1B2C5C", rim: "#1B2C5C", seed: 7 }, "#FFF0CC"],
-  [1.48, 5.2, -6.4, 0.72, 2.0, "寿司", { bg: "#FFFFFF", fg: "#C4141C", top: "#C4141C", seed: 8 }, "#FFE0DC"],
-  [1.40, 4.4, -9.0, 0.78, 2.7, "居酒屋", { bg: "#D61F2B", fg: "#FFF6E0", rim: "#FFF6E0", seed: 9 }, "#FF3B3B"],
-  [1.45, 5.7, -12.2, 0.8, 2.3, "電気", { bg: "#12B5C9", fg: "#FFFFFF", rim: "#E8FFFF", seed: 10 }, "#25E0F0"],
-  [1.48, 3.6, -14.6, 0.66, 1.6, "花店", { bg: "#FFE3F0", fg: "#C21E72", rim: "#C21E72", seed: 11 }, "#FF9CCB"],
+  [-1.46, 4.3, -15.4, 0.75, 2.4, "焼肉", { bg: "#C8161D", fg: "#FFF3D6", rim: "#FFE08A", seed: 6 }, "#FF3A30"],
+  [1.46, 4.15, -3.46, 0.66, 1.75, "時計", { bg: "#FFF8E8", fg: "#1B2C5C", rim: "#1B2C5C", seed: 7 }, "#FFF0CC"],
+  [1.48, 5.2, -7.5, 0.72, 2.0, "寿司", { bg: "#FFFFFF", fg: "#C4141C", top: "#C4141C", seed: 8 }, "#FFE0DC"],
+  [1.40, 4.4, -9.12, 0.78, 2.7, "居酒屋", { bg: "#D61F2B", fg: "#FFF6E0", rim: "#FFF6E0", seed: 9 }, "#FF3B3B"],
+  [1.45, 5.7, -11.7, 0.8, 2.3, "電気", { bg: "#12B5C9", fg: "#FFFFFF", rim: "#E8FFFF", seed: 10 }, "#25E0F0"],
+  [1.48, 3.6, -14.18, 0.66, 1.6, "花店", { bg: "#FFE3F0", fg: "#C21E72", rim: "#C21E72", seed: 11 }, "#FF9CCB"],
 ];
-const NEON = [[-1.36, 6.7, -8.8, "カラオケ", 0.70, "#FF3FA4", "#35E0FF"], [1.42, 7.6, -8.0, "ラーメン", 0.56, "#FF5A2E", "#FFD23C"]];
+/** where a sign's lower arm meets the wall when a board or a roof hangs below it (index in BL → height) */
+const LOW = { 0: 3.80, 2: 3.80, 5: 3.80, 7: 3.80, 9: 3.80 };
+const NEON = [[-1.36, 6.7, -9.28, "カラオケ", 0.70, "#FF3FA4", "#35E0FF"], [1.42, 7.6, -7.2, "ラーメン", 0.56, "#FF5A2E", "#FFD23C"]];
 const TOWER = [-1.35, 10.1, -21.6, 1.9, 5.6];
-const LANT = [[-1.62, 2.98, -1.95, "ラーメン"], [-1.62, 2.98, -2.75, "ラーメン"], [-1.62, 2.98, -4.45, "ラーメン"], ...[-9.9, -10.6, -11.3, -12.0, -12.7, -13.4].map((z) => [1.70, 2.95, z, "居酒屋"]), [-1.66, 2.9, -14.4, "焼肉"], [-1.66, 2.9, -15.2, "焼肉"]];
+const LANT = [[-1.62, 2.98, -1.95, "ラーメン"], [-1.62, 2.98, -2.68, "ラーメン"], [-1.62, 2.98, -4.45, "ラーメン"], ...[-9.9, -10.6, -11.3, -12.0, -12.7, -13.4].map((z) => [1.70, 2.95, z, "居酒屋"]), [-1.66, 2.9, -14.4, "焼肉"], [-1.66, 2.9, -15.2, "焼肉"]];
 /** what the wet ground mirrors: signs facing the lens, then lit things on the house fronts */
 const CN = [[-2.75, "#FF3FA4"], [-0.02, "#35E0FF"], [1.65, "#FF3FA4"], [2.75, "#35E0FF"]];
 export const SIGNS_R = () => [
@@ -49,30 +53,28 @@ const winTex = (k) => canvasTex("b49_win" + k, 512, 512, (c, w, h) => {   // a l
 const WS = [["long_white_tiles", 1.6, "#8D8FA2"], ["brown_brick_02", 1.9, "#8F7C86"], ["painted_plaster_wall", 2.6, "#7B7590"], ["dark_brick_wall", 1.7, "#A39AAE"], ["concrete_floor_damaged_01", 3.0, "#9A97AC"], ["beige_wall_001", 2.4, "#7C7A92"], ["box_profile_metal_sheet", 2.0, "#7E86A8"]];
 const wallM = (i, ex = {}) => T(WS[i][0], WS[i][1], { color: WS[i][2], ns: 1, ...ex });
 /** one house on side s (−1 left, 1 right) from z1 (near) to z0 (far) */
-const House = ({ s, z1, z0, H, wall, seed, shop = 2.75, dark = false }) => {
+const House = ({ s, z1, z0, H, wall, seed, shop = 2.75, dark = false, cut = 0 }) => {
   const L = z1 - z0, zc = (z0 + z1) / 2, x = s * HW;
   const D = useMemo(() => {
-    const fr = [], gl = [[], [], [], []], un = [], sills = [], rail = [], ac = [], n = Math.max(1, Math.floor(L / 1.55)); const fl = []; for (let y = Math.max(shop, 2.75) + 0.75; y + 1.6 < H; y += 2.65) fl.push(y);
+    const fr = [], gl = [[], [], [], []], un = [], sills = [], rail = [], ac = [], n = Math.max(1, Math.floor(L / 1.55)); const fl = []; for (let y = Math.max(shop, 2.75) + 0.98; y + 1.6 < H; y += 2.65) fl.push(y);
     fl.forEach((y, j) => { for (let i = 0; i < n; i++) { const z = z0 + L * (i + 0.5) / n, w = 1.08, h = 1.32, id = seed * 17 + j * 5 + i, yc = y + h / 2; if (rnd(id * 3.3) < 0.1) continue;
       for (const [dy, dz, hh, ww] of [[h / 2, 0, 0.06, w + 0.12], [-h / 2, 0, 0.06, w + 0.12], [0, w / 2, h, 0.06], [0, -w / 2, h, 0.06], [0, 0, h, 0.045]]) fr.push([x - s * 0.035, yc + dy, z + dz, 0.09, hh, ww]);
       sills.push([x - s * 0.075, yc - h / 2 - 0.05, z, 0.17, 0.05, w + 0.22]); const lit = rnd(id * 1.9) < (dark ? 0.25 : 0.72); (lit ? gl[Math.floor(rnd(id * 2.7) * 3)] : gl[3]).push(mat4([x - s * 0.012, yc, z], [0, -s * Math.PI / 2, 0], [w, h, 1]));
       if (rnd(id * 5.1) < 0.45) { for (let q = 0; q <= 8; q++) rail.push([x - s * 0.24, yc - 0.42, z - w / 2 - 0.05 + q * (w + 0.1) / 8, 0.014, 0.46, 0.014]); for (const q of [-0.65, -0.2]) rail.push([x - s * 0.24, yc + q, z, 0.026, 0.026, w + 0.14]); for (const q of [-1, 1]) rail.push([x - s * 0.13, yc - 0.65, z + q * (w / 2 + 0.05), 0.24, 0.02, 0.02], [x - s * 0.13, yc - 0.2, z + q * (w / 2 + 0.05), 0.24, 0.02, 0.02]); }
-      else if (rnd(id * 7.7) < 0.5) ac.push([x - s * 0.2, yc - h / 2 - 0.42, z + 0.05]); } });
+      else if (rnd(id * 7.7) < 0.5) ac.push([x - s * 0.225, yc - h / 2 - 0.76, z + 0.05, j === 0 && y < 3.9]); } });
     return { fr, gl, sills, rail, ac, fl };
   }, []);
   const dkG = PH("#1A2036", { roughness: 0.08, clearcoat: 1, envMapIntensity: 1.6 }), pl = memo("p11", () => new THREE.PlaneGeometry(1, 1)), alu = TN("Metal009", 0.4, "#5C6070", { metal: 0.7, rough: 0.5, ns: 0.2 });
   return (
     <group>
-      <M g={useMemo(() => boxes([[x + s * 1.5, (H + shop) / 2, zc, 3, H - shop, L - 0.02], [x + s * 1.42, H + 0.09, zc, 3.0, 0.2, L + 0.02], [x - s * 0.05, shop + 0.02, zc, 0.24, 0.16, L - 0.04]]), [])} m={wallM(wall)} />
+      <M g={useMemo(() => boxes([[x + s * 1.5, (H + shop) / 2, zc, 3, H - shop, L - 0.02], [x + s * 1.42, H + 0.09, zc, 3.0, 0.2, L + 0.02], [x - s * 0.05, shop - 0.0275, zc - cut / 2, 0.24, 0.065, L - 0.04 - cut], ...(cut ? [[x, shop - 0.0275, z1 - cut + 0.115, 0.05, 0.065, 0.31]] : [])]), [])} m={wallM(wall)} />
       {D.fr.length > 0 && <M g={useMemo(() => boxes(D.fr), [])} m={alu} />}{D.sills.length > 0 && <M g={useMemo(() => boxes(D.sills), [])} m={TN("painted_plaster_wall", 1, "#6E6C80")} />}{D.rail.length > 0 && <M g={useMemo(() => boxes(D.rail), [])} m={S("#23252F", 0.5, 0.6)} />}
       {D.gl.map((l, i) => l.length > 0 && <Inst key={i} g={pl} m={i < 3 ? BM(winTex(i), i === 1 ? 0.75 : 0.9) : dkG} list={l} ns />)}
-      {D.ac.map((p, i) => <Aircon key={i} p={p} s={s} />)}
+      {[0, 1].map((r) => { const l = D.ac.filter((p, i) => !p[3] && (i + seed) % 2 === r).map(([a, b, c]) => mat4([a, b, c], [0, -s * Math.PI / 2, 0]).multiply(mat4([r ? -0.5 : 0.5, 0, 0]))); return l.length > 0 && <Model key={r} id="exterior_aircon_unit" pick={(n) => n.includes("rusted") === !!r} list={l} />; })}
       <M g={useMemo(() => tube([[x - s * 0.07, 0.05, z0 + 0.14], [x - s * 0.07, H * 0.5, z0 + 0.14], [x - s * 0.07, H, z0 + 0.14]], 0.045, 8, 10), [])} m={TN("painted_metal_shutter", 3, "#55586A", { rough: 0.6, ns: 0.05 })} />
     </group>
   );
 };
-const fanTex = () => canvasTex("b49_fan", 512, 384, (c, w, h) => { c.fillStyle = "#B9BECB"; c.fillRect(0, 0, w, h); c.fillStyle = "#1C1F29"; c.beginPath(); c.arc(w * 0.38, h / 2, h * 0.40, 0, 7); c.fill(); c.strokeStyle = "#8D93A3"; c.lineWidth = 3; for (let r = 0.06; r < 0.40; r += 0.045) { c.beginPath(); c.arc(w * 0.38, h / 2, h * r, 0, 7); c.stroke(); } for (let a = 0; a < 6; a++) { c.beginPath(); c.moveTo(w * 0.38, h / 2); c.lineTo(w * 0.38 + Math.cos(a) * h * 0.4, h / 2 + Math.sin(a) * h * 0.4); c.stroke(); } for (let i = 0; i < 9; i++) { c.fillStyle = "#6E7485"; c.fillRect(w * 0.74, h * (0.14 + i * 0.085), w * 0.19, h * 0.035); } for (let i = 0; i < 30; i++) { c.fillStyle = `rgba(90,60,40,${0.18 * rnd(i)})`; c.fillRect(rnd(i * 3) * w, rnd(i * 5) * h, 2 + 3 * rnd(i), h * 0.25); } });
-const Aircon = ({ p, s }) => <group position={p}><M g={rb(0.3, 0.54, 0.76, 0.02)} m={TN("painted_plaster_wall", 1, "#9EA3B2", { rough: 0.5, ns: 0.2 })} /><mesh position={[-s * 0.156, 0, 0]} rotation={[0, -s * Math.PI / 2, 0]} material={memo("fanM", () => new THREE.MeshStandardMaterial({ map: fanTex(), roughness: 0.6 }))}><planeGeometry args={[0.7, 0.48]} /></mesh>{[-0.26, 0.26].map((z) => <M key={z} g={rb(0.42, 0.03, 0.03, 0.004)} m={S("#2C2E38", 0.6, 0.5)} p={[s * 0.02, -0.29, z]} />)}</group>;
 // ── vending machine: a lit case with real bottles and cans in rows, buttons, coin and note slots, the pick-up flap ─────────────────────────────
 const LAB = [["TEA", "#2E8B4E", "#FFF9E0"], ["COFFEE", "#4A2A18", "#F4DFB8"], ["WATER", "#2F7FD0", "#FFFFFF"], ["MILK TEA", "#C98A4A", "#FFF6E6"], ["ORANGE", "#F28A1E", "#FFFFFF"], ["COCOA", "#6A1F2E", "#FFE7D0"], ["LEMON", "#F2D02B", "#1F5A3A"], ["SODA", "#22B6C6", "#FFFFFF"]];
 const labTex = (i) => canvasTex("b49_lab" + i, 512, 256, (c, w, h) => { const [t, a, b] = LAB[i]; c.fillStyle = a; c.fillRect(0, 0, w, h); c.fillStyle = b; c.fillRect(0, h * 0.12, w, h * 0.05); c.fillRect(0, h * 0.83, w, h * 0.05); for (const x of [0.25, 0.75]) say(c, t, w * x, h * 0.63, h * 0.34, { color: b, maxW: w * 0.42, w: 900 }); });
@@ -100,7 +102,9 @@ export const Vending = ({ p, ry = -Math.PI / 2, col = "white", word = "COLD DRIN
       <Inst g={memo("vbtn", () => new THREE.BoxGeometry(0.05, 0.02, 0.014))} m={GLOW("#3E9BFF", 1.5)} list={btn} ns />
       <mesh position={[0, 1.77, 0.334]} material={BM(vendTop(word, col), 1.3)}><planeGeometry args={[W - 0.1, 0.155]} /></mesh>
       <mesh position={[0, 0.42, 0.3345]} material={memo("vfm" + col, () => new THREE.MeshStandardMaterial({ map: front, roughness: 0.45 }))}><planeGeometry args={[W - 0.06, 0.66]} /></mesh>
-      {[-1, 1].map((q) => <mesh key={q} position={[q * (W / 2 + 0.004), H / 2 + 0.02, -0.06]} rotation={[0, q * Math.PI / 2, 0]} material={memo("vsd" + col, () => new THREE.MeshPhysicalMaterial({ map: vendSide(col), roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.2 }))}><planeGeometry args={[D - 0.17, H - 0.12]} /></mesh>)}
+      {[-1, 1].map((q) => <mesh key={q} position={[q * (W / 2 + 0.004), H / 2 + 0.02, -0.06]} rotation={[0, q * Math.PI / 2, 0]} material={memo("vsd" + col, () => new THREE.MeshPhysicalMaterial({ map: vendSide(col), roughness: 0.36, clearcoat: 0.9, clearcoatRoughness: 0.08, normalMap: rept(beadN(), 1.3, 4.6), normalScale: new THREE.Vector2(0.55, 0.55), clearcoatNormalMap: rept(beadN(), 1.3, 4.6), clearcoatNormalScale: new THREE.Vector2(0.5, 0.5), envMap: ENVT(), envMapIntensity: 0.9 }))}><planeGeometry args={[D - 0.17, H - 0.12]} /></mesh>)}
+      <M g={memo("vtrim", () => merge([-1, 1].flatMap((q) => { const X = q * (W / 2 + 0.006), z0 = -0.06 - (D - 0.17) / 2, z1 = -0.06 + (D - 0.17) / 2; return [rbx(0.010, H - 0.10, 0.016, 0.003, [X, H / 2 + 0.02, z0]), rbx(0.010, H - 0.10, 0.016, 0.003, [X, H / 2 + 0.02, z1]), rbx(0.008, 0.010, D - 0.17, 0.002, [X, H * 0.50, -0.06]), rbx(0.010, 0.016, D - 0.17, 0.003, [X, H - 0.034, -0.06]), ...Array.from({ length: 7 }, (_, i) => rbx(0.012, 0.007, 0.26, 0.003, [X, 0.13 + i * 0.022, -0.06]))]; })))} m={shine(TN("Metal009", 0.3, "#BFC6D2", { metal: 1, rough: 0.5, ns: 0.2 }), 1.5)} />
+      <Screws list={memo("vscr", () => [-1, 1].flatMap((q) => [-0.27, 0.15].flatMap((z) => Array.from({ length: 6 }, (_, i) => mat4([q * (W / 2 + 0.0115), 0.14 + i * 0.335, z], [0, q * Math.PI / 2, i], [0.95, 0.95, 0.95])))))} />
       <M g={rb(0.6, 0.17, 0.03, 0.012)} m={PH("#10131B", { roughness: 0.12, clearcoat: 1 })} p={[-0.13, 0.19, 0.345]} />
       <mesh position={[0, 1.23, 0.325]} material={memo("vglass", () => new THREE.MeshPhysicalMaterial({ color: "#BFD8F6", transparent: true, opacity: 0.10, roughness: 0.04, clearcoat: 1, depthWrite: false }))} renderOrder={3}><planeGeometry args={[W - 0.12, 0.9]} /></mesh>
     </group>
@@ -138,7 +142,10 @@ const Front = ({ s, z1, z0, kind, wood = true, k = 1.0, top = 2.7 }) => {   // g
 const Awning = ({ s, z1, z0, y = 2.72, a = "#1E7A4B", b = "#F2EFE4", d = 0.78 }) => { const L = z1 - z0, tex = canvasTex("b49_awn" + a, 1024, 256, (c, w, h) => { for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? a : b; c.fillRect(i * w / 16, 0, w / 16 + 1, h); } for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(20,20,30,${0.10 * rnd(i)})`; c.fillRect(rnd(i * 1.7) * w, rnd(i * 2.3) * h, 2, 20 * rnd(i)); } });
   const g = useMemo(() => { const P = new THREE.PlaneGeometry(L, 1, 48, 8), p = P.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i), t = 0.5 - p.getY(i), q = Math.min(1, t / 0.8), dr = t > 0.8 ? (t - 0.8) * 0.9 + 0.012 * Math.sin(u * 40) : 0; p.setXYZ(i, -s * (q * d), -q * 0.34 - dr - 0.02 * Math.sin(q * 3.14), s * u); } P.computeVertexNormals(); return P; }, []);
   return <group position={[s * HW, y, (z0 + z1) / 2]}><mesh geometry={g} material={memo("awM" + a, () => new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.7, emissive: "#FFFFFF", emissiveMap: tex, emissiveIntensity: 0.14 }))} /></group>; };
-const Fascia = ({ s, z, y = 2.98, w, h = 0.5, word, o }) => <group position={[s * (HW - 0.1), y, z]} rotation={[0, -s * Math.PI / 2, 0]}><M g={rb(w, h, 0.18, 0.012)} m={S("#23242E", 0.5, 0.5)} /><mesh position={[0, 0, 0.093]} material={BM(boxTex(word, { vertical: false, W: Math.min(2048, Math.round(320 * w / h)), H: 320, ...o }), 1.2)}><planeGeometry args={[w - 0.05, h - 0.05]} /></mesh></group>;
+const Fascia = ({ s, z, y = 3.01, w, h = 0.5, word, o }) => { const W = Math.min(2048, Math.round(320 * w / h)), oo = { vertical: false, ...o }, R = raised(`fa${word}${w}`, { w: w - 0.07, h: h - 0.07, th: 0.022, n: 7, W, H: 320, draw: (c, a, b) => letters(c, a, b, word, oo), top: o.fg, k: 1.1, side: 0.34 }), n = Math.round(w / 0.98), al = shine(TN("Metal009", 0.3, "#A9B0BE", { metal: 1, rough: 0.6, ns: 0.25 }), 1.5);
+  return <group><group position={[s * (HW - 0.1), y, z]} rotation={[0, -s * Math.PI / 2, 0]}><M g={rb(w, h, 0.18, 0.012)} m={shine(S("#23242E", 0.5, 0.5), 1)} /><mesh position={[0, 0, 0.0935]} material={BM(boxTex(word, { vertical: false, W, H: 320, ...o }), 1.2)}><planeGeometry args={[w - 0.05, h - 0.05]} /></mesh><mesh geometry={R.g} material={R.m} position={[0, 0, 0.094]} />
+    <M g={memo(`fal${w}|${h}`, () => merge([rbx(w, 0.032, 0.034, 0.005, [0, h / 2 - 0.016, 0.095]), rbx(w, 0.032, 0.034, 0.005, [0, -h / 2 + 0.016, 0.095]), rbx(0.032, h, 0.034, 0.005, [-w / 2 + 0.016, 0, 0.095]), rbx(0.032, h, 0.034, 0.005, [w / 2 - 0.016, 0, 0.095]), rbx(w + 0.06, 0.012, 0.27, 0.004, [0, h / 2 + 0.022, 0.03]), ...Array.from({ length: n - 1 }, (_, i) => rbx(0.012, h - 0.05, 0.010, 0.002, [-w / 2 + w * (i + 1) / n, 0, 0.096]))]))} m={al} /></group>
+    <Lamps list={Array.from({ length: n }, (_, i) => mat4([s * (HW - 0.15), y + h / 2 + 0.028, z - w / 2 + w * (i + 0.5) / n], [0, -s * Math.PI / 2, 0], [0.9, 0.9, 0.9]))} /></group>; };
 // ── the power pole and its wires ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const Pole = () => { const w = useMemo(() => { const L = [], sag = (a, b, d, r = 0.012) => L.push(tube(Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - 4 * d * t * (1 - t), a[2] + (b[2] - a[2]) * t]; }), r, 18, 5)); const X = 1.62, Z = -10.4;
     for (const [i, y] of [[0, 7.7], [1, 7.55], [2, 7.0], [3, 6.6]]) { sag([X - 0.4 + i * 0.16, y, Z], [1.5 - i * 0.1, y + 0.5, 3.5], 0.45, 0.014); sag([X - 0.4 + i * 0.16, y, Z], [1.1, y + 0.4, -21], 0.4, 0.014); } for (const [y, z, y2] of [[6.7, -7.4, 6.1], [6.5, -12.5, 5.7], [6.9, -4.6, 7.4], [6.4, -16.2, 6.8]]) sag([X, y, Z], [-2.1, y2, z], 0.28, 0.010); sag([X, 6.3, Z], [-2.1, 5.2, -9.4], 0.35); return merge(L); }, []);
@@ -167,23 +174,29 @@ const skyTex = () => canvasTex("b49_sky", 384, 512, (c, w, h) => { const id = c.
 const towerTex = (k) => canvasTex("b49_tw" + k, 512, 1024, (c, w, h) => { c.fillStyle = ["#2E2650", "#372B58", "#281F48"][k]; c.fillRect(0, 0, w, h); for (let y = 0; y < 44; y++) for (let x = 0; x < 14; x++) { const r = rnd(k * 99 + y * 17 + x * 3.3); c.fillStyle = r < 0.34 ? ["#FFD08A", "#FFE9C4", "#BFD6FF"][Math.floor(r * 9)] : "#1C1638"; c.fillRect(w * (0.05 + x * 0.065), h * (0.03 + y * 0.022), w * 0.042, h * 0.013); } });
 const Far = () => <group><mesh position={[0, 26, -58]} material={memo("skyM", () => new THREE.MeshBasicMaterial({ map: skyTex(), fog: false, toneMapped: false }))}><planeGeometry args={[90, 76]} /></mesh>{[[-6.4, 19, 5.5, 0], [-0.4, 14.5, 4.6, 1], [4.6, 21, 5.0, 2], [9, 15, 4, 0]].map(([x, h, w, k], i) => <mesh key={i} position={[x, h / 2, -42 - i * 1.5]} material={memo("twM" + k, () => new THREE.MeshBasicMaterial({ map: towerTex(k), color: "#9A94B8" }))}><planeGeometry args={[w, h]} /></mesh>)}</group>;
 
+const showCard = (c, w, h) => { c.fillStyle = "#F4ECD8"; c.fillRect(0, 0, w, h); c.fillStyle = "#12306E"; c.fillRect(0, 0, w, h * 0.17); say(c, "NOW SHOWING", w / 2, h * 0.115, 60, { color: "#F4ECD8", maxW: w * 0.86 }); say(c, "AVENGERS:", w / 2, h * 0.42, 96, { color: "#12306E", w: 900, maxW: w * 0.86 }); say(c, "DOOMSDAY", w / 2, h * 0.56, 96, { color: "#12306E", w: 900, maxW: w * 0.86 }); c.fillStyle = "#C0202A"; c.fillRect(w * 0.12, h * 0.63, w * 0.76, 8); say(c, "TICKETS HERE", w / 2, h * 0.76, 56, { color: "#C0202A", maxW: w * 0.8 }); for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(90,70,50,${0.10 * rnd(i)})`; c.fillRect(rnd(i * 2.1) * w, rnd(i * 3.7) * h, 3 + 5 * rnd(i), 60 * rnd(i * 5)); } };
 export const Alley = ({ f }) => (
   <group>
     <Far />
     <House s={-1} z1={3.4} z0={-1.3} H={9.4} wall={0} seed={1} shop={0.02} dark /><House s={-1} z1={-1.32} z0={-5.3} H={8.7} wall={1} seed={2} /><House s={-1} z1={-5.32} z0={-9.6} H={9.9} wall={2} seed={3} /><House s={-1} z1={-9.62} z0={-13.6} H={8.9} wall={4} seed={4} /><House s={-1} z1={-13.62} z0={-19.4} H={10.2} wall={3} seed={5} />
-    <House s={1} z1={-1.62} z0={-5.3} H={9.6} wall={6} seed={7} /><House s={1} z1={-5.32} z0={-9.4} H={8.6} wall={5} seed={8} /><House s={1} z1={-9.42} z0={-14} H={9.8} wall={0} seed={9} /><House s={1} z1={-14.02} z0={-19.4} H={9.0} wall={1} seed={10} />
-    <DoorHouse />
+    <House s={1} z1={-1.62} z0={-5.3} H={9.6} wall={6} seed={7} cut={0.50} /><House s={1} z1={-5.32} z0={-9.4} H={8.6} wall={5} seed={8} /><House s={1} z1={-9.42} z0={-14} H={9.8} wall={0} seed={9} /><House s={1} z1={-14.02} z0={-19.4} H={9.0} wall={1} seed={10} />
+    <DoorHouse /><DoorDress f={f} /><Lantern p={[1.78, 2.645, -1.27]} word="映画館" bg="#E8B25A" s={0.72} f={f} seed={3.3} k={1.25} />
+    {f > AT().s && f <= AT().e && <pointLight position={[1.62, 1.98, -0.95]} color="#FFC98A" intensity={2.2} distance={2.4} decay={1.7} />}
+    <Sticker k="show" p={[HW + 0.020, 1.16, -1.93]} ry={-Math.PI / 2} w={0.44} h={0.62} draw={showCard} /><Sticker k="reel" p={[HW + 0.020, 1.66, -1.80]} ry={-Math.PI / 2} rz={0.12} w={0.15} h={0.15} draw={(c, w, h) => { c.fillStyle = "#C0202A"; c.fillRect(0, 0, w, h); say(c, "CINEMA", w / 2, h * 0.46, 104, { color: "#FFF6E4", w: 900, maxW: w * 0.84 }); say(c, "NEXT DOOR", w / 2, h * 0.70, 70, { color: "#FFF6E4", maxW: w * 0.84 }); }} />
     <Front s={-1} z1={-1.4} z0={-5.2} kind="ramen" k={1.05} /><Front s={-1} z1={-5.4} z0={-9.5} kind="drug" wood={false} k={1.15} /><Front s={-1} z1={-9.7} z0={-13.5} kind="books" k={0.95} /><Front s={-1} z1={-13.7} z0={-19.3} kind="bar" k={0.95} />
     <Front s={1} z1={-5.4} z0={-9.3} kind="sushi" k={1.05} /><Front s={1} z1={-9.5} z0={-13.9} kind="bar" k={0.95} /><Front s={1} z1={-14.1} z0={-19.3} kind="drug" wood={false} k={0.9} />
     <ShutterShop />
-    <Fascia s={-1} z={-3.3} w={3.6} word="ラーメン" o={{ bg: "#B5121B", fg: "#FFE9B8", seed: 21 }} /><Fascia s={-1} z={-7.45} w={3.9} word="薬局" o={{ bg: "#F4FFF6", fg: "#0C8A46", seed: 22 }} /><Fascia s={-1} z={-11.6} w={3.4} word="書店" o={{ bg: "#24489C", fg: "#FFFFFF", seed: 23 }} />
-    <Fascia s={1} z={-7.35} w={3.7} word="寿司" o={{ bg: "#FFF6E0", fg: "#1B2C5C", seed: 24 }} /><Fascia s={1} z={-16.7} w={4.6} word="花店" o={{ bg: "#FFE3F0", fg: "#C21E72", seed: 25 }} />
+    <CarvedBoard p={[-HW + 0.06, 3.01, -3.27]} ry={Math.PI / 2} w={3.5} word="ラーメン" ground="#A3161C" wd="#7E1A1A" /><TileRoof w={3.62} d={0.25} rise={0.11} p={[-HW, 3.365, -3.25]} ry={Math.PI / 2} /><Fascia s={-1} z={-7.45} w={3.86} word="薬局" o={{ bg: "#F4FFF6", fg: "#0C8A46", seed: 22 }} /><Fascia s={-1} z={-11.6} w={3.4} word="書店" o={{ bg: "#24489C", fg: "#FFFFFF", seed: 23 }} />
+    <CarvedBoard p={[HW - 0.06, 3.01, -7.34]} ry={-Math.PI / 2} w={3.6} word="寿司" plank wd="#A06A3C" fg="#1B2C5C" /><TileRoof w={3.7} d={0.23} rise={0.11} p={[HW, 3.365, -7.325]} ry={-Math.PI / 2} />
+    <CarvedBoard p={[HW - 0.06, 3.01, -3.64]} ry={-Math.PI / 2} w={2.86} word="時計" ground="#16244E" wd="#5A2A18" /><TileRoof w={2.98} d={0.24} rise={0.11} p={[HW, 3.365, -3.585]} ry={-Math.PI / 2} /><Clock p={[1.66, 2.74, -1.98]} side={1} />
+    <CarvedBoard p={[HW - 0.06, 3.01, -11.7]} ry={-Math.PI / 2} w={2.6} word="居酒屋" ground="#4A1812" wd="#6A3420" />
+    <Runs side={-1} y={3.42} z0={-9.4} z1={-5.5} boxes={[-7.17, -9.24]} /><Runs side={-1} y={3.42} z0={-13.4} z1={-9.8} boxes={[-11.40, -13.30]} /><Runs side={1} y={3.42} z0={-19.2} z1={-14.35} boxes={[-15.96, -17.78]} /><Fascia s={1} z={-16.7} w={4.6} word="花店" o={{ bg: "#FFE3F0", fg: "#C21E72", seed: 25 }} />
     <Awning s={-1} z1={-5.6} z0={-9.3} y={2.66} /><Awning s={1} z1={-14.3} z0={-19.1} y={2.66} a="#B52C6E" />
     <Noren p={[-HW - 0.02, 2.28, -3.3]} ry={Math.PI / 2} w={2.2} word="ラーメン" bg="#A3161C" f={f} /><Noren p={[HW + 0.02, 2.28, -7.3]} ry={-Math.PI / 2} w={1.9} word="寿司" f={f} /><Noren p={[HW + 0.02, 2.28, -11.7]} ry={-Math.PI / 2} w={2.1} word="居酒屋" bg="#16305E" f={f + 9} />
-    {BL.map(([x, y, z, w, h, word, o], i) => <BladeBox key={i} p={[x, y, z]} w={w} h={h} side={Math.sign(x)} tex={boxTex(word, { ...o, W: 448, H: Math.round(448 * h / w) })} k={1.3} />)}
+    {BL.map(([x, y, z, w, h, word, o], i) => <BladeBox key={i} p={[x, y, z]} w={w} h={h} side={Math.sign(x)} word={word} o={o} bulbs={[3, 4, 7].includes(i)} low={LOW[i] ?? null} k={1.3} />)}
     {NEON.map(([x, y, z, word, c, a, b], i) => <NeonBlade key={i} p={[x, y, z]} word={word} cell={c} color={a} border={b} side={Math.sign(x)} />)}
     {LANT.map(([x, y, z, w], i) => <Lantern key={i} p={[x, y, z]} word={w} f={f} seed={i * 1.7} />)}
-    <M g={useMemo(() => merge(LANT.map(([x, y, z]) => tube([[Math.sign(x) * HW, y + 0.02, z], [x, y + 0.03, z]], 0.014, 4, 6))), [])} m={S("#1A1A22", 0.6, 0.4)} />
+    <M g={useMemo(() => merge(LANT.flatMap(([x, y, z, w]) => { const s = Math.sign(x), on = w === "ラーメン" || (w === "居酒屋" && z < -10.4 && z > -13.0), X = s * (on ? HW - 0.128 : HW), Y = on ? 3.223 : y + 0.05; return [at(cyl(0.010, 0.010, Math.abs(X - x) + 0.03, 10), [(X + x - s * 0.03) / 2, Y, z], [0, 0, Math.PI / 2]), rbx(0.012, 0.056, 0.10, 0.003, [X - s * 0.006, Y, z]), at(new THREE.SphereGeometry(0.015, 12, 8), [x - s * 0.035, Y, z]), at(cyl(0.0035, 0.0035, Y - y - 0.012, 6), [x, (Y + y + 0.012) / 2, z])]; })), [])} m={shine(S("#1E1F27", 0.45, 0.7), 1.2)} />
     <Pole /><Cinema />
     <Bicycle p={[1.74, 0, -5.35]} ry={1.45} color="#1F5B4C" /><Bicycle p={[1.72, 0, -6.4]} ry={1.68} lean={-0.07} color="#A8322C" /><Bicycle p={[-1.72, 0, -10.2]} ry={1.6} color="#2E4F8E" />
     <M g={useMemo(() => boxes([[-HW + 0.11, 0.035, -8.1, 0.22, 0.09, 23], [HW - 0.11, 0.035, -8.7, 0.22, 0.09, 21.6]]), [])} m={T("concrete_floor_damaged_01", 1.4, { color: "#8F8E9E" })} />
@@ -207,7 +220,7 @@ const DoorHouse = () => {
       <M g={useMemo(() => { const L2 = [at(cyl(0.016, 0.016, L + 0.1, 16), [x + 0.47, h - 0.045, zc], [Math.PI / 2, 0, 0])]; for (let i = 0; i < 26; i++) { const g = new THREE.TorusGeometry(0.026, 0.004, 6, 18); g.translate(x + 0.47, h - 0.05, z0 + 0.03 + i * (L - 0.06) / 25); L2.push(g); } return merge(L2); }, [])} m={TN("Metal009", 0.3, "#D0A050", { metal: 1, rough: 0.4, ns: 0.2 })} />
       <M g={useMemo(() => boxes([[x + 0.30, h / 2, z0 - 0.05, 0.40, h, 0.04], [x + 0.30, h / 2, z1 + 0.07, 0.40, h, 0.04]]), [])} m={T("walnut_veneer", 0.8, { color: "#C09078" })} /><M g={useMemo(() => boxes([[x + 0.30, h + 0.01, zc, 0.40, 0.03, L + 0.1]]), [])} m={T("walnut_veneer", 0.8, { color: "#5A4034" })} />
       <M g={useMemo(() => boxes([[x + 0.42, 0.05, zc, 0.62, 0.09, L + 0.04]]), [])} m={TN("velour_velvet", 0.3, "#5A0E18", { rough: 0.95, ns: 0.9 })} />
-      <M g={rb(0.5, 0.5, 0.1, 0.02)} m={S("#23242E", 0.5, 0.5)} p={[x - 0.31, 2.86, -0.54]} /><mesh position={[x - 0.31, 2.86, -0.487]} material={BM(boxTex("映画館", { bg: "#FFF1CC", fg: "#8E1420", W: 512, H: 512, vertical: false, seed: 33 }), 1.2)}><planeGeometry args={[0.45, 0.45]} /></mesh>
+      <BladeBox p={[x - 0.42, 3.95, -0.54]} w={0.52} h={1.6} side={1} word="映画館" o={{ bg: "#FFF1CC", fg: "#8E1420", rim: "#8E1420", seed: 33 }} k={1.2} bulbs />
     </group>
   );
 };

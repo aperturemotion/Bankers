@@ -1,5 +1,5 @@
 # V49 PLAN: BoxOfficeProfit (1080×1920, 30 fps; with the real voice 1,987 f, 66.2 s with the close; preview v1 was 2,075 f)
-Category: CULTURE BRIDGE. Same family as Powerball and Buffett Fortune. This job ends at **preview v1**; no full-quality render, nothing sent or posted.
+Category: CULTURE BRIDGE. Same family as Powerball and Buffett Fortune. Preview v1 approved 12/25; round 2 ends at **preview v2**; no full-quality render, nothing sent or posted.
 Style: Video 47 (primary) + Video 41. Builder brief: scratchpad/BUILD49.md. Facts: FACTCHECK.md. Voice: ElevenLabs Jon – Calm Presence, take A, ×1.10, 62.8 s (preview v1 still has the free scratch voice).
 
 ## Credits (limit 15.00 for the whole preview, tests and re-renders included)
@@ -11,7 +11,26 @@ Style: Video 47 (primary) + Video 41. Builder brief: scratchpad/BUILD49.md. Fact
 
 **Total for the preview: 7.11 of 15 credits.** All three GPU boxes were stopped straight after their render; nothing is running. No other credits were spent.
 
-## Scenes: thirteen places
+## Round 2 (2026-12-25): Timur's changes, preview v2
+Order from Timur: "do everything without me till the end, until the point of the preview render." One low-res preview, drawn on this computer (0 credits), with the real voice. The song stays until the pictures are right.
+
+| # | frames | words spoken | the named thing on screen | why the place belongs to the topic |
+|---|---|---|---|---|
+| 1 hook | 0–203 | Avengers: Doomsday made a billion dollars in six days. It may not have made a cent of profit. | AVENGERS: DOOMSDAY in lights, the counter reaching $1,000,000,000; then one cent | the premiere; a giant penny rolls at us and drops on "six days"; the same cent spins in an empty theater under PROFIT? |
+| 2 street | 203–384 | By December 21, the movie had sold about $1.08 billion of tickets worldwide | the ticket machine prints an endless ticket strip, $1.08B | a movie street overseas, people walking to the film |
+| 3 splice | 384–456 | But theaters generally keep about half | a film strip cut in two halves | film editing bench |
+| 4 castle | 456–546 | That leaves Disney with roughly $540 million | a strip of film unrolls as a banner: DISNEY'S SHARE, ROUGHLY $540M | a fairy-tale castle at dusk (our own design): Disney's world |
+| 5 corridor | 546–657 | Then come the bills. Disney hasn't said what the movie cost | bills through the door slot; BUDGET door with an empty plate | the studio's office |
+| 6 stage | 657–739 | $650 million to make it | slate $650M FORBES EST. | the effects stage where such a film is made |
+| 7 rooftop | 739–796 | $258 million to market it | billboard being unrolled | marketing |
+| 8 dock | 796–906 | $357 million for distribution and other costs | cases with cinema drives | distribution |
+| 9 stadium | 906–1045 | it needs about $2.5 billion in ticket sales to break even | a giant ticket on the big screen, seats filling to 43% | a stadium film night (researched, see SOURCES.md) |
+| 10 booth | 1045–1230 | Box office isn't profit | the box office itself, a bill torn into shares | the ticket window, reached through the stadium's screen |
+| 11 press | 1230–1489 | In 2019, Endgame sold $2.8 billion of tickets; Disney's share $1.18 billion | two towers of Endgame tickets to scale | the printing house where the tickets come from |
+| 12 lobby | 1489–1747 | break-even far lower, between $1 and $1.5 billion; leaves out merchandise | a popcorn column at $1.08B against both break-even boards; the merch stand NOT COUNTED | a movie palace lobby |
+| 13 question | 1747–1987 | Did you think a billion dollars meant a profit? | the penny, unchanged (Timur: "no matter what, we need to keep the last scene") | the empty theater |
+
+## Scenes of preview v1: thirteen places (backlot, comics and track were replaced in round 2)
 | # | window (frames) | setting | time | colour | scale | camera | main object | way out | builder |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | hook 0–199 | wet street → old movie theater → its empty auditorium | night | gold on wet blue-black | street, then hall | fast rush in, hold, shoot through the doors | marquee + rolling counter, then one spinning penny | the coin's bright edge → the ticket strip's bright edge | A |
