@@ -1,0 +1,4 @@
+<html><body><div id="r">none</div><script>
+const c=document.createElement('canvas');const g=c.getContext('webgl2')||c.getContext('webgl');
+let s='NO WEBGL';if(g){const e=g.getExtension('WEBGL_debug_renderer_info');s=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);}
+document.getElementById('r').textContent='RENDERER='+s;</script></body></html>
