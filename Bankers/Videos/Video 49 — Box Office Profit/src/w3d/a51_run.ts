@@ -2,7 +2,6 @@
 // made by scratchpad/a51_run.sh: the premiere crowd that runs from the penny (b50 kit; metres of the street, heading 0 = away from us, + to the right)
 export const RUN = [{"v":"R2","x":5.92,"z":17.41,"head":-2.2,"pace":3.67,"ph":0.11,"k":0.98,"seed":84,"mir":0,"coat":"#E2B13C","pants":"#2E3A52","cape":"#8E1F1C","look":[[6,16,0.9,0.1]]},
   {"v":"R4","x":8.46,"z":17.71,"head":-2.08,"pace":5.78,"ph":0.49,"k":1.049,"seed":54,"mir":0,"coat":"#7C8F52","pants":"#4A4238","cape":"#1F3E7A","look":[]},
-  {"v":"R3","x":9.42,"z":14.67,"head":-2.224,"pace":3.71,"ph":0.43,"k":1.028,"seed":64,"mir":1,"coat":"#5E7C8A","pants":"#3B3F46","look":[]},
   {"v":"R5","x":8.1,"z":14.68,"head":-2.64,"pace":4.71,"ph":0.1,"k":0.975,"seed":33,"mir":0,"coat":"#C9382F","pants":"#565E6E","look":[[9,16,0.9,0.1]]},
   {"v":"R1","x":5.2,"z":11.36,"head":-2.119,"pace":3.43,"ph":0.13,"k":0.98,"seed":29,"mir":0,"coat":"#D9D2C4","pants":"#33302E","look":[]},
   {"v":"R4","x":9.24,"z":16.03,"head":-2.595,"pace":5.36,"ph":0.65,"k":1.002,"seed":3,"mir":0,"coat":"#D9743A","pants":"#2E3A52","cape":"#C79A2A","look":[]},
