@@ -23,8 +23,9 @@ export const cartAt = (f) => {
 const w = (p) => [O[0] + p[0], O[1] + p[1], O[2] + p[2]];
 // one glide, tied to the cart's own even motion: beside it as it comes in, round behind it as it turns, through the gate after it, up to the door's dark
 const mix = (a, b, t) => a + (b - a) * t, DRIFT = (f) => [0.06 * Math.sin(f / 97), 0.04 * Math.sin(f / 131 + 1), 0.05 * Math.sin(f / 113 + 2)];
+const soft = (f) => { let x = 0, z = 0, n = 0; for (let k = -4; k <= 4; k++) { const g = 5 - Math.abs(k), c = cartAt(f + k); x += g * c.x; z += g * c.z; n += g; } return { x: x / n, z: z / n }; };
 const camAt = (f) => {
-  const c = cartAt(f), t = sm((f - A) / (LAND + 6 - A)), u = sm((f - LAND + 8) / (E - LAND + 6));
+  const c = soft(f), t = sm((f - A) / (LAND + 6 - A)), u = sm((f - LAND + 8) / (E - LAND + 6));
   return { pos: w([0.70 * c.x + mix(0, 0.05, t) * (1 - u), mix(mix(1.95, 1.84, t), 1.60, u), c.z + mix(mix(3.04, 2.95, t), 2.72, u)]), target: w([0.72 * c.x, mix(mix(1.50, 1.44, t), 1.40, u), c.z]), fov: 64 };
 };
 const shots = () => { const out = []; for (let f = A; f <= E + 9; f++) { const k = camAt(f), d = DRIFT(f); out.push({ a: f === A ? f : f - 1, b: f, ...(f === A ? { cut: true } : {}), pos: [k.pos[0] - d[0], k.pos[1] - d[1], k.pos[2] - d[2]], target: k.target, fov: k.fov, raw: true }); } return out; };

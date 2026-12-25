@@ -20,7 +20,7 @@ for s in SENT:
     words = s["text"].split(" "); mid = len(s["text"]) / 2
     cands = [i for i, w in enumerate(words[:-1]) if re.search(r"[,:.]$", w)] + [i - 1 for i, w in enumerate(words) if i > 0 and w in ("and", "then", "thinking", "when", "to")]
     pos = lambda i: len(" ".join(words[:i + 1]))
-    i = min(cands, key=lambda i: abs(pos(i) - mid)) if cands else len(words) // 2
+    i = min(cands, key=lambda i: abs(pos(i) - mid) + (0 if re.search(r"[,:.]$", words[i]) else 25)) if cands else len(words) // 2
     a, b = " ".join(words[:i + 1]), " ".join(words[i + 1:])
     split = s["at"] + (s["end"] - s["at"]) * len(a) / (len(a) + len(b))
     cues.append((s["at"], round(split), "\n".join(wrap(a)))); cues.append((round(split), s["end"], "\n".join(wrap(b))))

@@ -19,4 +19,4 @@ for a,b in zip(c2,c2[1:]):
     segs,_=m.transcribe(seg,word_timestamps=True,condition_on_previous_text=False,language="en",beam_size=5)
     ws=[(w.word.strip(),round(min(max(w.start-0.3+a,a),b),2),round(min(max(w.end-0.3+a,a),b),2),round(w.probability,2)) for g in segs for w in g.words]
     out+=ws; print(f"[{a:.2f}-{b:.2f}]"," ".join(f"{t}@{x:.2f}"+(f"({p})" if p<0.6 else "") for t,x,y,p in ws))
-json.dump({"words":out,"sil":sil,"dur":len(pcm)/16000},open(f"out/raw_{K}.json","w"))
+json.dump({"words":out,"sil":sil,"dur":len(pcm)/16000},open(f"scratchpad/vo/raw_{K}.json","w"))

@@ -17,7 +17,7 @@ export const HS = { ...hs, ...at(BAYS[hs.bi], hs.d, hs.u) };
 export const PL = { w: 0.28, h: 0.184, out: 0.258, up: 0.69 };
 export const H = [HS.x + HS.ox * PL.out, HS.y + PL.up, HS.z + HS.oz * PL.out];
 // the log-distance to the plate: a slow high drift, then one long dive that eases out on the plate
-const KN = [[0, 168], [0.12, 136], [0.24, 101], [0.34, 65.5], [0.44, 35], [0.54, 17.2], [0.64, 8.4], [0.74, 4.15], [0.84, 2.08], [0.93, 1.13], [1.0, 0.65], [1.06, 0.45], [1.18, 0.25]];
+const KN = [[0, 168], [0.12, 136], [0.24, 101], [0.34, 65.5], [0.44, 35], [0.54, 17.2], [0.64, 8.4], [0.74, 4.15], [0.84, 2.08], [0.93, 1.15], [1.0, 0.69], [1.06, 0.49], [1.18, 0.29]];
 const TAB = (() => { const X = KN.map((k) => k[0]), Y = KN.map((k) => Math.log(k[1])), n = X.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((Y[i + 1] - Y[i]) / (X[i + 1] - X[i])); m.push(d[0]); for (let i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i])); m.push(d[n - 2]);
   const raw = (x) => { let i = 0; while (i < n - 2 && x > X[i + 1]) i++; const h = X[i + 1] - X[i], t = (x - X[i]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * Y[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * Y[i + 1] + (t3 - t2) * h * m[i + 1]; };
   return (x) => { let s = 0, w = 0; for (let k = -12; k <= 12; k++) { const g = Math.exp(-(k * k) / 60); s += g * raw(x + k * 0.006); w += g; } return s / w; }; })();

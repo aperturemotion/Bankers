@@ -78,7 +78,7 @@ export const SHOTS = (o = {}) => {
   const K1 = { pos: [0, 1.95, 14.7], target: [0, 3.72, 3], fov: 52 }, K2 = { pos: [0, 1.93, 14.05], target: [0, 3.74, 3], fov: 52 };
   const A = glide([{ pos: [0.5, 1.02, 33], target: [0.0, 4.5, 3], fov: 44 }, { pos: [0.3, 1.35, 23.5], target: [0, 4.1, 3], fov: 48 }, K1, K2], { a: TM.a, e: JOIN, settle: { k: 2, f: TM.dollars + 12 }, v0: 17, ramp: [0.24, 0.76], report: o.report }).filter((q) => q.b <= JOIN);
   const q0 = A[A.length - 1], q1 = A[A.length - 2], d0 = DR(q0.b), d1 = DR(q1.b), z0 = q0.pos[2] + d0[2], y0 = q0.pos[1] + d0[1], x0 = q0.pos[0] + d0[0], vz = q1.pos[2] + d1[2] - z0;
-  const s0 = z0 - COIN_AT[2], r0 = vz / s0, a = TM.it - 7, b = TM.cent + 5, e = TM.e + 9, m = (a + b) / 2, tail = Math.log(CAM_END.s / CAM_END.s2) / (e - b);
+  const s0 = z0 - COIN_AT[2], r0 = vz / s0, a = TM.it - 7, b = Math.max(TM.cent + 5, TM.it + 36), e = TM.e + 9, m = (a + b) / 2, tail = Math.log(CAM_END.s / CAM_END.s2) / (e - b);
   const bell = (x) => sm(x < m ? (x - a) / (m - a) : (b - x) / (b - m)), base = (x) => r0 + (tail - r0) * sst(x, a, b), N = 8;
   let sb = 0, sB = 0; for (let f = JOIN; f < b; f++) for (let i = 0; i < N; i++) { const x = f + (i + 0.5) / N; sb += bell(x) / N; sB += base(x) / N; }
   const P = (Math.log(s0 / CAM_END.s) - sB) / sb, pitch0 = Math.atan2(q0.target[1] - y0, z0 - q0.target[2]), pitch1 = (-3.35 * Math.PI) / 180, D0 = Math.hypot(q0.target[1] - y0, z0 - q0.target[2]) / s0;

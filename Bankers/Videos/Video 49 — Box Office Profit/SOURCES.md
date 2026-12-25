@@ -3,7 +3,8 @@ No paid assets. Nothing downloaded for this film needs a credit line except wher
 
 | What | Source | Licence | Used for |
 |---|---|---|---|
-| Scratch voice (preview only) | Kokoro-82M, voice am_michael, run locally | Apache 2.0 | timing and preview; replaced by the real voiceover later |
+| Voice | ElevenLabs, "Jon – Calm Presence" (eleven_v4), one call, take A | our ElevenLabs plan | the film's voice since 2026-12-25 |
+| Scratch voice (preview v1 only) | Kokoro-82M, voice am_michael, run locally | Apache 2.0 | timing and preview; replaced by the real voiceover later |
 | Sounds `public/sfx/n49_*.wav` | our own synthesis (`scratchpad/sfx49.py`); the crowd is layered from the free Kokoro voices (`scratchpad/sfx49_crowd.py`) | own work | every sound made for this film |
 | Other files in `public/sfx/` | already in the Bankers folder (Videos 38–47) | as logged in those films | whooshes, wheels, paper |
 | Song `public/bed_radiohead847.mp3` | Video 47's bed, already in the Bankers folder | ⚠ commercial recording, Timur's call on rights (as in Video 47) | music |

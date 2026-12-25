@@ -368,10 +368,11 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
-## ★ 2026-12-25 — V49 BOX OFFICE PROFIT: PREVIEW v1, APPROVED 12/25; NO RENDER UNTIL TIMUR ASKS (what this build added)
+## ★ 2026-12-25 — V49 BOX OFFICE PROFIT: PREVIEW v1 APPROVED 12/25, REAL VOICE IN, WAITING FOR TIMUR'S VISUAL CHANGES (what this build added)
 - Studio https://claude.ai/artifact/TDDLBZJN74ZqzqEP4fSWV9 + delivered/Bankers_BoxOfficeProfit_2026-12-25_preview_v1.mp4. Timur's brief: the job ends at the
-  preview; nothing goes to the Worker app; no full-quality render until he approves. The preview has a free scratch voice (Kokoro am_michael): the real
-  voiceover comes after his yes, then the scenes are timed to it.
+  preview; nothing goes to the Worker app; no full-quality render until he approves. Preview v1 has a free scratch voice (Kokoro am_michael).
+  ★ Timur 12/25: "actually do the real voiceover as we always do … We always use the 11 labs … but do not render yet". So: the ElevenLabs voice is
+  the voice of every Bankers film; after a preview's yes, make the voice, time the film to it, then WAIT for his visual changes and render ONE preview.
 - **Timur's rules in that brief, standing for the next films of this kind:** preview on the GPU within the credit limit he names (15), tests and re-renders
   included, with a running total in PLAN.md; a scene table and a contact sheet of local stills BEFORE the paid render; neighbouring scenes differ in at
   least three of place, time, colour, scale, camera move, object; a film we may not picture is shown by its name in our own type and by its world, never by

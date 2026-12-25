@@ -1,6 +1,6 @@
-# V49 PLAN: BoxOfficeProfit (1080×1920, 30 fps, 2075 f, 69.2 s with the close)
+# V49 PLAN: BoxOfficeProfit (1080×1920, 30 fps; with the real voice 1,987 f, 66.2 s with the close; preview v1 was 2,075 f)
 Category: CULTURE BRIDGE. Same family as Powerball and Buffett Fortune. This job ends at **preview v1**; no full-quality render, nothing sent or posted.
-Style: Video 47 (primary) + Video 41. Builder brief: scratchpad/BUILD49.md. Facts: FACTCHECK.md. Voice: free local scratch voice (Kokoro am_michael), 65.8 s, 2.8 words a second.
+Style: Video 47 (primary) + Video 41. Builder brief: scratchpad/BUILD49.md. Facts: FACTCHECK.md. Voice: ElevenLabs Jon – Calm Presence, take A, ×1.10, 62.8 s (preview v1 still has the free scratch voice).
 
 ## Credits (limit 15.00 for the whole preview, tests and re-renders included)
 | when | what | credits | running total |
@@ -93,10 +93,11 @@ Comics (9.5 s) and the honest part (9.0 s) carry two sentences each. Both are bu
 - `delivered/Bankers_BoxOfficeProfit_2026-12-25_preview_v1.mp4` (720×1280, 69.2 s) + .srt; `cover_frame.jpg` (frame 112), `contact_sheet.jpg`.
 - Studio, private: https://claude.ai/artifact/TDDLBZJN74ZqzqEP4fSWV9
 - **Status: preview v1 APPROVED by Timur (2026-12-25).** Nothing sent to the Worker app, nothing posted.
-- **NO RENDER OF ANY KIND until Timur asks** (12/25: "i dont need the full quality render yet", then "dont do any render").
-- Real voice: made 12/25, one ElevenLabs call, two takes (1,114 credits): `scratchpad/vo/takes/takeA_raw.mp3` (picked: every word right, steadier) and `takeB_raw.mp3` (every word right, more hesitations). Not in the film yet: the film still uses the scratch voice. Never generate it again.
-- Next, when he asks: finish `scratchpad/vo49.py` (UNFINISHED: it stops where whisper writes "$2.8 billion" for "two point eight billion dollars"), then caps49.py, windows, scene checks, sound levels, render.
+- **REAL VOICE IS IN THE FILM (12/25), NOT RENDERED YET.** One ElevenLabs call, two takes, 1,114 credits, `scratchpad/vo/takes/`: take A used (every word right, steadier), B kept. Never generate it again. `vo49words.py` → `vo49.py A` (pauses shortened to the approved rhythm, ×1.10, half a second held after "profit.") → `caps49.py` → every scene, caption and sound follows by itself.
+- Windows now: hook 0–203, street 203–384, splice 384–456, backlot 456–546, corridor 546–657, stage 657–739, rooftop 739–796, dock 796–906, stadium 906–1045, booth 1045–1230, comics 1230–1489, track 1489–1747, question 1747–1987.
+- Camera re-tuned for the new lengths: hook flight keeps its 43 frames, the gate cart's turn is averaged, the stadium dive ends a touch wider, the track no longer dips before the pan. `camsmooth.py`: only the hook's designed burst is flagged, as in the approved preview.
+- Sound, computed without a render (`scratchpad/offmix49.py`): voice −21.3, song −25.5 (4.2 LU under), film −20.3 LUFS, peak −5.2 dBFS, effects 17–31 dB under the voice's peak.
+- **NEXT (Timur, 12/25): he sends changes for the visuals → apply them, with this voice → ONE low-res PREVIEW render. No render before his changes, no full-quality render until he asks, nothing handed in.**
 
 ## Full-quality render (not part of this job): estimate
 The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 times the pixels: about 6–10 credits on the same GPU, or free on this computer in about 45 min plus checks.
-Before it: the real voiceover (the preview has a free scratch voice), then the scene timing is set to it.
