@@ -92,7 +92,10 @@ Comics (9.5 s) and the honest part (9.0 s) carry two sentences each. Both are bu
 ## The finished preview
 - `delivered/Bankers_BoxOfficeProfit_2026-12-25_preview_v1.mp4` (720×1280, 69.2 s) + .srt; `cover_frame.jpg` (frame 112), `contact_sheet.jpg`.
 - Studio, private: https://claude.ai/artifact/TDDLBZJN74ZqzqEP4fSWV9
-- **Status: preview, not approved.** Nothing sent to the Worker app, nothing posted.
+- **Status: preview v1 APPROVED by Timur (2026-12-25).** Nothing sent to the Worker app, nothing posted.
+- **NO RENDER OF ANY KIND until Timur asks** (12/25: "i dont need the full quality render yet", then "dont do any render").
+- Real voice: made 12/25, one ElevenLabs call, two takes (1,114 credits): `scratchpad/vo/takes/takeA_raw.mp3` (picked: every word right, steadier) and `takeB_raw.mp3` (every word right, more hesitations). Not in the film yet: the film still uses the scratch voice. Never generate it again.
+- Next, when he asks: finish `scratchpad/vo49.py` (UNFINISHED: it stops where whisper writes "$2.8 billion" for "two point eight billion dollars"), then caps49.py, windows, scene checks, sound levels, render.
 
 ## Full-quality render (not part of this job): estimate
 The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 times the pixels: about 6–10 credits on the same GPU, or free on this computer in about 45 min plus checks.
