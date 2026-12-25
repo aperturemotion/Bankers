@@ -27,11 +27,11 @@ fs.mkdirSync(OUTD, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
 const PORT = Number(process.env.PORT_STILL ?? 3860);   // ⚠ pinned: the renderer's auto-picked port collides with a running Studio
 const browserExecutable = process.env.CHROME_BIN || undefined;   // the cloud shim (chrome-proxy.sh)
-const composition = await selectComposition({ serveUrl, id: "BoxOfficeProfit", port: PORT, browserExecutable, timeoutInMilliseconds: 240000 });
+const composition = await selectComposition({ timeoutInMilliseconds: 300000, serveUrl, id: "BoxOfficeProfit", port: PORT, browserExecutable });
 for (const [name, frame] of list) {
-  await renderStill({ serveUrl, browserExecutable, composition, frame, scale, port: PORT, timeoutInMilliseconds: 240000, onBrowserLog: (l) => { if (/^D49/.test(l.text)) console.log(l.text); },
+  const t0 = Date.now(); await renderStill({ timeoutInMilliseconds: 300000, serveUrl, browserExecutable, composition, frame, scale, port: PORT,
     output: path.resolve(`${OUTD}/${name}.png`) });
-  console.log(`wrote ${OUTD}/${name}.png  @frame ${frame}`);
+  console.log(`wrote ${OUTD}/${name}.png  @frame ${frame} ${Math.round((Date.now()-t0)/1000)}s`);
 }
 // ★ V44 (2026-10-27): every run left its ~44 MB webpack bundle in /tmp, and 560 of them filled the disk — remove our own
 fs.rmSync(serveUrl, { recursive: true, force: true });

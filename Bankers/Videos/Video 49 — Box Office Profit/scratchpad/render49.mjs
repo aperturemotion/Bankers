@@ -19,7 +19,7 @@ const queue = jobs.map((j, i) => [...j, files[i]]).filter(([a, b, f]) => !fs.exi
 const save = async (f, o) => { const t = f.replace(/\.(\w+)$/, ".part.$1"); await renderMedia({ ...o, serveUrl, browserExecutable, outputLocation: t }); fs.renameSync(t, f); };
 const worker = async (k) => { const port = P0 + 1 + k * 7, composition = await comp("picture", port);
   while (queue.length) { const [a, b, f] = queue.shift(); const s = Date.now();
-    await save(f, { composition, inputProps: { solo: "picture" }, port, concurrency: 1, scale: +SC, chromiumOptions: { gl: "swangle" }, timeoutInMilliseconds: 240000, codec: "h264", crf: +SC < 1 ? 18 : 16, jpegQuality: 95, muted: true, frameRange: [a, b] }); log(`${a}-${b} ${((Date.now() - s) / 1000 / (b - a + 1)).toFixed(2)} s/f`); } };
+    await save(f, { composition, inputProps: { solo: "picture" }, port, concurrency: 1, scale: +SC, chromiumOptions: { gl: "swangle" }, timeoutInMilliseconds: 300000, codec: "h264", crf: +SC < 1 ? 18 : 16, jpegQuality: 95, muted: true, frameRange: [a, b] }); log(`${a}-${b} ${((Date.now() - s) / 1000 / (b - a + 1)).toFixed(2)} s/f`); } };
 const audio = async () => { if (fs.existsSync(wav)) return; await save(wav, { composition: await comp("audio", P0 + 90), inputProps: { solo: "audio" }, port: P0 + 90, concurrency: 1, codec: "wav" }); log("audio"); };
 await Promise.all([ONLY && ONLY !== "audio" ? null : audio(), ...Array.from({ length: ONLY === "audio" ? 0 : +W }, (_, k) => worker(k))]);
 if (ONLY) { fs.rmSync(serveUrl, { recursive: true, force: true }); process.exit(0); }

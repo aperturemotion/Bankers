@@ -14,7 +14,7 @@ for (const r of ranges) {
   const t0 = Date.now();
   for (let t = 1; ; t++) try {
     await renderMedia({ serveUrl, composition: comp, codec: "h264", crf: Number(crf), muted: true, scale: Number(sc), frameRange: [a, b], outputLocation: f + ".part.mp4", concurrency: 1, chromiumOptions, inputProps, browserExecutable, port,
-      timeoutInMilliseconds: 240000, onProgress: ({ renderedFrames: n }) => { if (n % 60 === 0) console.log(`P ${a} ${n}`); }, onBrowserLog: (l) => { if (l.type === "error") console.log("BROWSER", l.text.slice(0, 200)); } });
+      timeoutInMilliseconds: 300000, onProgress: ({ renderedFrames: n }) => { if (n % 60 === 0) console.log(`P ${a} ${n}`); }, onBrowserLog: (l) => { if (l.type === "error") console.log("BROWSER", l.text.slice(0, 200)); } });
     break;
   } catch (e) { console.log(`TRY ${t} ${r}: ${String(e).slice(0, 200)}`); if (t === 2) { console.log("FAILED", r); break; } }
   if (fs.existsSync(f + ".part.mp4")) fs.renameSync(f + ".part.mp4", f);
