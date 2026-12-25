@@ -7,11 +7,11 @@ import React, { useMemo } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { WIN, wAt } from "./windows";
-import { Redraw, softTex, smokeTex, Add, addM } from "./a49_kit";
-import { HL, COIN, COIN_AT, coinPose, sst, cl } from "./a49_lay";
-import { Penny, poseMatrix } from "./a49_coin";
-import { hallGroup, rail, railMats, beamGeo, beamMat, Motes } from "./a49_hall";
-import { mats } from "./a49_kit";
+import { Redraw, softTex, smokeTex, Add, addM } from "./q49_kit";
+import { HL, COIN, COIN_AT, coinPose, sst, cl } from "./q49_lay";
+import { Penny, poseMatrix } from "./q49_coin";
+import { hallGroup, rail, railMats, beamGeo, beamMat, Motes } from "./q49_hall";
+import { mats } from "./q49_kit";
 const O = [0, 0, 0], W0 = WIN().question, K = 100, R = COIN.R * K;
 const Q = (() => { const so = wAt("so", W0.start), honest = wAt("honest.", so), profit = wAt("profit?", honest), tell = wAt("tell", profit); return { so, honest, profit, tell }; })();
 // the spin: slower than in the hook and easing on, never stopping; phase set so that ONE CENT looks at the lens on "honest."

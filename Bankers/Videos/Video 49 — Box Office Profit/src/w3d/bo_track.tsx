@@ -17,7 +17,7 @@ import { Place } from "./g49_track";
 import { Gantries, FinishTape, stripGeo } from "./g49_gantry";
 import { Stall } from "./g49_stall";
 import { WIN, wAt } from "./windows";
-const W0 = WIN().track;
+const W0 = WIN().lobby;
 
 // the way out: a length of finish tape carried across the lens by the wind, 15 cm in front of it. Its sunlit side goes by first, then, where the cloth
 //   has turned over, the side in shadow, which fills the last frame (the next picture is the penny in the dark).
@@ -35,7 +35,7 @@ const wipeMat = () => memo("g49_wipeM", () => { const m = PBR("rough_linen", 1.0
   m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "").replace("#include <opaque_fragment>", "outgoingLight = mix(vec3(0.0045, 0.0075, 0.0160) * (0.35 + 2.2 * dot(diffuseColor.rgb, vec3(0.33))), outgoingLight * 1.12, vColor.r);\n#include <opaque_fragment>"); };   // the side out of the sun: only a little blue sky on the weave
   m.customProgramCacheKey = () => "g49wipe"; return m; });
 export const ST = {
-  id: "track", origin: O, from: W0.start - 8, to: W0.end + 8,
+  id: "lobby", origin: O, from: W0.start - 8, to: W0.end + 8,
   light: { target: [1.2, 1.5, -2], shadowBox: 15, keyPos: SUN.map((v) => v * 42), keyI: 4.6, keyColor: "#FFD0A0", fillI: 0.10, rim: [6, 7, -10], rimI: 0.25 },
   shots: () => rawShots(POSES(), W0.start, O),
   Scene: ({ f }) => <group><C48Redraw /><Air on={f > W0.start && f <= W0.end} /><Sky f={f} /><Place f={f} /><Gantries /><FinishTape f={f} /><Stall f={f} /><Wipe f={f} /></group>,

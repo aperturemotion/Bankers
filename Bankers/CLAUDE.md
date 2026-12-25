@@ -7,6 +7,16 @@ the other accounts (100bps, offcamcelebs and more).
 - The root file's PROCESS rules still apply unless this file says otherwise: never render unless
   asked, the VO pipeline, dB-measured mixing, guards, verification, and handback via Studio + tunnel.
 - Read this file and `Bankers/Resources/` before every Bankers build.
+- **★★★★★ HARD RULE — EVERY SCENE SHOWS WHAT THE VOICE SAYS, IN A PLACE THAT BELONGS TO THE TOPIC (Timur, 2026-12-25, V49 preview v1; every film, every style).**
+  His words: "the scenes that you make should be actually connected to the voiceover and to the topic itself. So basically, it should be logical, because right
+  now some of the scenes are not logical at all and they're not connected to the voiceover and to the topic."
+  - **The test, written in PLAN.md for every scene before anything is built:** (1) the exact words spoken; (2) what the viewer sees; (3) one plain sentence: "we see X
+    because the voice says Y". If the sentence needs "it stands for", "it's like" or "a metaphor for" before it makes sense, the scene is wrong: pick another.
+  - **The place must belong to the topic too.** With the sound off, a viewer should still guess the subject. "Selling tickets" is tickets being sold, not a comic shop; a movie
+    figure is not shown on a football pitch; break-even is shown as the line the sales must reach, not a running track; merchandise is that film's merchandise, not random toys.
+  - **What he refused in V49, never to come back:** the comic store for Endgame's ticket sales; the running track for break-even; plain wooden toys for the film's merchandise;
+    the empty football stadium for ticket sales; the studio backlot cart for Disney's share ("fully change it … something actually related to Disney").
+  - A handsome picture never excuses a wrong one. The integrator and every builder check this line first, before texture, light and camera.
 - **★★ THE AUTHORITY ON LOOK IS `Bankers/STYLE.md`** (Timur, 2026-09-28: "There need to be rules about almost
   everything, and they need to be detailed so that you don't change the style over time"). It holds the measured
   spec: palette, type sizes, solids, FG pieces, camera, motion, sound and the close. The canonical engine is

@@ -12,7 +12,7 @@ import { clamp01, smoother, lerp } from "./kit";
 import { T, TN, S, P, B, M, box, cyl, plane, tube, mtx, inst, once, Blob, fit, canvasTex, rnd, Sun, FRedraw, FIG } from "./f49_kit";
 import { Rack, Spinner, Robot, LongBox, Room, Aisle, COVM, SPM, covCell, spnCell, pageM } from "./f49_shop";
 import { COVERS, drawCover } from "./f49_covers";
-const O = [5000, 0, 400], W0 = WIN().comics, t0 = W0.start, END = W0.end, LEN = END - t0;
+const O = [5000, 0, 400], W0 = WIN().press, t0 = W0.start, END = W0.end, LEN = END - t0;
 const IN = wAt("In", t0), BIL = wAt("$2.8 billion", t0), DEAD = wAt("Deadline", t0), SHARE = wAt("$1.18 billion.", t0);
 
 // ── two stacks to scale ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -102,7 +102,7 @@ const KEYS = [
   { pos: w(0.17, 1.37, 2.34), target: w(0.002, 1.236, 0), fov: 34 },
   { pos: w(0.50, 1.31, 2.24), target: w(0.008, 1.232, 0), fov: 34 },
 ];
-export const ST = { id: "comics", origin: O, from: W0.start - 8, to: W0.end + 8, light: { target: [0, 1, 0], shadowBox: 3, keyI: 0.0, fillI: 0.55, rimI: 0.4, rim: [4, 5, -3] },
+export const ST = { id: "press", origin: O, from: W0.start - 8, to: W0.end + 8, light: { target: [0, 1, 0], shadowBox: 3, keyI: 0.0, fillI: 0.55, rimI: 0.4, rim: [4, 5, -3] },
   shots: () => glide(KEYS, { a: W0.start, e: W0.end + 8, settle: { k: 4, f: SHARE - 6 }, v0: 1.0, ramp: [0.06, 0.94], report: true }),
   Scene, sfx: () => [
     { s: "n49_book1", at: Math.round(lerp(IN, BIL, 0.35)), dur: 12, vol: 0.386 }, { s: "n49_book3", at: BIL + 1, dur: 14, vol: 0.496 },   // books land; the first card lands on the pile

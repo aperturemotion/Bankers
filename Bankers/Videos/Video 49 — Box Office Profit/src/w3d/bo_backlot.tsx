@@ -8,7 +8,7 @@ import { C49Redraw, Air, sm } from "./c49_kit";
 import { GripCart } from "./c49_reel";
 import { Lot, DOOR } from "./c49_lot";
 
-const O = [2000, 0, 0], W0 = WIN().backlot, A = W0.start, E = W0.end;
+const O = [2000, 0, 0], W0 = WIN().castle, A = W0.start, E = W0.end;
 const LAND = wAt("$540 million.", A);
 // ── the cart's way: a short run to the right (+x), a quarter turn of radius 1 m, then straight in (−z). Local: heading 0 = −z ───────────────────
 const Z0 = 1.72, X0 = -1.16, RUN = 0.44, TR = 0.72, ARC = (TR * Math.PI) / 2, S1 = RUN + ARC, ZT = Z0 - TR, S2 = ZT - (DOOR.z - 0.68);
@@ -37,7 +37,7 @@ const Scene = ({ f }) => (
   </group>
 );
 export const ST = {
-  id: "backlot", origin: O, from: A - 8, to: E + 8,
+  id: "castle", origin: O, from: A - 8, to: E + 8,
   light: { target: [0, 0, -3.4], shadowBox: 12, keyPos: [-11, 22, 13], keyI: 4.3, keyColor: "#FFF0D8", fillI: 1.25, rim: [8, 7, -12], rimI: 0.9 },
   shots,
   Scene,

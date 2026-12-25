@@ -9,7 +9,7 @@ export const FAR = { z: -11, legX: 2.42, w: 3.7, h: 2.1, y: 2.62, beam: 4.98 }; 
 export const TAPE = { x: 1.72, y: 1.2, dz: 0.42, w: 0.17 };       // the finish tape: posts at ±x, in front of the gantry's legs
 export const STALL = { p: [3.55, 0, 2.6], ry: -0.22, w: 2.1 };
 export const T = () => {
-  const W = WIN().track, now = wAt("now,", W.start), far = wAt("far", now), lower = wAt("lower,", far), fig = wAt("$1 billion and $1.5 billion.", far), and = wAt("and", fig + 1), leaves = wAt("leaves", and), out = wAt("out", leaves), merch = wAt("merchandise.", out);
+  const W = WIN().lobby, now = wAt("now,", W.start), far = wAt("far", now), lower = wAt("lower,", far), fig = wAt("$1 billion and $1.5 billion.", far), and = wAt("and", fig + 1), leaves = wAt("leaves", and), out = wAt("out", leaves), merch = wAt("merchandise.", out);
   return { a: W.start, e: W.end, now, far, lower, fig, figEnd: wEndAt("$1 billion and $1.5 billion.", far), and, leaves, out, merch };
 };
 let _P = null;

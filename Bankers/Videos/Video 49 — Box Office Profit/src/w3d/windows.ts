@@ -16,15 +16,15 @@ export const WIN = () => {
     hook: 0,                                 // A  "Avengers: Doomsday made a billion dollars in six days. It may not have made a cent of profit."  night street → theater → empty auditorium, the penny
     street: S("by"),                         // B  "By December 21, the movie had sold about $1.08 billion of tickets worldwide."  rainy neon street overseas, the ticket strip
     splice: S("but", wAt("worldwide.")),     // B  "But theaters generally keep about half."  macro, film-splicing bench
-    backlot: S("that"),                      // C  "That leaves Disney with roughly $540 million."  sunny studio backlot, the half-reel on a cart
+    castle: S("that"),                       // C  "That leaves Disney with roughly $540 million."  sunny studio backlot, the half-reel on a cart
     corridor: S("then"),                     // C  "Then come the bills. Disney hasn't said what the movie cost."  dim office corridor, BUDGET door
     stage: S("forbes"),                      // D  "Forbes estimates $650 million to make it,"  effects soundstage, performer on wires
     rooftop: S("$258 million"),              // D  "$258 million to market it,"  city rooftop at sunrise, the billboard unrolls
     dock: S("and", wAt("market")),           // E  "and $357 million for distribution and other costs."  freight dock at dawn, cinema-drive cases
     stadium: S("on", wAt("costs.")),         // E  "On those numbers, it needs about $2.5 billion in ticket sales to break even."  aerial, empty stadium at dusk, 43% of seats lit
     booth: S("here's"),                      // F  "Here's what almost nobody understands. Box office isn't profit. It isn't even what the studio takes home."  ticket booth, the $20 bill
-    comics: S("in", wAt("home.")),           // F  "In 2019, Avengers: Endgame sold $2.8 billion of tickets. Deadline estimated Disney's share at $1.18 billion."  comic shop, two stacks to scale
-    track: S("now"),                         // G  "Now, the honest part. Other estimates put break-even far lower, … And the Forbes figure leaves out merchandise."  running track, golden hour; toy stall
+    press: S("in", wAt("home.")),           // F  "In 2019, Avengers: Endgame sold $2.8 billion of tickets. Deadline estimated Disney's share at $1.18 billion."  comic shop, two stacks to scale
+    lobby: S("now"),                         // G  "Now, the honest part. Other estimates put break-even far lower, … And the Forbes figure leaves out merchandise."  running track, golden hour; toy stall
     question: S("so", wAt("merchandise.")),  // A  "So be honest. Did you think a billion dollars meant a profit? Tell us below." the penny again (+ BANKER$ close)
   };
   const ids = Object.keys(starts), out = {};
