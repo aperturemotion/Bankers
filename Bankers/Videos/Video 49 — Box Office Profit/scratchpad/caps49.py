@@ -64,7 +64,7 @@ for k, w in enumerate(out):
     if brk and not end_sent and k + 1 < len(out) and (t.lower(), out[k + 1]["t"].lower()) in KEEP: brk = chars >= 46   # V39: never split a phrase
     if brk and not end_sent and k + 1 < len(out) and re.match(r"^[\d$]", t) and out[k + 1]["t"].lower().startswith("people"): brk = chars >= 40   # rev 4c: "1,903 | people" never splits
     if brk:
-        if not end_sent and cur[-1]["t"].lower().strip(",") in SOFT and len(cur) > 1:
+        if not end_sent and not end_clause and cur[-1]["t"].lower() in SOFT and len(cur) > 1:   # "make it," ends a phrase: only a bare word is carried over
             last = cur.pop(); flush(); cur = [last]
         else:
             flush()
