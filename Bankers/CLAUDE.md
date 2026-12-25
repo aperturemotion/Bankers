@@ -20,6 +20,18 @@ the other accounts (100bps, offcamcelebs and more).
     link needs explaining, pick another scene.
   - **What failed it in V49, as examples:** a comic store while the voice talks about Endgame's TICKETS ("it talks about tickets and not comic book"); a running track for break-even; plain
     wooden toys for the film's merchandise; an empty football stadium for ticket sales; a studio cart for Disney's share ("something actually related to Disney").
+- **★★★★ HARD RULE — DETAIL, LIVING PEOPLE, SOLID THINGS (Timur's list on V49 preview v1, 2026-12-25; every 3-D film).** His words are quoted; check every scene against them BEFORE a preview.
+  - **Nothing plain in a hero place.** "a lot more detailed, a lot more aesthetic and more realistic, and should have some carvings in it": frames, doors, ceilings, lamps, counters and
+    wood get real carved ornament (relief with its own shadows, not a drawn line), curtains and seats a cloth texture, carpets a pile, walls plaster or brick you can feel. A screen or sign
+    that carries one word is designed like a title card ("right now it just says profit. That looks weird").
+  - **Nobody stands still.** People in the picture walk, look, work or react, the ones far away too ("make sure that the 2 people in the background actually all move and do something").
+    Walking is captured motion, never a slide or a loop of legs only: "movement of the shoulders, movement on the body, movement of the head, movement of the legs". Feet do not slide on the ground.
+  - **Nothing goes through anything.** No sign inside a machine, no bill through the tray's bar, no two coats overlapping ("2 green dresses that overlap each other"). Check the plan by numbers, then the picture.
+  - **Torn money looks torn:** ragged edges with paper fibres, never straight cuts.
+  - **A film's merchandise carries that film's name** (our own design), never random toys.
+  - **An unusual use of a real place is researched first:** how a stadium shows a movie (screens on the pitch, seats on the field), then built that way.
+  - **The hook has to build anticipation and stop the eye,** with the topic's name readable from the first frame; when he likes an object (the penny), the hook leads to it and the film ends on it.
+  - **Order of work he set:** visuals first, the song after the visuals are right; the last step of a round is ONE low-res preview for him to watch.
 - **★★ THE AUTHORITY ON LOOK IS `Bankers/STYLE.md`** (Timur, 2026-09-28: "There need to be rules about almost
   everything, and they need to be detailed so that you don't change the style over time"). It holds the measured
   spec: palette, type sizes, solids, FG pieces, camera, motion, sound and the close. The canonical engine is

@@ -27,7 +27,16 @@ No paid assets. Nothing downloaded for this film needs a credit line except wher
 | Ticket booth, comic shop | `tex/f49_street`, 32 invented comic covers | our own drawings (`scratchpad/f49_street.py`, `src/w3d/f49_covers.ts`) | own work |
 | Track | `tex/rubberized_track`, `tex/cotton_jersey`, `tex/polar_fleece` | Poly Haven | CC0 |
 | All scenes with people | `a49_people`, `b49_people`, `d49_people`, `f49_hands` | Microsoft Rocketbox, the approved cast, posed by us | MIT |
+| Hook v2 (2026-12-25) | `tex/a51_coin` (the penny without fingerprints), `sfx/n51_*` (roll, creak, fall, blow, lamp, sparks, running feet) | our own model and our own synthesis (`scratchpad/a51_coinbake.py`, `scratchpad/sfx51.py`) | own work |
+| Hook v2, street | `b50_walk` (walks and runs, captured motion on the approved cast; clothes simulated by us) | Microsoft Rocketbox | MIT |
 Falling envelopes in the corridor were solved with the Rapier physics engine (Apache 2.0), used offline only.
 
 Refused or left alone: BigSoundBank (its rules ask AI assistants not to fetch the audio), Kenney (403), US Mint, Library of Congress, Smithsonian (403), Openverse images (limit reached).
 Not used on purpose: any Marvel artwork, poster, still, trailer, logo, title lettering, music or actor's likeness. The film and company names are plain text.
+
+## How a stadium shows a movie (research for the stadium scene, 2026-12-25)
+- Southampton FC, St Mary's Stadium, June 2024: two big screens on the pitch facing one stand. https://southamptonfc.com/en/news/article/big-screens-ready-for-summer-at-st-marys-stadium
+- "Honor Flight" premiere, Miller Park, Milwaukee, 2012: 28,442 people in front of the scoreboard screen (Guinness World Records).
+- "Black Market", Tafawa Balewa Square, Lagos, September 26, 2026: 51,258 people (Guinness World Records).
+- Berlin O2 World: a 25.9 × 14 m screen; Arizona State University's Sun Devil Stadium shows movies with the audience sitting on the field.
+Built from these: one giant screen on a truss at one end, two smaller side screens, rows of seats on the covered pitch, speakers and a mixing desk.
