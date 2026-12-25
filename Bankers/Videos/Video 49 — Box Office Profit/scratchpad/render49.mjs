@@ -13,9 +13,9 @@ const comp = (solo, port) => selectComposition({ serveUrl, id: "BoxOfficeProfit"
 const N = (await comp("picture", P0)).durationInFrames, jobs = [];
 for (let a = 0; a < N; a += +C) jobs.push([a, Math.min(N, a + +C) - 1]);
 if (ONLY === "audio") { fs.rmSync(`${dir}/audio.wav`, { force: true }); }   // only=audio: a fresh soundtrack, no picture
-const [LO, HI] = ONLY === "audio" ? [-2, -1] : ONLY ? ONLY.split("-").map(Number) : [0, N - 1];
+const RG = ONLY === "audio" ? [] : ONLY ? ONLY.split(",").map((r) => r.split("-").map(Number)) : [[0, N - 1]];   // several ranges: 0-185,558-867 (a chunk is taken when it lies inside a range)
 const files = jobs.map(([a]) => `${dir}/c${String(a).padStart(4, "0")}.mp4`), wav = `${dir}/audio.wav`;
-const queue = jobs.map((j, i) => [...j, files[i]]).filter(([a, b, f]) => !fs.existsSync(f) && b >= LO && a <= HI);
+const queue = jobs.map((j, i) => [...j, files[i]]).filter(([a, b, f]) => !fs.existsSync(f) && RG.some(([lo, hi]) => a >= lo && b <= hi));
 const save = async (f, o) => { const t = f.replace(/\.(\w+)$/, ".part.$1"); await renderMedia({ ...o, serveUrl, browserExecutable, outputLocation: t }); fs.renameSync(t, f); };
 const worker = async (k) => { const port = P0 + 1 + k * 7, composition = await comp("picture", port);
   while (queue.length) { const [a, b, f] = queue.shift(); const s = Date.now();

@@ -8,6 +8,7 @@ import { FIG, T, TN, S, PH, M, Inst, rb, boxes, cyl, lathe, tube, merge, at, mat
 import { BM, GLOW, memo, boxTex, BladeBox, NeonBlade, neonM, Lantern, Noren, glyph, letters } from "./b49_signs";
 import { HW, DOOR, AT } from "./b49_lay";
 import { Model, Screws, beadN, rept, ENVT, shine, rbx, raised, once } from "./c50_kit";
+import { RamenFront } from "./c50_ramen";
 import { CarvedBoard, TileRoof, Lamps, Clock, Runs, Sticker, DoorDress } from "./c50_shop";
 
 const lin = (hex, k) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
@@ -183,10 +184,10 @@ export const Alley = ({ f }) => (
     <DoorHouse /><DoorDress f={f} /><Lantern p={[1.78, 2.645, -1.27]} word="映画館" bg="#E8B25A" s={0.72} f={f} seed={3.3} k={1.25} />
     {f > AT().s && f <= AT().e && <pointLight position={[1.62, 1.98, -0.95]} color="#FFC98A" intensity={2.2} distance={2.4} decay={1.7} />}
     <Sticker k="show" p={[HW + 0.020, 1.16, -1.93]} ry={-Math.PI / 2} w={0.44} h={0.62} draw={showCard} /><Sticker k="reel" p={[HW + 0.020, 1.66, -1.80]} ry={-Math.PI / 2} rz={0.12} w={0.15} h={0.15} draw={(c, w, h) => { c.fillStyle = "#C0202A"; c.fillRect(0, 0, w, h); say(c, "CINEMA", w / 2, h * 0.46, 104, { color: "#FFF6E4", w: 900, maxW: w * 0.84 }); say(c, "NEXT DOOR", w / 2, h * 0.70, 70, { color: "#FFF6E4", maxW: w * 0.84 }); }} />
-    <Front s={-1} z1={-1.4} z0={-5.2} kind="ramen" k={1.05} /><Front s={-1} z1={-5.4} z0={-9.5} kind="drug" wood={false} k={1.15} /><Front s={-1} z1={-9.7} z0={-13.5} kind="books" k={0.95} /><Front s={-1} z1={-13.7} z0={-19.3} kind="bar" k={0.95} />
+    <RamenFront /><Front s={-1} z1={-5.4} z0={-9.5} kind="drug" wood={false} k={1.15} /><Front s={-1} z1={-9.7} z0={-13.5} kind="books" k={0.95} /><Front s={-1} z1={-13.7} z0={-19.3} kind="bar" k={0.95} />
     <Front s={1} z1={-5.4} z0={-9.3} kind="sushi" k={1.05} /><Front s={1} z1={-9.5} z0={-13.9} kind="bar" k={0.95} /><Front s={1} z1={-14.1} z0={-19.3} kind="drug" wood={false} k={0.9} />
     <ShutterShop />
-    <CarvedBoard p={[-HW + 0.06, 3.01, -3.27]} ry={Math.PI / 2} w={3.5} word="ラーメン" ground="#A3161C" wd="#7E1A1A" /><TileRoof w={3.62} d={0.25} rise={0.11} p={[-HW, 3.365, -3.25]} ry={Math.PI / 2} /><Fascia s={-1} z={-7.45} w={3.86} word="薬局" o={{ bg: "#F4FFF6", fg: "#0C8A46", seed: 22 }} /><Fascia s={-1} z={-11.6} w={3.4} word="書店" o={{ bg: "#24489C", fg: "#FFFFFF", seed: 23 }} />
+    <CarvedBoard p={[-HW + 0.06, 3.01, -3.27]} ry={Math.PI / 2} w={3.5} word="焼肉" crest ground="#A3161C" wd="#7E1A1A" /><TileRoof w={3.62} d={0.25} rise={0.11} p={[-HW, 3.365, -3.25]} ry={Math.PI / 2} /><Fascia s={-1} z={-7.45} w={3.86} word="薬局" o={{ bg: "#F4FFF6", fg: "#0C8A46", seed: 22 }} /><Fascia s={-1} z={-11.6} w={3.4} word="書店" o={{ bg: "#24489C", fg: "#FFFFFF", seed: 23 }} />
     <CarvedBoard p={[HW - 0.06, 3.01, -7.34]} ry={-Math.PI / 2} w={3.6} word="寿司" plank wd="#A06A3C" fg="#1B2C5C" /><TileRoof w={3.7} d={0.23} rise={0.11} p={[HW, 3.365, -7.325]} ry={-Math.PI / 2} />
     <CarvedBoard p={[HW - 0.06, 3.01, -3.64]} ry={-Math.PI / 2} w={2.86} word="時計" ground="#16244E" wd="#5A2A18" /><TileRoof w={2.98} d={0.24} rise={0.11} p={[HW, 3.365, -3.585]} ry={-Math.PI / 2} /><Clock p={[1.66, 2.74, -1.98]} side={1} />
     <CarvedBoard p={[HW - 0.06, 3.01, -11.7]} ry={-Math.PI / 2} w={2.6} word="居酒屋" ground="#4A1812" wd="#6A3420" />
