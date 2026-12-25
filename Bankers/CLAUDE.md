@@ -368,6 +368,25 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
+## ★ 2026-12-25 — V49 BOX OFFICE PROFIT: PREVIEW v1, NOT APPROVED (what this build added)
+- Studio https://claude.ai/artifact/TDDLBZJN74ZqzqEP4fSWV9 + delivered/Bankers_BoxOfficeProfit_2026-12-25_preview_v1.mp4. Timur's brief: the job ends at the
+  preview; nothing goes to the Worker app; no full-quality render until he approves. The preview has a free scratch voice (Kokoro am_michael): the real
+  voiceover comes after his yes, then the scenes are timed to it.
+- **Timur's rules in that brief, standing for the next films of this kind:** preview on the GPU within the credit limit he names (15), tests and re-renders
+  included, with a running total in PLAN.md; a scene table and a contact sheet of local stills BEFORE the paid render; neighbouring scenes differ in at
+  least three of place, time, colour, scale, camera move, object; a film we may not picture is shown by its name in our own type and by its world, never by
+  its characters, logo or lettering; every estimate names whose it is (STYLE.md V49.1–V49.7).
+- **What a GPU preview costs now:** 2,075 frames at 720×1280 = 3.64 credits, a few scenes ≈ 1.4–2.1 (setup is most of it). Test the packed film here on a few
+  frames first; the renderer needs the bundle's .map files; for a re-render upload only the changed bundle.js; a remote command is cut off at 60 s, so start
+  long work in the background and poll; stop the box at once.
+- **An overhead sign or barrier must not shade the hero as it rolls past** (the $540M reel under the studio gate: it looked like flicker). Give it
+  `userData={{ noCast: true }}` (kit.tsx). List EVERY part that casts (band, rails, lamps, shades, barrier) before paying for the re-render: missing two cost
+  a third session.
+- **Each scene sets its fog, background and room light only on its own frames**, and every kit's selectors live in its Setup. Compare one cold still with the
+  same frame in sequence before a render in chunks.
+- **Captions are balanced and a figure never leaves its unit** ("$540 / million." is a defect): karaoke.tsx joins them with a non-breaking space;
+  srt49.py does the same for the subtitles.
+
 ## ★ 2026-12-24 — V48 CHRISTMAS COST FINAL, HANDED IN (Timur: "Render and hand in")
 - delivered/Bankers_ChristmasCost_2026-12-24_v5.mp4 + .srt + CAPTION.txt on the Worker app as "Video 15 of 15" (ae29cfe5, Nikita Boyko's, due
   2026-12-24), waiting for review. Song: Artemas instrumental, his pick from seven.

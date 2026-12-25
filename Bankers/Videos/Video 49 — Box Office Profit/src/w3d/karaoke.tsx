@@ -20,8 +20,9 @@ export const Karaoke = ({ chips, cy = CAPTION_Y, size = 50, maxW = 860, hideFrom
         background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.16) 38%, rgba(0,0,0,0.34) 72%, rgba(0,0,0,0.42) 100%)" }} />}
       {c && (
         <div style={{ position: "absolute", left: (1080 - maxW) / 2, width: maxW, top: cy, transform: "translateY(-50%)", textAlign: "center", pointerEvents: "none",
-          fontFamily: BODY, fontWeight: 400, fontSize: size, lineHeight: 1.22, letterSpacing: 0, color: "#FFFFFF" }}>
-          {c.parts.map((p) => p.word).join(" ")}
+          fontFamily: BODY, fontWeight: 400, fontSize: size, lineHeight: 1.22, letterSpacing: 0, color: "#FFFFFF", textWrap: "balance" }}>
+          {/* two lines share the words evenly (never one lone word below), and a figure never leaves its unit: "$540 million" stays on one line */}
+          {c.parts.map((p) => p.word).join(" ").replace(/(\$[\d.,]+) (million|billion|trillion)/g, "$1\u00A0$2")}
         </div>
       )}
     </>

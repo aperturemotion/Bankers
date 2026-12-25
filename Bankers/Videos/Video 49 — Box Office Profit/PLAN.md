@@ -5,7 +5,11 @@ Style: Video 47 (primary) + Video 41. Builder brief: scratchpad/BUILD49.md. Fact
 ## Credits (limit 15.00 for the whole preview, tests and re-renders included)
 | when | what | credits | running total |
 |---|---|---|---|
-| | nothing rented yet | 0 | 0 |
+| 2026-12-25 17:17 UTC | whole film, 2,075 frames at 720×1280, one L40S (71 credits an hour), 3 min 4 s from ready to stopped; no failed or repeated piece | 3.64 | 3.64 |
+| 2026-12-25, second session | five scenes again (backlot, corridor, booth, comics, track: 940 frames): caption line breaks, passing shadow on the $540M reel | 2.10 | 5.74 |
+| 2026-12-25 17:45 UTC | backlot only (99 frames): the last small shadow on the reel (lamp shades and barrier) | 1.37 | **7.11** |
+
+**Total for the preview: 7.11 of 15 credits.** All three GPU boxes were stopped straight after their render; nothing is running. No other credits were spent.
 
 ## Scenes: thirteen places
 | # | window (frames) | setting | time | colour | scale | camera | main object | way out | builder |
@@ -33,36 +37,36 @@ Comics (9.5 s) and the honest part (9.0 s) carry two sentences each. Both are bu
 ## Rules carried from Videos 47 and 41 (checked on the preview, line by line, below)
 | # | Rule | How this video applies it | Preview |
 |---|---|---|---|
-| 1 | Heavy real texture on every surface (colour + normal + roughness) | PBR sets on every floor, wall, metal, cloth; wet asphalt, brick, terracotta track, canvas, comic paper | |
-| 2 | Complete real place, no voids; distance closes in fog | each set is built on every side the camera sees | |
-| 3 | No repeated scene | thirteen places; only the penny returns, once | |
-| 4 | Only real, nameable things; they arrive one by one on their words | nothing invented; the counter is a mechanical drum counter in the marquee | |
-| 5 | Real words on every print, never grey lines, never blur as a cover | tickets, slates, labels, comic covers, signs all carry real words | |
-| 6 | Real product anatomy; everything stands on, hangs from or is fixed to something | marquee on its rods, wires on the performer's harness, tape on posts | |
-| 7 | Hero lit from the upper left, crisp shadow, contact shadow, rim light; one light through a shot | per scene, shadow maps on | |
-| 8 | Realistic but still Bankers: blue world, warm practicals | blue in every set (night, sky, dock, stadium, awnings) | |
-| 9 | Figures on real carriers, inside their borders, ≥ 5 % of the frame high, landing on the word, settled ≥ 1 s | counter, ticket, cart, slate, billboard, case, scoreboard, stack cards, tape boards | |
-| 10 | People generic, from behind or far; hands by the hand rules; never a likeness | approved cast only; performer in a plain gray suit, face away | |
-| 11 | One eased camera move per shot, always moving, no shake, no stop-and-go | camsmooth PASS per window; the hook alone may go faster (the brief asks for a race and a shoot-through) | |
-| 12 | Hand-overs through an object or a matching movement | "way out" column | |
-| 13 | Camera never through geometry; never lands on a blank face | open doors, open gate, keyhole; checked in stills | |
-| 14 | Whole subject in frame to the end; caption never covers the figure (nothing key below y 1350) | framing rule in the brief | |
-| 15 | Move doesn't fit → bring props closer, never speed up | short scenes start already close | |
-| 16 | Hook: moving at frame 0, anticipation released on the key line, the most detailed scene | race → shaking doors → silence → one penny | |
-| 17 | Weather continuous, solid geometry, no z-fighting, no light leaks, no shimmer, text inside its sign | ≥ 5 mm gaps; rain and fog from the frame number | |
-| 18 | Fresh matrix or array every frame; colours mixed, not switched; no shared material edited | brief | |
-| 19 | World mounts after the fonts; shots clipped at the next window; caption changes on the cut | engine | |
-| 20 | Falling things obey physics and every visible landing is heard on its frame | bill piece, canvas, slate, door | |
-| 21 | A counter that hasn't started shows no number; labels land in ≤ 3 f; one dial per film | counter is already running at frame 0; no dials | |
-| 22 | Voice ≈ −21 LUFS, song 4.2–4.4 LU under, effects 18–26 dB under the voice peak, film ≈ −19.7, peak < −2.5 dBFS; no ping, click or tick | Video 47's song at its usual level; mix measured | |
-| 23 | Two sides of an honest part get equal light, weight and calm | tape beat and toy beat about equal, same sun | |
-| 24 | One sign per surface; one typeface for signs (Figtree) | Japanese shop signs are the only exception (Noto Sans JP) | |
-| 25 | Light never changes at the end of a scene; first frame after each cut looked at | checked on the file | |
-| 26 | No "·" on screen, no relative dates; watermark and BANKER$ close kept | two-line labels: $650M / FORBES EST. | |
-| 27 | Hero big and close, never a wide still shot of a far object | 50–80 % of the frame when settled | |
-| 28 | Suspense in steps the eye can count | doors shake three times, each harder, on spoken words | |
-| 29 | Every object, also background ones, has real detail | brief | |
-| 30 | Every render is swept on the file itself | flash, pop, flicker, seam, fresh stills | |
+| 1 | Heavy real texture on every surface (colour + normal + roughness) | PBR sets on every floor, wall, metal, cloth; wet asphalt, brick, terracotta track, canvas, comic paper | ✓ every set, contact sheet and strips |
+| 2 | Complete real place, no voids; distance closes in fog | each set is built on every side the camera sees | ✓ no open edge or empty background found in any strip |
+| 3 | No repeated scene | thirteen places; only the penny returns, once | ✓ thirteen places; the penny returns once |
+| 4 | Only real, nameable things; they arrive one by one on their words | nothing invented; the counter is a mechanical drum counter in the marquee | ✓ every object can be named |
+| 5 | Real words on every print, never grey lines, never blur as a cover | tickets, slates, labels, comic covers, signs all carry real words | ✓ read on full-size stills; no grey lines, no blur |
+| 6 | Real product anatomy; everything stands on, hangs from or is fixed to something | marquee on its rods, wires on the performer's harness, tape on posts | ✓ |
+| 7 | Hero lit from the upper left, crisp shadow, contact shadow, rim light; one light through a shot | per scene, shadow maps on | ✓ the passing shadow on the reel is removed |
+| 8 | Realistic but still Bankers: blue world, warm practicals | blue in every set (night, sky, dock, stadium, awnings) | ✓ |
+| 9 | Figures on real carriers, inside their borders, ≥ 5 % of the frame high, landing on the word, settled ≥ 1 s | counter, ticket, cart, slate, billboard, case, scoreboard, stack cards, tape boards | ✓ every figure inside its border and settled ≥ 1 s |
+| 10 | People generic, from behind or far; hands by the hand rules; never a likeness | approved cast only; performer in a plain gray suit, face away | ✓ no face shown; the performer is turned away; hands checked |
+| 11 | One eased camera move per shot, always moving, no shake, no stop-and-go | camsmooth PASS per window; the hook alone may go faster (the brief asks for a race and a shoot-through) | ✓ camera check passed for scenes 2–13; the hook is faster on purpose |
+| 12 | Hand-overs through an object or a matching movement | "way out" column | ✓ all 12 joins looked at on the file |
+| 13 | Camera never through geometry; never lands on a blank face | open doors, open gate, keyhole; checked in stills | ✓ no camera inside geometry in any strip |
+| 14 | Whole subject in frame to the end; caption never covers the figure (nothing key below y 1350) | framing rule in the brief | ✓ figures stay above the caption. Small things under it, accepted: seat plates 1052–1065, invoices near 604, the slate's foot 676–679 |
+| 15 | Move doesn't fit → bring props closer, never speed up | short scenes start already close | ✓ |
+| 16 | Hook: moving at frame 0, anticipation released on the key line, the most detailed scene | race → shaking doors → silence → one penny | ✓ the penny is still spinning at the end of the hook |
+| 17 | Weather continuous, solid geometry, no z-fighting, no light leaks, no shimmer, text inside its sign | ≥ 5 mm gaps; rain and fog from the frame number | ✓ no flicker left on a still surface |
+| 18 | Fresh matrix or array every frame; colours mixed, not switched; no shared material edited | brief | ✓ cold stills match the file |
+| 19 | World mounts after the fonts; shots clipped at the next window; caption changes on the cut | engine | ✓ print check clean on 15 frames |
+| 20 | Falling things obey physics and every visible landing is heard on its frame | bill piece, canvas, slate, door | ✓ |
+| 21 | A counter that hasn't started shows no number; labels land in ≤ 3 f; one dial per film | counter is already running at frame 0; no dials | ✓ |
+| 22 | Voice ≈ −21 LUFS, song 4.2–4.4 LU under, effects 18–26 dB under the voice peak, film ≈ −19.7, peak < −2.5 dBFS; no ping, click or tick | Video 47's song at its usual level; mix measured | ✓ voice −21.3, song −25.5, film −20.4 LUFS, peak −3.6 dBFS |
+| 23 | Two sides of an honest part get equal light, weight and calm | tape beat and toy beat about equal, same sun | ✓ about equal time and light |
+| 24 | One sign per surface; one typeface for signs (Figtree) | Japanese shop signs are the only exception (Noto Sans JP) | ✓ |
+| 25 | Light never changes at the end of a scene; first frame after each cut looked at | checked on the file | ✓ first and last frame of every scene looked at |
+| 26 | No "·" on screen, no relative dates; watermark and BANKER$ close kept | two-line labels: $650M / FORBES EST. | ✓ |
+| 27 | Hero big and close, never a wide still shot of a far object | 50–80 % of the frame when settled | ✓ |
+| 28 | Suspense in steps the eye can count | doors shake three times, each harder, on spoken words | ✓ three shakes, each harder |
+| 29 | Every object, also background ones, has real detail | brief | ✓ |
+| 30 | Every render is swept on the file itself | flash, pop, flicker, seam, fresh stills | ✓ 2,075 frames: every flag is a designed cut or movement |
 
 ## Conflicts settled
 - "No '·'" (house) against "$650M · FORBES EST." (brief): two lines instead of the dot.
@@ -77,3 +81,19 @@ Comics (9.5 s) and the honest part (9.0 s) carry two sentences each. Both are bu
 2. Caption: the same year added; source "TheWrap" → "Variety", where the $412M + $667M split was found.
 3. Scene 10 uses a **$100 bill** instead of the $20: the only free $20 picture we could reach (US Currency Education Program) has SPECIMEN printed across it, which must not be removed; our own $100 scan is clean.
 4. The penny spins on the standing rail behind the last row, under the projector beam, with PROFIT? on the screen behind it (a coin on the far stage would be too small to see).
+5. The penny is dated 2025, the last year pennies were made for everyday use.
+6. Stadium board: "43% / OF BREAK-EVEN, FORBES EST.", because the percentage comes from the Forbes break-even figure.
+7. "$540M" is our own math (half of $1.08B). The caption says so; the reel says DISNEY'S SHARE.
+
+## Fixed after the first look at the preview
+- Captions: lines are balanced and a figure never leaves its unit ("$540 / million." before).
+- $540M reel: the gate arch, its lamps and the raised barrier no longer drop passing shadows on it.
+
+## The finished preview
+- `delivered/Bankers_BoxOfficeProfit_2026-12-25_preview_v1.mp4` (720×1280, 69.2 s) + .srt; `cover_frame.jpg` (frame 112), `contact_sheet.jpg`.
+- Studio, private: https://claude.ai/artifact/TDDLBZJN74ZqzqEP4fSWV9
+- **Status: preview, not approved.** Nothing sent to the Worker app, nothing posted.
+
+## Full-quality render (not part of this job): estimate
+The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 times the pixels: about 6–10 credits on the same GPU, or free on this computer in about 45 min plus checks.
+Before it: the real voiceover (the preview has a free scratch voice), then the scene timing is set to it.

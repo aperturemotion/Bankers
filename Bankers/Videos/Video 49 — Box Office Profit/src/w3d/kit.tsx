@@ -198,7 +198,7 @@ const ShadowAll = () => {
       if (!o.isMesh || o.userData?.noShadow) return;
       const ms = Array.isArray(o.material) ? o.material : [o.material];
       if (ms.some((m) => !m || m.transparent || m.isMeshBasicMaterial || m.blending === THREE.AdditiveBlending || m.side === THREE.BackSide)) return;
-      o.castShadow = true; o.receiveShadow = true;
+      o.castShadow = !o.userData?.noCast; o.receiveShadow = true;   // noCast (V49): a sign overhead whose shadow band would flash over a passing hero
     });
   }, -1);
   return null;

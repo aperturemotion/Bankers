@@ -74,9 +74,10 @@ const Gate = () => {
   const st = stucco(1.6);
   return (
     <group>
-      <mesh geometry={G.band} material={one("band", () => [new THREE.MeshPhysicalMaterial({ map: bandTex(), roughness: 0.42, clearcoat: 0.4, envMap: envDay(), envMapIntensity: 0.5 }), new THREE.MeshStandardMaterial({ color: "#0B3C80", roughness: 0.5 })])} />
-      <M g={G.rails} m={paintM("#F0E2C2")} /><M g={G.lamp} m={paintM("#0B3C80")} />
-      {[-1.35, 0, 1.35].map((x) => <M key={x} g={G.shade} m={paintM("#0B3C80")} p={[x, B0 + arcY(x) + BH + 0.25, 0.37]} r={[-0.35, 0, 0]} />)}
+      {/* the arch, its lamps and the raised boom cast nothing: their shadows crossed the reel for 3 frames just before the awning's shade, and $540M blinked */}
+      <mesh geometry={G.band} userData={{ noCast: true }} material={one("band", () => [new THREE.MeshPhysicalMaterial({ map: bandTex(), roughness: 0.42, clearcoat: 0.4, envMap: envDay(), envMapIntensity: 0.5 }), new THREE.MeshStandardMaterial({ color: "#0B3C80", roughness: 0.5 })])} />
+      <M g={G.rails} m={paintM("#F0E2C2")} userData={{ noCast: true }} /><M g={G.lamp} m={paintM("#0B3C80")} userData={{ noCast: true }} />
+      {[-1.35, 0, 1.35].map((x) => <M key={x} g={G.shade} m={paintM("#0B3C80")} p={[x, B0 + arcY(x) + BH + 0.25, 0.37]} userData={{ noCast: true }} r={[-0.35, 0, 0]} />)}
       {/* the right pier with its cap, plinth, plaque and lantern */}
       <M g={useMemo(() => boxes([[2.14, 2.05, 0, 0.66, 4.1, 0.6]], 0.02), [])} m={st} /><M g={useMemo(() => boxes([[2.14, 0.22, 0, 0.8, 0.44, 0.74], [2.14, 4.14, 0, 0.82, 0.12, 0.76], [2.14, 4.02, 0, 0.74, 0.1, 0.68]], 0.02), [])} m={T("sandstone_blocks_04", 1.6, { color: "#F3E6CF", gain: 1.25, env: 0.5 })} />
       <group position={[1.79, 2.35, 0.1]}><M g={rb(0.05, 0.16, 0.1, 0.01)} m={paintM("#10233F")} /><M g={rb(0.17, 0.3, 0.17, 0.012)} m={PH("#F7E7BF", { roughness: 0.25, transmission: 0, envMapIntensity: 1 })} p={[-0.13, -0.1, 0]} /><M g={useMemo(() => boxes([[-0.13, 0.07, 0, 0.21, 0.035, 0.21], [-0.13, -0.265, 0, 0.19, 0.03, 0.19], ...[-1, 1].flatMap((a) => [-1, 1].map((b) => [-0.13 + a * 0.088, -0.1, b * 0.088, 0.016, 0.31, 0.016]))]), [])} m={paintM("#10233F")} /></group>
@@ -106,7 +107,7 @@ const Hut = () => {
       {/* the barrier: cabinet and its raised boom */}
       <group position={[1.02, 0, 0.42]}><M g={rb(0.3, 0.98, 0.3, 0.02)} m={paintM("#E9B63C")} p={[0, 0.5, 0]} /><M g={rb(0.34, 0.05, 0.34, 0.01)} m={paintM("#10233F")} p={[0, 1.01, 0]} /><M g={rb(0.4, 0.06, 0.4, 0.01)} m={T("concrete_pavement", 1)} p={[0, 0.03, 0]} />
         <M g={cyl(0.05, 0.05, 0.12, 24)} m={STEEL()} p={[0, 0.92, 0.2]} r={[Math.PI / 2, 0, 0]} />
-        <group position={[0, 0.92, 0.23]} rotation={[0, 0, -0.10]}><mesh position={[0, 1.42, 0]} geometry={memo("c49boom", () => new THREE.BoxGeometry(0.085, 3.3, 0.045))} material={one("boom", () => new THREE.MeshStandardMaterial({ map: boomTex(), roughness: 0.5 }))} /><M g={rb(0.16, 0.34, 0.09, 0.01)} m={paintM("#10233F")} p={[0, -0.32, 0]} /></group>
+        <group position={[0, 0.92, 0.23]} rotation={[0, 0, -0.10]}><mesh position={[0, 1.42, 0]} userData={{ noCast: true }} geometry={memo("c49boom", () => new THREE.BoxGeometry(0.085, 3.3, 0.045))} material={one("boom", () => new THREE.MeshStandardMaterial({ map: boomTex(), roughness: 0.5 }))} /><M g={rb(0.16, 0.34, 0.09, 0.01)} m={paintM("#10233F")} p={[0, -0.32, 0]} /></group>
       </group>
     </group>
   );
