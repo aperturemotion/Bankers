@@ -42,6 +42,6 @@ export const ST = {
   Scene,
   sfx: () => [
     { s: "n49_rollers", at: A + 1, dur: E - A - 4, vol: 0.5 },   // the cart's rubber wheels on asphalt, for as long as it rolls in the picture
-    { s: "e45_wheels", at: LAND + 14, dur: E - LAND - 18, vol: 0.22 },            // over the concrete threshold, faster
+    { s: "e45_wheels", at: LAND + 14, dur: E - LAND - 18, vol: 0.498 },            // over the concrete threshold, faster
   ],
 };

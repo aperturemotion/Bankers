@@ -10,15 +10,15 @@ import { selectComposition, renderStill } from "@remotion/renderer";
 import path from "path"; import fs from "fs"; import os from "os";
 const PORT = Number(process.env.PORT_STILL ?? 5931);
 const args = process.argv.slice(2).map(Number).filter((n) => Number.isFinite(n));
-const frames = args.length ? args : [40, 150, 260, 330, 450, 560, 680, 800, 930, 1080, 1230, 1380, 1500, 1640, 1780, 1900, 2050, 2150, 2250, 2310];
+const frames = args.length ? args : [60, 170, 330, 445, 520, 625, 700, 780, 860, 1030, 1181, 1509, 1650, 1760, 1920];
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
-const chromiumOptions = { gl: "swangle" };
+const chromiumOptions = { gl: "swangle" }, browserExecutable = process.env.CHROME_BIN || undefined;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "texcheck-"));
 const shot = async (frame, extra = {}) => {
   const inputProps = { solo: "picture", ...extra };
-  const composition = await selectComposition({ serveUrl, id: "BoxOfficeProfit", port: PORT, chromiumOptions, inputProps });
+  const composition = await selectComposition({ serveUrl, id: "BoxOfficeProfit", port: PORT, chromiumOptions, inputProps, browserExecutable, timeoutInMilliseconds: 300000 });
   const early = [];
-  await renderStill({ serveUrl, composition, frame, scale: 0.25, port: PORT, chromiumOptions, inputProps, output: path.join(tmp, `t${frame}.png`), timeoutInMilliseconds: 300000,
+  await renderStill({ serveUrl, composition, frame, scale: 0.25, port: PORT, chromiumOptions, inputProps, browserExecutable, output: path.join(tmp, `t${frame}.png`), timeoutInMilliseconds: 300000,
     onBrowserLog: (l) => { if (l.text.includes("TEXEARLY")) early.push(l.text.slice(0, 200)); } });
   return early;
 };

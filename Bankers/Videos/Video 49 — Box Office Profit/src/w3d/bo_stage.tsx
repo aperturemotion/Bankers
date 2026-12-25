@@ -213,5 +213,5 @@ export const ST = {
       <Performer t={p.t} at={[p.x, p.y, 0]} yaw={p.yaw} roll={p.roll} tops={[[-0.4, 13.95, -0.4], [0.4, 13.95, -0.4]]} />
       <Shafts /><Dust f={f} /><Pages f={f} /><Slate f={f} />
     </group>); },
-  sfx: () => [{ s: "n49_fan", at: S0, dur: L, vol: 0.8 }, { s: "n49_slate", at: HIT, dur: 14, vol: 1 }],   // the wind machines; the sticks close on "$650 million"
+  sfx: () => [{ s: "n49_fan", at: S0, dur: L, vol: 0.573 }, { s: "n49_slate", at: HIT, dur: 14, vol: 0.398 }],   // the wind machines; the sticks close on "$650 million"
 };

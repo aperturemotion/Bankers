@@ -187,5 +187,5 @@ export const ST = {
       <D48Redraw /><Air id="rooftop" f={f} from={S0} to={E0} fog={HAZE} density={0.0052} sky={HAZE} envI={0.6} envScene={env} />
       <SkyDrop /><Skyline /><Birds f={f} /><Roof /><Billboard f={f} /><Sheet f={f} />
     </group>),
-  sfx: () => [{ s: "n49_canvas", at: S0, dur: Math.round(L * 0.5), vol: 1 }, { s: "ov_paper_flutter", at: E0 - Math.round(L * 0.29), dur: Math.round(L * 0.32), vol: 0.8 }],   // the canvas runs down the board; the cover sheet falls past the lens
+  sfx: () => [{ s: "n49_canvas", at: S0, dur: Math.round(L * 0.5), vol: 0.589 }, { s: "ov_paper_flutter", at: E0 - Math.round(L * 0.29), dur: Math.round(L * 0.32), vol: 0.108 }],   // the canvas runs down the board; the cover sheet falls past the lens
 };

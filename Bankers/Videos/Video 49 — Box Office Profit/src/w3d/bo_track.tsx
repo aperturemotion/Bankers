@@ -43,6 +43,6 @@ export const ST = {
     { s: "e45_wheels", at: t.far - 5, dur: t.fig + 1 - (t.far - 5), rate: 45 / (t.fig + 6 - t.far), fadeIn: 14, fade: 12, vol: 0.55 },   // the wheeled posts run down the lanes and stop
     { s: "n49_tape", at: t.far - 5, dur: t.fig + 3 - (t.far - 5), rate: 46 / (t.fig + 8 - t.far), vol: 0.9 },                              // the cloth in the wind of it, louder as it nears, gone as it stops
     { s: "chainshort", at: t.leaves, dur: 26, fadeIn: 5, fade: 10, vol: 0.4 },                                                             // the hanging sign sways on its chains
-    { s: "ee_whoosh_low_fast_whoosh", at: t.e - WIPE - 1, dur: WIPE + 1, rate: 1.6, fade: 4, vol: 0.7 }];                                   // the loose tape goes across the lens; loudest as it fills the frame
+    { s: "ee_whoosh_low_fast_whoosh", at: t.e - WIPE - 1, dur: WIPE + 1, rate: 1.6, fade: 4, vol: 0.376 }];                                   // the loose tape goes across the lens; loudest as it fills the frame
   },
 };

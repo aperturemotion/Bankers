@@ -12,5 +12,21 @@ No paid assets. Nothing downloaded for this film needs a credit line except wher
 | Fonts | Figtree, Anton, Instrument Serif (Google Fonts); Noto Sans JP subset in `public/fonts/` | OFL | type; Japanese shop signs |
 | Bankers logo | brand files | own | watermark, close |
 
+## What was new for this film, scene by scene
+| Scene | New files | Source | Licence |
+|---|---|---|---|
+| Hook, question | `tex/castle_brick_02_red` | Poly Haven | CC0 |
+| Hook, question | `tex/a49_coin` (the penny, dated 2025: the last year pennies were made for circulation) | our own model of the coin's relief (`scratchpad/a49_coinbake.py`), no photo or scan | own work |
+| Street, splice | `tex/b49_film` (the pictures on the film strip) | our own renders of this film's street | own work |
+| Backlot, corridor | `tex/c49` (sky, reflections, three landscape paintings, the film on the half reel) | Poly Haven panoramas kloofendal_48d_partly_cloudy_puresky, lilienstein, rolling_hills, lakeside | CC0 |
+| Soundstage, rooftop | `tex/gravel_floor_02` | Poly Haven | CC0 |
+| Soundstage, rooftop | `tex/d49_sky` | drawn from noise (`scratchpad/d49_sky.py`) | own work |
+| Dock, stadium | none | | |
+| Ticket booth | `bill100.png`, the $100 bill | already in the Bankers folder (used since Video 35); the design of US notes is in the public domain. Shown cut into pieces, one side, larger or smaller than a real note | public domain design |
+| Ticket booth, comic shop | `tex/f49_street`, 32 invented comic covers | our own drawings (`scratchpad/f49_street.py`, `src/w3d/f49_covers.ts`) | own work |
+| Track | `tex/rubberized_track`, `tex/cotton_jersey`, `tex/polar_fleece` | Poly Haven | CC0 |
+| All scenes with people | `a49_people`, `b49_people`, `d49_people`, `f49_hands` | Microsoft Rocketbox, the approved cast, posed by us | MIT |
+Falling envelopes in the corridor were solved with the Rapier physics engine (Apache 2.0), used offline only.
+
 Refused or left alone: BigSoundBank (its rules ask AI assistants not to fetch the audio), Kenney (403), US Mint, Library of Congress, Smithsonian (403), Openverse images (limit reached).
 Not used on purpose: any Marvel artwork, poster, still, trailer, logo, title lettering, music or actor's likeness. The film and company names are plain text.

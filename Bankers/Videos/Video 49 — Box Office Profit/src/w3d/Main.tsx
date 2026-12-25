@@ -60,7 +60,7 @@ const BED_FILE = "bed_radiohead847.mp3";   // V49: Video 47's song at the usual 
 // 166 = 5.533 s) so the song is fully in from frame 0. Loudness over the film is the same from either point (−10.6 LUFS), so BED_VOL stays.
 const BED_START = 0;   // was 3370 for 711   // V47: 112.333 s, so the 711 drop (117.375 s = 3521) lands on the kicker "Equifax agreed" (frame 151)
 // (V45 was 3403: the drop on its hook's December cut on "Six", frame 118.)
-const BED_VOL = 1;   // the file is already at its level
+const BED_VOL = 0.98;   // the file is already at its level: 4.3 LU under this take
 // rev 4c: every station but the hook is authored in STORY time (real − S): its shots move by +S
 const real = (s) => (sh) => (s.id === HOOK_ID ? sh : { ...sh, a: sh.a + S, b: sh.b + S });
 // V47 integration: a station's shots never start at or after the NEXT station's window start (some builders emit per-frame shots

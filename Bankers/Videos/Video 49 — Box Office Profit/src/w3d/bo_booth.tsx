@@ -194,7 +194,7 @@ const KEYS = [
 export const ST = { id: "booth", origin: O, from: W0.start - 8, to: W0.end + 8, light: { target: [0, CY, 0], shadowBox: 1.2, keyI: 0.0, fillI: 0.55, rimI: 0.3, rim: [3, 4, -2] },
   shots: () => glide(KEYS, { a: W0.start, e: W0.end + 8, settle: { k: 2, f: Math.round(BOX + 6) }, v0: 1.2, ramp: [0.32, 0.5], report: true }),
   Scene, sfx: () => [
-    { s: "n49_bill", at: HERE - 2, dur: 26, vol: 0.22 },      // the bill slides out under the glass
-    { s: "ov_paper_unfold", at: BOX + 2, dur: 16, vol: 0.10 }, { s: "ov_paper_unfold", at: PROFIT + 2, dur: 16, vol: 0.10 },   // pieces drawn away
-    { s: "n49_slot", at: S1 - 8, dur: 18, vol: 0.24 },        // the last piece goes down the slot
+    { s: "n49_bill", at: HERE - 2, dur: 26, vol: 0.424 },      // the bill slides out under the glass
+    { s: "ov_paper_unfold", at: BOX + 2, dur: 16, vol: 0.153 }, { s: "ov_paper_unfold", at: PROFIT + 2, dur: 16, vol: 0.153 },   // pieces drawn away
+    { s: "n49_slot", at: S1 - 8, dur: 18, vol: 0.463 },        // the last piece goes down the slot
   ] };

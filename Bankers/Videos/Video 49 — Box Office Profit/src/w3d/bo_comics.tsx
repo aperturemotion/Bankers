@@ -105,6 +105,6 @@ const KEYS = [
 export const ST = { id: "comics", origin: O, from: W0.start - 8, to: W0.end + 8, light: { target: [0, 1, 0], shadowBox: 3, keyI: 0.0, fillI: 0.55, rimI: 0.4, rim: [4, 5, -3] },
   shots: () => glide(KEYS, { a: W0.start, e: W0.end + 8, settle: { k: 4, f: SHARE - 6 }, v0: 1.0, ramp: [0.06, 0.94], report: true }),
   Scene, sfx: () => [
-    { s: "n49_book1", at: Math.round(lerp(IN, BIL, 0.35)), dur: 12, vol: 0.14 }, { s: "n49_book3", at: BIL + 1, dur: 14, vol: 0.24 },   // books land; the first card lands on the pile
-    { s: "n49_book2", at: SHARE + 1, dur: 13, vol: 0.24 }, { s: "n49_page", at: PG0 - 2, dur: 30, vol: 0.22 },                           // the second card; the page turns
+    { s: "n49_book1", at: Math.round(lerp(IN, BIL, 0.35)), dur: 12, vol: 0.386 }, { s: "n49_book3", at: BIL + 1, dur: 14, vol: 0.496 },   // books land; the first card lands on the pile
+    { s: "n49_book2", at: SHARE + 1, dur: 13, vol: 0.525 }, { s: "n49_page", at: PG0 - 2, dur: 30, vol: 0.365 },                           // the second card; the page turns
   ] };

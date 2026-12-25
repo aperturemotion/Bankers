@@ -42,11 +42,11 @@ export const ST = {
   light: { target: [0, 0, 6], shadowBox: 2, keyPos: [-9, 14, 12], keyI: 0.62, keyColor: "#A9C2F2", fillI: 0.3, rimI: 0.3 }, lightGain: (f) => 1 - 0.62 * sst(f, TM.it - 1, TM.it + 13),
   shots: () => SHOTS(), Scene,
   sfx: () => [
-    { s: "n49_crowd", at: TM.a, dur: 104, vol: 0.16 },
-    { s: "n49_drums", at: TM.a, dur: TM.six - TM.a + 6, vol: 0.1 },
-    ...SHAKES.map((s, i) => ({ s: "n49_shake" + (i + 1), at: s.at, dur: [14, 18, 22][i], vol: 0.12 + 0.04 * i })),
-    { s: "n49_stop", at: TM.six, dur: 26, vol: 0.18 },
-    { s: "n49_blow", at: TM.it, dur: 60, vol: 0.24 },
-    { s: "n49_coin1", at: TM.it + 14, dur: Math.min(100, W0.end - TM.it - 14), vol: 0.09, fadeIn: 14, fade: 8 },
+    { s: "n49_crowd", at: TM.a, dur: 104, vol: 0.431 },
+    { s: "n49_drums", at: TM.a, dur: TM.six - TM.a + 6, vol: 0.339 },
+    ...SHAKES.map((s, i) => ({ s: "n49_shake" + (i + 1), at: s.at, dur: [14, 18, 22][i], vol: [0.707, 0.879, 1.151][i] })),
+    { s: "n49_stop", at: TM.six, dur: 26, vol: 1.024 },
+    { s: "n49_blow", at: TM.it, dur: 60, vol: 1.26 },
+    { s: "n49_coin1", at: TM.it + 14, dur: Math.min(100, W0.end - TM.it - 14), vol: 0.312, fadeIn: 14, fade: 8 },
   ],
 };

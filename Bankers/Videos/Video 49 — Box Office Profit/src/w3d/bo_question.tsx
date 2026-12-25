@@ -67,5 +67,5 @@ export const ST = {
   id: "question", origin: O, from: W0.start - 8, to: W0.end + 8,
   light: { target: [0, 1, 0], shadowBox: 5, keyPos: [-8, 13, 11], keyI: 0.02, fillI: 0.1, rimI: 0.05 },
   shots: () => { const L = [{ a: W0.start, b: W0.start, cut: true, raw: true, ...camAt(W0.start) }]; for (let f = W0.start + 1; f <= W0.end + 9; f++) L.push({ a: f - 1, b: f, raw: true, ...camAt(f) }); return L; },
-  Scene, sfx: () => [{ s: "n49_coin2", at: W0.start + 2, dur: Math.min(200, W0.end - W0.start - 4), vol: 0.1, fadeIn: 16, fade: 40 }],
+  Scene, sfx: () => [{ s: "n49_coin2", at: W0.start + 2, dur: Math.min(200, W0.end - W0.start - 4), vol: 0.26, fadeIn: 16, fade: 40 }],
 };

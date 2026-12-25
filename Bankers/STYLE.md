@@ -1368,3 +1368,18 @@ For every realistic 3-D world film (V41, V47, V48 on). Full texts: CLAUDE.md "TH
 - **V47.5 The camera may slow once to let a screen or sign be read; it never stops and restarts.**
 - **V47.6 Two sides of an honest part get the same light level, framing weight and calm.**
 - **V47.7 Buttons, badges and rows on a screen never touch or overlap; one idea per screen.**
+
+## ★★★ 2026-12-25 — ADDED WITH VIDEO 49 (Timur, Video 49 brief: "If a rule was never written down, work it out from the source and final renders. Add it to STYLE.md.")
+**From Timur's brief (he set these for Video 49; keep them for every 3-D world film):**
+- **V49.1 Neighbouring scenes differ in at least three of six things:** place, time of day, main colour, scale (macro / room / landscape), camera move, main object. A
+  scene table with those six columns is in PLAN.md before anything is built, and a contact sheet of local stills (one per scene) is looked at before any paid render.
+- **V49.2 No figure lives twice on the same kind of object,** and there is at most one bar scene and one of any other chart type in a film.
+- **V49.3 An estimate names whose it is, on the object, under the figure** ($650M / FORBES EST.). A percentage worked out from an estimate carries the same label.
+- **V49.4 A film or brand we may not picture is shown by its NAME in our own type and by its WORLD** (premiere crowd, stage, billboard), never by its characters,
+  logo, lettering or lookalikes.
+**Worked out from Videos 47 and 41 (source and final renders), never written down until now:**
+- **V49.5 A scene owns the air only on its own frames.** Neighbours are both mounted for 16 frames round a cut; fog, background and room light are set by the
+  scene whose picture it is, from the first frame after its cut to its last, and by nobody else.
+- **V49.6 The way out of a scene is already in the picture when the scene starts** (the door, the keyhole, the slot, the page): the viewer has seen it before the camera
+  goes through it.
+- **V49.7 A short scene (under 3 s) opens already close to its figure.** Only scenes over 4 s have time to show the place first.
