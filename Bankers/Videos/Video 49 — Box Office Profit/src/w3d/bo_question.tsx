@@ -43,7 +43,7 @@ const Back = ({ f }) => {
     camera.updateMatrixWorld(true); const c = o.cam; c.position.copy(camera.position).multiplyScalar(1 / K).add(new THREE.Vector3(...COIN_AT)); c.quaternion.copy(camera.quaternion); c.fov = camera.fov; c.aspect = camera.aspect; c.near = 0.4; c.far = 90; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
     const was = gl.getRenderTarget(), au = gl.shadowMap.autoUpdate; gl.shadowMap.autoUpdate = false; gl.setRenderTarget(o.A); gl.clear(); gl.render(o.s, c); gl.setRenderTarget(o.B); gl.render(o.q, o.ortho); gl.setRenderTarget(was); gl.shadowMap.autoUpdate = au;
   }, -0.5);
-  const scene = useThree((s) => s.scene); scene.background = o.B.texture; scene.fog = null; scene.environmentIntensity = 0.16;
+  const scene = useThree((s) => s.scene), on = f > W0.start, air = () => { if (on) { scene.background = o.B.texture; scene.fog = null; scene.environmentIntensity = 0.16; } }; air(); useFrame(air, -2);   // only on its own frames: it is mounted 8 frames early, over the track
   React.useEffect(() => () => { scene.environmentIntensity = 0.55; const g = hallGroup(); if (g.parent === o.s) o.s.remove(g); }, [scene]);
   return null;
 };

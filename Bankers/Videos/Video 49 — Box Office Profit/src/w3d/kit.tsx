@@ -148,7 +148,8 @@ const CamDriver = ({ cam }) => {
 };
 // ── the renderer, environment and light ─────────────────────────────────────────────────────────────────────────────────
 const Setup = ({ fog }) => {
-  const { gl, scene } = useThree();
+  // selectors, never the whole store: a store change (size, first mount) would re-run this AFTER a station set its own fog and put the house fog back on that one frame (V49)
+  const gl = useThree((s) => s.gl), scene = useThree((s) => s.scene);
   useMemo(() => {
     gl.toneMapping = THREE.ACESFilmicToneMapping;
     gl.toneMappingExposure = 1.0;

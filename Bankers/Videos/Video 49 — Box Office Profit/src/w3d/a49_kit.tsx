@@ -4,7 +4,7 @@
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { delayRender, continueRender, staticFile } from "remotion";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { canvasTex, rnd, FOG } from "./kit";
 import { VOICE } from "../bnx/fonts";
@@ -51,7 +51,8 @@ export const Add = ({ p, r = [0, 0, 0], s, map, color = "#FFFFFF", o = 1, order 
 /** the one owner of the station's fog, sky colour and environment light; hands the house values back on the cut (Setup resets fog and sky itself every frame) */
 export const Air = ({ on, color, density, sky, env }) => {
   const scene = useThree((s) => s.scene);
-  if (on) { scene.fog = new THREE.FogExp2(color, density); scene.background = new THREE.Color(sky); scene.environmentIntensity = env; } else scene.environmentIntensity = 0.55;
+  const set = () => { if (on) { scene.fog = new THREE.FogExp2(color, density); scene.background = new THREE.Color(sky); scene.environmentIntensity = env; } };
+  set(); if (!on) scene.environmentIntensity = 0.55; useFrame(set, -2);   // again right before every draw: a cold first frame must equal the same frame in sequence
   useEffect(() => () => { scene.environmentIntensity = 0.55; }, [scene]);
   return null;
 };
