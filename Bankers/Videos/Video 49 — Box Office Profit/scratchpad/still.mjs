@@ -27,9 +27,9 @@ fs.mkdirSync(OUTD, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
 const PORT = Number(process.env.PORT_STILL ?? 3860);   // ⚠ pinned: the renderer's auto-picked port collides with a running Studio
 const browserExecutable = process.env.CHROME_BIN || undefined;   // the cloud shim (chrome-proxy.sh)
-const composition = await selectComposition({ serveUrl, id: "BoxOfficeProfit", port: PORT, browserExecutable });
+const composition = await selectComposition({ serveUrl, id: "BoxOfficeProfit", port: PORT, browserExecutable, timeoutInMilliseconds: 240000 });
 for (const [name, frame] of list) {
-  await renderStill({ serveUrl, browserExecutable, composition, frame, scale, port: PORT,
+  await renderStill({ serveUrl, browserExecutable, composition, frame, scale, port: PORT, timeoutInMilliseconds: 240000, onBrowserLog: (l) => { if (/^D49/.test(l.text)) console.log(l.text); },
     output: path.resolve(`${OUTD}/${name}.png`) });
   console.log(`wrote ${OUTD}/${name}.png  @frame ${frame}`);
 }

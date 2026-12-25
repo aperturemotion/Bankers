@@ -19,7 +19,7 @@ Style: Video 47 (primary) + Video 41. Builder brief: scratchpad/BUILD49.md. Fact
 | 7 | rooftop 741–808 | city rooftop | sunrise | pink + orange | skyline | rises over the parapet, then eases back | billboard being unrolled, $258M | the loose canvas falls across the lens | D |
 | 8 | dock 808–928 | freight dock | cold dawn fog | steel blue + sodium lamps | loading bay | level slide with the conveyor | rugged cases with cinema drives, $357M | the truck door slams | E |
 | 9 | stadium 928–1090 | giant empty stadium | dusk | deep blue + gold seats | aerial | slow descending arc | seats lighting to 43 % (the one fill chart) | dive onto one glowing seat number | E |
-| 10 | booth 1090–1275 | ticket booth window | daytime | red + cream | close-up | small arc round the tray | a $20 bill taken apart by hands | the last piece drops into a slot | F |
+| 10 | booth 1090–1275 | ticket booth window | daytime | red + cream | close-up | small arc round the tray | a $100 bill taken apart by hands | the last piece drops into a slot | F |
 | 11 | comics 1275–1559 | comic shop | bright afternoon | many colours, light walls | room | rises with the stacks | two comic stacks to scale (the one bar scene, the light frame) | a page turns | F |
 | 12 | track 1559–1829 | outdoor running track, toy stall beside it | golden hour | terracotta + gold | long, open | forward as the tape comes, then a pan | finish tape, then plain toys | the tape sweeps over the lens | G |
 | 13 | question 1829–2075 | the penny again | dark, one beam | copper on navy | macro | slow half circle | the penny, still spinning; BANKER$ close | the house close | A |
@@ -75,4 +75,5 @@ Comics (9.5 s) and the honest part (9.0 s) carry two sentences each. Both are bu
 ## Changes to the brief
 1. Script: "**In twenty nineteen,** Avengers: Endgame sold…". Endgame was re-released on September 25, 2026 and its total is now about $2.94B, so the sentence needs its year.
 2. Caption: the same year added; source "TheWrap" → "Variety", where the $412M + $667M split was found.
-3. The penny spins on the standing rail behind the last row, under the projector beam, with PROFIT? on the screen behind it (a coin on the far stage would be too small to see).
+3. Scene 10 uses a **$100 bill** instead of the $20: the only free $20 picture we could reach (US Currency Education Program) has SPECIMEN printed across it, which must not be removed; our own $100 scan is clean.
+4. The penny spins on the standing rail behind the last row, under the projector beam, with PROFIT? on the screen behind it (a coin on the far stage would be too small to see).
