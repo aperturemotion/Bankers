@@ -3,7 +3,7 @@
 import { ST as hook } from "./bo_hook";
 import { ST as street } from "./bo_street";
 import { ST as splice } from "./bo_splice";
-import { ST as backlot } from "./bo_backlot";
+import { ST as castle } from "./bo_castle";
 import { ST as corridor } from "./bo_corridor";
 import { ST as stage } from "./bo_stage";
 import { ST as rooftop } from "./bo_rooftop";
@@ -13,4 +13,4 @@ import { ST as booth } from "./bo_booth";
 import { ST as press } from "./bo_press";
 import { ST as track } from "./bo_track";
 import { ST as question } from "./bo_question";
-export const STATIONS = [hook, street, splice, backlot, corridor, stage, rooftop, dock, stadium, booth, press, track, question];
+export const STATIONS = [hook, street, splice, castle, corridor, stage, rooftop, dock, stadium, booth, press, track, question];

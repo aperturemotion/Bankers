@@ -1,0 +1,1 @@
+cd "$(dirname "$0")/.."; npx esbuild scratchpad/d50_path.ts --bundle --platform=node --format=cjs --inject:scratchpad/camdump_shim.js --loader:.png=empty --loader:.jpg=empty --loader:.mp3=empty --loader:.wav=empty --outfile=out/d50_path.cjs --log-level=error && D50=1 node out/d50_path.cjs 2>&1 | grep -v -i "network\|getInputProps\|warning"
