@@ -1,0 +1,22 @@
+// @ts-nocheck
+// made by scratchpad/a51_run.sh: the premiere crowd that runs from the penny (b50 kit; metres of the street, heading 0 = away from us, + to the right)
+export const RUN = [{"v":"R2","x":5.92,"z":17.41,"head":-2.2,"pace":3.67,"ph":0.11,"k":0.98,"seed":84,"mir":0,"coat":"#E2B13C","pants":"#2E3A52","cape":"#8E1F1C","look":[[6,16,0.9,0.1]]},
+  {"v":"R4","x":8.46,"z":17.71,"head":-2.08,"pace":5.78,"ph":0.49,"k":1.049,"seed":54,"mir":0,"coat":"#7C8F52","pants":"#4A4238","cape":"#1F3E7A","look":[]},
+  {"v":"R3","x":9.42,"z":14.67,"head":-2.224,"pace":3.71,"ph":0.43,"k":1.028,"seed":64,"mir":1,"coat":"#5E7C8A","pants":"#3B3F46","look":[]},
+  {"v":"R5","x":8.1,"z":14.68,"head":-2.64,"pace":4.71,"ph":0.1,"k":0.975,"seed":33,"mir":0,"coat":"#C9382F","pants":"#565E6E","look":[[9,16,0.9,0.1]]},
+  {"v":"R1","x":5.2,"z":11.36,"head":-2.119,"pace":3.43,"ph":0.13,"k":0.98,"seed":29,"mir":0,"coat":"#D9D2C4","pants":"#33302E","look":[]},
+  {"v":"R4","x":9.24,"z":16.03,"head":-2.595,"pace":5.36,"ph":0.65,"k":1.002,"seed":3,"mir":0,"coat":"#D9743A","pants":"#2E3A52","cape":"#C79A2A","look":[]},
+  {"v":"R2","x":5.66,"z":16.43,"head":-2.144,"pace":3.94,"ph":0.36,"k":1.002,"seed":26,"mir":1,"coat":"#2F4F6E","pants":"#4A4238","cape":"#2F6B4A","look":[[12,16,0.9,0.1]]},
+  {"v":"R6","x":3.5,"z":12.6,"head":-2.099,"pace":3.09,"ph":0.04,"k":1.008,"seed":14,"mir":0,"coat":"#3F6FA8","pants":"#3B3F46","look":[]},
+  {"v":"R5","x":5.15,"z":13.08,"head":-2.047,"pace":5.09,"ph":0.02,"k":1.027,"seed":32,"mir":1,"coat":"#8A4B7D","pants":"#565E6E","look":[]},
+  {"v":"R3","x":9.07,"z":12.59,"head":-2.572,"pace":3.59,"ph":0.48,"k":1.001,"seed":9,"mir":0,"coat":"#B9A27C","pants":"#33302E","look":[[15,16,0.9,0.1]]},
+  {"v":"R1","x":8.96,"z":11.59,"head":-2.719,"pace":3.38,"ph":0.25,"k":0.962,"seed":19,"mir":1,"coat":"#E2B13C","pants":"#2E3A52","look":[]},
+  {"v":"R4","x":8.39,"z":18.82,"head":-2.134,"pace":5.17,"ph":0.03,"k":0.975,"seed":62,"mir":1,"coat":"#7C8F52","pants":"#4A4238","cape":"#8E1F1C","look":[]},
+  {"v":"R3","x":9.2,"z":19.7,"head":-2.52,"pace":3.73,"ph":0.37,"k":0.998,"seed":29,"mir":0,"coat":"#5E7C8A","pants":"#3B3F46","look":[[18,16,0.9,0.1]]},
+  {"v":"R2","x":3.14,"z":14.5,"head":-2.164,"pace":3.84,"ph":0.09,"k":0.977,"seed":21,"mir":0,"coat":"#C9382F","pants":"#565E6E","cape":"#1F3E7A","look":[]},
+  {"v":"R5","x":7.4,"z":19.92,"head":-2.233,"pace":5.07,"ph":0.81,"k":0.976,"seed":10,"mir":0,"coat":"#D9D2C4","pants":"#33302E","look":[]},
+  {"v":"R1","x":9.16,"z":9.89,"head":-3.062,"pace":3.31,"ph":0.31,"k":1.048,"seed":83,"mir":0,"coat":"#D9743A","pants":"#2E3A52","look":[[21,16,0.9,0.1]]},
+  {"v":"R6","x":4.85,"z":9.82,"head":-2.408,"pace":2.77,"ph":0.56,"k":1.008,"seed":72,"mir":1,"coat":"#2F4F6E","pants":"#4A4238","look":[]},
+  {"v":"R4","x":2.47,"z":13.05,"head":-2.172,"pace":5.47,"ph":0.79,"k":1.038,"seed":42,"mir":1,"coat":"#3F6FA8","pants":"#3B3F46","cape":"#C79A2A","look":[]},
+  {"v":"R3","x":7.2,"z":17.18,"head":-2.074,"pace":3.6,"ph":0.35,"k":0.964,"seed":49,"mir":0,"coat":"#8A4B7D","pants":"#565E6E","look":[[24,16,0.9,0.1]]},
+  {"v":"R5","x":1.63,"z":13.55,"head":-2.276,"pace":5.42,"ph":0.71,"k":0.979,"seed":85,"mir":0,"coat":"#B9A27C","pants":"#33302E","look":[]}];

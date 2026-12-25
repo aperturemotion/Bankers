@@ -9,14 +9,14 @@ import { useThree } from "@react-three/fiber";
 import { canvasTex, rnd } from "./kit";
 import { own } from "./a49_kit";
 
-const maps = (id) => ({ map: own(`tex/a49_coin/${id}_diff.jpg`, true), normalMap: own(`tex/a49_coin/${id}_nor.jpg`), roughnessMap: own(`tex/a49_coin/${id}_rough.jpg`) });
+const maps = (id) => ({ map: own(`tex/a51_coin/${id}_diff.jpg`, true), normalMap: own(`tex/a51_coin/${id}_nor.jpg`), roughnessMap: own(`tex/a51_coin/${id}_rough.jpg`) });
 // the light the metal sees: a dark blue hall, one warm soft window of light from the upper left behind the lens, the pale screen far ahead
 const _E = new WeakMap();
 export const coinEnv = (gl) => {
   if (_E.has(gl)) return _E.get(gl);
   const s = new THREE.Scene(), m = (c, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }), add = (c, k, p, w, h) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m(c, k)); q.position.set(...p); q.lookAt(0, 0, 0); s.add(q); };
   s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.MeshBasicMaterial({ color: "#39405A", side: THREE.BackSide })));
-  add("#FFE2BC", 11, [-6, 6.5, 7.5], 6.5, 4.4); add("#FFD2A6", 3.1, [-7, 1.6, 8], 7, 9); add("#FFC08A", 0.95, [1, 0.6, 10], 8, 8); add("#FFCDA0", 2.0, [8.4, 1.5, 6.4], 5, 8); add("#FFD9A8", 3.4, [7.5, 2.4, 5], 1.6, 5); add("#9CC4FF", 3.2, [0, 1.6, -11], 8, 4.6); add("#7FB0FF", 1.6, [-10, 1, -3], 2, 7); add("#5A3018", 0.9, [0, -7, 0], 14, 14); add("#FFF1DC", 5, [3, 9, -2], 3, 1.2);
+  add("#FFE2BC", 11, [-6, 6.5, 7.5], 6.5, 4.4); add("#FFD2A6", 3.1, [-7, 1.6, 8], 7, 9); add("#FFC596", 2.7, [1, 0.6, 10], 8, 8); add("#FFCDA0", 2.0, [8.4, 1.5, 6.4], 5, 8); add("#FFD9A8", 3.4, [7.5, 2.4, 5], 1.6, 5); add("#9CC4FF", 3.2, [0, 1.6, -11], 8, 4.6); add("#7FB0FF", 1.6, [-10, 1, -3], 2, 7); add("#5A3018", 0.9, [0, -7, 0], 14, 14); add("#FFF1DC", 5, [3, 9, -2], 3, 1.2);
   const p = new THREE.PMREMGenerator(gl), t = p.fromScene(s, 0.02).texture; p.dispose(); _E.set(gl, t); return t;
 };
 const T2 = 0.0798;   // half thickness / radius
@@ -28,8 +28,8 @@ const edgeTex = () => canvasTex("a49_coinedge", 2048, 64, (c, w, h) => { c.fillS
 let _mat = null;
 export const coinMats = (gl) => { const env = coinEnv(gl); if (!_mat) { const mk = (o) => new THREE.MeshStandardMaterial({ metalness: 1, roughness: 1, envMapIntensity: 1.45, ...o }); const a = maps("rev"), b = maps("obv"); _mat = { a: mk({ ...a, normalScale: new THREE.Vector2(1, 1) }), b: mk({ ...b, normalScale: new THREE.Vector2(1, 1) }), e: mk({ map: edgeTex(), roughness: 0.3 }) }; } for (const m of Object.values(_mat)) m.envMap = env; return _mat; };
 /** the penny, radius 1, lying in its own xy plane (reverse toward +z). ghost: the faint mirror image on polished wood */
-export const Penny = ({ order = 3, ghost = 0 }) => {
-  const gl = useThree((s) => s.gl), M = useMemo(() => { const m = coinMats(gl); if (!ghost) return m; const o = {}; for (const k in m) { o[k] = m[k].clone(); Object.assign(o[k], { transparent: true, opacity: ghost, depthTest: false, depthWrite: false, envMapIntensity: 0.7 }); o[k].envMap = m[k].envMap; } return o; }, [gl, ghost]), g = geos(), ud = ghost ? { noShadow: true } : undefined;
+export const Penny = ({ order = 3, ghost = 0, mats: own_ = null }) => {
+  const gl = useThree((s) => s.gl), M = useMemo(() => { const m = own_ ?? coinMats(gl); if (!ghost) return m; const o = {}; for (const k in m) { o[k] = m[k].clone(); Object.assign(o[k], { transparent: true, opacity: ghost, depthTest: false, depthWrite: false, envMapIntensity: 0.7 }); o[k].envMap = m[k].envMap; } return o; }, [gl, ghost, own_]), g = geos(), ud = ghost ? { noShadow: true } : undefined;
   return (<group>
     <mesh geometry={g.f} material={M.a} position={[0, 0, T2 - 0.015]} renderOrder={order} userData={ud} castShadow={!ghost} receiveShadow={!ghost} />
     <mesh geometry={g.f} material={M.b} position={[0, 0, -T2 + 0.015]} rotation={[0, Math.PI, 0]} renderOrder={order} userData={ud} castShadow={!ghost} receiveShadow={!ghost} />

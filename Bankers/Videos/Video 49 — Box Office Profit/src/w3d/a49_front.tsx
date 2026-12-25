@@ -25,7 +25,7 @@ const caseTex = (id, a, b) => canvasTex("a49_case_" + id, 1024, 1536, (c, w, h) 
 const stainTex = () => canvasTex("a49_arch", 1024, 1536, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#5E3A16"); g.addColorStop(0.5, "#A86A26"); g.addColorStop(1, "#6E4417"); c.fillStyle = g; c.fillRect(0, 0, w, h); for (const s of [0, 1]) for (let i = 0; i < 9; i++) { const x = s ? w - 40 - i * 36 : 40 + i * 36, q = c.createLinearGradient(x - 18, 0, x + 18, 0); q.addColorStop(0, "rgba(70,18,14,0.9)"); q.addColorStop(0.5, "rgba(150,48,30,0.9)"); q.addColorStop(1, "rgba(60,14,12,0.9)"); c.fillStyle = q; c.fillRect(x - 18, 0, 37, h); } const l = c.createRadialGradient(w / 2, h * 0.32, 0, w / 2, h * 0.32, 300); l.addColorStop(0, "rgba(255,226,160,0.95)"); l.addColorStop(0.2, "rgba(255,196,110,0.6)"); l.addColorStop(1, "rgba(255,180,90,0)"); c.fillStyle = l; c.fillRect(0, 0, w, h); c.fillStyle = "#22130A"; for (let i = 1; i < 4; i++) c.fillRect((i / 4) * w - 9, 0, 18, h); for (let i = 1; i < 6; i++) c.fillRect(0, (i / 6) * h - 8, w, 16); });
 
 // ── the wall and everything fixed to it ────────────────────────────────────────────────────────────────────────────────────
-const BL = { x: 0, w: 1.62, y0: 7.72, y1: 17.2, z: 1.15, d: 0.62 };   // the blade sign over the marquee
+const BL = { x: 0, w: 1.62, y0: 7.72, y1: 14.75, z: 1.15, d: 0.62 };   // the blade sign over the marquee
 const wall = () => {
   const m = new Mesher(), W = FR.halfW, D = 3.35, dz = FR.door.z, top = 16.4, cS = "#FFFFFF", cT = "#F6E3C4";
   // ground floor: rusticated courses either side of the entrance, a granite base
@@ -66,7 +66,7 @@ const wall = () => {
   m.box("plaster", [0, y0 - 0.1, z / 2 - 0.04], [2 * hw - 0.2, 0.06, z - 0.2], "#FFF1D8", { metric: true }); for (let i = 0; i <= 7; i++) rb(m, "gilt", [-hw + 0.15 + i * ((2 * hw - 0.3) / 7), y0 - 0.15, z / 2], [0.08, 0.09, z - 0.3], "#FFFFFF", { rad: 0.02 }); for (let i = 0; i <= 3; i++) rb(m, "gilt", [0, y0 - 0.15, 0.2 + i * 0.86], [2 * hw - 0.3, 0.09, 0.08], "#FFFFFF", { rad: 0.02 });
   for (const x of [-3.05, -1.5, 1.5, 3.05]) { const a = [x, y1 + 0.1, z - 0.35], b = [x, 10.4, 0.28], L = Math.hypot(b[1] - a[1], b[2] - a[2]), an = Math.atan2(b[2] - a[2], b[1] - a[1]); m.cyl("iron", [x, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], 0.028, L, "#FFFFFF", { r: [an, 0, 0], seg: 10 }); m.cyl("brass", [x, a[1] + 0.62 * (b[1] - a[1]), a[2] + 0.62 * (b[2] - a[2])], 0.05, 0.3, "#FFFFFF", { r: [an, 0, 0], seg: 10 }); m.sph("gilt", [x, 10.42, 0.3], [0.2, 0.2, 0.1], "#FFFFFF", { seg: 14 }); m.sph("brass", [x, a[1], a[2]], 0.07, "#FFFFFF", { seg: 10 }); }
   // blade sign body, its brackets, foot and crown
-  const by = (BL.y0 + BL.y1) / 2, bh = BL.y1 - BL.y0; rb(m, "navy", [0, by, BL.z - BL.d / 2], [BL.w, bh, BL.d], "#FFFFFF", { rad: 0.08 }); for (const s of [-1, 1]) rb(m, "gilt", [s * (BL.w / 2), by, BL.z - 0.04], [0.12, bh, 0.16], "#FFFFFF", { rad: 0.04 }); for (const y of [9.4, 12.6, 15.6]) for (const s of [-1, 1]) rb(m, "iron", [s * 0.5, y, 0.34], [0.09, 0.12, 0.7]);
+  const by = (BL.y0 + BL.y1) / 2, bh = BL.y1 - BL.y0; rb(m, "navy", [0, by, BL.z - BL.d / 2], [BL.w, bh, BL.d], "#FFFFFF", { rad: 0.08 }); for (const s of [-1, 1]) rb(m, "gilt", [s * (BL.w / 2), by, BL.z - 0.04], [0.12, bh, 0.16], "#FFFFFF", { rad: 0.04 }); for (const y of [9.4, 11.6, 13.9]) for (const s of [-1, 1]) rb(m, "iron", [s * 0.5, y, 0.34], [0.09, 0.12, 0.7]);
   for (const [y, w, h] of [[BL.y0 - 0.08, 1.3, 0.22], [BL.y0 - 0.26, 0.86, 0.2], [BL.y0 - 0.4, 0.4, 0.14]]) rb(m, "gilt", [0, y, BL.z - 0.28], [w, h, 0.5], "#FFFFFF", { rad: 0.06 }); for (const [y, w, h] of [[BL.y1 + 0.12, 1.9, 0.26], [BL.y1 + 0.38, 1.3, 0.3], [BL.y1 + 0.66, 0.7, 0.3]]) rb(m, "gilt", [0, y, BL.z - 0.28], [w, h, 0.6], "#FFFFFF", { rad: 0.08 }); m.sph("giltS", [0, BL.y1 + 1.0, BL.z - 0.28], 0.24, "#FFFFFF", { seg: 16 });
   // the counter's brass housing: frame, inner lips, corner screws, two straps up to the canopy; and the light box under it
   const c = MQ.ctr, cw = c.w, ch = c.h, cz = z + 0.02;
@@ -83,7 +83,7 @@ const bulbs = () => {
   row(-hw, hw, T.y1 + 0.05, 40); row(-hw, hw, T.y0 - 0.05, 40); for (const s of [-1, 1]) for (let i = 1; i < 12; i++) L.push([s * hw, T.y0 - 0.05 + (i * (T.y1 - T.y0 + 0.1)) / 12, z, i + 40]);
   for (const s of [-1, 1]) for (let i = 0; i < 16; i++) for (const y of [T.y1 + 0.05, T.y0 - 0.05]) L.push([s * 3.55, y, 0.2 + i * 0.185, i]);
   for (let j = 0; j < 9; j++) for (let i = 0; i < 21; i++) L.push([-3.15 + i * 0.315, T.y0 - 0.37, 0.18 + j * 0.31, i + j * 2]);   // the ceiling of the canopy
-  for (const s of [-1, 1]) for (let i = 0; i < 52; i++) L.push([s * (BL.w / 2 - 0.09), BL.y0 + 0.12 + i * ((BL.y1 - BL.y0 - 0.24) / 51), BL.z + 0.05, i]); for (const y of [BL.y0 + 0.12, BL.y1 - 0.12]) for (let i = 1; i < 8; i++) L.push([-BL.w / 2 + 0.09 + (i * (BL.w - 0.18)) / 8, y, BL.z + 0.05, i]);
+  for (const s of [-1, 1]) for (let i = 0; i < 39; i++) L.push([s * (BL.w / 2 - 0.09), BL.y0 + 0.12 + i * ((BL.y1 - BL.y0 - 0.24) / 38), BL.z + 0.05, i]); for (const y of [BL.y0 + 0.12, BL.y1 - 0.12]) for (let i = 1; i < 8; i++) L.push([-BL.w / 2 + 0.09 + (i * (BL.w - 0.18)) / 8, y, BL.z + 0.05, i]);
   for (const s of [-1, 1]) for (let i = 0; i < 12; i++) L.push([s * (MQ.days.w / 2 + 0.16), MQ.days.y - 0.3 + i * 0.055 * 1.0, z - 0.04, i]);
   return L.filter((q, i) => !(Math.abs(q[0]) > MQ.days.w / 2 + 0.1 && Math.abs(q[1] - MQ.days.y) < 0.36 && i % 2));
 };
@@ -180,7 +180,10 @@ export const DoorDust = ({ f }) => {
 };
 
 const LET = "THEATER".split("");
-export const Front = ({ f }) => {
+const boardTex = (id, s, w, h, px) => canvasTex("a51_board_" + id, w, h, (c) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#FFF6DF"); g.addColorStop(1, "#FFE6B8"); c.fillStyle = g; c.fillRect(0, 0, w, h); for (let i = 0; i < 7; i++) { const x = ((i + 0.5) / 7) * w, q = c.createRadialGradient(x, h / 2, 0, x, h / 2, h * 0.8); q.addColorStop(0, "rgba(255,255,255,0.5)"); q.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = q; c.fillRect(0, 0, w, h); } for (const y of [h * 0.1, h * 0.9]) { c.fillStyle = "rgba(120,96,60,.5)"; c.fillRect(0, y - 4, w, 8); } txt(c, s, w / 2, h / 2 + px * 0.35, px, { w: 800, color: "#0C0D11" }); });
+const Boards = () => { const m = useMemo(() => [new THREE.MeshBasicMaterial({ map: boardTex("a", "NOW SHOWING", 2048, 330, 262), fog: false, color: new THREE.Color(1.15, 1.08, 0.94) }), new THREE.MeshBasicMaterial({ map: boardTex("b", "ALL SEATS", 1536, 372, 262), fog: false, color: new THREE.Color(1.1, 1.03, 0.9) })], []), z = FR.signZ;
+  return <><mesh position={[0, MQ.ctr.y, z + 0.04]} material={m[0]} userData={{ noShadow: true }}><planeGeometry args={[MQ.ctr.w - 0.12, MQ.ctr.h - 0.1]} /></mesh><mesh position={[0, MQ.days.y, z + 0.055]} material={m[1]} userData={{ noShadow: true }}><planeGeometry args={[MQ.days.w - 0.12, MQ.days.h - 0.1]} /></mesh></>; };
+export const Front = ({ f, plain = false }) => {
   const grp = useMemo(() => wall().build(mats()), []), k = bulbK(f), on = sst(f, TM.six - 1, TM.six + 1), z = FR.signZ;
   const M = useMemo(() => ({ title: new THREE.MeshBasicMaterial({ map: titleTex(), fog: false }), side: new THREE.MeshBasicMaterial({ map: sideTex(), fog: false }), days: new THREE.MeshBasicMaterial({ map: daysTex(), fog: false }), blade: new THREE.MeshStandardMaterial({ map: bladeTex(), roughness: 0.4 }), lets: LET.map((s) => new THREE.MeshBasicMaterial({ map: letTex(s), fog: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), cs: [["a", ["NOW", "SHOWING"], ["EVERY SCREEN", "ALL SEATS"]], ["b", ["PREMIERE", "TONIGHT"], ["DOORS OPEN", "PLEASE LINE UP"]]].map((q) => new THREE.MeshBasicMaterial({ map: caseTex(...q) })), win: new THREE.MeshBasicMaterial({ map: stainTex() }) }), []);
   M.title.color.setRGB(1, 0.965, 0.88).multiplyScalar(1.22 + 0.5 * (k - 1)); M.side.color.setScalar(0.8); M.days.color.setRGB(1, 0.95, 0.84).multiplyScalar(0.003 + 1.35 * on); M.win.color.setScalar(0.62); M.cs.forEach((m) => m.color.setScalar(0.85)); M.lets.forEach((m) => m.color.setRGB(1, 0.72, 0.36).multiplyScalar(2.1 * (0.85 + 0.15 * k)));
@@ -190,13 +193,13 @@ export const Front = ({ f }) => {
     <primitive object={grp} />
     <mesh position={[0, ty, z + 0.035]} material={M.title} userData={ns}><planeGeometry args={[MQ.title.w, th]} /></mesh>
     {[-1, 1].map((s) => <mesh key={s} position={[s * 3.47, ty, z / 2]} rotation={[0, (s * Math.PI) / 2, 0]} material={M.side} userData={ns}><planeGeometry args={[2.7, th - 0.2]} /></mesh>)}
-    <mesh position={[0, MQ.days.y, z + 0.055]} material={M.days} userData={ns}><planeGeometry args={[MQ.days.w - 0.12, MQ.days.h - 0.1]} /></mesh>
+    {plain ? <Boards /> : <mesh position={[0, MQ.days.y, z + 0.055]} material={M.days} userData={ns}><planeGeometry args={[MQ.days.w - 0.12, MQ.days.h - 0.1]} /></mesh>}
     <mesh position={[0, (BL.y0 + BL.y1) / 2, BL.z + 0.012]} material={M.blade}><planeGeometry args={[BL.w - 0.14, BL.y1 - BL.y0 - 0.14]} /></mesh>
-    {LET.map((s, i) => <mesh key={i} position={[0, BL.y1 - 1.02 - i * 1.24, BL.z + 0.045]} material={M.lets[i]} userData={ns} renderOrder={3}><planeGeometry args={[1.18, 1.18]} /></mesh>)}
+    {LET.map((s, i) => <mesh key={i} position={[0, BL.y1 - 0.72 - i * 0.935, BL.z + 0.045]} material={M.lets[i]} userData={ns} renderOrder={3}><planeGeometry args={[0.94, 0.94]} /></mesh>)}
     {[-1, 1].map((s) => <mesh key={"w" + s} geometry={arch} position={[s * 3.84, 9.35, 0.115]} material={M.win} userData={ns} />)}
     {[-1, 1].map((s, i) => <mesh key={"c" + s} position={[s * 2.42, 2.06, FR.door.z - 0.035]} material={M.cs[i]} userData={ns}><planeGeometry args={[1.2, 2.2]} /></mesh>)}
     <Add p={[0, ty + 0.2, 0.95]} s={[17, 10, 1]} map={softTex()} color="#FF8A2E" o={0.3 * k} order={4} /><Add p={[0, 12.2, 0.8]} s={[7, 15, 1]} map={softTex()} color="#FF8230" o={0.2 * k} order={4} />
-    <Bulbs f={f} /><Drums f={f} /><Doors f={f} /><DoorLight f={f} /><DoorDust f={f} />
+    <Bulbs f={f} />{plain ? <Doors f={0} /> : <><Drums f={f} /><Doors f={f} /><DoorLight f={f} /><DoorDust f={f} /></>}
   </group>);
 };
 export { wall as _wall, leaf as _leaf };
