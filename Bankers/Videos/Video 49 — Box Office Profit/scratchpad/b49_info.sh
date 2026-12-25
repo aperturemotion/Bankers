@@ -1,0 +1,1 @@
+cd /dev/shm/m49/B; npx esbuild scratchpad/${1:-b49_info_entry}.ts --bundle --platform=node --format=cjs --inject:scratchpad/camdump_shim.js --outfile=out/b49_info.cjs --log-level=error && node out/b49_info.cjs
