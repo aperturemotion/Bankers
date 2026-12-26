@@ -15,7 +15,7 @@ export const H = (x, z) => { const d = inD(x, z); let y = d <= 0 ? 0 : FLG * sm(
 export const FLOOR = -DEP;
 export const nrmH = (x, z, e = 0.0005) => { const a = H(x - e, z) - H(x + e, z), b = H(x, z - e) - H(x, z + e), l = Math.hypot(a, 2 * e, b); return [a / l, (2 * e) / l, b / l]; };
 // ── the bill ──
-export const BW = 0.156, BH = 0.0657, TH = 0.00035, NS = 74, FING = 0.0135;     // FING = the fingertips' place, from the back edge
+export const BW = 0.156, BH = 0.0657, TH = 0.00035, NS = 74, FING = 0.0190;     // FING = the fingertips' place, from the back edge
 export const Z_START = -0.155, Z_END = TZ;                                        // the bill's middle before and after
 /** where the fingers push the bill to, t 0…1: a gentle start, an even push, a soft stop */
 export const push = (t) => { t = clamp01(t); const a = 0.26, b = 0.40, v = 1 / (1 - a / 2 - b / 2); return t < a ? (v * t * t) / (2 * a) : t < 1 - b ? v * (t - a / 2) : 1 - (v * (1 - t) ** 2) / (2 * b); };

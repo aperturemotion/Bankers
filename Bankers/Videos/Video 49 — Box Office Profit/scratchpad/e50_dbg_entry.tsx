@@ -1,0 +1,8 @@
+// @ts-nocheck
+// V49 builder E (round 3) — the booth alone, for quick stills and side views: scratchpad/e50_dbg.sh  (input props: list of [frame, camera or null], what: which parts)
+import "../src/bnx/fontlocal"; import React, { useEffect, useState } from "react"; import { AbsoluteFill, Composition, registerRoot, useCurrentFrame, delayRender, continueRender } from "remotion";
+import { useFrame } from "@react-three/fiber"; import { FONTS_READY } from "../src/bnx/fonts"; import { World3D, makeCam, HouseLights } from "../src/w3d/kit"; import { ST } from "../src/w3d/bo_booth"; import { O, CY } from "../src/w3d/e50_boothcam";
+const cam = makeCam(ST.shots());
+const World = ({ list }) => { const [f, c] = list[Math.min(useCurrentFrame(), list.length - 1)], { key: _k, ...lt } = ST.light, view = c ? { pos: [O[0] + c[0], CY + c[1], O[2] + c[2]], target: [O[0] + c[3], CY + c[4], O[2] + c[5]], fov: c[6] || 34, roll: 0 } : null; return <AbsoluteFill style={{ background: "#001C3C" }}><World3D cam={() => view || cam(f)}><group position={ST.origin}><HouseLights target={[0, 0, 0]} {...lt} gain={1} casts /><ST.Scene f={f} /></group></World3D></AbsoluteFill>; };
+const Main = (p) => { const [ok, set] = useState(false), [h] = useState(() => delayRender("fonts")); useEffect(() => { const go = () => set(true); FONTS_READY.then(go, go); }, []); useEffect(() => { if (ok) continueRender(h); }, [ok, h]); return ok ? <World {...p} /> : <AbsoluteFill />; };
+registerRoot(() => <Composition id="Dbg" component={Main} durationInFrames={400} fps={30} width={1080} height={1920} defaultProps={{ list: [[1100, null]] }} />);

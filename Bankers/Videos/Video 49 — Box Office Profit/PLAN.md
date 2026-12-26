@@ -162,4 +162,9 @@ The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 t
   are filled and the 12-bar run is looped on the beat at 28.85 and 53.53 s. ⚠ Cut from the official 30-second store preview: the full song file has to come from Timur before the final (never ripped).
 - **Second 13 (splicer) rebuilt** after his note (textures of the plate, details on the golden bars, small carvings on the signs): `bo_splice.tsx`, `b49_bench.tsx`, `s51_kit.tsx`, `public/tex/s51`. The strip now shows the movie itself
   (a hero's leap over a city at sunset, then the title), not the street from second 6. The castle still uses the old pictures f1–f3.
-
+- **Ticket booth rebuilt** after his note (hat behind her head, hand and wrist apart, clothes apart, rips that "glitch off and somehow stretch"): `bo_booth.tsx`, `e50_people.tsx`, `e50_net.ts`, `e50_bill.tsx`,
+  `e50_act.ts`, baked by `scratchpad/e50_run.mjs` (`e50_sim.ts` the paper, `e50_rig.ts` the people).
+  - The clerk is one body from shoulder to finger tip. Cap, scarf, jacket, blouse and cuffs carry the weights of what is under them, so nothing can slide off: cap against skull 0.0 mm of movement on every frame.
+  - The $100 is a simulated sheet of paper that tears fibre by fibre while a hand pinches each piece; it never stretches more than 1.4 %. Tears: "Box" 1114.2–1128.5, "profit." 1150.1–1160.5, "isn't" 1173.2–1186.6.
+  - If the paper is simulated again, run `node scratchpad/e50_run.mjs e50_rig.ts left right near` afterwards, or the hands miss the paper.
+  - Three tearing sounds of our own (`n53_rip1..3`) replace the paper-unfolding sound.

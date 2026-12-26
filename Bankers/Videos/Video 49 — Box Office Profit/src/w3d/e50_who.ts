@@ -6,4 +6,4 @@ export const BAKES = [
   ["student", "tub", 1], ["student", "point", 2], ["banker", "sit", 3], ["banker", "tub", 4], ["secretary", "turn", 5], ["secretary", "tub", 6],
   ["diner_regular", "sit", 7], ["diner_regular", "turn", 8], ["elder", "sit", 9], ["student", "cheer", 10],
 ];
-export const NECK = [0, 0.390, -0.600];              // the booth's clerk (scratchpad/e50_clerk.ts): where her neck's joint is, booth frame (counter top = 0)
+export const NECK = [0, 0.390, -0.600];              // the booth's clerk (scratchpad/e50_rig.ts): where her neck's joint is, booth frame (counter top = 0)

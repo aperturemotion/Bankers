@@ -63,3 +63,11 @@ Built from these: one giant screen on a truss at one end, two smaller side scree
 |---|---|---|
 | Carved plate, brass rails, THEATERS and STUDIO plaques, blade (`public/tex/s51/`, `src/w3d/s51_kit.tsx`) | our own work, baked in code; details in `public/tex/SOURCES_S51.md` | ours |
 | Movie pictures on the film strip (`public/tex/b49_film/h1..h3, t1..t3.jpg`) | our own: this film's stunt scene with this film's own sky behind it, and the title as plain text in Figtree (`scratchpad/s52_filmpics.py`) | ours; Figtree SIL OFL |
+
+## Ticket booth, round 3 (the torn $100)
+| What | Where from | License |
+|---|---|---|
+| The clerk and the three takers' hands (`public/e50_people/rig_*`, `chand_*`, `left_*`, `src/w3d/e50_people.tsx`) | Microsoft Rocketbox, the approved Bankers cast (the clerk is "secretary"), posed by us on every frame | MIT |
+| Cap, scarf, jacket, blouse, cuffs, badge (`scratchpad/e50_rig.ts`, `cloth_n.jpg`) | our own shapes, built on the clerk's body; the soft cloth folds come from the same Rocketbox figure | ours; Rocketbox MIT |
+| The torn note (`bill.bin`, `src/w3d/e50_bill.tsx`, `scratchpad/e50_sim.ts`, `public/tex/e50_tear.jpg`) | our own paper simulation and torn edges on the $100 picture already in the Bankers folder | ours; US note design is in the public domain |
+| The tearing sounds (`public/sfx/n53_rip1..3.wav`, `scratchpad/sfx53.py`) | our own synthesis, one for each rip, as long as the rip on screen | ours |

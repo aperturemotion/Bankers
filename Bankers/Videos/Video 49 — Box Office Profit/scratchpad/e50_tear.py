@@ -3,12 +3,12 @@
 import numpy as np, math
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter as gf, gaussian_filter1d as g1
-OUT = "/home/user/m49/E/public/tex/"; W, HH, MM = 4096, 128, 6.4; r = np.random.default_rng(23); LEN = [65.7, 65.7, 156.0]; rows = []
+import os, sys; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../public/tex/"); W, HH, MM = 4096, 128, 6.4; r = np.random.default_rng(23); LEN = [65.7, 65.7, 156.0]; rows = []
 def n1(sig, amp, n=W): a = g1(r.standard_normal(n + 400), sig)[200:-200]; return amp * a / a.std()
 for k in range(3):
     px = W / LEN[k]; J = n1(1.1 * px, 0.20) + n1(0.42 * px, 0.13) + n1(0.13 * px, 0.075) + n1(0.045 * px, 0.035); w = np.tanh(1.5 * n1(3.6 * px, 1.0) + 0.5 * n1(0.9 * px, 1.0)); y = (np.arange(HH) + 0.5) / HH * MM - MM / 2; Y = y[:, None]
     for s in (-1, 1):   # the piece on the minus side, then the piece on the plus side
-        m = 0.16 + np.maximum(0, -s * w) * (1.35 + 0.35 * n1(0.5 * px, 1.0)); m = np.maximum(0.10, m) ; fr = n1(0.030 * px, 0.055) + n1(0.10 * px, 0.06); edge = J - s * (m * 0.62 + fr); prt = J + s * (m * 0.38 + n1(0.05 * px, 0.03)); D = (Y - edge[None]) * s; P = (Y - prt[None]) * s   # D > 0 inside the paper, P > 0 printed
+        m = 0.38 + np.maximum(0, -s * w) * (1.30 + 0.35 * n1(0.5 * px, 1.0)); m = np.maximum(0.24, m) ; fr = n1(0.030 * px, 0.055) + n1(0.10 * px, 0.06); edge = J - s * (m * 0.62 + fr); prt = J + s * (m * 0.38 + n1(0.05 * px, 0.03)); D = (Y - edge[None]) * s; P = (Y - prt[None]) * s   # D > 0 inside the paper, P > 0 printed
         S2 = 2; im = Image.new("L", (W * S2, HH * S2)); d = ImageDraw.Draw(im); nh = int(LEN[k] * 7)
         for i in range(nh):   # hanging fibres
             x = r.random() * W; l = (0.35 + 1.5 * r.random() ** 2.4); a = -s * (math.pi / 2) + r.normal() * 0.75; c = r.normal() * 0.9; q = []; X, Yp = x, edge[int(x)] + s * 0.25
@@ -21,6 +21,7 @@ for k in range(3):
             for t in np.linspace(0, 1, 60): yy = edge[x0] + s * l * t; j = int((yy + MM / 2) / MM * HH); x = int(x0 + sl * l * t * px + 1.5 * math.sin(t * 9)); ww = int((1 - t) * 0.16 * px) + 1; A[max(0, j - 1):j + 1, max(0, x - ww):x + ww] = 0; G[max(0, j - 2):j + 2, max(0, x - 3 * ww):x + 3 * ww] = 1
         rows.append(np.stack([A, G, B], -1))
 I = np.concatenate(rows, 0); Image.fromarray(np.uint8(I * 255)).save(OUT + "e50_tear.jpg", quality=91, subsampling=0); print("tear", I.shape)
+if 'env' not in sys.argv: sys.exit()   # python3 e50_tear.py env: also the light picture
 # ── the foyer as a light source ──
 w, h = 1536, 768; yy, xx = np.mgrid[0:h, 0:w]; u = (xx + 0.5) / w; el = (0.5 - (yy + 0.5) / h) * 180; az = u * 360   # az 270 = towards the customer's side (+z), 180 = +x, 0 = −x, 90 = −z
 C = np.zeros((h, w, 3)); up = np.clip(el / 90, -1, 1)[..., None]; C += np.array([58, 32, 20.]) * (0.7 + 0.5 * up); C = np.where(up < 0, np.array([64, 20, 18.]) * (1 + 0.5 * up), C)

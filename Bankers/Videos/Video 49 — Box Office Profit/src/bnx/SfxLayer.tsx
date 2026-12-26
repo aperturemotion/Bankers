@@ -11,6 +11,9 @@ const EVEN = {
   n52_burst: 0.113,
   n52_flood: 0.184,
   n52_off: 0.151,
+  n53_rip1: 0.249,
+  n53_rip2: 0.250,
+  n53_rip3: 0.251,
   // V49: our own sounds (scratchpad/sfx49.py)
   n49_crowd: 0.168,
   n49_drums: 0.260,
@@ -192,7 +195,7 @@ const GAIN = Object.fromEntries(
 );
 const AUDIO_LEAD = 1;
 const LEN = {
-  n52_swell: 50, n52_cheer: 82, n52_burst: 44, n52_flood: 68, n52_off: 40,
+  n52_swell: 50, n52_cheer: 82, n52_burst: 44, n52_flood: 68, n52_off: 40, n53_rip1: 23, n53_rip2: 19, n53_rip3: 22,
   n49_crowd: 104, n49_drums: 84, n49_stop: 26, n49_shake1: 14, n49_shake2: 18, n49_shake3: 22, n49_blow: 60, n49_coin1: 100, n49_coin2: 200, n49_strip: 150, n49_blade: 22, n49_pull: 20, n49_env1: 15, n49_env2: 17, n49_env3: 19, n49_slate: 14, n49_fan: 80, n49_canvas: 36, n49_rollers: 112, n49_truck: 44, n49_bank1: 16, n49_bank2: 16, n49_bank3: 16, n49_bill: 26, n49_slot: 18, n49_book1: 12, n49_book2: 13, n49_book3: 14, n49_page: 30, n49_tape: 46,
   d46_buzz: 20,
   meq_surge: 22,
@@ -282,7 +285,7 @@ const LEN = {
   ee_amb_press_conference_busy_camera_shutters: 293
 };
 const ONSET = {
-  n52_swell: 0, n52_cheer: 18, n52_burst: 0, n52_flood: 1, n52_off: 0,
+  n52_swell: 0, n52_cheer: 18, n52_burst: 0, n52_flood: 1, n52_off: 0, n53_rip1: 0, n53_rip2: 0, n53_rip3: 0,
   n49_crowd: 1, n49_drums: 0, n49_stop: 0, n49_shake1: 0, n49_shake2: 0, n49_shake3: 0, n49_blow: 0, n49_coin1: 0, n49_coin2: 2, n49_strip: 0, n49_blade: 0, n49_pull: 1, n49_env1: 0, n49_env2: 2, n49_env3: 1, n49_slate: 0, n49_fan: 2, n49_canvas: 0, n49_rollers: 2, n49_truck: 0, n49_bank1: 0, n49_bank2: 0, n49_bank3: 0, n49_bill: 1, n49_slot: 0, n49_book1: 0, n49_book2: 0, n49_book3: 0, n49_page: 0, n49_tape: 0,
   d46_buzz: 0,
   meq_surge: 0,
