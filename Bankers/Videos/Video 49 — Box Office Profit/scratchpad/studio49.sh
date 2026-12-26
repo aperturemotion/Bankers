@@ -13,7 +13,7 @@ trap restore EXIT
 node -e '
 const fs = require("fs"), cp = require("child_process");
 const src = fs.readdirSync("src/w3d").filter((f) => /\.tsx?$/.test(f)).map((f) => fs.readFileSync("src/w3d/" + f, "utf8")).join("\n");
-const fams = [...new Set([...src.matchAll(/"([a-z_0-9]+)"/g)].map((m) => m[1]).filter((n) => fs.existsSync("public/sfx/" + n + ".wav")))].sort();   // every sound NAMED in the code
+const fams = [...new Set([...src.matchAll(/"([a-z_0-9]+)"/g)].map((m) => m[1]).flatMap((n) => [n, n + "1", n + "2", n + "3", n + "4", n + "5", n + "6"]).filter((n) => fs.existsSync("public/sfx/" + n + ".wav")))].sort();   // every sound NAMED in the code
 const photos = fs.existsSync("public/photos") ? fs.readdirSync("public/photos").filter((f) => /\.(jpg|png)$/.test(f)).map((f) => "photos/" + f) : [];
 const files = ["vo_trimmed.mp3", "bed_radiohead847.mp3", ...fams.map((f) => `sfx/${f}.wav`), ...photos, "bill100.png", "bill1.jpg", "brand/bankers-logo-black.svg", "brand/bankers-logo-blue.svg", "brand/bankers-logo-white.svg"];
 const map = {};
@@ -29,9 +29,15 @@ console.error("embedded", files.length, "files (sfx: " + fams.join(",") + "),", 
 rm -rf "$OUT"
 node node_modules/@remotion/cli/remotion-cli.js bundle src/index.ts --out-dir "$OUT" --public-path ./ >/dev/null
 restore
+cp public/bill100.png /tmp/bill100_keep.png
 rm -f "$OUT"/public/*.wav "$OUT"/public/*.mp3 "$OUT"/public/*.png "$OUT"/public/*.jpg; rm -rf "$OUT/public/sfx" "$OUT/public/photos" "$OUT/public/vo"; find "$OUT/public" -name "*.md" -delete; rm -f "$OUT"/*.map "$OUT"/public/ElevenLabs*
-python3 scratchpad/studioprune49.py; python3 scratchpad/studiolight49.py; rm -rf "$OUT/public/fonts/gf"
+mv /tmp/bill100_keep.png "$OUT/public/bill100.png"   # e50_bill.tsx loads it as a plain file
+find "$OUT/public" -name "*_done" -delete; python3 scratchpad/studioprune49.py; python3 scratchpad/studiolight49.py; rm -rf "$OUT/public/fonts/gf"
 sed -i 's#<title>[^<]*</title>#<title>Box Office Profit Studio</title>#' "$OUT/index.html"
+sed -i 's#<title>#<meta name="claude:search" content="Bankers Video 49 Box Office Profit, Remotion Studio, preview v2: Avengers: Doomsday, giant penny hook, box office is not profit, composition BoxOfficeProfit" /><title>#' "$OUT/index.html"
+python3 scratchpad/studiopack49.py   # at most 512 files in one artifact version
+# an artifact lives in a subfolder of its host, not at the root: resolve the asset folder from the page's own address, or every texture is a 404 there
+sed -i 's#window.remotion_staticBase = "/./public";#window.remotion_staticBase = new URL("./public", location.href).pathname;#' "$OUT/index.html"; grep -q 'remotion_staticBase = new URL' "$OUT/index.html" || { echo "studio49: static base not fixed"; exit 1; }
 STAMP=$(date +%s); sed -i "s#bundle\.js\"#bundle.js?v=$STAMP\"#g" "$OUT/index.html"; grep -o "bundle.js[^\"]*" "$OUT/index.html" | head -2
 du -sh "$OUT"; ls "$OUT"
 # the Artifact tool refuses a literal U+FFFD (three.js/troika carry it in string literals): escape it — identical in JS strings and regexes

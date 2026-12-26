@@ -426,6 +426,12 @@ the other accounts (100bps, offcamcelebs and more).
   - Tools: stills through a fair queue that several builders share (`scratchpad/stq.sh`, `fast.mjs`); `render49.mjs` draws in pieces and takes frame ranges, so a
     fixed scene costs only its own pieces; `scratchpad/merge49.py` takes a builder's files and refuses any file two builders changed.
 - **A caption over print, popcorn or pale stone gets a soft dark band** (`dim` on `Karaoke`, frames listed in `CAP_DIM` in Main.tsx). Look at every caption over a busy picture at preview size.
+- **A Studio is tested the way it is hosted (V49, 12/26).** The artifact lives in a SUBFOLDER of its host, while `remotion bundle` writes the asset folder as `/./public` (the root): every
+  texture was a 404 there, unseen because our own test server put the Studio at the root. `studio49.sh` now resolves the folder from the page's address, and
+  `scratchpad/studioneed49.cjs` serves the build from a subfolder and lists every failed request. The Studio builds of Video 46 S3 and Video 48 carry the old path (45 and 47 use the
+  same script): fix them the same way before sending those links again. Two more limits: an artifact version holds at most 512 files, and raw data files (.bin, .hdr, .i16) are not
+  served to every viewer. `scratchpad/studiopack49.py` packs those folders into JSON files with a small loader. A sound whose name is counted ("n49_env" + i) and a picture loaded with
+  staticFile (`bill100.png`) must be named in the Studio script.
 - **Captions are balanced and a figure never leaves its unit** ("$540 / million." is a defect): karaoke.tsx joins them with a non-breaking space;
   srt49.py does the same for the subtitles.
 
