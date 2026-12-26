@@ -12,7 +12,7 @@ def lufs(x):
 db = lambda v: 20 * np.log10(max(float(v), 1e-9))
 mix = rd(sys.argv[1]); n = len(mix)
 pad = lambda a: np.vstack([a, np.zeros((max(0, n - len(a)), 2), np.float32)])[:n]
-vo, bed = pad(rd("public/vo_trimmed.mp3")), pad(rd("public/bed_radiohead847.mp3"))
+vo, bed = pad(rd("public/vo_trimmed.mp3")), pad(rd("public/bed_superhero49.mp3"))
 def lag(ref, x, a=SR * 28, L=SR * 8):
     p, q = ref[a:a + L, 0], x[a:a + L, 0]; m = 2 * L; c = np.fft.irfft(np.fft.rfft(p, m) * np.conj(np.fft.rfft(q, m))); k = int(np.argmax(np.abs(c))); return k if k < L else k - m
 vo = np.roll(vo, lag(mix, vo), 0); bed = np.roll(bed, lag(mix - vo, bed), 0)

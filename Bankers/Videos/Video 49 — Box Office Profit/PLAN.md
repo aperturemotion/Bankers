@@ -18,7 +18,7 @@ Order from Timur: "do everything without me till the end, until the point of the
 |---|---|---|---|---|
 | 1 hook | 0–203 | Avengers: Doomsday made a billion dollars in six days. It may not have made a cent of profit. | **Round 3:** AVENGERS: DOOMSDAY on the screen from frame 0, six days counted down, the takings racing to $1,000,000,000, then real $100 bills; then one cent | release night in a packed theater: the money bursts out of the movie's own screen; lights out; the same theater, empty, one cent under PROFIT? |
 | 2 street | 203–384 | By December 21, the movie had sold about $1.08 billion of tickets worldwide | the ticket machine prints an endless ticket strip, $1.08B | a movie street overseas, people walking to the film |
-| 3 splice | 384–456 | But theaters generally keep about half | a film strip cut in two halves | film editing bench |
+| 3 splice | 384–456 | But theaters generally keep about half | **Round 3:** the movie's own film strip cut in two halves on an antique carved splicer, brass plaques THEATERS and STUDIO | film editing bench |
 | 4 castle | 456–546 | That leaves Disney with roughly $540 million | a strip of film unrolls as a banner: DISNEY'S SHARE, ROUGHLY $540M | a fairy-tale castle at dusk (our own design): Disney's world |
 | 5 corridor | 546–657 | Then come the bills. Disney hasn't said what the movie cost | bills through the door slot; BUDGET door with an empty plate | the studio's office |
 | 6 stage | 657–739 | $650 million to make it | slate $650M FORBES EST. | the effects stage where such a film is made |
@@ -157,3 +157,9 @@ The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 t
   - Test from CLAUDE.md: spoken "Avengers: Doomsday made a billion dollars in six days" / seen the title, the six days, the billion, the dollars / setting the theater on release night.
   - Files: `src/w3d/a52_lay.ts` (timing, moves), `a52_who.ts` + `a52_people.tsx` (the house), `a52_screen.tsx` (card, cloth, tear), `a52_flood.tsx` (bills, lights), baked by `scratchpad/a52_bake.ts`,
     sounds `scratchpad/sfx52.py`. Gone: the giant penny (`a51_penny`, `a51_sparks`, `a51_run`, `n51_*`), still in git before 559353a.
+- **Song.** Timur: "do 1, metro boomin" (from the eight on https://claude.ai/artifact/Hcx4puXw84cy8khnVe3cyD) = Metro Boomin, "Superhero" (Instrumental). `public/bed_superhero49.mp3`, volume 0.166, no ducking:
+  voice −21.3, song −25.6, film −20.2 LUFS, peak −4.5 dBFS. Its own half-second stop falls in the blackout (3.7–4.2 s) and it slams back at frame 125, "It may not have made a cent of profit."; the later full stops
+  are filled and the 12-bar run is looped on the beat at 28.85 and 53.53 s. ⚠ Cut from the official 30-second store preview: the full song file has to come from Timur before the final (never ripped).
+- **Second 13 (splicer) rebuilt** after his note (textures of the plate, details on the golden bars, small carvings on the signs): `bo_splice.tsx`, `b49_bench.tsx`, `s51_kit.tsx`, `public/tex/s51`. The strip now shows the movie itself
+  (a hero's leap over a city at sunset, then the title), not the street from second 6. The castle still uses the old pictures f1–f3.
+
