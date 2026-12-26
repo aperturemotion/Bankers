@@ -403,8 +403,9 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
-## ★ 2026-12-26 — V49 BOX OFFICE PROFIT: PREVIEW v3 WITH TIMUR (cash flood hook, second 13, ticket booth, song "Superhero") (what this build added)
-- Preview v3: delivered/Bankers_BoxOfficeProfit_2026-12-26_preview_v3.mp4 (low-res, free CPU render), same Studio link. No full-quality render and no hand-in until he says so.
+## ★ 2026-12-26 — V49 BOX OFFICE PROFIT: FINAL v4 WITH TIMUR, HAND-IN WAITS FOR NIKITA'S NEXT SLOT (cash flood hook, second 13, ticket booth, song "Superhero") (what this build added)
+- **Final v4:** delivered/Bankers_BoxOfficeProfit_2026-12-26_v4.mp4 + .srt (full quality, free CPU render, every frame checked).
+- Preview v3: delivered/Bankers_BoxOfficeProfit_2026-12-26_preview_v3.mp4 (low-res, free CPU render), same Studio link.
 - **Paper that tears is simulated, not cut (V49 booth, after "the money glitches off and like somehow stretches").** A sheet of threads that let go one by one, pinched by a real hand; its length may change by 1–2 % at most.
   The tear shows white fibres and an uneven edge, and it has its own tearing sound, as long as the tear on screen (`scratchpad/e50_sim.ts`, `sfx53.py`).
 - **Clothes, cap and cuffs carry the weights of the body under them** (`scratchpad/e50_rig.ts`): then nothing can sit beside the head or come apart at the wrist, on any frame.
@@ -418,6 +419,9 @@ the other accounts (100bps, offcamcelebs and more).
 - **A hand or arm that comes in between the lamp and the scene must not darken it (V49 booth: "the scene gets darker suddenly").** Only the part close to the table throws a shadow (`lowShadow`, 4 cm). Check: the
   brightness of the empty table before, during and after every hand that enters.
 - **★ Hand-in standing order (Timur, 2026-12-26):** the final of V49 goes on the next open video slot of worker Nikita (Nikita Boyko, LFG Equities / Bankers) as soon as one shows in the Worker app, today or later.
+- **A random counter in a scene file starts again at every build (V49 castle).** A module-level `seed` that runs on gives other windows, crowds or stones when a scene is built a second time, so two render workers can draw one
+  scene differently. Reset it at the top of the build function (`d50_castle.tsx`), and look at the frames on both sides of every join between render pieces.
+- **A final MP4 is converted to bt709 tv range with `accurate_rnd+full_chroma_int`** (`scratchpad/final49.sh`); without them ffmpeg darkens the whole film by about 3 levels. Compare the MP4 with the rendered pieces: under 0.5 levels.
 - **The Studio stores a picture that lies in two folders once** (`studiopack49.py`): 266 → 255 MB; an artifact holds about 256 MB.
 - Song: Timur picked "do 1, metro boomin" = Superhero (Instrumental); full file from him 2026-12-26, `scratchpad/songpick49/bed49.py` → `public/bed_superhero49.mp3` at 0.212 (4.3 LU under the voice), no loop.
 - Studio https://claude.ai/artifact/TDDLBZJN74ZqzqEP4fSWV9 + delivered/Bankers_BoxOfficeProfit_2026-12-25_preview_v1.mp4. Timur's brief: the job ends at the

@@ -178,4 +178,11 @@ The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 t
 - **The ticket woman's hair (after v3: "the woman's hair are glitching … Just fix the thing so it doesn't glitch anymore", no render asked).** The see-through strand cards over her head are gone (hard cut-out edges that
   shimmered under the moving camera, loose tips beside the ear); her hair is the solid hairstyle of the model itself. The cast's head picture had orange hair at the sides, grey-brown hair in front and an orange glow on
   ears and neck: `scratchpad/e50_hair.py` repaints it in one chestnut brown (`public/e50_people/clerk_head.jpg`, mask `clerk_hair.jpg`). Eyelashes are blended, not cut out. A blouse wrinkle that poked through the scarf is covered.
-  Checked on stills through the film's own camera (1046–1090) against v3: change from frame to frame on the aligned head 2.5 → 1.2. ⚠ Preview v3 still shows the old hair; the next render has the new one.
+  Checked on stills through the film's own camera (1046–1090) against v3: change from frame to frame on the aligned head 2.5 → 1.2. Preview v3 has the old hair; the final v4 has the new one.
+- **2026-12-26 — FINAL v4, full quality** (Timur: "do the final render"): `delivered/Bankers_BoxOfficeProfit_2026-12-26_v4.mp4` + `.srt`, 1080×1920, 1987 frames, 66.23 s, free CPU render (GPU credits stay at 7.11 of 15). New against preview v3:
+  the ticket woman's hair, no darkening of the brass tray after the second rip, no shimmering ceiling at second 57, the full Superhero song without a loop.
+  Also fixed: the castle's lit windows came from a random counter that ran on between builds, so render workers could light different windows (`d50_castle.tsx` resets it).
+  Made with `scratchpad/render49.mjs` (17 pieces of 124 frames) and `scratchpad/final49.sh` (one file in bt709 tv range; ffmpeg without `accurate_rnd+full_chroma_int` darkens the picture by about 3 levels, as in preview v3).
+  Checked on the MP4: all frames decode, none blank or frozen, colours within 0.2 levels of the drawn pieces, flash and flicker hits only where the approved preview has them (cuts, flying bills, moving hands);
+  voice −21.3, song −25.6, mix −20.2 LUFS, peak −4.7 dBFS.
+- **Hand-in:** goes on the next open video slot of worker Nikita (Nikita Boyko, LFG Equities / Bankers) as type "final" with the .srt and CAPTION.txt. No open slot on 2026-12-26 at 10:40 UTC; checked every hour.
