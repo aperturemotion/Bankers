@@ -7,7 +7,7 @@ No paid assets. Nothing downloaded for this film needs a credit line except wher
 | Scratch voice (preview v1 only) | Kokoro-82M, voice am_michael, run locally | Apache 2.0 | timing and preview; replaced by the real voiceover later |
 | Sounds `public/sfx/n49_*.wav` | our own synthesis (`scratchpad/sfx49.py`); the crowd is layered from the free Kokoro voices (`scratchpad/sfx49_crowd.py`) | own work | every sound made for this film |
 | Other files in `public/sfx/` | already in the Bankers folder (Videos 38–47) | as logged in those films | whooshes, wheels, paper |
-| Song `public/bed_superhero49.mp3` | Metro Boomin, "Superhero (Heroes & Villains)" (Instrumental), 2022: the official 30-second store preview, cut to the film's length by `scratchpad/songpick49/bed49.py` | ⚠ commercial recording, Timur's pick (2026-12-26, "do 1, metro boomin") and his call on rights. ⚠ The full song file from him replaces this preview cut before the final render | music |
+| Song `public/bed_superhero49.mp3` | Metro Boomin, "Superhero (Heroes & Villains)" (Instrumental), 2022: the full file sent by Timur on 2026-12-26 (`scratchpad/music/superhero_full.mp3`), cut to the film's length by `scratchpad/songpick49/bed49.py` | ⚠ commercial recording, Timur's pick (2026-12-26, "do 1, metro boomin") and his call on rights | music |
 | PBR textures `public/tex/*` | Poly Haven, ambientCG | CC0 | every surface; lists in `public/tex/SOURCES_*.md` |
 | People | Microsoft Rocketbox, the approved Bankers cast (`Resources/people/`) | MIT | crowds, workers, performer, hands |
 | Fonts | Figtree, Anton, Instrument Serif (Google Fonts); Noto Sans JP subset in `public/fonts/` | OFL | type; Japanese shop signs |
@@ -71,3 +71,4 @@ Built from these: one giant screen on a truss at one end, two smaller side scree
 | Cap, scarf, jacket, blouse, cuffs, badge (`scratchpad/e50_rig.ts`, `cloth_n.jpg`) | our own shapes, built on the clerk's body; the soft cloth folds come from the same Rocketbox figure | ours; Rocketbox MIT |
 | The torn note (`bill.bin`, `src/w3d/e50_bill.tsx`, `scratchpad/e50_sim.ts`, `public/tex/e50_tear.jpg`) | our own paper simulation and torn edges on the $100 picture already in the Bankers folder | ours; US note design is in the public domain |
 | The tearing sounds (`public/sfx/n53_rip1..3.wav`, `scratchpad/sfx53.py`) | our own synthesis, one for each rip, as long as the rip on screen | ours |
+- `public/e50_people/clerk_head.jpg`, `clerk_hair.jpg`: the clerk's head picture (Rocketbox `f009_head_color`, MIT, see `public/e50_people/LICENSE-Rocketbox-MIT.txt`) repainted in one hair colour, and the mask of her hair, by our own `scratchpad/e50_hair.py`.

@@ -157,9 +157,10 @@ The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 t
   - Test from CLAUDE.md: spoken "Avengers: Doomsday made a billion dollars in six days" / seen the title, the six days, the billion, the dollars / setting the theater on release night.
   - Files: `src/w3d/a52_lay.ts` (timing, moves), `a52_who.ts` + `a52_people.tsx` (the house), `a52_screen.tsx` (card, cloth, tear), `a52_flood.tsx` (bills, lights), baked by `scratchpad/a52_bake.ts`,
     sounds `scratchpad/sfx52.py`. Gone: the giant penny (`a51_penny`, `a51_sparks`, `a51_run`, `n51_*`), still in git before 559353a.
-- **Song.** Timur: "do 1, metro boomin" (from the eight on https://claude.ai/artifact/Hcx4puXw84cy8khnVe3cyD) = Metro Boomin, "Superhero" (Instrumental). `public/bed_superhero49.mp3`, volume 0.166, no ducking:
-  voice −21.3, song −25.6, film −20.2 LUFS, peak −4.5 dBFS. Its own half-second stop falls in the blackout (3.7–4.2 s) and it slams back at frame 125, "It may not have made a cent of profit."; the later full stops
-  are filled and the 12-bar run is looped on the beat at 28.85 and 53.53 s. ⚠ Cut from the official 30-second store preview: the full song file has to come from Timur before the final (never ripped).
+- **Song.** Timur: "do 1, metro boomin" (from the eight on https://claude.ai/artifact/Hcx4puXw84cy8khnVe3cyD) = Metro Boomin, "Superhero" (Instrumental). Since 2026-12-26 cut from the full file he sent
+  (`scratchpad/music/superhero_full.mp3`, `scratchpad/songpick49/bed49.py`): the two bars before the song's own half-second stop open the film, the stop falls in the blackout, and at frame 125 ("It may not have made a cent of
+  profit.") it slams back in at its first drop and runs as recorded to the end (its next own stop is at 65.35 s, under the fade). No loop; one splice, inside the silence. `public/bed_superhero49.mp3`, volume 0.212, no ducking:
+  voice −21.3, song −25.6, film −20.2 LUFS, peak −4.7 dBFS. (Preview v3 had a looped cut from the 30-second store preview.)
 - **Second 13 (splicer) rebuilt** after his note (textures of the plate, details on the golden bars, small carvings on the signs): `bo_splice.tsx`, `b49_bench.tsx`, `s51_kit.tsx`, `public/tex/s51`. The strip now shows the movie itself
   (a hero's leap over a city at sunset, then the title), not the street from second 6. The castle still uses the old pictures f1–f3.
 - **Ticket booth rebuilt** after his note (hat behind her head, hand and wrist apart, clothes apart, rips that "glitch off and somehow stretch"): `bo_booth.tsx`, `e50_people.tsx`, `e50_net.ts`, `e50_bill.tsx`,
@@ -169,4 +170,12 @@ The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 t
   - If the paper is simulated again, run `node scratchpad/e50_run.mjs e50_rig.ts left right near` afterwards, or the hands miss the paper.
   - Three tearing sounds of our own (`n53_rip1..3`) replace the paper-unfolding sound.
 - **Flight into the booth.** The camera stood still for one frame at 1045/1046 (v1 and v2 too): the screen's picture is the booth's frame 1046, but the camera reached that view at 1045. It now arrives at 1046.
+- **Second 38, after the second rip ("the scene gets darker suddenly").** The third hand comes in between the lamp and the tray; its shadow swept over the whole tray (1161–1168). A taker's hand now throws a shadow only from what is
+  lower than 4 cm over the brass (`lowShadow` in `e50_people.tsx`): the contact shadow stays, the big one is gone.
+- **Second 57, the carved ceiling over the merch counter ("glitching and it's changing").** Two gallery ceilings lay at the same height in the corner and fought for the same spot, so the rosettes jumped (1690–1740). Each now has its own
+  area (`g50_hall.tsx`), with less metal glint. The whole film was then tested for the same fault: `scratchpad/ztest.mjs` draws a frame twice with two near planes; only fighting surfaces change.
 - **Preview v3:** new pieces 0–203, 385–456, 902–1231 joined to the untouched scenes of v2 without a second loss (`scratchpad/join49.sh`); sound: film −20.2 LUFS, peak −4.5 dBFS, song 4.3 LU under the voice, effects 18–31 dB under it.
+- **The ticket woman's hair (after v3: "the woman's hair are glitching … Just fix the thing so it doesn't glitch anymore", no render asked).** The see-through strand cards over her head are gone (hard cut-out edges that
+  shimmered under the moving camera, loose tips beside the ear); her hair is the solid hairstyle of the model itself. The cast's head picture had orange hair at the sides, grey-brown hair in front and an orange glow on
+  ears and neck: `scratchpad/e50_hair.py` repaints it in one chestnut brown (`public/e50_people/clerk_head.jpg`, mask `clerk_hair.jpg`). Eyelashes are blended, not cut out. A blouse wrinkle that poked through the scarf is covered.
+  Checked on stills through the film's own camera (1046–1090) against v3: change from frame to frame on the aligned head 2.5 → 1.2. ⚠ Preview v3 still shows the old hair; the next render has the new one.

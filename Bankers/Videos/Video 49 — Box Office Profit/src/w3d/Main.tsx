@@ -55,16 +55,16 @@ export const CLOSE_AT = VO_END + 12;          // the close begins after the last
 //   (Instrumental), cut for this film by scratchpad/bed48.py: its drop on the first store frame (184), its own dead stop at 55 s filled, faded at the end.
 //   -10.7 LUFS in the file → 0.186 = the Radiohead bed's level as heard (−25.3 LUFS while he speaks, 4 LU under the voice).
 // ★ V49 rev 3 (Timur, 2026-12-26: "do 1, metro boomin"): Metro Boomin, "Superhero (Heroes & Villains)" (Instrumental), cut for this film by
-//   scratchpad/songpick49/bed49.py from the official 30-s store preview: its own half-second stop falls in the blackout and it slams back on
-//   "It may not have made a cent of profit." (frame 125); its later full stops are filled. ⚠ The full song file replaces it before the final.
-//   Same level as heard as the Radiohead bed it replaces (−25.5 LUFS, 4.2–4.4 under the voice).
+//   scratchpad/songpick49/bed49.py from the full file Timur sent (2026-12-26). The two bars before the song's own half-second stop open the film,
+//   the stop falls in the blackout, and on "It may not have made a cent of profit." (frame 125) the song slams back in at its first drop and runs
+//   as recorded to the end: no loop, one splice, inside the silence. Same level as before (4.3 LU under the voice).
 const BED_FILE = "bed_superhero49.mp3";
 // rev 3b (Timur, 2026-12-01: "the song starts on the second … make it start right away from the very start"): the file opens with ~5.5 s of a
 // sparse riff broken by near-silent gaps (55 % of its 0.1 s windows under −40 dB); the full arrangement starts at 5.55 s. Start there (frame
 // 166 = 5.533 s) so the song is fully in from frame 0. Loudness over the film is the same from either point (−10.6 LUFS), so BED_VOL stays.
 const BED_START = 0;   // was 3370 for 711   // V47: 112.333 s, so the 711 drop (117.375 s = 3521) lands on the kicker "Equifax agreed" (frame 151)
 // (V45 was 3403: the drop on its hook's December cut on "Six", frame 118.)
-const BED_VOL = 0.166;   // 4.3 LU under this take (the file is −10.0 LUFS)
+const BED_VOL = 0.212;   // 4.3 LU under this take (the file is −12.1 LUFS)
 // rev 4c: every station but the hook is authored in STORY time (real − S): its shots move by +S
 const real = (s) => (sh) => (s.id === HOOK_ID ? sh : { ...sh, a: sh.a + S, b: sh.b + S });
 // V47 integration: a station's shots never start at or after the NEXT station's window start (some builders emit per-frame shots

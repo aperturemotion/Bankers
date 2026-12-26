@@ -410,8 +410,16 @@ the other accounts (100bps, offcamcelebs and more).
 - **Clothes, cap and cuffs carry the weights of the body under them** (`scratchpad/e50_rig.ts`): then nothing can sit beside the head or come apart at the wrist, on any frame.
 - **A picture the camera flies into must be reached on the frame it was made from.** The stadium's screen shows the booth's first frame, but the camera got there one frame early, so one view showed twice: a one-frame stop
   in v1 and v2. Check every matched cut on the MP4: the change from frame to frame must run on through the cut (`e49_stadcam.ts`).
+- **Hair in a close-up is never made of see-through strand cards (V49 booth: "the woman's hair are glitching").** Hard cut-outs (`alphaTest`) shimmer as soon as the camera moves, and the cast's "secretary" head picture has orange
+  hair at the sides, grey-brown in front and an orange glow on ears and neck. For any head larger than about a tenth of the frame: use the model's own solid hairstyle, one hair colour (`scratchpad/e50_hair.py`), no skin glow
+  on the hair (`hairOn` in `e50_people.tsx`), eyelashes blended. Check hair on 8 frames in a row, cut out and enlarged, before a preview goes out.
+- **Two surfaces never lie at one height (V49 lobby: "the carved roof … it just glitches and changes").** Two gallery ceilings overlapped in a corner and fought for the same spot; a dark area hides this from every check on
+  the picture. Before every preview run `scratchpad/ztest.sh` (every 20th frame drawn twice with another near plane) and `scratchpad/ztest.py`: a cluster of changed pixels = overlapping surfaces. Fix the geometry, not the picture.
+- **A hand or arm that comes in between the lamp and the scene must not darken it (V49 booth: "the scene gets darker suddenly").** Only the part close to the table throws a shadow (`lowShadow`, 4 cm). Check: the
+  brightness of the empty table before, during and after every hand that enters.
+- **★ Hand-in standing order (Timur, 2026-12-26):** the final of V49 goes on the next open video slot of worker Nikita (Nikita Boyko, LFG Equities / Bankers) as soon as one shows in the Worker app, today or later.
 - **The Studio stores a picture that lies in two folders once** (`studiopack49.py`): 266 → 255 MB; an artifact holds about 256 MB.
-- Song: Timur picked "do 1, metro boomin" = Superhero (Instrumental), `public/bed_superhero49.mp3`, cut from the 30-s store preview by scratchpad/songpick49/bed49.py. The full file must come from him before the final render.
+- Song: Timur picked "do 1, metro boomin" = Superhero (Instrumental); full file from him 2026-12-26, `scratchpad/songpick49/bed49.py` → `public/bed_superhero49.mp3` at 0.212 (4.3 LU under the voice), no loop.
 - Studio https://claude.ai/artifact/TDDLBZJN74ZqzqEP4fSWV9 + delivered/Bankers_BoxOfficeProfit_2026-12-25_preview_v1.mp4. Timur's brief: the job ends at the
   preview; nothing goes to the Worker app; no full-quality render until he approves. Preview v1 has a free scratch voice (Kokoro am_michael).
   ★ Timur 12/25: "actually do the real voiceover as we always do … We always use the 11 labs … but do not render yet". So: the ElevenLabs voice is
