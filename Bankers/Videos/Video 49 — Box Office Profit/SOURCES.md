@@ -27,8 +27,11 @@ No paid assets. Nothing downloaded for this film needs a credit line except wher
 | Ticket booth, comic shop | `tex/f49_street`, 32 invented comic covers | our own drawings (`scratchpad/f49_street.py`, `src/w3d/f49_covers.ts`) | own work |
 | Track | `tex/rubberized_track`, `tex/cotton_jersey`, `tex/polar_fleece` | Poly Haven | CC0 |
 | All scenes with people | `a49_people`, `b49_people`, `d49_people`, `f49_hands` | Microsoft Rocketbox, the approved cast, posed by us | MIT |
-| Hook v2 (2026-12-25) | `tex/a51_coin` (the penny without fingerprints), `sfx/n51_*` (roll, creak, fall, blow, lamp, sparks, running feet) | our own model and our own synthesis (`scratchpad/a51_coinbake.py`, `scratchpad/sfx51.py`) | own work |
+| Hook v2 (2026-12-25) | `tex/a51_coin` (the penny without fingerprints); its sounds `n51_*` were removed with the giant penny on 2026-12-26 | our own model and our own synthesis (`scratchpad/a51_coinbake.py`) | own work |
 | Hook v2, street | `b50_walk` (walks and runs, captured motion on the approved cast; clothes simulated by us) | Microsoft Rocketbox | MIT |
+| Hook v3 (2026-12-26), cash flood | `a52_people` (seated and standing people, four of them new: Female_Adult_14, Female_Adult_15, Male_Adult_04, Male_Adult_10; clips of sitting, standing up, cheering, clapping) | Microsoft Rocketbox, github.com/microsoft/Microsoft-Rocketbox | MIT (licence in the folder) |
+| Hook v3 | `sfx/n52_*` (straining cloth and blows, cheering house, tear, rushing bills, lights off) | our own synthesis (`scratchpad/sfx52.py`); the cheer is layered from the free Kokoro voices | own work |
+| Hook v3 | the screen's card (lettering, frame, countdown), the cloth and its tear | drawn and modelled by us in code; our own typeface, no film artwork | own work |
 ### Round 2 (Timur's change list, 2026-12-25/26): full lists with links in `public/tex/SOURCES_<X>50.md`
 | Scene | New files | Source | Licence |
 |---|---|---|---|

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# the song page's clips: the new hook (frames 0-152, just rendered), the rest from preview v2, one MP4 per song
+set -e; export PATH=/home/user/ffbin:$PATH; C=/dev/shm/m49r/0.5; V="/home/user/bankers/Bankers/Videos/Video 49 — Box Office Profit/delivered/Bankers_BoxOfficeProfit_2026-12-26_preview_v2.mp4"; W=/tmp/claude-0/s/442880404940/scratchpad/sp49b; P=/home/user/bankers/out/songpick49/page/m
+X="scale=in_color_matrix=bt470bg:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p,setsar=1,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv"
+ffmpeg -y -v error -i $C/c0000.mp4 -i $C/c0051.mp4 -i $C/c0102.mp4 -i "$V" -filter_complex "[0:v]$X[a];[1:v]$X[b];[2:v]$X[c];[3:v]trim=start_frame=153:end_frame=825,setpts=PTS-STARTPTS,format=yuv420p,setsar=1,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv[d];[a][b][c][d]concat=n=4:v=1[o]" -map "[o]" -r 30 -c:v libx264 -preset slow -crf 28 -g 30 -threads 3 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv $W/film.mp4
+for k in 1 2 3 4 5 6 7 8; do ffmpeg -y -v error -i $W/film.mp4 -i $W/wav/$k.mp3 -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -map_metadata -1 -movflags +faststart $P/$k.mp4 & done; wait
+ffmpeg -y -v error -ss 1.5 -i $W/film.mp4 -frames:v 1 -vf scale=720:-1 -q:v 4 $P/poster.jpg; ls -la $P; for k in 1 2 3 8; do ffprobe -v error -show_entries stream=codec_type,duration,nb_frames -of compact $P/$k.mp4; done

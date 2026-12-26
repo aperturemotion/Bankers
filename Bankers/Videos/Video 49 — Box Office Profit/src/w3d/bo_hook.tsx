@@ -36,11 +36,11 @@ export const ST = {
   shots: () => SHOTS3(), Scene,
   // six heavy blows behind the cloth while it strains, the house on its feet, the tear, a rush of paper; the lights go, silence; then one soft coin
   sfx: () => [
-    { s: "n52_swell", at: TM.a, dur: 50, vol: 0.95 },
-    { s: "n52_cheer", at: TM.billion - 16, dur: 82, vol: 0.85, fade: 6 },
-    { s: "n52_burst", at: BURST - 1, dur: 44, vol: 1.25 },
-    { s: "n52_flood", at: BURST + 1, dur: BLACK[1] - BURST - 1, vol: 0.95, fade: 8 },
-    { s: "n52_off", at: BLACK[0] - 1, dur: 40, vol: 1.0 },
+    { s: "n52_swell", at: TM.a, dur: 50, vol: 0.66 },
+    { s: "n52_cheer", at: TM.billion - 16, dur: 82, vol: 0.60, fade: 6 },
+    { s: "n52_burst", at: BURST - 1, dur: 44, vol: 0.88 },
+    { s: "n52_flood", at: BURST + 1, dur: BLACK[1] - BURST - 1, vol: 0.68, fade: 8 },
+    { s: "n52_off", at: BLACK[0] - 1, dur: 40, vol: 0.82 },
     { s: "n49_coin1", at: TM.it + 4, dur: Math.min(110, W0.end - TM.it - 4), vol: 0.312, fadeIn: 14, fade: 8 },
   ],
 };

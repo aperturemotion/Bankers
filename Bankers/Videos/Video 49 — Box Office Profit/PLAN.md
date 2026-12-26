@@ -16,7 +16,7 @@ Order from Timur: "do everything without me till the end, until the point of the
 
 | # | frames | words spoken | the named thing on screen | why the place belongs to the topic |
 |---|---|---|---|---|
-| 1 hook | 0–203 | Avengers: Doomsday made a billion dollars in six days. It may not have made a cent of profit. | AVENGERS: DOOMSDAY in lights, the counter reaching $1,000,000,000; then one cent | the premiere; a giant penny rolls at us and drops on "six days"; the same cent spins in an empty theater under PROFIT? |
+| 1 hook | 0–203 | Avengers: Doomsday made a billion dollars in six days. It may not have made a cent of profit. | **Round 3:** AVENGERS: DOOMSDAY on the screen from frame 0, six days counted down, the takings racing to $1,000,000,000, then real $100 bills; then one cent | release night in a packed theater: the money bursts out of the movie's own screen; lights out; the same theater, empty, one cent under PROFIT? |
 | 2 street | 203–384 | By December 21, the movie had sold about $1.08 billion of tickets worldwide | the ticket machine prints an endless ticket strip, $1.08B | a movie street overseas, people walking to the film |
 | 3 splice | 384–456 | But theaters generally keep about half | a film strip cut in two halves | film editing bench |
 | 4 castle | 456–546 | That leaves Disney with roughly $540 million | a strip of film unrolls as a banner: DISNEY'S SHARE, ROUGHLY $540M | a fairy-tale castle at dusk (our own design): Disney's world |
@@ -147,3 +147,13 @@ The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 t
 - **Added at the end:** a soft dark band behind the caption over printed tickets, popcorn and marble (`dim` in karaoke.tsx, `CAP_DIM` in Main.tsx).
 - **Known, left on purpose:** the last scene keeps its older, plainer theater behind the coin, because the scene must stay. The new carved theater can go there if he wants.
 - **NEXT:** his notes on preview v2; then the song (offer past Bankers songs and five regular ones). No full-quality render and no hand-in until he says so.
+
+## Round 3 (2026-12-26): Timur's notes on preview v2, preview v3
+- **Hook, first 118 frames replaced.** He found the giant penny "not logical … Because a coin going through a city is not connected to the doomsday release" and picked "the cash flood" from the ideas.
+  The penny in the empty theater (from frame 118) is untouched.
+  - 0–43: a full house (20 different seated performances on 9 people, all captured motion), AVENGERS: DOOMSDAY on the screen, a film leader counting 6 to 1 for the six days, the takings climbing from
+    $168.4M to exactly $1,000,000,000; the cloth bulges further on every count. 44–50: "billion", it tears. 50–110: 6,200 real $100 bills with drag and flutter fly over the house, people on their feet reaching
+    for them. 111–117: the lights go. 118: one cent.
+  - Test from CLAUDE.md: spoken "Avengers: Doomsday made a billion dollars in six days" / seen the title, the six days, the billion, the dollars / setting the theater on release night.
+  - Files: `src/w3d/a52_lay.ts` (timing, moves), `a52_who.ts` + `a52_people.tsx` (the house), `a52_screen.tsx` (card, cloth, tear), `a52_flood.tsx` (bills, lights), baked by `scratchpad/a52_bake.ts`,
+    sounds `scratchpad/sfx52.py`. Gone: the giant penny (`a51_penny`, `a51_sparks`, `a51_run`, `n51_*`), still in git before 559353a.
