@@ -239,10 +239,12 @@ export const makeSplash = (people) => { const n = people.length * 2 * ND, m = ne
   return m; };
 
 const _built = new Map();
-export const Walkers = ({ f, people, shadows = true, splash = true, ground = 0.004, id = "w" }) => {
+// tone < 1: this crowd takes less of the light (floodlights right behind the lens bleach faces). Set on every frame from the materials' own colours, so any frame can be drawn first.
+const _own = new WeakMap(), toned = (F, tone) => { if (!F.mats) { F.mats = new Set(); F.L.forEach((g) => g.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => m.color && F.mats.add(m)); })); } F.mats.forEach((m) => { if (!_own.has(m)) _own.set(m, m.color.clone()); m.color.copy(_own.get(m)).multiplyScalar(tone); }); };
+export const Walkers = ({ f, people, shadows = true, splash = true, ground = 0.004, id = "w", tone = 1 }) => {
   const [ok, setOk] = useState(!!_B), advance = useThree((s) => s.advance);
   useEffect(() => { if (_B) return undefined; const h = delayRender("b50: the walkers load", { timeoutInMilliseconds: 230000 }); loadWalkers().then(() => { setOk(true); requestAnimationFrame(() => requestAnimationFrame(() => { try { advance(performance.now(), true); } catch (e) {} continueRender(h); })); }, (e) => { console.error("b50 walkers", e); continueRender(h); }); return undefined; }, []);
   const F = useMemo(() => { if (!ok) return null; if (!_built.has(id)) _built.set(id, { L: people.map((p) => makeWalker(_B, p, { shadows, ground })), sp: splash ? makeSplash(people) : null }); return _built.get(id); }, [ok, id]);
-  if (!F) return null; F.L.forEach((g) => g.userData.pose(f)); if (F.sp) F.sp.userData.pose(f, ground);
+  if (!F) return null; toned(F, tone); F.L.forEach((g) => g.userData.pose(f)); if (F.sp) F.sp.userData.pose(f, ground);
   return <group>{F.L.map((g, i) => <primitive key={i} object={g} />)}{F.sp && <primitive object={F.sp} />}</group>;
 };

@@ -38,7 +38,7 @@ const Street = ({ f }) => {
     <Mirror on /><Sky f={f} /><Ground f={f} /><Town /><Lamp f={f} /><Rain f={f} /><Steam f={f} /><Front f={f} plain /><RoofSign f={f} />
     <Track f={f} /><Waves f={f} /><Giant f={f} /><Grit f={f} /><Spray f={f} /><Sparks f={f} />
     {/* the premiere crowd runs from it (motion-captured runs, kit of builder B); gone before the penny shuts the view */}
-    {f <= 78 && <group position={[0, FR.street, 0]}><C48Redraw /><Walkers id="hookrun" f={f} people={RUN} /></group>}
+    {f <= 78 && <group position={[0, FR.street, 0]}><C48Redraw /><Walkers id="hookrun" f={f} people={RUN} tone={0.5} /></group>}
     {/* the marquee behind it: long shadows toward us; the canopy's warm pool; the wash on the facade; the sign's light over the roof */}
     <Spot p={[-1.2, 6.6, 4.6]} t={[1.5, -1.2, 16.5]} angle={1.02} penumbra={0.75} intensity={520 * k} distance={50} decay={1.65} color="#FFD3A0" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-bias={-0.0006} shadow-normalBias={0.03} shadow-camera-near={1} shadow-camera-far={48} />
     <Spot p={[0, 4.55, 1.9]} t={[0, 0, 0.6]} angle={1.25} penumbra={1} intensity={30} distance={12} decay={1.8} color="#FFC078" />
