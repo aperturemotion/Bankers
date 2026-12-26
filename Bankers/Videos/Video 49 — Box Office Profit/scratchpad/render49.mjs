@@ -11,7 +11,8 @@ const browserExecutable = process.env.CHROME_BIN, t0 = Date.now(), log = (s) => 
 const P0 = +(process.env.PORT0 || 6300);   // a second process at the same time needs its own port base
 const comp = (solo, port) => selectComposition({ serveUrl, id: "BoxOfficeProfit", chromiumOptions: { gl: "swangle" }, inputProps: { solo }, port, browserExecutable });
 const N = (await comp("picture", P0)).durationInFrames, jobs = [];
-for (let a = 0; a < N; a += +C) jobs.push([a, Math.min(N, a + +C) - 1]);
+if (process.env.EXACT) for (const r of ONLY.split(",")) { const [lo, hi] = r.split("-").map(Number); for (let a = lo; a <= hi; a += +C) jobs.push([a, Math.min(hi, a + +C - 1)]); }   // EXACT=1: the ranges themselves, cut into chunks (new scenes only; the rest is copied from the last preview)
+else for (let a = 0; a < N; a += +C) jobs.push([a, Math.min(N, a + +C) - 1]);
 if (ONLY === "audio") { fs.rmSync(`${dir}/audio.wav`, { force: true }); }   // only=audio: a fresh soundtrack, no picture
 const RG = ONLY === "audio" ? [] : ONLY ? ONLY.split(",").map((r) => r.split("-").map(Number)) : [[0, N - 1]];   // several ranges: 0-185,558-867 (a chunk is taken when it lies inside a range)
 const files = jobs.map(([a]) => `${dir}/c${String(a).padStart(4, "0")}.mp4`), wav = `${dir}/audio.wav`;

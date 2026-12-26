@@ -6,7 +6,7 @@ JSON always arrives. Run last in studio49.sh, once per bundle."""
 import base64, json, os, shutil, sys
 R = "out/studio/public"
 GROUPS = {"a50": "tex/a50", "e50": "tex/e50_carve", "f50": "tex/f50", "g50": "tex/g50", "h50": "tex/h50", "m50": "m50",
-          "w50": "b50_walk", "p48": "a48_people a49_people", "p49": "d49_people f49_hands", "pe50": "e50_people", "ph50": "h50_people"}
+          "w50": "b50_walk", "p48": "a48_people a49_people", "p49": "d49_people f49_hands", "pe50": "e50_people", "ph50": "h50_people", "p52": "a52_people"}
 TYPES = {".gltf": "model/gltf+json", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png"}
 os.makedirs(R + "/pack", exist_ok=True)
 idx = {}

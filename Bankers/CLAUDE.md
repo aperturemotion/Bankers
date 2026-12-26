@@ -14,8 +14,11 @@ the other accounts (100bps, offcamcelebs and more).
   - **1. The named thing is there (no exceptions).** The voice says tickets: real tickets are in the picture, big and clear. Bills: bills. Merchandise: that film's merchandise.
   - **2. The setting around it is free, and should be interesting and eye-catching,** as long as it belongs to the film's world or topic. It does not have to be literal: the $650M
     effects stage, the $258M billboard and the $357M freight dock never show the movie itself, and he likes them, because making, marketing and shipping a movie ARE the topic.
-  - **3. An unusual scene is allowed (his exception) if it is really interesting and still refers to the topic** in a way the viewer gets at once: the giant penny, tickets
-    on another backdrop. Being eye-catching never excuses having no link at all.
+  - **3. An unusual scene is allowed (his exception) if it is really interesting and still refers to the topic** in a way the viewer gets at once: tickets on
+    another backdrop. Being eye-catching never excuses having no link at all. **The giant penny is no longer an example of this:** he saw it in the preview (2026-12-26) and
+    called the hook's first part "not logical … Because a coin going through a city is not connected to the doomsday release." So in a HOOK the big object must be the very thing the
+    first sentence talks about (the film's release, its money), from the first frame, and it must not use up the later payoff (the single cent). He picked "the cash flood": the packed
+    release-night theater, the title and the takings on the screen, the screen bursting into $100 bills on "billion", lights out, one penny.
   - **The test, written in PLAN.md for every scene before anything is built:** the exact words spoken / the named thing the viewer sees / how the setting belongs to the topic. If the
     link needs explaining, pick another scene.
   - **What failed it in V49, as examples:** a comic store while the voice talks about Endgame's TICKETS ("it talks about tickets and not comic book"); a running track for break-even; plain
@@ -32,6 +35,13 @@ the other accounts (100bps, offcamcelebs and more).
   - **An unusual use of a real place is researched first:** how a stadium shows a movie (screens on the pitch, seats on the field), then built that way.
   - **The hook has to build anticipation and stop the eye,** with the topic's name readable from the first frame; when he likes an object (the penny), the hook leads to it and the film ends on it.
   - **Order of work he set:** visuals first, the song after the visuals are right; the last step of a round is ONE low-res preview for him to watch.
+  - **People are one piece (Timur, V49 preview v2, 2026-12-26).** "the hat on the ticket box woman it's not on her head, it's like behind her … her hand breaks … So her hand and the wrist
+    are actually connected, and the clothes are actually also connected." Every hat sits on the skull and moves with it in every frame; hand, wrist, cuff, sleeve and collar are one
+    continuous arm. Check each visible person from the film's camera AND from the side, over the whole shot, before a preview.
+  - **Paper tears like paper (same note).** "It's just the money glitches off and like somehow stretches." A torn note never stretches: fingers grip it, the tear runs with uneven speed,
+    white fibres show on both lips, the last fibres snap, the piece leaves IN the hand. Prove it with a stretch check (edge lengths against the flat sheet, ≤ 1.5 %) and a strip of every frame.
+  - **Signs, plates and metal parts carry small carvings (same note).** "not too much, but like small detailed carvings into it, so it also looks more better": engraved borders, worn edges,
+    a small relief that says what the thing is. The words stay the first thing read.
 - **★★ THE AUTHORITY ON LOOK IS `Bankers/STYLE.md`** (Timur, 2026-09-28: "There need to be rules about almost
   everything, and they need to be detailed so that you don't change the style over time"). It holds the measured
   spec: palette, type sizes, solids, FG pieces, camera, motion, sound and the close. The canonical engine is
@@ -2126,6 +2136,8 @@ They can just be regular songs. They should be regular songs."*
     vocal under the voice is needed.
   - **The Shelf is kept current:** each film's song goes into its "Song by video" table and the ranked list (longest-unused first) when
     the film is done.
+  - **★ No song from the previous two videos (Timur, 2026-12-26).** "I don't want it to be repetitive with the previous two videos, so I should not have the song of the previous two videos."
+    Leave both out of the options you offer, and never carry the last film's bed over as the default.
 - **Publishing a Studio: one artifact version holds at most 256 MB** (V42 rev 20 hit it: the m/ folder kept every clip ever shipped).
   Compare the build's `m/` with the artifact's file listing and pass `null` for the m/ files the film no longer uses; send the new clips
   in publishes under 64 MB each, the new bundle in the LAST one (a bundle published before its clips points at files not there yet).

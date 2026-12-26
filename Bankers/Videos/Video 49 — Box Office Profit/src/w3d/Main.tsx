@@ -117,8 +117,8 @@ export const DISSOLVES = STATIONS.filter((s) => false /* V41: no cross-dissolves
 //   (start + 1 = the first frame of the new picture), never during a shot.
 const BRIGHT = ["castle", "press", "lobby"];
 const vigAt = (f) => (BRIGHT.some((id) => { const w = WIN()[id], i = STATIONS.findIndex((s) => s.id === id), n = STATIONS[i + 1] && WIN()[STATIONS[i + 1].id]; return w && f > w.start && (!n || f <= n.start); }) ? 0.25 : 1);
-// captions over busy pale things: the printed tickets until the camera has pulled back; the popcorn column, then the marble counter, until the cape closes the scene
-const CAP_DIM = [{ a: WIN().press.start + 10, b: WIN().press.start + 128, o: 0.6 }, { a: WIN().lobby.start + 62, b: WIN().lobby.end, o: 0.55 }];
+// captions over busy pale things: the cheering house of the hook (until the lights go out); the printed tickets until the camera has pulled back; the popcorn column, then the marble counter, until the cape closes the scene
+const CAP_DIM = [{ a: 0, b: WIN().hook.start + 122, o: 0.28 }, { a: WIN().press.start + 10, b: WIN().press.start + 128, o: 0.6 }, { a: WIN().lobby.start + 62, b: WIN().lobby.end, o: 0.55 }];
 const dissolveAt = (f) => DISSOLVES.find((d) => f >= d.at + 1 - HALF && f < d.at + 1 + HALF);   // a cut shot at `at` lands on at + 1
 // the store's push INTO the leaflet's bright diagram cuts to the dark coin wall (measured 159 → 102 mean levels at 480 → 481)
 const CUT_FLASH = [];   // V39: none yet

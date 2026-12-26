@@ -89,12 +89,12 @@ export const hallGroup = () => (_H ??= (() => {
   const { M, C } = hallMats(), g = new THREE.Group(); g.add(shell().build(M), rail().build(M), ceilings(C), chandelier(), drapes(), seats(ROWS)); return g;
 })());
 export const CoinOnRail = ({ f, opts }) => { const p = coinPose(f, opts); return <><group matrixAutoUpdate={false} matrix={poseMatrix(p, COIN_AT, 1, COIN.R, true)}><Penny order={2} ghost={0.3} /></group><group matrixAutoUpdate={false} matrix={poseMatrix(p, COIN_AT)}><Penny order={3} /></group></>; };
-export const Hall = ({ f, coin }) => {
+export const Hall = ({ f, coin, show = true }) => {   // show=false: release night (a52): the hall alone, with another screen and other lights
   const g = useMemo(hallGroup, []), sc = useMemo(screenMat, []), B = useMemo(() => [[1, 0.019], [0.72, 0.022], [0.42, 0.028]].map(([k, o]) => ({ g: beamGeo(k), m: beamMat(o) })), []); B.forEach((b) => { b.m.uniforms.f.value = f; }); const key = useMemo(() => { const t = new THREE.Object3D(); t.position.set(1.0, 7.2, -35); return { t }; }, []);   // the raking key on the stage front, upper left, the only one there that casts shadows
   const S = HL.screen; sc.uniforms.f.value = f;
   const gl = useThree((q) => q.gl); useMemo(() => { const E = hallEnv(gl); GOLDS.forEach((m) => { if (m.envMap !== E.gold) { m.envMap = E.gold; m.needsUpdate = true; } }); g.traverse((o) => { if (o.material?.userData?.cry && o.material.envMap !== E.cry) { o.material.envMap = E.cry; o.material.envMapIntensity = 1.5; o.material.needsUpdate = true; } }); }, [gl]);
   return (<group>
-    <group userData={{ noMirror: true }}><primitive object={g} /></group><mesh position={[0, S.y, S.z]} material={sc} userData={{ noShadow: true }}><planeGeometry args={[S.w, S.h]} /></mesh><Add p={[0, S.y, S.z + 0.6]} s={[27, 17, 1]} map={softTex()} color="#5E86C8" o={0.07} order={4} />
+    <group userData={{ noMirror: true }}><primitive object={g} /></group><mesh visible={show} position={[0, S.y, S.z]} material={sc} userData={{ noShadow: true }}><planeGeometry args={[S.w, S.h]} /></mesh><Add p={[0, S.y, S.z + 0.6]} s={[27, 17, 1]} map={softTex()} color="#5E86C8" o={0.07} order={4} />
     <Add p={[0, 9.4, -23.4]} s={[8, 6, 1]} map={softTex()} color="#FFB468" o={0.20} order={4} />
     {B.map((b, i) => <mesh key={i} geometry={b.g} material={b.m} frustumCulled={false} userData={{ noShadow: true }} renderOrder={5} />)}
     <Motes f={f} p={[0, 1.6, -8.2]} box={[3.6, 3.2, 7]} n={170} size={0.014} o={0.55} seed={3} /><Motes f={f} p={[0, 1.045, -4.56]} box={[0.2, 0.09, 0.3]} n={46} size={0.0016} o={0.75} seed={9} color="#FFE6C4" />
