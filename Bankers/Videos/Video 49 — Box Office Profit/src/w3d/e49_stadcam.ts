@@ -16,7 +16,7 @@ export const lit = (f) => { const t = Math.max(0, Math.min(1, (f - T_FILL) / (T_
 export const FPXOF = (fov) => 960 / Math.tan((fov / 2) * D2), FOV = 50, FPX = FPXOF(FOV);
 export const D_CUT = (FPX * SCR.h) / (1920 * PLATE_K);                                       // from here the picture's middle fills the frame exactly as the booth's first frame does
 // distance to the screen: a stately approach over the near stand at R0 a frame, then the approach itself swells into the dive and is still under way at the cut (its rate is solved from the window's length)
-const D_A = 133, RA = 0.0056, F1 = T_43 - 4, F2 = T_43 + (E - T_43) * 0.62, RB = RA + (Math.log(D_A / D_CUT) - RA * (E - A)) / ((F2 - F1) / 2 + (E - F2));
+const D_A = 133, RA = 0.0056, F1 = T_43 - 4, F2 = T_43 + (E - T_43) * 0.62, RB = RA + (Math.log(D_A / D_CUT) - RA * (E + 1 - A)) / ((F2 - F1) / 2 + (E + 1 - F2));   // D_CUT is reached at E + 1: the plate IS the booth's first frame (E + 1), so arriving at E showed one view twice (a one-frame stop, v1–v2)
 const swell = (f) => { if (f <= F1) return 0; const L = F2 - F1, x = Math.min(1, (f - F1) / L); return L * (x * x * x - (x * x * x * x) / 2) + Math.max(0, f - F2); };   // ∫ smoothstep
 export const distAt = (f) => D_A * Math.exp(-(RA * (f - A) + (RB - RA) * swell(f)));
 /** camera in REAL metres */

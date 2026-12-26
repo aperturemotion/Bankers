@@ -168,3 +168,5 @@ The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 t
   - The $100 is a simulated sheet of paper that tears fibre by fibre while a hand pinches each piece; it never stretches more than 1.4 %. Tears: "Box" 1114.2–1128.5, "profit." 1150.1–1160.5, "isn't" 1173.2–1186.6.
   - If the paper is simulated again, run `node scratchpad/e50_run.mjs e50_rig.ts left right near` afterwards, or the hands miss the paper.
   - Three tearing sounds of our own (`n53_rip1..3`) replace the paper-unfolding sound.
+- **Flight into the booth.** The camera stood still for one frame at 1045/1046 (v1 and v2 too): the screen's picture is the booth's frame 1046, but the camera reached that view at 1045. It now arrives at 1046.
+- **Preview v3:** new pieces 0–203, 385–456, 902–1231 joined to the untouched scenes of v2 without a second loss (`scratchpad/join49.sh`); sound: film −20.2 LUFS, peak −4.5 dBFS, song 4.3 LU under the voice, effects 18–31 dB under it.

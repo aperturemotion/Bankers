@@ -403,8 +403,14 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
-## ★ 2026-12-26 — V49 BOX OFFICE PROFIT: PREVIEW v3 IN THE MAKING (cash flood hook, booth, second 13); SONG CHOSEN: "Superhero", Metro Boomin (what this build added)
-- Preview v2: delivered/Bankers_BoxOfficeProfit_2026-12-26_preview_v2.mp4 (low-res, free CPU render), same Studio link. No full-quality render and no hand-in until he says so.
+## ★ 2026-12-26 — V49 BOX OFFICE PROFIT: PREVIEW v3 WITH TIMUR (cash flood hook, second 13, ticket booth, song "Superhero") (what this build added)
+- Preview v3: delivered/Bankers_BoxOfficeProfit_2026-12-26_preview_v3.mp4 (low-res, free CPU render), same Studio link. No full-quality render and no hand-in until he says so.
+- **Paper that tears is simulated, not cut (V49 booth, after "the money glitches off and like somehow stretches").** A sheet of threads that let go one by one, pinched by a real hand; its length may change by 1–2 % at most.
+  The tear shows white fibres and an uneven edge, and it has its own tearing sound, as long as the tear on screen (`scratchpad/e50_sim.ts`, `sfx53.py`).
+- **Clothes, cap and cuffs carry the weights of the body under them** (`scratchpad/e50_rig.ts`): then nothing can sit beside the head or come apart at the wrist, on any frame.
+- **A picture the camera flies into must be reached on the frame it was made from.** The stadium's screen shows the booth's first frame, but the camera got there one frame early, so one view showed twice: a one-frame stop
+  in v1 and v2. Check every matched cut on the MP4: the change from frame to frame must run on through the cut (`e49_stadcam.ts`).
+- **The Studio stores a picture that lies in two folders once** (`studiopack49.py`): 266 → 255 MB; an artifact holds about 256 MB.
 - Song: Timur picked "do 1, metro boomin" = Superhero (Instrumental), `public/bed_superhero49.mp3`, cut from the 30-s store preview by scratchpad/songpick49/bed49.py. The full file must come from him before the final render.
 - Studio https://claude.ai/artifact/TDDLBZJN74ZqzqEP4fSWV9 + delivered/Bankers_BoxOfficeProfit_2026-12-25_preview_v1.mp4. Timur's brief: the job ends at the
   preview; nothing goes to the Worker app; no full-quality render until he approves. Preview v1 has a free scratch voice (Kokoro am_michael).

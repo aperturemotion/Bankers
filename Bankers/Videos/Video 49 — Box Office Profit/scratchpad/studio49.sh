@@ -35,6 +35,7 @@ mv /tmp/bill100_keep.png "$OUT/public/bill100.png"   # e50_bill.tsx loads it as 
 find "$OUT/public" -name "*_done" -delete; python3 scratchpad/studioprune49.py; python3 scratchpad/studiolight49.py; rm -rf "$OUT/public/fonts/gf"
 sed -i 's#<title>[^<]*</title>#<title>Box Office Profit Studio</title>#' "$OUT/index.html"
 sed -i 's#<title>#<meta name="claude:search" content="Bankers Video 49 Box Office Profit, Remotion Studio, preview v3: Avengers: Doomsday, cash flood hook, box office is not profit, composition BoxOfficeProfit" /><title>#' "$OUT/index.html"
+sed -i 's#window.remotion_projectName = "[^"]*"#window.remotion_projectName = "Box Office Profit"#' "$OUT/index.html"
 python3 scratchpad/studiopack49.py   # at most 512 files in one artifact version
 # an artifact lives in a subfolder of its host, not at the root: resolve the asset folder from the page's own address, or every texture is a 404 there
 sed -i 's#window.remotion_staticBase = "/./public";#window.remotion_staticBase = new URL("./public", location.href).pathname;#' "$OUT/index.html"; grep -q 'remotion_staticBase = new URL' "$OUT/index.html" || { echo "studio49: static base not fixed"; exit 1; }
