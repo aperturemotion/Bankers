@@ -410,6 +410,20 @@ the other accounts (100bps, offcamcelebs and more).
   a third session.
 - **Each scene sets its fog, background and room light only on its own frames**, and every kit's selectors live in its Setup. Compare one cold still with the
   same frame in sequence before a render in chunks.
+- **Round 2 (12/25–12/26), what the build taught:**
+  - The hook Timur picked: THE GIANT PENNY (a coin as tall as the theater rolls at us, wobbles, holds, drops on "six days"; black; the same penny, tiny). A hook on a hero
+    that returns in the last scene ties the film together.
+  - **Marks that are right on a small coin are wrong on a giant one:** fingerprints on the penny read as a glitch at building size. Keep scratches, dents and wear.
+  - **People are lit apart from the hero.** A floodlight behind the lens that shows the penny bleaches the faces between them: `<Walkers tone={0.5} />` (b50_walkers.tsx)
+    lets one crowd take less light without touching the set.
+  - **Nobody leaves the picture by vanishing.** For a crowd that is removed at a frame, list each person's last frame in view (`scratchpad/a51_exit.ts`) first.
+  - **`<C48Redraw />` goes in every scene that uses the c48 cloth materials** (walkers included): without it the cloth is blank on the first frame after a cold
+    start, which is the first frame of every render piece.
+  - **A person needs a real body, not modelled blobs.** Use the approved cast's own clothes and recolour them; add only small things (cap, badge, piping).
+  - Movement of a walk comes from captured clips driven by distance, so feet never slide (`b50_walk.ts`); clothes are simulated offline, one garment per person.
+  - A stadium shows a movie on one giant screen on a truss with people on the covered pitch: real cases are listed in V49's SOURCES.md.
+  - Tools: stills through a fair queue that several builders share (`scratchpad/stq.sh`, `fast.mjs`); `render49.mjs` draws in pieces and takes frame ranges, so a
+    fixed scene costs only its own pieces; `scratchpad/merge49.py` takes a builder's files and refuses any file two builders changed.
 - **Captions are balanced and a figure never leaves its unit** ("$540 / million." is a defect): karaoke.tsx joins them with a non-breaking space;
   srt49.py does the same for the subtitles.
 

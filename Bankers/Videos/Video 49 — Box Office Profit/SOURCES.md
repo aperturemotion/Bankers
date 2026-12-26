@@ -29,6 +29,19 @@ No paid assets. Nothing downloaded for this film needs a credit line except wher
 | All scenes with people | `a49_people`, `b49_people`, `d49_people`, `f49_hands` | Microsoft Rocketbox, the approved cast, posed by us | MIT |
 | Hook v2 (2026-12-25) | `tex/a51_coin` (the penny without fingerprints), `sfx/n51_*` (roll, creak, fall, blow, lamp, sparks, running feet) | our own model and our own synthesis (`scratchpad/a51_coinbake.py`, `scratchpad/sfx51.py`) | own work |
 | Hook v2, street | `b50_walk` (walks and runs, captured motion on the approved cast; clothes simulated by us) | Microsoft Rocketbox | MIT |
+### Round 2 (Timur's change list, 2026-12-25/26): full lists with links in `public/tex/SOURCES_<X>50.md`
+| Scene | New files | Source | Licence |
+|---|---|---|---|
+| Theater hall behind the ticket machine | `tex/a50` (13 carvings, damask) | our own work (`scratchpad/a50_bake.py`) | own work |
+| Street (Tokyo) | `m50/exterior_aircon_unit`, `m50/industrial_pipe_lamp` | Poly Haven | CC0 |
+| Castle ($540M) | `tex/d50_*` (sandstone, slates, cobblestone; sky from evening_road_01_puresky), `tex/d50_own` (carvings) | Poly Haven; our own work (`scratchpad/d50_maps.py`) | CC0; own work |
+| Corridor (bills) | `tex/h50` (carved door, wainscot, carpet, labels); cleaning bottles, broom and wet-floor sign in `m50/` with their brand prints replaced | our own work on Poly Haven's walnut_veneer; Poly Haven models | own work; CC0 |
+| Stage crew on the tower | `h50_people` | Microsoft Rocketbox | MIT |
+| Ticket press (Endgame) | `tex/f50` (oak, floor, brick, table, reflections; carvings), `m50/` oil can, drawers, lamp, wrench | Poly Haven; our own work (`scratchpad/f50_relief.py`) | CC0; own work |
+| Palace lobby (break-even, merch) | `tex/g50` (carvings, popcorn), `tex/marble014`, `tex/marble016`, `m50/CashRegister_01` | our own work (`scratchpad/g50_relief.py`); ambientCG; Poly Haven | own work; CC0 |
+
+The castle is our own design, not Disney's. The merchandise carries the film's name in our own type on our own designs: no character, emblem, shield or lookalike mask.
+
 Falling envelopes in the corridor were solved with the Rapier physics engine (Apache 2.0), used offline only.
 
 Refused or left alone: BigSoundBank (its rules ask AI assistants not to fetch the audio), Kenney (403), US Mint, Library of Congress, Smithsonian (403), Openverse images (limit reached).
