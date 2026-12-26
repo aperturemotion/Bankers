@@ -1,0 +1,6 @@
+// V49 builder E: writes src/w3d/e50_handlow.ts: for each baked hand the lowest point of every 9 mm cell (plus the sleeve's underside), so the film can tilt a hand until it clears the tray
+import fs from "fs"; const P="/home/user/m49/E/public/f49_hands/"; const J=JSON.parse(fs.readFileSync(P+"hands.json")), B=fs.readFileSync(P+"hands.bin"), ab=B.buffer.slice(B.byteOffset,B.byteOffset+B.byteLength); const o={};
+for (const k of ["clerk","left","right","near"]) { const h=J[k], p=new Float32Array(ab,h.pos,h.n*3), c=new Map(); const add=(x,y,z)=>{ const q=Math.round(x/0.009)+"|"+Math.round(z/0.009); if(!c.has(q)||c.get(q)[1]>y) c.set(q,[x,y,z]); }; for(let i=0;i<h.n;i++) if (p[i*3+2]>-0.17) add(p[i*3],p[i*3+1],p[i*3+2]);
+ const w=h.wrist,e=h.elbow,L=Math.hypot(e[0]-w[0],e[1]-w[1],e[2]-w[2]); for(let s=0;s<=0.34;s+=0.03){ const r=0.036+0.017*Math.min(1,s/0.2); for(const a of [-0.8,-0.4,0,0.4,0.8]) add(w[0]+(e[0]-w[0])*s/L+Math.sin(a)*r, w[1]+(e[1]-w[1])*s/L-Math.cos(a)*r, w[2]+(e[2]-w[2])*s/L); }
+ o[k]=[...c.values()].flat().map(v=>+v.toFixed(4)); console.log(k,c.size); }
+fs.writeFileSync("/home/user/m49/E/src/w3d/e50_handlow.ts","// @ts-nocheck\n// written by scratchpad/e50_handlow.mjs: the baked hands' undersides, [x, y, z] triples (metres, fingertips at 0, fingers to +z)\nexport const LOW = "+JSON.stringify(o)+";\n");

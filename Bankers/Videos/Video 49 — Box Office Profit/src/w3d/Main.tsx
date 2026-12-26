@@ -115,7 +115,7 @@ export const DISSOLVES = STATIONS.filter((s) => false /* V41: no cross-dissolves
 }));
 // V48: on a bright sky the vignette reads as a dark oval, so it steps back to 25 % in the daylight scenes. It changes ON the hard cut
 //   (start + 1 = the first frame of the new picture), never during a shot.
-const BRIGHT = ["castle", "booth", "press", "lobby"];
+const BRIGHT = ["castle", "press", "lobby"];
 const vigAt = (f) => (BRIGHT.some((id) => { const w = WIN()[id], i = STATIONS.findIndex((s) => s.id === id), n = STATIONS[i + 1] && WIN()[STATIONS[i + 1].id]; return w && f > w.start && (!n || f <= n.start); }) ? 0.25 : 1);
 const dissolveAt = (f) => DISSOLVES.find((d) => f >= d.at + 1 - HALF && f < d.at + 1 + HALF);   // a cut shot at `at` lands on at + 1
 // the store's push INTO the leaflet's bright diagram cuts to the dark coin wall (measured 159 → 102 mean levels at 480 → 481)

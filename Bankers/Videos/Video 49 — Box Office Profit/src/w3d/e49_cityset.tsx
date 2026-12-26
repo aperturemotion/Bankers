@@ -1,9 +1,10 @@
 // @ts-nocheck
-// ★ V49 builder E — ROUND THE BOWL: the precinct with its car parks, trees and lamp posts, streets with traffic, some 900 buildings with lit windows, the dusk sky.
+// ★ V49 builder E — ROUND THE BOWL: the precinct with its car parks, trees and lamp posts, streets with traffic, some 900 buildings with lit windows, the dusk sky (a real burning sunset: scratchpad/e50_sky.py).
 //   Real metres. Window maps are mip-mapped canvases, one repeat = 16 bays × 32 floors, shifted per building by whole windows (no shimmer, no per-frame noise).
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Batch, T, TN, S, canvasTex, cap, rnd, mat4, mUV, mergeGeometries, instanced, softT } from "./e49_kit";
+import { img } from "./f49_kit";
 export const HAZE = "#3A4F78";
 const CELL = 118, ROAD = 18, HALF = 172;   // the street grid; the stadium's precinct is ±172 m
 const N = 2048 * 2, SPAN = 2600;
@@ -53,17 +54,8 @@ const city = () => {
   const gt = canvasTex("e49_ground", N, N, (c, w, h) => ground(c, w, h, false)), gg = canvasTex("e49_groundg", N / 2, N / 2, (c, w, h) => ground(c, w, h, true)); const gm = new THREE.Mesh(new THREE.PlaneGeometry(SPAN, SPAN).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: gt, emissive: "#ffffff", emissiveMap: gg, emissiveIntensity: 0.55, roughness: 0.85, envMapIntensity: 0.6 })); gm.position.y = -0.35; gm.receiveShadow = true; G.add(gm);
   return G;
 };
-const skyT = () => canvasTex("e49_dusk", 4096, 2048, (c, w, h) => {   // equirect: the horizon at h/2; the afterglow stands over the scoreboard (−z)
-  const g = c.createLinearGradient(0, 0, 0, h * 0.5); g.addColorStop(0, "#0B1B3C"); g.addColorStop(0.45, "#152D5C"); g.addColorStop(0.72, "#2B4A84"); g.addColorStop(0.86, "#5A6B9C"); g.addColorStop(0.94, "#8F7E9A"); g.addColorStop(0.975, "#7A7596"); g.addColorStop(1, HAZE); c.fillStyle = g; c.fillRect(0, 0, w, h * 0.5 + 1); c.fillStyle = HAZE; c.fillRect(0, h * 0.5, w, h * 0.5);
-  for (const u of [0.75]) { const x = w * u, q = c.createRadialGradient(x, h * 0.485, 0, x, h * 0.485, w * 0.17); q.addColorStop(0, "rgba(255,168,104,0.85)"); q.addColorStop(0.4, "rgba(236,128,104,0.42)"); q.addColorStop(1, "rgba(200,100,120,0)"); c.save(); c.translate(0, h * 0.485); c.scale(1, 0.36); c.translate(0, -h * 0.485); c.fillStyle = q; c.fillRect(0, -h, w, h * 2.5); c.restore(); }
-  c.fillStyle = HAZE; const f = c.createLinearGradient(0, h * 0.47, 0, h * 0.5); f.addColorStop(0, "rgba(58,79,120,0)"); f.addColorStop(1, HAZE); c.fillStyle = f; c.fillRect(0, h * 0.47, w, h * 0.031);
-  // long clouds, lit from below where the glow is
-  for (let k = 0; k < 46; k++) { const y = h * (0.20 + 0.26 * Math.pow(rnd(k * 3 + 1), 0.7)), x = rnd(k * 7) * w, L = 240 + 760 * rnd(k * 5), glow = Math.exp(-(((x / w - 0.75) / 0.14) ** 2)), col = `${Math.round(60 + 170 * glow)},${Math.round(82 + 40 * glow)},${Math.round(130 - 12 * glow)}`; for (let i = 0; i < 70; i++) { const px = x + (rnd(k * 100 + i) - 0.5) * L, e = 1 - Math.abs(px - x) / (L / 2), r = (10 + 46 * rnd(k * 90 + i * 3)) * (0.35 + e), py = y + (rnd(k * 80 + i * 7) - 0.5) * 26 * e; const q = c.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, `rgba(${col},${0.12 * e})`); q.addColorStop(1, `rgba(${col},0)`); c.fillStyle = q; c.save(); c.translate(px, py); c.scale(3.2, 0.55); c.translate(-px, -py); c.fillRect(px - r, py - r, 2 * r, 2 * r); c.restore(); } }
-  { const q = document.createElement("canvas"); q.width = w / 8; q.height = h / 8; const x = q.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; x.drawImage(c.canvas, 0, 0, w / 8, h / 8); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(q, 0, 0, w, h); }
-  for (let i = 0; i < 240; i++) { c.fillStyle = `rgba(230,240,255,${0.5 * rnd(i * 3)})`; c.fillRect(rnd(i * 5) * w, rnd(i * 7) * h * 0.3, 2, 2); }
-});
 let _C = null; export const cityForCount = () => cityG(); const cityG = () => (_C ??= city());
 export const City = () => {
-  const g = useMemo(cityG, []); const sky = useMemo(() => { const m = new THREE.MeshBasicMaterial({ map: skyT(), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }); m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n gl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 200.0;"); }; m.customProgramCacheKey = () => "e49sky"; return m; }, []);
+  const g = useMemo(cityG, []); const sky = useMemo(() => { const m = new THREE.MeshBasicMaterial({ map: img("tex/e50_dusk.jpg"), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }); m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n gl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 200.0;"); }; m.customProgramCacheKey = () => "e49sky"; return m; }, []);
   return <group><primitive object={g} /><mesh material={sky} renderOrder={-10} rotation={[0, 0, 0]} userData={{ noShadow: true }}><sphereGeometry args={[1900, 64, 40]} /></mesh></group>;
 };

@@ -1,0 +1,3 @@
+// @ts-nocheck
+import { bowlGroup } from "../src/w3d/e49_bowlset"; import { cityForCount } from "../src/w3d/e49_cityset"; import { all } from "../src/w3d/e50_film";
+let T = 0; for (const [n, g] of [["bowl", bowlGroup()], ["film night", all()], ["city", cityForCount()]]) { let t = 0; const q = []; g.traverse((o) => { if (!o.geometry || o.isPoints) return; const G = o.geometry, k = (G.index ? G.index.count : G.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); t += k; q.push(Math.round(k) + (o.isInstancedMesh ? "(" + o.count + ")" : "")); }); T += t; console.log(n, Math.round(t), q.sort((a, b) => parseInt(b) - parseInt(a)).slice(0, 12).join(" ")); } console.log("stadium triangles", Math.round(T)); process.exit(0);

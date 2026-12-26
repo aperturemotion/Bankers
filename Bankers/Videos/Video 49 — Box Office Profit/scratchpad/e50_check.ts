@@ -1,0 +1,16 @@
+// @ts-nocheck
+// V49 builder E: every frame of the ticket booth: paper / brass, hands / brass, hands / paper distances (mm). esbuild → node
+import fs from "fs"; import * as A from "../src/w3d/e50_act"; import * as Y from "../src/w3d/e50_tray"; import * as THREE from "three";
+const P = "/home/user/m49/E/public/f49_hands/", J = JSON.parse(fs.readFileSync(P + "hands.json", "utf8")), B = fs.readFileSync(P + "hands.bin"), ab = B.buffer.slice(B.byteOffset, B.byteOffset + B.byteLength), HV = {}; for (const k of Object.keys(J)) HV[k] = new Float32Array(ab, J[k].pos, J[k].n * 3);
+const M = 0.0046, C = [Y.TEAR[0].at, Y.TEAR[1].at, Y.TEAR[2].at], PT = { L: [-Y.BW / 2, C[0], -Y.BH / 2, Y.BH / 2], R: [C[1], Y.BW / 2, -Y.BH / 2, Y.BH / 2], B: [C[0], C[1], C[2], Y.BH / 2], S: [C[0], C[1], -Y.BH / 2, C[2]] };
+console.log("words", { START: A.START, WHAT: A.WHAT, SLA: A.SLA, SLN: A.SLN, BOX: A.BOX, PROFIT: A.PROFIT, ISNT2: A.ISNT2, TAKES: A.TAKES, S1: A.S1, END: A.END });
+let w1 = [9], w2 = [9], w3 = [9], maxStep = [0], prev = {}; const step = +(process.argv[2] || 1), V = process.argv[3];
+for (let f = A.START; f <= A.END; f += step) {
+  const T = A.tips(f), G = 0.0015, grid = new Map(); let pb = 9, at = "";
+  for (const k of ["L", "R", "B", "S"]) { if (A.gone(k, f) || (k === "S" && f > A.S1)) continue; const [u0, u1, v0, v1] = PT[k]; const n = Math.round((u1 - u0) / 0.0012), m = Math.round((v1 - v0) / 0.0012); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const q = A.place(k, u0 + ((u1 - u0) * i) / n, v0 + ((v1 - v0) * j) / m, f, T); const inSlot = k === "S" && Math.abs(q[0] - Y.SX) < Y.SW + 0.0016 && Math.abs(q[2] - Y.SLZ) < Y.SZ; if (inSlot) { if (Math.abs(q[2] - Y.SLZ) > Y.SZ - 0.0004) pb = Math.min(pb, -1); continue; } const d = q[1] - Y.H(q[0], q[2]); if (d < pb) { pb = d; at = k; } const c = Math.round(q[0] / G) + "|" + Math.round(q[2] / G); if (!grid.has(c) || grid.get(c) < q[1]) grid.set(c, q[1]); } }
+  if (pb < w1[0]) w1 = [pb, f, at]; let line = `${f} paper-brass ${(pb * 1000).toFixed(2)}${at}`;
+  for (const h of A.hands(f)) { const p = HV[h.key], o = new THREE.Object3D(); o.rotation.set(h.rx, h.ry, 0, "YXZ"); o.position.set(...h.p); o.updateMatrix(); const v = new THREE.Vector3(); let hb = 9, hp = 9; for (let i = 0; i < p.length; i += 3) { v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(o.matrix); hb = Math.min(hb, v.y - Y.H(v.x, v.z)); const c = grid.get(Math.round(v.x / G) + "|" + Math.round(v.z / G)); if (c !== undefined) hp = Math.min(hp, v.y - c); }
+    if (hb < w2[0]) w2 = [hb, f, h.id]; if (hp < w3[0]) w3 = [hp, f, h.id]; const q = prev[h.id]; if (q) { const s = Math.hypot(...h.p.map((x, i) => x - q[0][i])); if (s > maxStep[0]) maxStep = [s, f, h.id]; const dr = Math.abs(h.rx - q[1]); if (dr > 0.09) line += ` !tilt ${h.id} ${dr.toFixed(2)}`; } prev[h.id] = [h.p, h.rx]; line += ` | ${h.id} brass ${(hb * 1000).toFixed(1)} paper ${hp > 8 ? "-" : (hp * 1000).toFixed(1)} rx ${((h.rx * 180) / Math.PI).toFixed(0)}`; }
+  if (V) console.log(line);
+}
+console.log("WORST paper-brass", (w1[0] * 1000).toFixed(2), "mm @", w1[1], w1[2], "| hand-brass", (w2[0] * 1000).toFixed(2), "@", w2[1], w2[2], "| hand-paper", (w3[0] * 1000).toFixed(2), "@", w3[1], w3[2], "| fastest hand", (maxStep[0] * 1000).toFixed(0), "mm/f @", maxStep[1], maxStep[2]);

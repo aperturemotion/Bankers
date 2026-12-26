@@ -1,38 +1,61 @@
 // @ts-nocheck
-// ★ V49 builder E — THE GIANT SCOREBOARD: a 92 × 57 m LED wall over the open end of the bowl, in a deep steel frame on two lattice legs with cross trusses, catwalks and rails,
-//   a clamp-light row under it. Pages: TICKET SALES → SOLD $1.08B → SOLD $1.08B / NEEDS $2.5B FORBES EST. → 43%. A page rolls up in 4 frames and stands on its word.
+// ★ V49 builder E (build 2) — THE GIANT SCREEN of the stadium film night: a 42 × 29.4 m LED wall built of 1 m cabinets. Its film: the title AVENGERS: DOOMSDAY over a burning sky →
+//   a movie ticket as big as the wall: SOLD $1.08B → NEEDS $2.5B FORBES EST. → 43% OF BREAK-EVEN FORBES EST. → cabinet by cabinet the picture of the ticket booth (public/tex/e50_boothplate.jpg).
+//   A page changes cabinet by cabinet in 4 frames and stands on its word. In the dive the LED dots grow under the eye, melt into the picture, and at the cut the wall IS the booth's first frame.
 import React, { useMemo } from "react";
 import * as THREE from "three";
-import { Batch, T, TN, S, Glo, canvasTex, cap, rnd, mat4, sm, softT } from "./e49_kit";
-import { BOARD, T_SOLD, T_NEEDS, T_43 } from "./e49_stadcam";
-const W = 2944, HH = 1824, WHITE = "#F6F9FF", GOLD = "#FFC247", ICE = "#A9C8F5";   // 32 px a metre
-const ground = (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#071A3C"); g.addColorStop(0.55, "#0C2C62"); g.addColorStop(1, "#081D44"); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(120,170,240,0.30)"; c.lineWidth = 10; c.strokeRect(44, 44, w - 88, h - 88); };
-// the wall is built of cabinets: faint seams, one cabinet a shade off here and there
-const seams = (c, w, h) => { for (let x = 0; x < w; x += 92) for (let y = 0; y < h; y += 91.2) if (rnd(x * 3 + y) > 0.72) { c.fillStyle = rnd(x + y * 7) > 0.5 ? "rgba(255,255,255,0.016)" : "rgba(0,0,10,0.03)"; c.fillRect(x, y, 92, 92); } c.fillStyle = "rgba(0,4,16,0.24)"; for (let x = 92; x < w; x += 92) c.fillRect(x - 1, 0, 2, h); for (let y = 91.2; y < h; y += 91.2) c.fillRect(0, y - 1, w, 2); };
-const page = (k, draw) => canvasTex("e49_page" + k, W, HH, (c, w, h) => { ground(c, w, h); draw(c, w, h); seams(c, w, h); });
+import { canvasTex, cap, rnd, sm } from "./e49_kit";
+import { img } from "./f49_kit";
+import { SCR, T_SOLD, T_NEEDS, T_43, T_FLIP, E, distAt, FPX } from "./e49_stadcam";
+const W = 2944, H = 2059, INK = "#5A0F12", INK2 = "#7A1D14";
+/** the page's canvas over the sky picture: the picture is a texture of its own, so it is laid in by the shader (uniform tS) where the canvas is clear */
+const title = () => canvasTex("e50_page0", W, H, (c, w, h) => {
+  const g = c.createLinearGradient(0, 380, 0, 1560); g.addColorStop(0, "rgba(16,6,24,0)"); g.addColorStop(0.4, "rgba(16,6,24,0.30)"); g.addColorStop(0.7, "rgba(16,6,24,0.30)"); g.addColorStop(1, "rgba(16,6,24,0)"); c.fillStyle = g; c.fillRect(0, 380, w, 1180);
+  cap(c, "AVENGERS:", w / 2, 860, 330, { color: "#FFF6E6", w: 800, track: 0.05, maxW: w - 420 }); cap(c, "DOOMSDAY", w / 2, 1330, 330, { color: "#FFF6E6", w: 800, track: 0.05, maxW: w - 420 });
+  c.fillStyle = "#FFC46A"; c.fillRect(w / 2 - 520, 1476, 1040, 8); cap(c, "STADIUM FILM NIGHT", w / 2, 1640, 92, { color: "#FFDFA8", w: 700, track: 0.12 }); });
+const ticketPath = (c, w, h) => { const x0 = 84, y0 = 84, x1 = w - 84, y1 = h - 84, r = 104, yp = 1604, q = 74; c.beginPath(); c.moveTo(x0 + r, y0); c.lineTo(x1 - r, y0); c.arc(x1, y0, r, Math.PI, Math.PI / 2, true); c.lineTo(x1, yp - q); c.arc(x1, yp, q, -Math.PI / 2, Math.PI / 2, true); c.lineTo(x1, y1 - r); c.arc(x1, y1, r, -Math.PI / 2, -Math.PI, true); c.lineTo(x0 + r, y1); c.arc(x0, y1, r, 0, -Math.PI / 2, true); c.lineTo(x0, yp + q); c.arc(x0, yp, q, Math.PI / 2, -Math.PI / 2, true); c.lineTo(x0, y0 + r); c.arc(x0, y0, r, Math.PI / 2, 0, true); c.closePath(); };
+const ticket = (k, draw) => canvasTex("e50_page" + k, W, H, (c, w, h) => {
+  c.save(); c.shadowColor = "rgba(10,2,14,0.75)"; c.shadowBlur = 70; c.shadowOffsetY = 18; ticketPath(c, w, h); c.fillStyle = "#EDB357"; c.fill(); c.restore(); c.save(); ticketPath(c, w, h); c.clip();
+  const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#F8CF86"); g.addColorStop(0.45, "#F1BB62"); g.addColorStop(1, "#DF9A3E"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(${rnd(i) > 0.5 ? "255,240,196" : "120,56,10"},${0.05 + 0.05 * rnd(i * 3)})`; c.fillRect(rnd(i * 5) * w, rnd(i * 7) * h, 8 + 120 * rnd(i * 9), 1.5 + 2 * rnd(i)); }
+  // a guilloche border, as on real ticket stock
+  c.strokeStyle = "rgba(122,29,20,0.42)"; c.lineWidth = 3; for (let j = 0; j < 4; j++) { c.beginPath(); for (let x = 200; x <= w - 200; x += 8) { const y = 196 + 17 * Math.sin(x / 26 + (j * Math.PI) / 2); x === 200 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); c.beginPath(); for (let x = 200; x <= w - 200; x += 8) { const y = h - 176 + 13 * Math.sin(x / 26 + (j * Math.PI) / 2); x === 200 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); }
+  c.restore();
+  c.fillStyle = "rgba(30,8,14,0.9)"; for (let x = 196; x < w - 170; x += 46) { c.beginPath(); c.arc(x, 1604, 9, 0, 7); c.fill(); }          // the perforation
+  cap(c, "AVENGERS: DOOMSDAY", w / 2, 352, 84, { color: INK2, w: 700, track: 0.12 });
+  cap(c, "ADMIT ONE", w / 2, 1806, 128, { color: INK2, w: 800, track: 0.20 }); for (const s of [-1, 1]) { cap(c, "ROW", w / 2 + s * 1110, 1742, 42, { color: INK2, w: 700, track: 0.1 }); cap(c, "SEAT", w / 2 + s * 1110, 1826, 42, { color: INK2, w: 700, track: 0.1 }); c.fillStyle = INK2; c.fillRect(w / 2 + s * 1110 - 90, 1752, 180, 4); c.fillRect(w / 2 + s * 1110 - 90, 1836, 180, 4); }
+  draw(c, w, h); });
 const pages = () => [
-  page(0, (c, w, h) => { cap(c, "TICKET", w / 2, 860, 420, { color: WHITE, track: 0.03, maxW: w - 300 }); cap(c, "SALES", w / 2, 1420, 420, { color: WHITE, track: 0.03, maxW: w - 300 }); }),
-  page(1, (c, w, h) => { cap(c, "SOLD", w / 2, 560, 260, { color: ICE, track: 0.08 }); cap(c, "$1.08B", w / 2, 1430, 620, { color: WHITE, w: 800, track: -0.01, maxW: w - 250 }); }),
-  page(2, (c, w, h) => { const x0 = 170, x1 = w - 170; cap(c, "SOLD", x0, 460, 172, { color: ICE, track: 0.05, align: "left" }); cap(c, "$1.08B", x1, 577, 415, { color: WHITE, w: 800, align: "right" }); c.fillStyle = "rgba(150,190,245,0.55)"; c.fillRect(x0, 722, x1 - x0, 10);
-    cap(c, "NEEDS", x0, 1167, 172, { color: ICE, track: 0.03, align: "left" }); cap(c, "$2.5B", x1, 1284, 415, { color: GOLD, w: 800, align: "right" }); cap(c, "FORBES EST.", x1, 1590, 176, { color: ICE, track: 0.03, align: "right" }); }),
-  page(3, (c, w, h) => { cap(c, "43%", w / 2, 1235, 960, { color: GOLD, w: 900, track: -0.02, maxW: w - 260 }); cap(c, "OF BREAK-EVEN, FORBES EST.", w / 2, 1610, 168, { color: WHITE, track: 0.02, maxW: w - 280 }); }),
+  title(),
+  ticket(1, (c, w) => { cap(c, "SOLD", w / 2, 690, 200, { color: INK2, w: 800, track: 0.10 }); cap(c, "$1.08B", w / 2, 1392, 590, { color: INK, w: 900, track: -0.015, maxW: w - 380 }); }),
+  ticket(2, (c, w) => { cap(c, "NEEDS", w / 2, 540, 124, { color: INK2, w: 800, track: 0.10 }); cap(c, "$2.5B", w / 2, 1200, 604, { color: INK, w: 900, track: -0.015, maxW: w - 380 }); cap(c, "FORBES EST.", w / 2, 1506, 160, { color: INK2, w: 800, track: 0.05 }); }),
+  ticket(3, (c, w) => { cap(c, "43%", w / 2, 1048, 610, { color: INK, w: 900, track: -0.015, maxW: w - 380 }); cap(c, "OF BREAK-EVEN", w / 2, 1270, 142, { color: INK2, w: 800, track: 0.05 }); cap(c, "FORBES EST.", w / 2, 1488, 140, { color: INK2, w: 800, track: 0.05 }); }),
 ];
 const VS = "varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
-const FS = "uniform sampler2D tA; uniform sampler2D tB; uniform float uR; varying vec2 vU; void main(){ float y = vU.y - uR; vec4 q = y < 0.0 ? texture2D(tB, vec2(vU.x, y + 1.0)) : texture2D(tA, vec2(vU.x, y)); gl_FragColor = vec4(q.rgb * 1.04, 1.0);\n#include <colorspace_fragment>\n }";
-const legs = () => {
-  const B = new Batch(), { w, h, y, z } = BOARD, y0 = y - h / 2, y1 = y + h / 2;
-  B.rbox("frame", [0, y1 + 1.0, z - 1.6], [w + 4.4, 2.0, 4.4], 0.3); B.rbox("frame", [0, y0 - 1.0, z - 1.6], [w + 4.4, 2.0, 4.4], 0.3); for (const s of [-1, 1]) B.rbox("frame", [s * (w / 2 + 1.1), y, z - 1.6], [2.2, h + 4, 4.4], 0.3); B.box("back", [0, y, z - 2.2], [w, h, 1.6]);
-  for (const s of [-1, 1]) for (const dx of [18, 34]) { const X = s * dx, q = (i, yy) => [X + (i & 1 ? 1.9 : -1.9), yy, z - 3.2 - (i & 2 ? 4.2 : 0)]; for (let i = 0; i < 4; i++) B.rod("steel", q(i, 0), q(i, y1 - 2), 0.42, 8); for (let l = 0; l < 10; l++) { const a = (l * (y1 - 2)) / 10, b = ((l + 1) * (y1 - 2)) / 10; for (const [i, j] of [[0, 1], [1, 3], [3, 2], [2, 0]]) { B.rod("steel", q(i, a), q(j, b), 0.17, 6); B.rod("steel", q(i, b), q(j, b), 0.17, 6); } } }
-  for (const yy of [y0 - 2.2, y1 + 2.1]) { B.box("cat", [0, yy, z + 0.6], [w + 4, 0.16, 1.7]); for (let i = 0; i <= 40; i++) B.rod("steel", [-(w + 4) / 2 + (i * (w + 4)) / 40, yy, z + 1.4], [-(w + 4) / 2 + (i * (w + 4)) / 40, yy + 1.15, z + 1.4], 0.05, 5); for (const k of [0.6, 1.15]) B.rod("steel", [-(w + 4) / 2, yy + k, z + 1.4], [(w + 4) / 2, yy + k, z + 1.4], 0.055, 6); }
-  for (let i = 0; i < 17; i++) { const x = -44 + i * 5.5; B.rbox("head", [x, y1 + 2.7, z + 1.2], [1.2, 0.8, 0.8], 0.1); }
-  return B.group({ frame: TN("rusty_painted_metal", 5, "#2F4668", { rough: 0.6, metal: 0.4, ns: 0.4 }), back: S("#1A2536", 0.8), steel: TN("rusty_painted_metal", 2, "#8397B1", { rough: 0.6, metal: 0.4, ns: 0.4 }), cat: S("#48566B", 0.7, 0.3), head: S("#1C2430", 0.5, 0.5) });
-};
+const FS = `
+  uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tS; uniform float uK, uPA, uPB, uDot, uRes, uSeam; uniform vec2 uCell, uDots; varying vec2 vU;
+  float h21(vec2 p){ return fract(sin(dot(p, vec2(41.31, 289.17))) * 43758.5453); }
+  // canvases carry straight alpha drawn on clear black (premultiplied on upload = false): the sky shows where they are clear
+  vec3 page(sampler2D t, vec2 u, float plate, vec2 gx, vec2 gy){ vec4 q = textureGrad(t, u, gx, gy); if (plate > 0.5) return q.rgb; vec3 s = textureGrad(tS, u, gx, gy).rgb * vec3(1.62, 1.48, 1.40); return mix(s, q.rgb, q.a); }
+  vec3 film(vec2 u, vec2 cell, vec2 gx, vec2 gy){ float c = length((cell + 0.5) / uCell - 0.5) / 0.7071, d = 0.60 * (1.0 - c) + 0.40 * h21(cell); return uK > d ? page(tB, u, uPB, gx, gy) : page(tA, u, uPA, gx, gy); }
+  void main(){
+    vec2 cell = floor(vU * uCell); vec2 gx = dFdx(vU), gy = dFdy(vU); vec3 q = film(vU, cell, gx, gy);
+    vec2 g = fract(vU * uCell), e = fwidth(vU * uCell); vec2 s = min(g, 1.0 - g); float seam = 1.0 - min(smoothstep(0.0, 0.012 + e.x, s.x), smoothstep(0.0, 0.012 + e.y, s.y));
+    float cab = 1.0 + (h21(cell + 7.0) - 0.5) * 0.030;
+    vec2 dc = (floor(vU * uDots) + 0.5) / uDots; vec3 qd = film(dc, floor(dc * uCell), max(abs(gx), vec2(0.9 / uDots.x, 0.0)), max(abs(gy), vec2(0.0, 0.9 / uDots.y))); vec2 r = (fract(vU * uDots) - 0.5) * 2.0; float aa = fwidth(vU.x * uDots.x) * 2.0; float m = 1.0 - smoothstep(0.80 - aa, 0.80 + aa, length(r));
+    vec3 led = qd * m * 1.92 + qd * 0.03;                                  // round emitters on a black face: the same light in fewer square centimetres
+    q = mix(q * mix(1.0, cab, uSeam), led, uDot * (1.0 - uRes)); q *= 1.0 - 0.30 * seam * uSeam * (0.18 + 0.82 * 0.030 / (0.030 + e.x));
+    gl_FragColor = vec4(q, 1.0);
+    #include <colorspace_fragment>
+  }`;
+export const filmTitle = () => title();
+export const PLATE = "tex/e50_boothplate.jpg";
+/** the wall's material (also used, standing on the title, by the two relay screens) */
+export const wallMat = (dots) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, fog: false, toneMapped: false, uniforms: { tA: { value: null }, tB: { value: null }, tS: { value: img("tex/e50_film.jpg") }, uK: { value: 0 }, uPA: { value: 0 }, uPB: { value: 0 }, uDot: { value: 0 }, uRes: { value: 0 }, uSeam: { value: 1 }, uCell: { value: new THREE.Vector2(42, 29) }, uDots: { value: new THREE.Vector2(dots[0], dots[1]) } } });
 export const Board = ({ f }) => {
-  const g = useMemo(legs, []), P = useMemo(pages, []);
-  const m = useMemo(() => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS.replace(/\\n/g, "\n"), uniforms: { tA: { value: null }, tB: { value: null }, uR: { value: 0 } }, fog: false, toneMapped: false }), []);
-  const cuts = [T_SOLD, T_NEEDS, T_43]; let i = 0; while (i < 3 && f >= cuts[i] - 2) i++;   // the page coming in (or standing)
-  const r = i === 0 ? 1 : sm((f - (cuts[i - 1] - 2)) / 4);
-  m.uniforms.tA.value = P[Math.max(0, i - 1)]; m.uniforms.tB.value = P[i]; m.uniforms.uR.value = r;
-  const { w, h, y, z } = BOARD;
-  return <group><primitive object={g} /><mesh position={[0, y, z + 0.9]} material={m} userData={{ noShadow: true }}><planeGeometry args={[w, h]} /></mesh></group>;
+  const P = useMemo(() => [...pages(), img(PLATE)], []), m = useMemo(() => wallMat([300, 210]), []);
+  const cuts = [T_SOLD, T_NEEDS, T_43, T_FLIP], len = [4, 4, 4, 10]; let i = 0; while (i < 4 && f >= cuts[i] - 4) i++;
+  const u = m.uniforms, a = Math.max(0, i - 1); u.tA.value = P[a]; u.tB.value = P[i]; u.uPA.value = a === 4 ? 1 : 0; u.uPB.value = i === 4 ? 1 : 0; u.uK.value = i === 0 ? 2 : ((f - (cuts[i - 1] - 4)) / len[i - 1]) * 1.02;
+  const pp = ((SCR.w / 300) * FPX) / distAt(f), res = sm((f - (E - 12)) / 10); u.uDot.value = sm((pp - 3.4) / 2.6); u.uRes.value = res; u.uSeam.value = 1 - res;
+  return <mesh position={[0, SCR.y, SCR.z]} material={m} userData={{ noShadow: true }}><planeGeometry args={[SCR.w, SCR.h]} /></mesh>;
 };

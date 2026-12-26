@@ -1,41 +1,38 @@
 // @ts-nocheck
-// ★ V49 builder E — the stadium's clockwork: the camera, the number of lit seats, the scoreboard's pages. Everything keyed to words or to fractions of the window.
-//   The bowl is built in real metres inside a group of scale SC (so 2 km of city fit in front of the far plane and the depth buffer keeps its steps small).
+// ★ V49 builder E (build 2) — the film night's clockwork: the camera, how many tickets are sold, the pages on the giant screen, the dive into it. Everything keyed to the words.
+//   Real metres inside a group of scale SC (so 2 km of city fit in front of the far plane and the depth buffer keeps its steps small).
 import { WIN, wAt } from "./windows";
-import { SEATLIST, BAYS, at, rowY, LIT, D2 } from "./e49_bowl";
+import { FOOT } from "./e49_bowl";
+import { PLATE_K } from "./e50_cut";
 export const O = [4000, 0, 600], SC = 0.25;
 const W0 = WIN().stadium; export const A = W0.start, E = W0.end, LEN = E - A;
-export const T_SOLD = wAt("numbers", A), T_FILL = wAt("it", T_SOLD), T_NEEDS = wAt("$2.5 billion", A), T_43 = wAt("sales", T_NEEDS);   // the stop: early enough that 43% stands ≥ 1.5 s
-export const BOARD = { w: 92, h: 57, y: 52, z: -90 };
-const sm = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
+export const T_SOLD = wAt("numbers", A), T_FILL = wAt("it", T_SOLD), T_NEEDS = wAt("$2.5 billion", A), T_43 = wAt("in", T_NEEDS), T_TICKET = wAt("ticket", T_NEEDS), T_BREAK = wAt("break", T_43);
+export const T_FLIP = Math.max(T_43 + 28, E - 31);                                           // the 43 % stands until here; then the film cuts to the booth, cabinet by cabinet, from the edges in
+export const SCR = { w: 42, h: 42 / 1.43, y: 4.8 + 42 / 1.43 / 2, z: FOOT };               // the screen's picture: 42 × 29.4 m, 1.43 : 1
+const D2 = Math.PI / 180; export const sm = (t) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
 const mix = (a, b, t) => a + (b - a) * t;
-/** seats lit at frame f: 0 before "it needs", an even run with a soft start and stop, exactly 17,200 from "sales" on */
-export const lit = (f) => { const t = Math.max(0, Math.min(1, (f - T_FILL) / (T_43 - T_FILL))), e = t < 0.12 ? (t * t) / 0.24 : t <= 0.88 ? t - 0.06 : 0.88 - ((1 - t) * (1 - t)) / 0.24; return Math.min(LIT, (LIT * e) / 0.88); };
-const hs = SEATLIST.list[SEATLIST.hero];
-export const HS = { ...hs, ...at(BAYS[hs.bi], hs.d, hs.u) };
-/** the hero seat's number plate (on the back of the backrest) */
-export const PL = { w: 0.28, h: 0.184, out: 0.258, up: 0.69 };
-export const H = [HS.x + HS.ox * PL.out, HS.y + PL.up, HS.z + HS.oz * PL.out];
-// the log-distance to the plate: a slow high drift, then one long dive that eases out on the plate
-const KN = [[0, 168], [0.12, 136], [0.24, 101], [0.34, 65.5], [0.44, 35], [0.54, 17.2], [0.64, 8.4], [0.74, 4.15], [0.84, 2.08], [0.93, 1.15], [1.0, 0.69], [1.06, 0.49], [1.18, 0.29]];
-const TAB = (() => { const X = KN.map((k) => k[0]), Y = KN.map((k) => Math.log(k[1])), n = X.length, d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((Y[i + 1] - Y[i]) / (X[i + 1] - X[i])); m.push(d[0]); for (let i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i])); m.push(d[n - 2]);
-  const raw = (x) => { let i = 0; while (i < n - 2 && x > X[i + 1]) i++; const h = X[i + 1] - X[i], t = (x - X[i]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * Y[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * Y[i + 1] + (t3 - t2) * h * m[i + 1]; };
-  return (x) => { let s = 0, w = 0; for (let k = -12; k <= 12; k++) { const g = Math.exp(-(k * k) / 60); s += g * raw(x + k * 0.006); w += g; } return s / w; }; })();
-export const distAt = (f) => Math.exp(TAB((f - A) / LEN));
-const AZ1 = Math.atan2(-H[0], H[2] - BOARD.z) / D2;
-const dirTo = (p, q) => { const v = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...v); return v.map((x) => x / l); };
+/** the share of seats sold at frame f: 0 before "it needs", an even run with a soft start and stop, exactly 0.43 from T_43 on */
+export const lit = (f) => { const t = Math.max(0, Math.min(1, (f - T_FILL) / (T_43 - T_FILL))), e = t < 0.14 ? (t * t) / 0.28 : t <= 0.86 ? t - 0.07 : 0.86 - ((1 - t) * (1 - t)) / 0.28; return Math.min(0.43, (0.43 * e) / 0.86); };
+export const FPXOF = (fov) => 960 / Math.tan((fov / 2) * D2), FOV = 50, FPX = FPXOF(FOV);
+export const D_CUT = (FPX * SCR.h) / (1920 * PLATE_K);                                       // from here the picture's middle fills the frame exactly as the booth's first frame does
+// distance to the screen: a stately approach over the near stand at R0 a frame, then the approach itself swells into the dive and is still under way at the cut (its rate is solved from the window's length)
+const D_A = 133, RA = 0.0056, F1 = T_43 - 4, F2 = T_43 + (E - T_43) * 0.62, RB = RA + (Math.log(D_A / D_CUT) - RA * (E - A)) / ((F2 - F1) / 2 + (E - F2));
+const swell = (f) => { if (f <= F1) return 0; const L = F2 - F1, x = Math.min(1, (f - F1) / L); return L * (x * x * x - (x * x * x * x) / 2) + Math.max(0, f - F2); };   // ∫ smoothstep
+export const distAt = (f) => D_A * Math.exp(-(RA * (f - A) + (RB - RA) * swell(f)));
 /** camera in REAL metres */
 export const poseM = (f) => {
-  const n = (f - A) / LEN, d = distAt(f), ld = Math.log(d);
-  const az = mix(AZ1, -42, sm((ld - Math.log(14)) / (Math.log(215) - Math.log(14)))) * D2;       // the arc: from the right-hand side round to behind the seat, in line with the board
-  const el = (mix(16.5, 33, sm((ld - Math.log(0.55)) / (Math.log(5) - Math.log(0.55)))) + 6 * sm((ld - Math.log(14)) / 2.3)) * D2;
-  const pos = [H[0] - Math.sin(az) * Math.cos(el) * d, H[1] + Math.sin(el) * d, H[2] + Math.cos(az) * Math.cos(el) * d];
-  const fov = mix(62, 58, sm((n - 0.1) / 0.8)), fpx = 960 / Math.tan((fov / 2) * D2);
-  // the aim: the scoreboard's middle stays at one height in the frame, and rises a little as the seat comes up under it
-  const b = dirTo(pos, [0, BOARD.y, BOARD.z]), ya = Math.atan2(b[0], -b[2]), pi = Math.asin(b[1]);
-  const yb = mix(mix(560, 505, sm(n / 0.4)), 335, sm((n - 0.52) / 0.54)), tp = pi - Math.atan((960 - yb) / fpx);
-  const D = [Math.sin(ya) * Math.cos(tp), Math.sin(tp), -Math.cos(ya) * Math.cos(tp)];
-  const L = Math.exp(mix(Math.log(175), ld, sm((n - 0.29) / 0.74)));                                 // the aim's distance: the far stand, then the seat
-  return { pos, dir: D, d, fov, target: [pos[0] + D[0] * L, pos[1] + D[1] * L, pos[2] + D[2] * L] };
+  const d = distAt(f), ld = Math.log(d), t = (a, b) => sm((ld - Math.log(a)) / (Math.log(b) - Math.log(a)));
+  const el = (2.6 * t(29, 90) + 8.6 * t(62, 145)) * D2, az = -7.5 * t(52, 145) * D2;             // from over the near stand; straight on the axis for the dive
+  const fov = FOV + 12 * t(66, 148), fp = FPXOF(fov);
+  const pos = [Math.sin(az) * Math.cos(el) * d, SCR.y + Math.sin(el) * d, SCR.z + Math.cos(az) * Math.cos(el) * d];
+  const yb = mix(960, mix(640, 660, t(80, 135)), t(D_CUT * 1.02, 88));                              // the screen's middle: in the upper half of the frame, then dead centre
+  const pitch = Math.atan2(SCR.y - pos[1], Math.hypot(pos[0], SCR.z - pos[2])) - Math.atan((960 - yb) / fp), yaw = Math.atan2(-pos[0], pos[2] - SCR.z);
+  const dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
+  return { pos, dir, d, fov, target: [pos[0] + dir[0] * d, pos[1] + dir[1] * d, pos[2] + dir[2] * d] };
 };
 export const pose = (f) => { const k = poseM(f), w = (p) => [O[0] + p[0] * SC, O[1] + p[1] * SC, O[2] + p[2] * SC]; return { pos: w(k.pos), target: w(k.target), fov: k.fov }; };
+/** the frame at which the seat with place `o` in the count is sold (the inverse of lit) */
+export const saleAt = (o) => { let a = T_FILL, b = T_43; for (let i = 0; i < 26; i++) { const m = (a + b) / 2; if (lit(m) < o) a = m; else b = m; } return (a + b) / 2; };
+// ── what the lens ever sees: a thing no frame of the shot has in the picture is not drawn (it is counted all the same) ──
+const EYES = (() => { const o = []; for (let f = A; f <= E - 6; f += 5) { const k = poseM(f), d = k.dir, l = Math.hypot(d[0], d[2]), r = [-d[2] / l, 0, d[0] / l], u = [r[1] * d[2] - r[2] * d[1], r[2] * d[0] - r[0] * d[2], r[0] * d[1] - r[1] * d[0]], t = Math.tan((k.fov / 2) * D2); o.push([k.pos, d, r, u, t * 1.10, t * (9 / 16) * 1.16]); } return o; })();
+export const seen = (x, y, z) => EYES.some(([p, d, r, u, tv, th]) => { const a = x - p[0], b = y - p[1], c = z - p[2], w = a * d[0] + b * d[1] + c * d[2]; return w > 0.5 && Math.abs(a * r[0] + b * r[1] + c * r[2]) < th * w + 1.2 && Math.abs(a * u[0] + b * u[1] + c * u[2]) < tv * w + 1.6; });
