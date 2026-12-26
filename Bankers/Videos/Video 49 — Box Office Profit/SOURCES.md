@@ -37,6 +37,7 @@ No paid assets. Nothing downloaded for this film needs a credit line except wher
 | Castle ($540M) | `tex/d50_*` (sandstone, slates, cobblestone; sky from evening_road_01_puresky), `tex/d50_own` (carvings) | Poly Haven; our own work (`scratchpad/d50_maps.py`) | CC0; own work |
 | Corridor (bills) | `tex/h50` (carved door, wainscot, carpet, labels); cleaning bottles, broom and wet-floor sign in `m50/` with their brand prints replaced | our own work on Poly Haven's walnut_veneer; Poly Haven models | own work; CC0 |
 | Stage crew on the tower | `h50_people` | Microsoft Rocketbox | MIT |
+| Stadium film night and box office | `tex/e50_*` and `tex/e50_carve` (carved gold front, engraved tray, tiles, torn edges, the title picture on the screen); dusk sky from the_sky_is_on_fire; `m50/` cash register, clock, picture frame; `e50_people` (guests, ticket clerk) | our own work (`scratchpad/e50_carve.py`, `e50_tear.py`, `e50_sky.py`); Poly Haven; Microsoft Rocketbox | own work; CC0; MIT |
 | Ticket press (Endgame) | `tex/f50` (oak, floor, brick, table, reflections; carvings), `m50/` oil can, drawers, lamp, wrench | Poly Haven; our own work (`scratchpad/f50_relief.py`) | CC0; own work |
 | Palace lobby (break-even, merch) | `tex/g50` (carvings, popcorn), `tex/marble014`, `tex/marble016`, `m50/CashRegister_01` | our own work (`scratchpad/g50_relief.py`); ambientCG; Poly Haven | own work; CC0 |
 

@@ -393,7 +393,8 @@ the other accounts (100bps, offcamcelebs and more).
 - **The hook is pitched as 4–5 ideas and built only after Timur picks one** (anticipation like V41's dominoes: something visibly about to
   happen, released on the key line).
 
-## ★ 2026-12-25 — V49 BOX OFFICE PROFIT: PREVIEW v1 APPROVED 12/25, REAL VOICE IN, WAITING FOR TIMUR'S VISUAL CHANGES (what this build added)
+## ★ 2026-12-26 — V49 BOX OFFICE PROFIT: PREVIEW v2 WITH TIMUR'S CHANGES SENT, WAITING FOR HIS NOTES; SONG STILL TO CHOOSE (what this build added)
+- Preview v2: delivered/Bankers_BoxOfficeProfit_2026-12-26_preview_v2.mp4 (low-res, free CPU render), same Studio link. No full-quality render and no hand-in until he says so.
 - Studio https://claude.ai/artifact/TDDLBZJN74ZqzqEP4fSWV9 + delivered/Bankers_BoxOfficeProfit_2026-12-25_preview_v1.mp4. Timur's brief: the job ends at the
   preview; nothing goes to the Worker app; no full-quality render until he approves. Preview v1 has a free scratch voice (Kokoro am_michael).
   ★ Timur 12/25: "actually do the real voiceover as we always do … We always use the 11 labs … but do not render yet". So: the ElevenLabs voice is
@@ -424,6 +425,7 @@ the other accounts (100bps, offcamcelebs and more).
   - A stadium shows a movie on one giant screen on a truss with people on the covered pitch: real cases are listed in V49's SOURCES.md.
   - Tools: stills through a fair queue that several builders share (`scratchpad/stq.sh`, `fast.mjs`); `render49.mjs` draws in pieces and takes frame ranges, so a
     fixed scene costs only its own pieces; `scratchpad/merge49.py` takes a builder's files and refuses any file two builders changed.
+- **A caption over print, popcorn or pale stone gets a soft dark band** (`dim` on `Karaoke`, frames listed in `CAP_DIM` in Main.tsx). Look at every caption over a busy picture at preview size.
 - **Captions are balanced and a figure never leaves its unit** ("$540 / million." is a defect): karaoke.tsx joins them with a non-breaking space;
   srt49.py does the same for the subtitles.
 

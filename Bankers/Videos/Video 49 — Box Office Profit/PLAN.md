@@ -116,7 +116,34 @@ Comics (9.5 s) and the honest part (9.0 s) carry two sentences each. Both are bu
 - Windows now: hook 0–203, street 203–384, splice 384–456, backlot 456–546, corridor 546–657, stage 657–739, rooftop 739–796, dock 796–906, stadium 906–1045, booth 1045–1230, comics 1230–1489, track 1489–1747, question 1747–1987.
 - Camera re-tuned for the new lengths: hook flight keeps its 43 frames, the gate cart's turn is averaged, the stadium dive ends a touch wider, the track no longer dips before the pan. `camsmooth.py`: only the hook's designed burst is flagged, as in the approved preview.
 - Sound, computed without a render (`scratchpad/offmix49.py`): voice −21.3, song −25.5 (4.2 LU under), film −20.3 LUFS, peak −5.2 dBFS, effects 17–31 dB under the voice's peak.
-- **NEXT (Timur, 12/25): he sends changes for the visuals → apply them, with this voice → ONE low-res PREVIEW render. No render before his changes, no full-quality render until he asks, nothing handed in.**
+- His changes came the same day (list below, "Round 2").
 
 ## Full-quality render (not part of this job): estimate
 The 720×1280 preview cost 3.64 credits for the whole film. Full size has 2.25 times the pixels: about 6–10 credits on the same GPU, or free on this computer in about 45 min plus checks.
+
+## Round 2: Timur's changes, preview v2 (12/25–12/26)
+- **Asked:** new hook with the film's name and the coin; every scene follows the voice; more detail, carving and texture; walking people; new scenes for Disney's share, Endgame's tickets,
+  break-even and merchandise; the stadium shows a movie; a better way into the box office. "Do everything without me till the end … the last thing you should actually make is the preview render."
+- **What each scene shows now (words spoken / named thing on screen / why the setting belongs):**
+
+| Frames | Voice | On screen | Setting |
+|---|---|---|---|
+| 0–203 | a billion in six days / not a cent of profit | AVENGERS: DOOMSDAY, the counter to $1,000,000,000, a penny as tall as the theater; it wobbles, holds, drops; black; the same penny, tiny | premiere night, then the carved theater |
+| 203–384 | $1.08B of tickets worldwide | real tickets out of a carved gold ticket machine | wet Tokyo street, a crowd walking with captured motion |
+| 384–456 | theaters keep about half | a film strip cut in two: THEATERS / STUDIO | cutting table |
+| 456–546 | that leaves Disney about $540M | DISNEY'S SHARE, ROUGHLY $540M on film cards | our own castle, not Disney's |
+| 546–657 | then come the bills | invoices under a carved BUDGET door | studio corridor, textured carpet, cleaner's cart |
+| 657–739 | $650M to make it | slate, performer on wires, crew moving | effects stage |
+| 739–796 | $258M to market it | billboard | rooftop (liked, unchanged) |
+| 796–906 | $357M for distribution | digital cinema drive case | freight dock (liked, unchanged) |
+| 906–1045 | $2.5B in ticket sales to break even | giant movie ticket on a giant screen, 43% | stadium film night: truss screen, seats on the pitch |
+| 1045–1230 | box office isn't profit | a $100 bill pushed UNDER the bar into an engraved tray, torn with fibres, last piece to STUDIO | carved box office, reached through the stadium screen |
+| 1230–1489 | Endgame sold $2.8B of tickets; Disney's share $1.18B | Endgame tickets printed and stacked | ticket press (replaces the comic store) |
+| 1489–1747 | break-even far lower; the figure leaves out merchandise | popcorn column SOLD $1.08B against two BREAK-EVEN lines; pan to AVENGERS: DOOMSDAY MERCH, NOT COUNTED | movie palace lobby (replaces the running track and the toys) |
+| 1747–1987 | did you think a billion meant a profit? | the coin | untouched, on his word |
+
+- **Preview v2:** `delivered/Bankers_BoxOfficeProfit_2026-12-26_preview_v2.mp4` (540×960, 1,987 frames, 66.2 s) + .srt. Rendered on this computer: **0 credits (total still 7.11 of 15)**.
+- **Checked on the file itself:** all 1,987 frames in strips; 9 jumps, all planned cuts; no flicker on a still surface; piece joins clean; −20.3 LUFS, peak −5.2 dBFS.
+- **Added at the end:** a soft dark band behind the caption over printed tickets, popcorn and marble (`dim` in karaoke.tsx, `CAP_DIM` in Main.tsx).
+- **Known, left on purpose:** the last scene keeps its older, plainer theater behind the coin, because the scene must stay. The new carved theater can go there if he wants.
+- **NEXT:** his notes on preview v2; then the song (offer past Bankers songs and five regular ones). No full-quality render and no hand-in until he says so.

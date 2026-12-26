@@ -18,4 +18,8 @@ for d in sorted(os.listdir(root + "/tex")):
         drop += 1
         if dry: print("drop", d, s // 1000, "kB")
         else: shutil.rmtree(p)
+for d in sorted(os.listdir(root)):     # V49: old people, walk and hand folders no module names any more
+    if re.search(r"(_people|_walk|_hands)$", d) and d not in code:
+        print("drop", d)
+        if not dry: shutil.rmtree(f"{root}/{d}")
 print(f"{len(mods)} modules; keep {keep} folders {kb/1e6:.0f} MB, drop {drop}")
