@@ -1,0 +1,5 @@
+// Figtree ExtraBold outlines (em = 1, cap 0.7) → src/w3d/g50_glyph.ts   (opentype from three's own examples)
+import fs from "fs"; const o = (await import(process.cwd() + "/node_modules/three/examples/jsm/libs/opentype.module.js")).default;
+const b = fs.readFileSync("public/fonts/Figtree-ExtraBold.ttf"), f = o.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)), out = {};
+for (const ch of "ABCDEFGHIKLMNOPRSTUVWY$0123456789.:–- ") { const g = f.charToGlyph(ch), k = 1 / f.unitsPerEm; const p = g.getPath(0, 0, 1000); out[ch] = { w: g.advanceWidth * k, c: p.commands.map((c) => [c.type, ...["x1", "y1", "x2", "y2", "x", "y"].filter((q) => c[q] !== undefined).map((q) => +((q[0] === "y" ? -1 : 1) * c[q] / 1000).toFixed(4))]) }; }
+fs.writeFileSync("src/w3d/g50_glyph.ts", "// @ts-nocheck\n// made by scratchpad/g50_letters.mjs: Figtree 800 outlines (em = 1, cap height 0.7)\nexport const GLYPH: any = " + JSON.stringify(out) + ";\n"); console.log(Object.keys(out).map((k) => k + out[k].w.toFixed(2)).join(" "));

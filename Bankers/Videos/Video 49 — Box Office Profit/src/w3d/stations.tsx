@@ -11,6 +11,6 @@ import { ST as dock } from "./bo_dock";
 import { ST as stadium } from "./bo_stadium";
 import { ST as booth } from "./bo_booth";
 import { ST as press } from "./bo_press";
-import { ST as track } from "./bo_track";
+import { ST as lobby } from "./bo_lobby";
 import { ST as question } from "./bo_question";
-export const STATIONS = [hook, street, splice, castle, corridor, stage, rooftop, dock, stadium, booth, press, track, question];
+export const STATIONS = [hook, street, splice, castle, corridor, stage, rooftop, dock, stadium, booth, press, lobby, question];
